@@ -453,6 +453,14 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun deleteCompletedShortSessions() {
+        viewModelScope.launch(Dispatchers.IO) { repository.deleteCompletedShortSessions() }
+    }
+
+    fun deleteAllCompletedSessions() {
+        viewModelScope.launch(Dispatchers.IO) { repository.deleteAllCompletedSessions() }
+    }
+
     fun selectSessionForCurve(sessionId: Long?) {
         _selectedSessionId.value = sessionId
     }
