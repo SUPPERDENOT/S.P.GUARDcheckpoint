@@ -1,3 +1,24 @@
+## 2026-11-28 — PR #17 SOH criteria, compact UI, safe History clearing, and debug simulation
+
+### Changed
+- Replaced vague SOH-unavailable copy in Ringkasan and Analisis with the active estimator criteria: minimum 40 percentage-point SOC gain, delivered charge strictly above 300 mAh, normal session finalization after charger disconnect, and configured design capacity. Added a normal-temperature charging tip (≤20% to ≥80%). The values match domain/engine/BatteryHealthEstimator.
+- Increased the minimum height of the Ringkasan Estimasi Waktu metric cell to prevent a two-line ETA from clipping on narrow screens. Converted the Charging capability label/value into a compact horizontal key-value row and differentiated MENGISI vs idle AKTIF with semantic theme roles.
+- Reordered Setelan into Pemantauan Baterai, Persiapan Izin, Kapasitas Baterai, Peringatan & Nada, Indikator Status Bar, Tema & Gauge, and About. Compact rows retain at least 48dp interaction bounds; only Battery Monitoring keeps explanatory subtext.
+- Added completed-only Room deletion operations. The short-session query requires endTime IS NOT NULL, a non-negative duration, and duration <60 seconds; the all-history query requires endTime IS NOT NULL. Associated health logs are removed transactionally; sample rows cascade from completed sessions. Active sessions are excluded by SQL predicates.
+- Added a BuildConfig.DEBUG-only Uji Simulasi action. It resolves actual launcher package names through PackageManager and keeps sample incidents in a dedicated ViewModel StateFlow field; they are not sent to the detector repository or persisted. Rescan and modal dismissal clear them.
+- Tightened the detector modal footer and empty viewport. Analytics activity rows use 32dp icons, compact vertical padding, and smaller semibold duration text. History now renders level transitions with a directional icon, labels the inclusive filter ≥ 1 mnt, shows the zero-gain badge, and offers guarded completed-session clearing.
+- Added Room regression coverage for short/completed/active deletion boundaries and simulation-state tests proving sample incidents remain separate from real suspects and archives. Existing transition formatter tests assert that corrupted 'n text is absent.
+
+### Verification
+- Repository source and required engineering/design documents were inspected before implementation. Changes were applied directly to feat/on-demand-popup-detector; no local shell was used.
+- GitHub Actions exact-HEAD verification: PENDING for the current code and documentation commit. Required checks: testDebugUnitTest assembleDebug and bash scripts/ui-audit.sh.
+- Local Gradle and local UI audit: NOT RUN; verification is delegated to GitHub Actions as requested.
+- Physical-device visual/interaction QA at 360dp: NOT RUN.
+
+### Protected boundaries
+- No edits to BatteryMonitorService, RECOVERY_HOLD checkpoints, sensor/sampling logic, Room schema or migrations, charging protocol detection, dependencies, SDK, application ID, app version, or build number.
+- PR #17 remains open on feat/on-demand-popup-detector; no merge to main.
+
 ## 2026-11-28 — PR #17 Quick Settings navigation and detector modal refinement
 
 ### Changed
