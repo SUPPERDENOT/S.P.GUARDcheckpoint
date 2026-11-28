@@ -11,9 +11,9 @@
 
 ### Verification
 - Repository source and required engineering/design documents were inspected before implementation. Changes were applied directly to feat/on-demand-popup-detector; no local shell was used.
-- GitHub Actions #978 on exact current branch HEAD `9e104de`: **Build and Unit Tests PASS**. Gradle 8.9 ran `gradle --no-daemon testDebugUnitTest assembleDebug`; `BUILD SUCCESSFUL` (1m 29s). Debug APK and unit-test report artifacts were uploaded.
-- GitHub Actions #978: **Anti-Slop UI Audit Gate PASS**; the exact `bash scripts/ui-audit.sh` command completed successfully.
-- Intermediate CI findings were corrected before the passing exact-HEAD run: #970 exposed three stale footer-token assertions (updated from 36dp/old padding to the requested 48dp/6dp); #976 exposed the missing `FontWeight` import for the simulation label (fixed in `ad43eef`). #977 passed build/tests, and #978 passed again on the latest branch HEAD.
+- GitHub Actions #980 on implementation/documentation commit `ad08a07`: **Build and Unit Tests PASS**. Gradle 8.9 ran `gradle --no-daemon testDebugUnitTest assembleDebug`; `BUILD SUCCESSFUL`. Debug APK and unit-test report artifacts were uploaded.
+- GitHub Actions #980: **Anti-Slop UI Audit Gate PASS**; the exact `bash scripts/ui-audit.sh` command completed successfully.
+- Earlier CI findings were corrected before the passing runs: #970 exposed three stale footer-token assertions (updated to 48dp/6dp); #976 exposed a missing `FontWeight` import for the simulation label (fixed in `ad43eef`). #978 passed both required jobs on the source commit; #980 passed both jobs again after the checklist/changelog update.
 - Local Gradle and local UI audit: NOT RUN; verification was performed through GitHub Actions as requested.
 - Physical-device visual/interaction QA at 360dp: NOT RUN.
 
