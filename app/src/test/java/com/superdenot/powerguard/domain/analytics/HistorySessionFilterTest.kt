@@ -16,7 +16,10 @@ class HistorySessionFilterTest {
 
     @Test fun microFilterIsDefaultAndHidesShortSessions() {
         val short = session(1, durationMs = 59_000L)
+        val oneMinute = session(2, durationMs = 60_000L)
+        assertEquals("≥ 1 mnt", HistorySessionFilter.MICRO.label)
         assertFalse(HistorySessionFilterMatcher.matches(short, HistorySessionFilter.MICRO, 25, 61_000L))
+        assertTrue(HistorySessionFilterMatcher.matches(oneMinute, HistorySessionFilter.MICRO, 25, 61_000L))
         assertTrue(HistorySessionFilterMatcher.matches(short, HistorySessionFilter.ALL, 25, 61_000L))
     }
     @Test fun anomalyFilterUsesDomainEvaluator() {
