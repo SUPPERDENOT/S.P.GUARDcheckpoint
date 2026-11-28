@@ -9,6 +9,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import android.content.pm.PackageManager
+import com.superdenot.powerguard.BuildConfig
 import com.superdenot.powerguard.ui.theme.AmberThermal
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -208,7 +210,8 @@ internal fun PopupDetectorSheet(
     onRestoreSafePackage: (String) -> Unit,
     onOpenUsageSettings: () -> Unit,
     onOpenAppDetails: (String) -> Unit,
-    onSelectTimelineFilter: (TimelineRiskFilter) -> Unit
+    onSelectTimelineFilter: (TimelineRiskFilter) -> Unit,
+    onRunSimulation: () -> Unit
 ) {
     var showSafeListDialog by remember { mutableStateOf(false) }
     val safePackages = remember(state.safePackages) { state.safePackages.sorted() }
@@ -253,11 +256,20 @@ internal fun PopupDetectorSheet(
                             primary = true,
                             modifier = Modifier.weight(1f)
                         )
+                        if (BuildConfig.DEBUG) {
+                            CompactActionButton(
+                                label = "Uji Simulasi",
+                                contentDescription = "Tampilkan insiden contoh dalam memori untuk pengujian",
+                                onClick = onRunSimulation,
+                                enabled = !state.isScanning && !state.isLoadingArchive,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
-                        .heightIn(max = if (timeline.isEmpty()) 280.dp else 420.dp),
+                        .then(if (timeline.isEmpty()) Modifier.wrapContentHeight() else Modifier.heightIn(max = 420.dp)),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
                         start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp
                     ),
@@ -368,7 +380,7 @@ internal fun PopupDetectorSheet(
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(
