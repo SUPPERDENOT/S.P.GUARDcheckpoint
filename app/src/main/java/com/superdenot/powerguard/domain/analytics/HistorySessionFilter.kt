@@ -3,7 +3,7 @@ package com.superdenot.powerguard.domain.analytics
 import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
 
 enum class HistorySessionFilter(val label: String) {
-    MICRO("< 1 mnt"),
+    MICRO("≥ 1 mnt"),
     ALL("Semua"),
     ANOMALY("Anomali"),
     LABELED("Berlabel"),
