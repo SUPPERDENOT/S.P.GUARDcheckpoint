@@ -1,6 +1,8 @@
 package com.superdenot.powerguard.ui.viewmodel
 
 import android.app.Application
+import android.content.Intent
+import com.superdenot.powerguard.BuildConfig
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.superdenot.powerguard.data.repository.PopupDetectorRepository
@@ -34,6 +36,7 @@ internal data class PopupDetectorUiState(
     val currentIncidents: List<PopupIncident> = emptyList(),
     val archivedIncidents: List<PopupIncident> = emptyList(),
     val safePackages: Set<String> = emptySet(),
+    val simulatedIncidents: List<PopupIncident> = emptyList(),
     val lastScanAtMs: Long? = null,
     val errorMessage: String? = null,
     val simulationActive: Boolean = false,
@@ -45,7 +48,8 @@ internal data class PopupDetectorUiState(
 
     /** One deduplicated, real-app entry per package across current results and persisted history. */
     val timelineEvents: List<PopupIncident>
-        get() = deduplicatePopupIncidents(currentIncidents + archivedIncidents, safePackages)
+        get() = (deduplicatePopupIncidents(currentIncidents + archivedIncidents, safePackages) +
+            if (simulationActive) simulatedIncidents else emptyList())
             .sortedByDescending { it.lastSeenAtMs }
 
     val suspiciousCount: Int
@@ -128,7 +132,7 @@ internal class PopupDetectorViewModel(application: Application) : AndroidViewMod
 
     /** Reset session-specific filtering before each modal presentation, then refresh its data. */
     fun openDetector() {
-        _uiState.update(::resetPopupDetectorTimelineFilter)
+        _uiState.update { resetPopupDetectorTimelineFilter(it).copy(simulationActive = false, simulatedIncidents = emptyList()) }
         runScan()
     }
 
@@ -137,7 +141,7 @@ internal class PopupDetectorViewModel(application: Application) : AndroidViewMod
 
     /** runScan is serialized with add/remove safe-list operations through the same scanMutex. */
     private suspend fun runScanLocked() {
-        _uiState.update { it.copy(isScanning = true, errorMessage = null, simulationActive = false) }
+        _uiState.update { it.copy(isScanning = true, errorMessage = null, simulationActive = false, simulatedIncidents = emptyList()) }
         try {
             val result = withContext(Dispatchers.IO) { repository.scan() }
             latestRawScanReport = result.rawIncidents
@@ -155,7 +159,8 @@ internal class PopupDetectorViewModel(application: Application) : AndroidViewMod
                     lastScanAtMs = result.scannedAtMs,
                     errorMessage = if (result.archivePersisted) null else
                         "Hasil pemindaian tersedia, tetapi arsip tidak berhasil disimpan.",
-                    simulationActive = false
+                    simulationActive = false,
+                    simulatedIncidents = emptyList()
                 )
             }
         } catch (cancelled: CancellationException) {
@@ -187,25 +192,43 @@ internal class PopupDetectorViewModel(application: Application) : AndroidViewMod
         _uiState.update { it.copy(timelineFilter = filter) }
     }
 
+    /** Debug-only presentation samples. Package names are resolved from installed launcher apps;
+     * sample incidents stay in this ViewModel's StateFlow and never enter repository persistence. */
     fun showSimulation() {
-        val simulated = PopupSimulationScenario.evaluate(System.currentTimeMillis())
-        _uiState.update {
-            val realIncidents = latestRawScanReport ?: withoutSimulatedPopupIncidents(it.currentIncidents)
-            it.copy(
-                currentIncidents = realIncidents + simulated,
-                simulationActive = true,
-                errorMessage = null
-            )
+        if (!BuildConfig.DEBUG) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val safe = _uiState.value.safePackages
+            val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val installedPackages = runCatching {
+                getApplication<Application>().packageManager.queryIntentActivities(launcherIntent, 0)
+                    .mapNotNull { it.activityInfo?.packageName }
+                    .filter { it != getApplication<Application>().packageName && it !in safe }
+                    .distinct()
+                    .take(2)
+            }.getOrDefault(emptyList())
+            val now = System.currentTimeMillis()
+            val simulated = installedPackages.mapIndexed { index, packageName ->
+                PopupIncident(
+                    packageName = packageName,
+                    riskScore = if (index == 0) 82 else 55,
+                    status = if (index == 0) PopupRiskStatus.SUSPICIOUS else PopupRiskStatus.NEEDS_REVIEW,
+                    reasons = listOf(if (index == 0) PopupSignalReason.BURST_LOOP_3_PLUS else PopupSignalReason.POST_UNLOCK_AMBUSH),
+                    eventTimesMs = listOf(now - (index + 1) * 60_000L),
+                    isSimulated = true
+                )
+            }
+            _uiState.update {
+                it.copy(
+                    simulatedIncidents = simulated,
+                    simulationActive = true,
+                    errorMessage = if (simulated.isEmpty()) "Tidak ada aplikasi launcher lain yang dapat dipakai untuk simulasi." else null
+                )
+            }
         }
     }
 
     fun clearSimulation() {
-        _uiState.update {
-            it.copy(
-                currentIncidents = latestRawScanReport ?: withoutSimulatedPopupIncidents(it.currentIncidents),
-                simulationActive = false
-            )
-        }
+        _uiState.update { it.copy(simulatedIncidents = emptyList(), simulationActive = false) }
     }
 
     /** Compatibility entry point for the existing UI callback. */
