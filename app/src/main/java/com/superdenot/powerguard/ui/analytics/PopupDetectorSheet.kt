@@ -256,13 +256,15 @@ internal fun PopupDetectorSheet(
                             primary = true,
                             modifier = Modifier.weight(1f)
                         )
-                        if (BuildConfig.DEBUG) {
+                    }
+                    if (BuildConfig.DEBUG) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             CompactActionButton(
                                 label = "Uji Simulasi",
                                 contentDescription = "Tampilkan insiden contoh dalam memori untuk pengujian",
                                 onClick = onRunSimulation,
                                 enabled = !state.isScanning && !state.isLoadingArchive,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.width(132.dp)
                             )
                         }
                     }
