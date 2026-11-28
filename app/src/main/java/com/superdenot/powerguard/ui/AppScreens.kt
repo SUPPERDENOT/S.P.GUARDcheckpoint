@@ -634,7 +634,7 @@ fun InsightsScreen(
                         Text("Estimasi SOH", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             healthSummary?.let { String.format(Locale.US, "%.1f%%", it.healthPercentage) } ?: "Belum tersedia",
-                            style = MaterialTheme.typography.titleLarge,
+                            style = if (healthSummary == null) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                     }
