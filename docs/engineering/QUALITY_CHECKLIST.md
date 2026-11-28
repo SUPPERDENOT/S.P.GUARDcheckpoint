@@ -1,3 +1,28 @@
+## 2026-11-28 — PR #17 SOH criteria, compact UI, safe History clearing, and debug simulation
+
+- [x] Re-inspected DAO, BatteryRepository, PowerGuardViewModel, and PopupDetectorViewModel before adding session clearing and simulation behavior.
+- [x] Verified the active SOH engine thresholds in domain/engine/BatteryHealthEstimator: SOC delta ≥40 percentage points and delivered charge >300 mAh; UI copy reflects the implementation rather than the separate unused legacy analytics estimator.
+- [x] Ringkasan and Analisis SOH information now explain all four requested eligibility requirements and include the normal-temperature ≤20% to ≥80% tip.
+- [x] Estimasi Waktu cell has additional vertical room for two-line values; charging capability is a horizontal key-value row; charging/idle status uses distinct semantic theme roles.
+- [x] Setelan rows are ordered as specified; non-monitoring rows omit explanatory subtext and retain ≥48dp interaction height. Theme & Gauge uses its compact row variant.
+- [x] Shared information-dialog footer uses 6dp top/bottom padding and a 48dp button target.
+- [x] Room deletion queries explicitly exclude open sessions using endTime IS NOT NULL; short-session deletion also enforces endTime >= startTime and duration <60,000ms. Health-log cleanup is transactional; samples use the existing FK cascade.
+- [x] PowerGuardViewModel exposes completed-only deletion actions; no service, recovery checkpoint, schema, or migration code was changed.
+- [x] Uji Simulasi is rendered only when BuildConfig.DEBUG; PackageManager launcher packages are resolved on Dispatchers.IO and examples live only in simulatedIncidents StateFlow state.
+- [x] Simulation data is separate from current/archived incidents and real suspects; rescan, detector reopen, and modal dismissal clear it.
+- [x] Popup detector footer spacing is 6dp; empty Timeline uses wrapContentHeight(); debug simulation action is a compact pill.
+- [x] Analytics app activity rows use 32dp icons, 6dp vertical padding, 6dp list spacing, and labelLarge semibold duration. Sub-tab controls retain 48dp touch bounds with 36dp visual height.
+- [x] History transition uses Icons.AutoMirrored.Rounded.ArrowForward in a 13dp icon row; filter label is ≥ 1 mnt; completed 0% delta sessions show 0% Kenaikan.
+- [x] Added SessionPersistenceFlowRegressionTest coverage for deleting only completed sessions shorter than one minute and preserving active sessions/active health logs.
+- [x] Added PopupDetectorSimulationStateTest coverage proving simulation incidents remain outside real suspects/current/archive state and disappear when cleared.
+- [x] Existing SessionLevelRangeFormatterTest verifies that transition text contains no corrupted 'n sequence.
+- [x] No BatteryMonitorService, RECOVERY_HOLD, sensor/sampling, Room schema/migrations, P0 protocol, dependency, SDK, package, version, or build-number edits.
+- [x] Source-level changes were made through GitHub on feat/on-demand-popup-detector; no main merge.
+- [ ] Exact-HEAD GitHub Actions testDebugUnitTest assembleDebug — PENDING.
+- [ ] Exact-HEAD GitHub Actions bash scripts/ui-audit.sh — PENDING.
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
+- [ ] Physical-device QA at 360dp — NOT RUN.
+
 ## 2026-11-28 — PR #17 Quick Settings navigation and detector modal refinement
 
 - [x] Re-read `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; repository checklist requires at least 48dp interactive targets and the audit centralizes theme colors under `ui/theme/`.
