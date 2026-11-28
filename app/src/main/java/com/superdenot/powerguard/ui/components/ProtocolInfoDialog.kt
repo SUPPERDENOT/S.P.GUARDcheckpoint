@@ -63,9 +63,9 @@ internal const val INFO_DIALOG_SURFACE_CORNER_RADIUS_DP = 20f
 internal const val INFO_DIALOG_SURFACE_BORDER_DP = 1f
 internal const val INFO_DIALOG_SURFACE_TONAL_ELEVATION_DP = 0f
 internal const val INFO_DIALOG_FOOTER_HORIZONTAL_PADDING_DP = 16f
-internal const val INFO_DIALOG_FOOTER_TOP_PADDING_DP = 8f
-internal const val INFO_DIALOG_FOOTER_BOTTOM_PADDING_DP = 12f
-internal const val INFO_DIALOG_BUTTON_HEIGHT_DP = 36f
+internal const val INFO_DIALOG_FOOTER_TOP_PADDING_DP = 6f
+internal const val INFO_DIALOG_FOOTER_BOTTOM_PADDING_DP = 6f
+internal const val INFO_DIALOG_BUTTON_HEIGHT_DP = 48f
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
