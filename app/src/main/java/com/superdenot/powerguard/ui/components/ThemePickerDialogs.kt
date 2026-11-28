@@ -94,7 +94,7 @@ fun ThemePickerDialogs(
     val (themeSummary, gaugeSummary) = ThemeGaugeSummaryFormatter.format(config)
 
     Card(
-        modifier = modifier.fillMaxWidth().infoLongPress(
+        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp).infoLongPress(
             onLongPress = { showLongPressInfo = true },
             onClick = {
                 draft = config
