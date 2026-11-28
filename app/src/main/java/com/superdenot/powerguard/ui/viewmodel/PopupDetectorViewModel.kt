@@ -8,9 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.superdenot.powerguard.data.repository.PopupDetectorRepository
 import com.superdenot.powerguard.domain.security.PopupIncident
 import com.superdenot.powerguard.domain.security.PopupRiskStatus
-import com.superdenot.powerguard.domain.security.PopupSimulationScenario
+import com.superdenot.powerguard.domain.security.PopupSignalReason
 import com.superdenot.powerguard.domain.security.deduplicatePopupIncidents
-import com.superdenot.powerguard.domain.security.withoutSimulatedPopupIncidents
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
