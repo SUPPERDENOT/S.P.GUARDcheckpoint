@@ -18,9 +18,9 @@
 - [x] Existing SessionLevelRangeFormatterTest verifies that transition text contains no corrupted 'n sequence.
 - [x] No BatteryMonitorService, RECOVERY_HOLD, sensor/sampling, Room schema/migrations, P0 protocol, dependency, SDK, package, version, or build-number edits.
 - [x] Source-level changes were made through GitHub on feat/on-demand-popup-detector; no main merge.
-- [x] Exact-HEAD GitHub Actions #978 on `9e104de`: Build and Unit Tests PASS; Gradle 8.9 completed `testDebugUnitTest assembleDebug` successfully and uploaded the debug APK and unit-test reports.
-- [x] Exact-HEAD GitHub Actions #978: Anti-Slop UI Audit Gate PASS; `bash scripts/ui-audit.sh` completed successfully.
-- [x] Intermediate CI findings were corrected: stale 36dp/old-footer token expectations updated to 48dp/6dp, and the simulation card's missing FontWeight import was added. The latest exact-HEAD run #978 passed both required jobs.
+- [x] Exact implementation/documentation commit `ad08a07` verified by GitHub Actions #980: Build and Unit Tests PASS; Gradle 8.9 completed `testDebugUnitTest assembleDebug` successfully and uploaded the debug APK and unit-test reports.
+- [x] GitHub Actions #980: Anti-Slop UI Audit Gate PASS; `bash scripts/ui-audit.sh` completed successfully.
+- [x] Intermediate CI findings were corrected: stale 36dp/old-footer token expectations updated to 48dp/6dp, and the simulation card's missing FontWeight import was added. Both required jobs also passed on source commit `9e104de` in run #978.
 - [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
 - [ ] Physical-device QA at 360dp — NOT RUN.
 
