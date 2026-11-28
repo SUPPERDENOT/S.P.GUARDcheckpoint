@@ -479,6 +479,30 @@ interface BatteryDao {
     @Query("SELECT * FROM charging_sessions ORDER BY startTime DESC")
     fun getAllSessionsFlow(): Flow<List<ChargingSessionEntity>>
 
+    @Query("DELETE FROM battery_health_logs WHERE sessionId IN (SELECT id FROM charging_sessions WHERE endTime IS NOT NULL AND endTime >= startTime AND endTime - startTime < 60000)")
+    suspend fun deleteHealthLogsForCompletedShortSessions(): Int
+
+    @Query("DELETE FROM charging_sessions WHERE endTime IS NOT NULL AND endTime >= startTime AND endTime - startTime < 60000")
+    suspend fun deleteCompletedShortSessionsQuery(): Int
+
+    @Query("DELETE FROM battery_health_logs WHERE sessionId IN (SELECT id FROM charging_sessions WHERE endTime IS NOT NULL)")
+    suspend fun deleteHealthLogsForCompletedSessions(): Int
+
+    @Query("DELETE FROM charging_sessions WHERE endTime IS NOT NULL")
+    suspend fun deleteAllCompletedSessionsQuery(): Int
+
+    @Transaction
+    suspend fun deleteCompletedShortSessionsSafely(): Int {
+        deleteHealthLogsForCompletedShortSessions()
+        return deleteCompletedShortSessionsQuery()
+    }
+
+    @Transaction
+    suspend fun deleteAllCompletedSessionsSafely(): Int {
+        deleteHealthLogsForCompletedSessions()
+        return deleteAllCompletedSessionsQuery()
+    }
+
     @Insert
     suspend fun insertSample(sample: BatterySampleEntity)
 
