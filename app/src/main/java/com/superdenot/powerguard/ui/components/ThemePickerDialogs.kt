@@ -84,7 +84,8 @@ fun ThemePickerDialogs(
     temperatureCelsius: Float,
     isTemperatureAvailable: Boolean,
     onSave: (ThemePackConfig) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     var showPackagePicker by remember { mutableStateOf(false) }
     var showConfiguration by remember { mutableStateOf(false) }
@@ -110,12 +111,14 @@ fun ThemePickerDialogs(
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("Tema & Gauge", fontWeight = FontWeight.Bold)
-                Text(themeSummary, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
-                Text(gaugeSummary, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
+                if (!compact) {
+                    Text(themeSummary, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
+                    Text(gaugeSummary, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
+                }
             }
             androidx.compose.material3.Icon(
                 Icons.Rounded.ChevronRight,
