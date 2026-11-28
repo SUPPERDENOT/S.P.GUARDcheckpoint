@@ -111,7 +111,7 @@ internal fun PopupDetectorCard(
                     ) {
                         Text(
                             "Detektor Pop-up & Pembajak Layar",
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f, fill = false),
                             style = MaterialTheme.typography.titleSmall,
                             maxLines = 1,
                             softWrap = false,
