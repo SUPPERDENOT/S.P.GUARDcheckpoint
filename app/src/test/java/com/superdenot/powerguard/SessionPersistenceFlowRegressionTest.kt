@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -461,4 +463,57 @@ class SessionPersistenceFlowRegressionTest {
         assertEquals(1, dao.getSamplesForSessionFlow(thirdId).first().size)
     }
 
+
+    @Test
+    fun safeHistoryClearing_deletesOnlyCompletedShortSessionsAndNeverActiveSessions() = runBlocking {
+        val dao = database.batteryDao()
+        val shortCompletedId = dao.insertSession(
+            ChargingSessionEntity(
+                startTime = 1_000L, endTime = 60_999L,
+                startLevel = 20, endLevel = 21, chargerType = "AC Adapter"
+            )
+        )
+        val oneMinuteCompletedId = dao.insertSession(
+            ChargingSessionEntity(
+                startTime = 1_000L, endTime = 61_000L,
+                startLevel = 20, endLevel = 21, chargerType = "AC Adapter"
+            )
+        )
+        val activeSessionId = dao.insertSession(
+            ChargingSessionEntity(
+                startTime = 1_000L, startLevel = 20, chargerType = "AC Adapter"
+            )
+        )
+        dao.insertHealthLog(
+            BatteryHealthEntity(
+                timestamp = 60_999L, sessionId = shortCompletedId,
+                estimatedCapacityMah = 5_000, designCapacityMah = 5_000, healthPercentage = 100f
+            )
+        )
+        dao.insertHealthLog(
+            BatteryHealthEntity(
+                timestamp = 60_000L, sessionId = activeSessionId,
+                estimatedCapacityMah = 5_000, designCapacityMah = 5_000, healthPercentage = 100f
+            )
+        )
+        dao.insertSample(
+            BatterySampleEntity(
+                sessionId = shortCompletedId, timestamp = 2_000L, batteryLevel = 20,
+                currentMa = 1_000, voltageMv = 4_000, tempCelsius = 35f,
+                powerWatt = 4f, isScreenOn = false
+            )
+        )
+
+        assertEquals(1, dao.deleteCompletedShortSessionsSafely())
+        assertNull(dao.getSessionById(shortCompletedId))
+        assertNotNull(dao.getSessionById(oneMinuteCompletedId))
+        assertNotNull(dao.getSessionById(activeSessionId))
+        assertEquals(0, dao.countHealthLogsForSession(shortCompletedId))
+        assertEquals(1, dao.countHealthLogsForSession(activeSessionId))
+        assertTrue(dao.getSamplesForSessionFlow(shortCompletedId).first().isEmpty())
+
+        assertEquals(1, dao.deleteAllCompletedSessionsSafely())
+        assertNull(dao.getSessionById(oneMinuteCompletedId))
+        assertNotNull(dao.getSessionById(activeSessionId))
+    }
 }
