@@ -555,6 +555,14 @@ private fun PopupIncidentCard(
                     }
                 }
             }
+            if (incident.isSimulated) {
+                Text(
+                    "SIMULASI · BUKAN HASIL PEMINDAIAN NYATA",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
             Text(
                 "Skor indikasi " + incident.riskScore + "/100 · " + incidentSummary(incident),
                 style = MaterialTheme.typography.bodySmall,
@@ -588,6 +596,7 @@ private fun PopupIncidentCard(
                     label = "Tandai Aman",
                     contentDescription = "Tandai ${incident.packageName} sebagai aplikasi aman",
                     onClick = onMarkSafe,
+                    enabled = !incident.isSimulated,
                     primary = true,
                     modifier = Modifier.weight(1f)
                 )
