@@ -14,10 +14,11 @@
 - [x] Dialog header/footer vertical padding tightened; empty Timeline list is no longer capped at 180dp; Reset Filter retains 36dp visual / 48dp interactive sizing.
 - [x] No new hard-coded colors; existing MaterialTheme roles and theme tokens are retained.
 - [x] No Battery Monitoring lifecycle, sensor/sampling, Room schema, calibration, `RECOVERY_HOLD`, charging calculations, dependencies, SDK, package, app version, or build-number changes.
-- [ ] Source diff review — pending.
-- [ ] Exact-HEAD GitHub Actions `testDebugUnitTest assembleDebug` — pending.
-- [ ] Exact-HEAD GitHub Actions `bash scripts/ui-audit.sh` — pending.
-- [ ] Local `./gradlew --no-daemon testDebugUnitTest assembleDebug` and local `bash scripts/ui-audit.sh` — NOT RUN in connected GitHub-only environment.
+- [x] Source diff review complete; no unrelated source or protected lifecycle changes.
+- [x] GitHub Actions #951 on code commit `c67634a`: Build and Unit Tests PASS; Gradle 8.9 completed `testDebugUnitTest assembleDebug` successfully and uploaded the debug APK and test reports.
+- [x] GitHub Actions #951: Anti-Slop UI Audit Gate PASS; `bash scripts/ui-audit.sh` passed.
+- [x] CI correction documented: #950 caught the missing `heightIn` import; commit `c67634a` contains the fix and is the passing code commit.
+- [ ] Local `./gradlew --no-daemon testDebugUnitTest assembleDebug` and local `bash scripts/ui-audit.sh` — NOT RUN in connected GitHub-only environment; CI used installed Gradle 8.9 and the same task set.
 - [ ] Physical-device cold-start, Quick Settings routing, filter reset, and 360dp UI QA — NOT RUN.
 
 ## 2026-11-28 — PR #17 Quick Settings one-shot trigger and UI polish

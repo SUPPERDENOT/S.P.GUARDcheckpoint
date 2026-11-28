@@ -13,8 +13,11 @@
 ### Verification
 - Required source docs inspected before edits: `QUALITY_CHECKLIST.md`, `scripts/ui-audit.sh`, `AGENTS.md`, Development Standards, Anti-Slop Policy, `DESIGN.md`, Android Engineering Guide, Skills Index, and ChatGPT Workflow.
 - Relevant upstream Android Skills reviewed: android-dev, android-testing, android-ux, Compose, and Compose side-effects/state-management/accessibility/navigation references; Anti-Slop UI and Human skills reviewed.
-- Source-level diff review and exact-HEAD CI: pending.
-- Local `./gradlew --no-daemon testDebugUnitTest assembleDebug` and `bash scripts/ui-audit.sh`: NOT RUN in the connected GitHub-only environment.
+- Source-level diff review: complete. Reviewed route/one-shot flow, modal open/reset behavior, app-usage loading state, 48dp interactive surfaces, theme roles, and the exact changed-file diff.
+- Initial GitHub Actions #950 exposed a missing `heightIn` import on the newly enforced 48dp Analytics sub-tab surface; corrected in follow-up commit `c67634a`.
+- GitHub Actions **#951** on code commit `c67634a`: **Build and Unit Tests PASS**; Gradle 8.9 ran `gradle --no-daemon testDebugUnitTest assembleDebug` and reported `BUILD SUCCESSFUL in 1m 34s` (49 actionable tasks). Debug APK and unit-test reports were uploaded.
+- GitHub Actions **#951**: **Anti-Slop UI Audit Gate PASS**; the exact `bash scripts/ui-audit.sh` check completed successfully.
+- Local `./gradlew --no-daemon testDebugUnitTest assembleDebug`: NOT RUN; CI used the installed Gradle 8.9 executable with the same task set. Local `bash scripts/ui-audit.sh` was not run separately; the exact script passed in CI.
 - Physical-device Quick Settings cold-start, tab navigation, modal reset, and 360dp dialog/list layout: NOT RUN.
 
 ### Protected boundaries
