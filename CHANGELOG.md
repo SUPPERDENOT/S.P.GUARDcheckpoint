@@ -1,3 +1,25 @@
+## 2026-11-28 — PR #17 Quick Settings navigation and detector modal refinement
+
+### Changed
+- Fixed the cold-start tab flash by deriving MainActivity's initial bottom-navigation selection synchronously from the pending Quick Settings request. Later `onNewIntent` launches still route through the same pending request.
+- Added a shared popup-detector launch route (Analisis bottom tab, Aktivitas Aplikasi sub-tab, open detector sheet). AnalyticsScreen remembers its selected sub-tab by available-tab set only, so acknowledging the one-shot request cannot reinitialize it back to Siklus Harian.
+- The tile effect selects Aktivitas Aplikasi, refreshes its 24-hour usage list, resets the detector Timeline filter to Semua, opens the modal, starts one scan, and acknowledges the matching request. The Lihat Lini Masa action uses the same ViewModel open path; ordinary Pindai Ulang does not reset the selected filter.
+- Added explicit app-usage loading state with generation-guarded results. Empty activity copy is withheld until the query completes; the detector card reports preparation/loading rather than prematurely showing unavailable activity data before its first scan.
+- Tightened the detector-card header: the accessible info cue sits directly beside its title, the redundant scanning-side time label is removed, and the clickable card has an explicit 48dp minimum height. The Analisis sub-tab selector also now has a 48dp minimum touch height.
+- Reduced 24-hour activity rows to 36dp icons, 10dp row padding, 2dp name/package spacing, and 8dp between cards. Usage-time text now uses the active theme primary role.
+- Reduced detector dialog header/footer padding and removed the 180dp empty Timeline viewport cap. The empty-state Reset Filter control retains its 36dp visual capsule inside a 48dp touch target.
+- Added regression tests for tile route destinations/modal intent, consumed requests, and Timeline filter reset to Semua on modal open.
+
+### Verification
+- Required source docs inspected before edits: `QUALITY_CHECKLIST.md`, `scripts/ui-audit.sh`, `AGENTS.md`, Development Standards, Anti-Slop Policy, `DESIGN.md`, Android Engineering Guide, Skills Index, and ChatGPT Workflow.
+- Relevant upstream Android Skills reviewed: android-dev, android-testing, android-ux, Compose, and Compose side-effects/state-management/accessibility/navigation references; Anti-Slop UI and Human skills reviewed.
+- Source-level diff review and exact-HEAD CI: pending.
+- Local `./gradlew --no-daemon testDebugUnitTest assembleDebug` and `bash scripts/ui-audit.sh`: NOT RUN in the connected GitHub-only environment.
+- Physical-device Quick Settings cold-start, tab navigation, modal reset, and 360dp dialog/list layout: NOT RUN.
+
+### Protected boundaries
+- No Battery Monitoring lifecycle, sensor/sampling, Room schema, calibration, `RECOVERY_HOLD`, charging calculations, dependency, SDK, package, app version, or build-number changes.
+
 ## 2026-11-28 — PR #17 Quick Settings one-shot trigger and UI polish
 
 ### Changed

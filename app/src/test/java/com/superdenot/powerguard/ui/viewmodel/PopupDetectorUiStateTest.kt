@@ -57,6 +57,17 @@ class PopupDetectorUiStateTest {
     }
 
     @Test
+    fun openingDetectorResetsTimelineFilterToAll() {
+        val staleState = PopupDetectorUiState(
+            timelineFilter = TimelineRiskFilter.NEEDS_REVIEW
+        )
+
+        val openedState = resetPopupDetectorTimelineFilter(staleState)
+
+        assertEquals(TimelineRiskFilter.ALL, openedState.timelineFilter)
+    }
+
+    @Test
     fun timelineRiskFiltersExposeAccurateCountsAndFilteredEntries() {
         val suspicious = incident("com.example.suspicious", PopupRiskStatus.SUSPICIOUS)
         val review = incident("com.example.review", PopupRiskStatus.NEEDS_REVIEW)

@@ -75,6 +75,9 @@ internal fun reconcilePopupDetectorSafeList(
     currentIncidents = latestRawIncidents ?: state.currentIncidents
 )
 
+internal fun resetPopupDetectorTimelineFilter(state: PopupDetectorUiState): PopupDetectorUiState =
+    state.copy(timelineFilter = TimelineRiskFilter.ALL)
+
 internal class PopupDetectorViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = PopupDetectorRepository(application)
     private val _uiState = MutableStateFlow(
@@ -121,6 +124,12 @@ internal class PopupDetectorViewModel(application: Application) : AndroidViewMod
         viewModelScope.launch {
             scanMutex.withLock { runScanLocked() }
         }
+    }
+
+    /** Reset session-specific filtering before each modal presentation, then refresh its data. */
+    fun openDetector() {
+        _uiState.update(::resetPopupDetectorTimelineFilter)
+        runScan()
     }
 
     /** Compatibility entry point used by existing UI and Quick Settings call sites. */

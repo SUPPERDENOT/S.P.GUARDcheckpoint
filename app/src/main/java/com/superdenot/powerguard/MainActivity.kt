@@ -48,6 +48,7 @@ import com.superdenot.powerguard.ui.components.InfoLongPressContent
 import com.superdenot.powerguard.ui.components.infoLongPress
 import com.superdenot.powerguard.ui.dashboard.selectDashboardLiveState
 import com.superdenot.powerguard.ui.analytics.PopupDetectorOpenTrigger
+import com.superdenot.powerguard.ui.analytics.popupDetectorLaunchRoute
 import com.superdenot.powerguard.ui.theme.PowerGuardTheme
 import com.superdenot.powerguard.ui.theme.EmeraldCharge
 import com.superdenot.powerguard.ui.theme.StatusReadyGreen
@@ -85,10 +86,16 @@ class MainActivity : ComponentActivity() {
             val themePackConfig by vm.themePackConfig.collectAsState()
             PowerGuardTheme(config = themePackConfig) {
                 val context = LocalContext.current
-                var currentTab by remember { mutableIntStateOf(0) }
                 val popupDetectorRequest = popupDetectorOpenTrigger.value.pendingRequestId
+                val popupDetectorRoute = popupDetectorLaunchRoute(popupDetectorRequest)
+                // Initial-only: select Analisis before the first frame on a tile cold start.
+                var currentTab by remember {
+                    mutableIntStateOf(popupDetectorRoute?.bottomNavigationTab ?: 0)
+                }
                 LaunchedEffect(popupDetectorRequest) {
-                    if (popupDetectorRequest > 0) currentTab = 2
+                    popupDetectorLaunchRoute(popupDetectorRequest)?.let { route ->
+                        currentTab = route.bottomNavigationTab
+                    }
                 }
                 var headerLongPressInfo by remember { mutableStateOf<InfoLongPressContent?>(null) }
                 val setupPrefs = remember { context.getSharedPreferences("spg_initial_setup", 0) }

@@ -1,9 +1,27 @@
 package com.superdenot.powerguard.ui.analytics
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PopupDetectorOpenTriggerTest {
+    @Test
+    fun pendingTileLaunchTargetsAnalyticsActivityAndOpensDetectorSheet() {
+        val route = popupDetectorLaunchRoute(requestId = 1)
+
+        assertEquals(2, route?.bottomNavigationTab)
+        assertEquals(2, route?.analyticsSubTab)
+        assertEquals(2, resolveInitialAnalyticsSubTab(listOf(1, 2), 1, 1))
+        assertEquals(1, resolveInitialAnalyticsSubTab(listOf(1, 2), 1, 0))
+        assertTrue(route?.opensDetectorSheet == true)
+    }
+
+    @Test
+    fun consumedTileLaunchHasNoNavigationRoute() {
+        assertNull(popupDetectorLaunchRoute(requestId = 0))
+    }
+
     @Test
     fun consumedTileRequestCannotBeDeliveredAgain() {
         val issued = PopupDetectorOpenTrigger().issue()

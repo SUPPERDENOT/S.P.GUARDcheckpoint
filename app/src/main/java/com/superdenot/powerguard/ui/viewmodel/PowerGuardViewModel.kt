@@ -154,6 +154,9 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
 
     private val _appUsageList = MutableStateFlow<List<AppUsageSummary>>(emptyList())
     val appUsageList: StateFlow<List<AppUsageSummary>> = _appUsageList.asStateFlow()
+    private val _isLoadingAppUsage = MutableStateFlow(false)
+    val isLoadingAppUsage: StateFlow<Boolean> = _isLoadingAppUsage.asStateFlow()
+    @Volatile private var appUsageRefreshGeneration = 0L
 
     private val _hasUsagePermission = MutableStateFlow(repository.hasUsageStatsPermission())
     val hasUsagePermission: StateFlow<Boolean> = _hasUsagePermission.asStateFlow()
@@ -513,9 +516,21 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
     fun refreshPermissionsAndUsage() {
         _hasUsagePermission.value = repository.hasUsageStatsPermission()
         _isBatteryOptimizationIgnored.value = checkBatteryOptimizationIgnored()
-        if (_hasUsagePermission.value) {
-            viewModelScope.launch(Dispatchers.IO) {
-                _appUsageList.value = repository.getTopAppsLast24Hours()
+        if (!_hasUsagePermission.value) {
+            appUsageRefreshGeneration += 1
+            _appUsageList.value = emptyList()
+            _isLoadingAppUsage.value = false
+            return
+        }
+        if (_isLoadingAppUsage.value) return
+        val requestId = ++appUsageRefreshGeneration
+        _isLoadingAppUsage.value = true
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val result = repository.getTopAppsLast24Hours()
+                if (requestId == appUsageRefreshGeneration) _appUsageList.value = result
+            } finally {
+                if (requestId == appUsageRefreshGeneration) _isLoadingAppUsage.value = false
             }
         }
     }

@@ -1,3 +1,25 @@
+## 2026-11-28 — PR #17 Quick Settings navigation and detector modal refinement
+
+- [x] Re-read `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; repository checklist requires at least 48dp interactive targets and the audit centralizes theme colors under `ui/theme/`.
+- [x] Read `DESIGN.md`, `AGENTS.md`, Development Standards, Anti-Slop Policy, Android Engineering Guide, Skills Index, and ChatGPT Workflow before implementation.
+- [x] Read relevant upstream Android Skills: android-dev, android-testing, android-ux, Compose, Compose side-effects/state-management/accessibility/navigation references, and Anti-Slop UI/Human.
+- [x] Quick Settings route is shared by MainActivity and AnalyticsScreen: bottom tab 2 (Analisis), sub-tab 2 (Aktivitas Aplikasi), detector modal open.
+- [x] MainActivity initial bottom tab is derived synchronously from the pending tile request; later onNewIntent requests still route to Analisis without resetting user navigation after acknowledgement.
+- [x] AnalyticsScreen remembers sub-tab by available-tab set, not the changing initialSubTab argument; consuming the one-shot request cannot revert to Siklus Harian. Its route initializer is covered by unit assertions, and the interactive sub-tab surfaces meet 48dp minimum height.
+- [x] Modal open path resets Timeline filter to `TimelineRiskFilter.ALL` before scanning, for both tile and Lihat Lini Masa.
+- [x] Unit tests cover the tile route (bottom tab, sub-tab, modal intent), consumed/no-route behavior, and modal-open filter reset.
+- [x] App usage loading is represented explicitly; transient empty-state copy is shown only after the 24-hour usage query completes.
+- [x] Popup detector card shows a preparation state before reporting unavailable activity data; info cue is inline with title and card touch height is >=48dp.
+- [x] App activity rows use 36dp icons, 10dp row padding, 2dp name/package spacing, 8dp list spacing, and theme color roles.
+- [x] Dialog header/footer vertical padding tightened; empty Timeline list is no longer capped at 180dp; Reset Filter retains 36dp visual / 48dp interactive sizing.
+- [x] No new hard-coded colors; existing MaterialTheme roles and theme tokens are retained.
+- [x] No Battery Monitoring lifecycle, sensor/sampling, Room schema, calibration, `RECOVERY_HOLD`, charging calculations, dependencies, SDK, package, app version, or build-number changes.
+- [ ] Source diff review — pending.
+- [ ] Exact-HEAD GitHub Actions `testDebugUnitTest assembleDebug` — pending.
+- [ ] Exact-HEAD GitHub Actions `bash scripts/ui-audit.sh` — pending.
+- [ ] Local `./gradlew --no-daemon testDebugUnitTest assembleDebug` and local `bash scripts/ui-audit.sh` — NOT RUN in connected GitHub-only environment.
+- [ ] Physical-device cold-start, Quick Settings routing, filter reset, and 360dp UI QA — NOT RUN.
+
 ## 2026-11-28 — PR #17 Quick Settings one-shot trigger and UI polish
 
 - [x] Re-read `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; retained the 48dp interactive-target rule and centralized theme-token policy.

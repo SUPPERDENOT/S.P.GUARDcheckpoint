@@ -83,6 +83,7 @@ import com.superdenot.powerguard.domain.model.hasStatusBarIndicatorUnsavedChange
 import com.superdenot.powerguard.domain.model.isCustomStatusBarInterval
 import com.superdenot.powerguard.domain.model.isStatusBarIntervalPresetSelected
 import com.superdenot.powerguard.ui.analytics.AnalyticsScreen
+import com.superdenot.powerguard.ui.analytics.popupDetectorLaunchRoute
 import com.superdenot.powerguard.ui.components.ProtocolInfoDialog
 import com.superdenot.powerguard.ui.components.InfoDialogSurface
 import com.superdenot.powerguard.ui.components.InfoLongPressDialog
@@ -632,7 +633,7 @@ fun InsightsScreen(
             AnalyticsScreen(
                 viewModel = vm,
                 contentPadding = PaddingValues(0.dp),
-                initialSubTab = if (openPopupDetectorRequest > 0) 2 else 1,
+                initialSubTab = popupDetectorLaunchRoute(openPopupDetectorRequest)?.analyticsSubTab ?: 1,
                 visibleSubTabs = listOf(1, 2),
                 popupDetectorOpenRequest = openPopupDetectorRequest,
                 popupDetectorViewModel = popupDetectorViewModel,

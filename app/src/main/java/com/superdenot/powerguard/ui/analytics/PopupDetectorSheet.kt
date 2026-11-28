@@ -81,13 +81,15 @@ internal fun PopupDetectorCard(
     val statusText = when {
         state.isScanning -> "Sedang memindai..."
         !state.hasUsagePermission -> "Akses Penggunaan belum aktif"
+        state.isLoadingArchive || (state.lastScanAtMs == null && state.errorMessage == null) ->
+            "Menyiapkan detektor..."
         !state.hasActivityData -> "Data aktivitas belum tersedia"
         suspects.isEmpty() && state.archivedIncidents.isNotEmpty() -> "Tidak ada indikasi baru"
         suspects.isEmpty() -> "Layar Aman"
         else -> suspects.size.toString() + " indikasi perlu diperiksa"
     }
     Card(
-        modifier = Modifier.fillMaxWidth().infoLongPress(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).infoLongPress(
             onLongPress = onInfo,
             onClick = onInfo
         ),
@@ -101,30 +103,33 @@ internal fun PopupDetectorCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        "Detektor Pop-up & Pembajak Layar",
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            "Detektor Pop-up & Pembajak Layar",
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Icon(
+                            Icons.Outlined.Info,
+                            contentDescription = "Ketuk untuk penjelasan heuristik detektor pop-up",
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Text(
                         statusText,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (suspects.isEmpty()) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
                 }
-                if (state.isScanning) {
-                    Text("24 jam", style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Icon(
-                    Icons.Outlined.Info,
-                    contentDescription = "Informasi heuristik detektor pop-up",
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
             if (suspects.isNotEmpty()) {
                 suspects.forEach { incident ->
@@ -143,7 +148,10 @@ internal fun PopupDetectorCard(
                         )
                     }
                 }
-            } else if (state.hasUsagePermission && !state.hasActivityData && !state.isScanning) {
+            } else if (
+                state.hasUsagePermission && !state.hasActivityData &&
+                !state.isScanning && !state.isLoadingArchive && state.lastScanAtMs != null
+            ) {
                 Text(
                     "Belum ada riwayat perpindahan aktivitas yang dapat dinilai pada periode ini.",
                     style = MaterialTheme.typography.bodySmall,
@@ -218,7 +226,7 @@ internal fun PopupDetectorSheet(
         ) {
             Column(Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Text("Lini masa detektor pop-up", style = MaterialTheme.typography.titleMedium)
@@ -249,7 +257,7 @@ internal fun PopupDetectorSheet(
                 }
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
-                        .heightIn(max = if (timeline.isEmpty()) 180.dp else 420.dp),
+                        .heightIn(max = if (timeline.isEmpty()) 280.dp else 420.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
                         start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp
                     ),
@@ -360,7 +368,7 @@ internal fun PopupDetectorSheet(
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(

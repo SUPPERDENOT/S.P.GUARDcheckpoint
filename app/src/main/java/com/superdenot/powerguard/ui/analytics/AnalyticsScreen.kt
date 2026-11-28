@@ -128,16 +128,25 @@ internal fun AnalyticsScreen(
     onConsumeOpenPopupDetector: () -> Unit = {}
 ) {
     val availableTabs = visibleSubTabs.filter { it in 0..2 }.ifEmpty { listOf(0) }
-    var selectedSubTab by remember(availableTabs, initialSubTab) {
-        mutableIntStateOf(if (initialSubTab in availableTabs) initialSubTab else availableTabs.first())
+    // Initial-only: acknowledging the tile request must not reinitialize the chosen sub-tab.
+    var selectedSubTab by remember(availableTabs) {
+        mutableIntStateOf(
+            resolveInitialAnalyticsSubTab(availableTabs, initialSubTab, popupDetectorOpenRequest)
+        )
     }
     var showPopupDetectorSheet by remember { mutableStateOf(false) }
+    fun openPopupDetectorSheet() {
+        popupDetectorViewModel.openDetector()
+        showPopupDetectorSheet = true
+    }
     LaunchedEffect(popupDetectorOpenRequest) {
-        if (popupDetectorOpenRequest > 0) {
-            if (2 in availableTabs) selectedSubTab = 2
-            showPopupDetectorSheet = true
-            popupDetectorViewModel.scan()
-            onConsumeOpenPopupDetector()
+        popupDetectorLaunchRoute(popupDetectorOpenRequest)?.let { route ->
+            if (route.opensDetectorSheet) {
+                if (route.analyticsSubTab in availableTabs) selectedSubTab = route.analyticsSubTab
+                viewModel.refreshPermissionsAndUsage()
+                openPopupDetectorSheet()
+                onConsumeOpenPopupDetector()
+            }
         }
     }
     val subTabs = listOf("Sesi & Kurva", "Siklus Harian", "Aktivitas Aplikasi")
@@ -176,7 +185,7 @@ internal fun AnalyticsScreen(
                     shape = RoundedCornerShape(9.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(38.dp)
+                        .heightIn(min = 48.dp)
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
@@ -205,7 +214,7 @@ internal fun AnalyticsScreen(
                 bottomScrollPadding = bottomScrollPadding,
                 popupDetectorViewModel = popupDetectorViewModel,
                 showPopupDetectorSheet = showPopupDetectorSheet,
-                onShowPopupDetectorSheet = { showPopupDetectorSheet = true },
+                onOpenPopupDetectorSheet = { openPopupDetectorSheet() },
                 onDismissPopupDetectorSheet = { showPopupDetectorSheet = false }
             )
         }
@@ -934,19 +943,20 @@ private fun AppUsageTab(
     bottomScrollPadding: PaddingValues,
     popupDetectorViewModel: PopupDetectorViewModel,
     showPopupDetectorSheet: Boolean,
-    onShowPopupDetectorSheet: () -> Unit,
+    onOpenPopupDetectorSheet: () -> Unit,
     onDismissPopupDetectorSheet: () -> Unit
 ) {
     val context = LocalContext.current
     val hasPerm by viewModel.hasUsagePermission.collectAsState()
     val apps by viewModel.appUsageList.collectAsState()
+    val isLoadingAppUsage by viewModel.isLoadingAppUsage.collectAsState()
     val popupDetectorState by popupDetectorViewModel.uiState.collectAsState()
     var showLongPressInfo by remember { mutableStateOf(false) }
     var showPopupDetectorInfo by remember { mutableStateOf(false) }
 
     LazyColumn(
         contentPadding = bottomScrollPadding,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         item {
@@ -960,10 +970,7 @@ private fun AppUsageTab(
         item {
             PopupDetectorCard(
                 state = popupDetectorState,
-                onOpenTimeline = {
-                    onShowPopupDetectorSheet()
-                    popupDetectorViewModel.scan()
-                },
+                onOpenTimeline = onOpenPopupDetectorSheet,
                 onRescan = popupDetectorViewModel::scan,
                 onInfo = { showPopupDetectorInfo = true },
                 onOpenUsageSettings = {
@@ -972,7 +979,15 @@ private fun AppUsageTab(
             )
         }
 
-        if (hasPerm && apps.isEmpty()) {
+        if (hasPerm && apps.isEmpty() && isLoadingAppUsage) {
+            item {
+                Text(
+                    text = "Memuat aktivitas aplikasi...",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else if (hasPerm && apps.isEmpty()) {
             item {
                 Text(
                     text = "Tidak ada aktivitas aplikasi signifikan dalam 24 jam terakhir.",
@@ -990,8 +1005,8 @@ private fun AppUsageTab(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            .padding(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         val appDisplayName by androidx.compose.runtime.produceState(
@@ -1008,8 +1023,11 @@ private fun AppUsageTab(
                                 AppDisplayNameFormatter.format(app.packageName, systemLabel)
                             }
                         }
-                        PopupAppIcon(app.packageName, appDisplayName, Modifier.size(40.dp))
-                        Column(modifier = Modifier.weight(1f)) {
+                        PopupAppIcon(app.packageName, appDisplayName, Modifier.size(36.dp))
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
                             Text(appDisplayName, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
                                 app.packageName,
@@ -1022,7 +1040,7 @@ private fun AppUsageTab(
                         Text(
                             text = "${app.foregroundTimeMinutes} mnt",
                             style = MaterialTheme.typography.titleMedium,
-                            color = CyanFastCharge,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
                     }
