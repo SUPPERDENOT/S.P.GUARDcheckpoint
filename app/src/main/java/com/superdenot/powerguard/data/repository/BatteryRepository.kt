@@ -129,6 +129,9 @@ class BatteryRepository(private val context: Context) {
     }
 
     suspend fun clearAllAccessoryLabels(): Int = dao.clearAllAccessoryLabels()
+    suspend fun deleteCompletedShortSessions(): Int = dao.deleteCompletedShortSessionsSafely()
+
+    suspend fun deleteAllCompletedSessions(): Int = dao.deleteAllCompletedSessionsSafely()
 
     fun hasUsageStatsPermission(): Boolean {
         return anomalyDetector.hasUsageStatsPermission()
