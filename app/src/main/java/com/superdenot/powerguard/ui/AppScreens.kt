@@ -663,7 +663,7 @@ fun InsightsScreen(
     }
     if (showLongPressInfo) {
         InfoLongPressDialog(
-            title = "Estimasi SOH baterai",
+            title = "Kesehatan Baterai (SOH)",
             body = if (healthSummary == null) {
                 sohCriteriaExplanation()
             } else {
