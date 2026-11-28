@@ -217,7 +217,10 @@ internal fun AnalyticsScreen(
                 popupDetectorViewModel = popupDetectorViewModel,
                 showPopupDetectorSheet = showPopupDetectorSheet,
                 onOpenPopupDetectorSheet = { openPopupDetectorSheet() },
-                onDismissPopupDetectorSheet = { showPopupDetectorSheet = false }
+                onDismissPopupDetectorSheet = {
+                popupDetectorViewModel.clearSimulation()
+                showPopupDetectorSheet = false
+            }
             )
         }
     }
@@ -1125,7 +1128,8 @@ private fun AppUsageTab(
                     )
                 }
             },
-            onSelectTimelineFilter = popupDetectorViewModel::setTimelineFilter
+            onSelectTimelineFilter = popupDetectorViewModel::setTimelineFilter,
+            onRunSimulation = popupDetectorViewModel::showSimulation
         )
     }
     if (showLongPressInfo) {
