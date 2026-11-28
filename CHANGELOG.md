@@ -11,8 +11,10 @@
 
 ### Verification
 - Repository source and required engineering/design documents were inspected before implementation. Changes were applied directly to feat/on-demand-popup-detector; no local shell was used.
-- GitHub Actions exact-HEAD verification: PENDING for the current code and documentation commit. Required checks: testDebugUnitTest assembleDebug and bash scripts/ui-audit.sh.
-- Local Gradle and local UI audit: NOT RUN; verification is delegated to GitHub Actions as requested.
+- GitHub Actions #978 on exact current branch HEAD `9e104de`: **Build and Unit Tests PASS**. Gradle 8.9 ran `gradle --no-daemon testDebugUnitTest assembleDebug`; `BUILD SUCCESSFUL` (1m 29s). Debug APK and unit-test report artifacts were uploaded.
+- GitHub Actions #978: **Anti-Slop UI Audit Gate PASS**; the exact `bash scripts/ui-audit.sh` command completed successfully.
+- Intermediate CI findings were corrected before the passing exact-HEAD run: #970 exposed three stale footer-token assertions (updated from 36dp/old padding to the requested 48dp/6dp); #976 exposed the missing `FontWeight` import for the simulation label (fixed in `ad43eef`). #977 passed build/tests, and #978 passed again on the latest branch HEAD.
+- Local Gradle and local UI audit: NOT RUN; verification was performed through GitHub Actions as requested.
 - Physical-device visual/interaction QA at 360dp: NOT RUN.
 
 ### Protected boundaries
