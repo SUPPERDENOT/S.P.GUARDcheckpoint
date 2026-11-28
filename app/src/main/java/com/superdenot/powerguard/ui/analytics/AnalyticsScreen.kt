@@ -40,6 +40,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ShowChart
@@ -165,7 +166,7 @@ internal fun AnalyticsScreen(
         if (availableTabs.size > 1) Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp)
+                .padding(vertical = 4.dp)
                 .background(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = RoundedCornerShape(12.dp)
@@ -190,7 +191,7 @@ internal fun AnalyticsScreen(
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.padding(horizontal = 4.dp)
+                        modifier = Modifier.padding(horizontal = 4.dp).height(36.dp)
                     ) {
                         Text(
                             text = title,
@@ -235,6 +236,7 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
     var showResetAllAccessoryLabelsConfirmation by remember { mutableStateOf(false) }
     var expandedSessionId by remember { mutableStateOf<Long?>(null) }
     var isCurveExpanded by remember { mutableStateOf(false) }
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
     var longPressInfoTitle by remember { mutableStateOf<String?>(null) }
     var longPressInfoBody by remember { mutableStateOf("") }
     fun showLongPressInfo(title: String, body: String) {
@@ -298,8 +300,14 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                     )
                 }
                 PowerActionButton(
+                    onClick = { showClearHistoryDialog = true },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                ) { Text("Bersihkan") }
+                PowerActionButton(
                     onClick = { isCurveExpanded = true },
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Icon(Icons.Rounded.ShowChart, contentDescription = null, modifier = Modifier.size(15.dp))
                     Text("Kurva")
@@ -428,14 +436,20 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                             maxLines = 2,
                             color = if (isActive) CyanFastCharge else MaterialTheme.colorScheme.onSurface
                         )
-                        Text(
-                            text = formatSessionLevelRange(session.startLevel, endLevel),
+                        Row(
                             modifier = Modifier.weight(0.29f),
-                            style = MaterialTheme.typography.labelSmall,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            softWrap = false
-                        )
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text("${session.startLevel}%", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            Icon(
+                                Icons.AutoMirrored.Rounded.ArrowForward,
+                                contentDescription = null,
+                                modifier = Modifier.size(13.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(endLevel?.let { "${it}%" } ?: "—", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
                         Text(
                             text = NumberFormat.getIntegerInstance(Locale("id", "ID")).format(session.totalMahDelivered) + " mAh",
                             modifier = Modifier.weight(0.22f),
@@ -480,6 +494,16 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                         if (metadata.isNotBlank()) {
                             Text(metadata, style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (!isActive && delta == 0) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                shape = RoundedCornerShape(50.dp)
+                            ) {
+                                Text("0% Kenaikan", modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                    style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
                         }
                         session.accessoryLabel?.takeIf { it.isNotBlank() }?.let { label ->
                             Surface(color = MaterialTheme.colorScheme.secondaryContainer,
@@ -595,6 +619,31 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                 }, clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS) { Text("Hapus label") }
             },
             dismissButton = { PowerActionButton(onClick = { accessoryDeleteConfirmation = null }, clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS) { Text("Batal") } }
+        )
+    }
+
+    if (showClearHistoryDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearHistoryDialog = false },
+            title = { Text("Bersihkan Riwayat Sesi") },
+            text = { Text("Pilih riwayat selesai yang ingin dihapus. Sesi yang masih aktif akan selalu dipertahankan.") },
+            confirmButton = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    PowerActionButton(
+                        onClick = { viewModel.deleteCompletedShortSessions(); showClearHistoryDialog = false },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS
+                    ) { Text("Hapus Sesi < 1 Menit") }
+                    PowerActionButton(
+                        onClick = { viewModel.deleteAllCompletedSessions(); showClearHistoryDialog = false },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS
+                    ) { Text("Hapus Semua Riwayat Selesai") }
+                }
+            },
+            dismissButton = {
+                PowerActionButton(onClick = { showClearHistoryDialog = false }, clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS) { Text("Batal") }
+            }
         )
     }
 
@@ -957,7 +1006,7 @@ private fun AppUsageTab(
 
     LazyColumn(
         contentPadding = bottomScrollPadding,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         item {
@@ -1006,7 +1055,7 @@ private fun AppUsageTab(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(10.dp),
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -1024,7 +1073,7 @@ private fun AppUsageTab(
                                 AppDisplayNameFormatter.format(app.packageName, systemLabel)
                             }
                         }
-                        PopupAppIcon(app.packageName, appDisplayName, Modifier.size(36.dp))
+                        PopupAppIcon(app.packageName, appDisplayName, Modifier.size(32.dp))
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -1040,9 +1089,9 @@ private fun AppUsageTab(
                         }
                         Text(
                             text = "${app.foregroundTimeMinutes} mnt",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
