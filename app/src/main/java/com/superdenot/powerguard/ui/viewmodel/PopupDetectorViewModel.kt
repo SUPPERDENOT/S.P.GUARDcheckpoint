@@ -45,7 +45,7 @@ internal data class PopupDetectorUiState(
     val suspects: List<PopupIncident>
         get() = deduplicatePopupIncidents(currentIncidents, safePackages)
 
-    /** One deduplicated, real-app entry per package across current results and persisted history. */
+    /** Deduplicated real incidents plus temporary in-memory samples while debug simulation is active. */
     val timelineEvents: List<PopupIncident>
         get() = (deduplicatePopupIncidents(currentIncidents + archivedIncidents, safePackages) +
             if (simulationActive) simulatedIncidents else emptyList())
