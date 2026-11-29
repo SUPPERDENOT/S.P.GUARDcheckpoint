@@ -64,6 +64,8 @@ class BatteryHealthEstimatorTest {
         val aggregate = BatteryHealthEstimator.estimateRecentSessions(rows, 5_000)
         assertNotNull(aggregate)
         assertEquals(2L, aggregate!!.latestSessionId)
+        assertEquals(3_947, aggregate.estimate.estimatedCapacityMah)
+        assertEquals(78.94f, aggregate.estimate.healthPercentage, 0.02f)
         assertTrue(aggregate.estimate.healthPercentage in 50f..105f)
     }
 
