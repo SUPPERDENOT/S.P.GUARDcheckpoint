@@ -11,9 +11,9 @@
 - Added regression tests for over-100% SOH clamping and missing pre-full samples, launcher-package exclusions, and removal of Reset Filter.
 
 ### Verification
-- Source diff review: PENDING.
-- GitHub Actions Build and Unit Tests: PENDING.
-- GitHub Actions Anti-Slop UI Audit Gate: PENDING.
+- Source diff review: SUCCESS; reviewed the complete 12-file diff and confirmed the protected service, Room, recovery, and sampling paths are unchanged.
+- GitHub Actions Run #995 on exact source/test HEAD `153fc659313e7ac4b9d7470132614468bd99f4ef`: **Build and Unit Tests SUCCESS**; `testDebugUnitTest` and `assembleDebug` passed, and both debug APK and unit-test report artifacts uploaded.
+- GitHub Actions Run #995: **Anti-Slop UI Audit Gate SUCCESS**. Run #993's missing chevron-helper compile error was corrected in the final source commit before #995.
 - Local Gradle/UI audit: NOT RUN in this GitHub-connected environment.
 - Physical-device QA at 360dp: NOT RUN.
 

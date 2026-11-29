@@ -9,8 +9,8 @@
 - [x] 24-hour usage excludes CATEGORY_HOME and explicit/generic launcher package patterns.
 - [x] Regression tests updated for >100% SOH clamp, missing pre-full samples/high-temperature metadata, launcher package filtering, and Reset Filter removal.
 - [x] Protected-boundary review: no BatteryMonitorService, Room schema/migrations, RECOVERY_HOLD, sensor/sampling, dependencies, SDK, package, app version, or build-number changes.
-- [ ] Full diff review and GitHub Actions Build and Unit Tests — PENDING.
-- [ ] GitHub Actions Anti-Slop UI Audit Gate — PENDING.
+- [x] Full 12-file diff reviewed; protected paths unchanged. GitHub Actions Run #995 on exact source/test HEAD `153fc659313e7ac4b9d7470132614468bd99f4ef`: Build and Unit Tests SUCCESS (`testDebugUnitTest`, `assembleDebug`); debug APK and unit-test report artifacts uploaded.
+- [x] GitHub Actions Run #995: Anti-Slop UI Audit Gate SUCCESS. The missing chevron-helper compile issue reported by Run #993 was corrected before this passing run.
 - [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow).
 - [ ] Physical-device QA at 360dp — NOT RUN.
 
