@@ -14,9 +14,9 @@
 - [x] History clear actions are vertically stacked with ≥48dp targets and completion Snackbar; header pills are 36dp visuals within 48dp targets.
 - [x] Completed zero-delta sessions render one 0% Kenaikan badge.
 - [x] Added unit tests for estimator threshold/clamping/saturation/weighted backfill, launcher filtering, simulation package exclusions, ETA states, and badge de-duplication.
-- [x] GitHub Actions #986 on exact source/test commit `ac6ddd6`: Build and Unit Tests SUCCESS; Gradle 8.9 completed `testDebugUnitTest assembleDebug` successfully and uploaded the debug APK and unit-test reports.
+- [x] GitHub Actions #988 on exact source/test commit `ec2b5e`: Build and Unit Tests SUCCESS; Gradle 8.9 completed `testDebugUnitTest assembleDebug` successfully and uploaded the debug APK and unit-test reports.
 - [x] GitHub Actions #986: Anti-Slop UI Audit Gate SUCCESS; `bash scripts/ui-audit.sh` completed successfully.
-- [x] Corrected CI findings before the passing run: ExperimentalLayoutApi opt-in placement (#984) and stale Title Case assertion (#985).
+- [x] Corrected CI findings before the passing run: ExperimentalLayoutApi opt-in placement (#984), stale Title Case assertion (#985), and exact delta-weighted average assertion (#988).
 - [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
 - [ ] Physical-device QA, including 360dp layout and Monochrome theme — NOT RUN.
 

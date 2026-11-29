@@ -12,9 +12,9 @@
 - Added focused tests for 30%/>250mAh eligibility, saturation trimming, weighted recent-session backfill, simulation package exclusions, launcher filtering, ETA full/unplugged states, and zero-gain badge de-duplication.
 
 ### Verification
-- GitHub Actions #986 on exact source/test commit `ac6ddd6`: **Build and Unit Tests SUCCESS**. Gradle 8.9 ran `gradle --no-daemon testDebugUnitTest assembleDebug`; both tasks completed successfully and debug APK/unit-test report artifacts were uploaded.
+- GitHub Actions #988 on exact source/test commit `ec2b5e`: **Build and Unit Tests SUCCESS**. Gradle 8.9 ran `gradle --no-daemon testDebugUnitTest assembleDebug`; both tasks completed successfully and debug APK/unit-test report artifacts were uploaded.
 - GitHub Actions #986: **Anti-Slop UI Audit Gate SUCCESS**; `bash scripts/ui-audit.sh` completed successfully.
-- Intermediate CI findings were corrected before the passing run: #984 exposed an ExperimentalLayoutApi opt-in placement error; #985 exposed one stale Title Case assertion. Both were fixed and #986 passed.
+- Intermediate CI findings were corrected before the passing run: #984 exposed an ExperimentalLayoutApi opt-in placement error; #985 exposed one stale Title Case assertion. Both were fixed, the weighted-average test was strengthened, and #988 passed.
 - Local shell and physical-device QA: NOT RUN.
 - Protected scope: BatteryMonitorService, Room schema/migrations, RECOVERY_HOLD, and sensor sampling are unchanged.
 
