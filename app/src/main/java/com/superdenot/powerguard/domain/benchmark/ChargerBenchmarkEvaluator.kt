@@ -97,7 +97,7 @@ object ChargerBenchmarkEvaluator {
         )
     }
 
-    /** Captures every positive tick immediately; negative/zero ticks are ignored. */
+    /** Captures positive ticks immediately; non-positive ticks enter the sample window only after HAL settling. */
     fun shouldRecord(sample: ChargerBenchmarkSample, chargingTransitionElapsedMs: Long): Boolean =
         sample.currentMa > 0 ||
             sample.elapsedMs >= chargingTransitionElapsedMs + CHARGER_BENCHMARK_SETTLING_MS
