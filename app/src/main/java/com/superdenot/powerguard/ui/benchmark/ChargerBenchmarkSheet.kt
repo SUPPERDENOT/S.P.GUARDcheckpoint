@@ -164,7 +164,9 @@ fun ChargerBenchmarkSheet(
                     val started = phaseState.startedAtElapsedMs ?: now
                     val elapsed = (now - started).coerceAtLeast(0L)
                     elapsedMs = elapsed.coerceAtMost(CHARGER_BENCHMARK_DURATION_MS)
-                    sampleFrom(snapshot, elapsed).let { if (ChargerBenchmarkEvaluator.shouldRecord(it, 0L)) samples += it }
+                    if (elapsed < CHARGER_BENCHMARK_DURATION_MS) {
+                        sampleFrom(snapshot, elapsed).let { if (ChargerBenchmarkEvaluator.shouldRecord(it, 0L)) samples += it }
+                    }
                     if (elapsed >= CHARGER_BENCHMARK_DURATION_MS) {
                         val evaluated = ChargerBenchmarkEvaluator.evaluate(samples.toList(), startingSoc)
                         result = evaluated
