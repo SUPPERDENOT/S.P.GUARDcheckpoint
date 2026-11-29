@@ -9,9 +9,11 @@
 - [x] Three guide steps use 12sp bodySmall, 16sp line height, and 4dp item spacing.
 - [x] Reviewed 360dp width constraints and all touched interactive targets; no standalone undersized info button was introduced.
 - [x] Protected-boundary review: no benchmark logic, service, Room schema/DAO/migrations, RECOVERY_HOLD, sensor sampling, persistence, build configuration, dependencies, SDK, package, or version paths changed.
-- [ ] GitHub Actions Build and Unit Tests — pending exact-HEAD CI.
-- [ ] GitHub Actions Anti-Slop UI Audit Gate — pending exact-HEAD CI.
-- [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow).
+- [x] GitHub Actions Run #1021 on exact branch HEAD `7d99128e020b85f34319526836a4db397a95bc0b`: Build and Unit Tests PASS; `testDebugUnitTest assembleDebug` completed successfully.
+- [x] XML reports verified: 517 tests across 77 suites, 0 failures, 0 errors, 0 skipped; charger benchmark evaluator (11), lifecycle (4), and profile store (4) tests passed.
+- [x] GitHub Actions Run #1021: Anti-Slop UI Audit Gate PASS; `bash scripts/ui-audit.sh` passed.
+- [x] Debug APK and unit-test report artifacts uploaded (IDs `15316901212` and `15316801452`).
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow; CI executed both checks).
 - [ ] Physical-device QA at 360dp — NOT RUN.
 
 ---
