@@ -101,6 +101,7 @@ fun ChargerBenchmarkSheet(
     var saveName by remember { mutableStateOf("") }
     var deleteTarget by remember { mutableStateOf<ChargerProfile?>(null) }
     var previousCharging by remember { mutableStateOf(initialState.isCharging) }
+    var settlingTransitionElapsedMs by remember { mutableStateOf(0L) }
 
     fun sampleFrom(state: LiveBatteryState, elapsed: Long) = ChargerBenchmarkSample(
         elapsedMs = elapsed,
@@ -116,7 +117,8 @@ fun ChargerBenchmarkSheet(
         elapsedMs = 0L
         startingSoc = if (state.isLevelAvailable) state.level else 0
         phaseState = ChargerBenchmarkLifecycle.start(ChargerBenchmarkLifecycleState(), SystemClock.elapsedRealtime())
-        sampleFrom(state, 0L).let { if (ChargerBenchmarkEvaluator.shouldRecord(it, 0L)) samples += it }
+        settlingTransitionElapsedMs = if (previousCharging) -3_000L else 0L
+        sampleFrom(state, 0L).let { if (ChargerBenchmarkEvaluator.shouldRecord(it, settlingTransitionElapsedMs)) samples += it }
         previousCharging = state.isCharging
     }
 
@@ -168,7 +170,7 @@ fun ChargerBenchmarkSheet(
                     val elapsed = (now - started).coerceAtLeast(0L)
                     elapsedMs = elapsed.coerceAtMost(CHARGER_BENCHMARK_DURATION_MS)
                     if (elapsed < CHARGER_BENCHMARK_DURATION_MS) {
-                        sampleFrom(snapshot, elapsed).let { if (ChargerBenchmarkEvaluator.shouldRecord(it, 0L)) samples += it }
+                        sampleFrom(snapshot, elapsed).let { if (ChargerBenchmarkEvaluator.shouldRecord(it, settlingTransitionElapsedMs)) samples += it }
                     }
                     if (elapsed >= CHARGER_BENCHMARK_DURATION_MS) {
                         val evaluated = ChargerBenchmarkEvaluator.evaluate(samples.toList(), startingSoc)
