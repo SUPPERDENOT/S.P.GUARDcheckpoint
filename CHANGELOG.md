@@ -7,9 +7,10 @@
 - Added focused unit coverage for spacing tokens, simulation visual height, active-suspect footer count, and permission/loading/scanning/unavailable summary states.
 
 ### Verification
-- Source diff review: PENDING.
-- GitHub Actions Build and Unit Tests: PENDING.
-- GitHub Actions Anti-Slop UI Audit Gate: PENDING.
+- Source diff review: SUCCESS; reviewed the final 5-file diff. No protected service, Room schema/migration, recovery, sampling, or charging-calculation paths changed.
+- GitHub Actions Run #1005 on exact source/test HEAD `08a79041584c47b65b997f1a324daaf02d416ae8`: **Build and Unit Tests SUCCESS**; Gradle 8.9 completed `testDebugUnitTest assembleDebug` with `BUILD SUCCESSFUL` (1m 57s). The XML reports confirm **498 tests across 74 suites, 0 failures, 0 errors, 0 skipped**; the new `PopupDetectorSheetLayoutTest` passed all 3 tests.
+- GitHub Actions Run #1005: **Anti-Slop UI Audit Gate SUCCESS**; `bash scripts/ui-audit.sh` completed successfully.
+- Debug APK (Artifact ID `15298958763`) and unit-test reports (Artifact ID `15299312148`) uploaded successfully.
 - Local Gradle/UI audit: NOT RUN (GitHub-connected workflow).
 - Physical-device QA at 360dp: NOT RUN.
 

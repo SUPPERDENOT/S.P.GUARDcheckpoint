@@ -6,9 +6,10 @@
 - [x] Removed the standalone scan-summary row from the Timeline list and moved a state-aware one-line summary into the footer left of `Mengerti`; loading, scanning, permission, and unavailable states remain explicit.
 - [x] Added focused tests for spacing/visual-height tokens and footer summary states.
 - [x] Protected-boundary review: no `BatteryMonitorService`, Room entities/schema/migrations, `RECOVERY_HOLD`, sensor sampling, or charging-calculation changes.
-- [ ] Source diff review — pending.
-- [ ] GitHub Actions Build and Unit Tests — pending.
-- [ ] GitHub Actions Anti-Slop UI Audit Gate — pending.
+- [x] Full 5-file source diff reviewed; protected service, Room schema/migrations, recovery, sampling, and charging-calculation paths are unchanged.
+- [x] GitHub Actions Run #1005 on exact source/test HEAD `08a79041584c47b65b997f1a324daaf02d416ae8`: Build and Unit Tests SUCCESS — `testDebugUnitTest assembleDebug`, 498 tests across 74 suites, 0 failures/errors/skips; all 3 new PopupDetectorSheetLayoutTest cases passed.
+- [x] GitHub Actions Run #1005: Anti-Slop UI Audit Gate SUCCESS; `bash scripts/ui-audit.sh` passed.
+- [x] Debug APK and unit-test report artifacts uploaded successfully (IDs `15298958763` and `15299312148`).
 - [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow).
 - [ ] Physical-device QA at 360dp — NOT RUN.
 
