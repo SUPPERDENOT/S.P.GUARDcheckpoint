@@ -56,6 +56,10 @@ interface BatteryDao {
     @Query("SELECT * FROM charging_sessions WHERE endTime IS NOT NULL AND accessory_label IS NOT NULL AND TRIM(accessory_label) != '' ORDER BY startTime DESC")
     fun getLabeledSessionsWithSamplesFlow(): Flow<List<ChargingSessionWithSamples>>
 
+    @Transaction
+    @Query("SELECT * FROM charging_sessions WHERE endTime IS NOT NULL AND endLevel IS NOT NULL ORDER BY endTime DESC LIMIT 8")
+    fun getRecentCompletedSessionsWithSamplesFlow(): Flow<List<ChargingSessionWithSamples>>
+
     @Query("SELECT * FROM charging_sessions WHERE endTime IS NULL ORDER BY startTime DESC LIMIT 1")
     suspend fun getActiveSession(): ChargingSessionEntity?
 
@@ -198,11 +202,9 @@ interface BatteryDao {
         if (existing.endTime != null) {
             // Startup/recovery may encounter a row closed by an earlier fallback before its
             // eligible health snapshot was recorded. Backfill once from the durable row.
-            val resolvedEndLevel = existing.endLevel ?: existing.startLevel
             val estimate = BatteryHealthEstimator.estimate(
-                totalMahDelivered = existing.totalMahDelivered,
-                startLevel = existing.startLevel,
-                endLevel = resolvedEndLevel,
+                session = existing,
+                samples = getSamplesForSessionList(sessionId),
                 designCapacityMah = designCapacityMah
             )
             if (estimate != null && countHealthLogsForSession(sessionId) == 0) {
@@ -229,11 +231,9 @@ interface BatteryDao {
         }
 
         val finalizedRow = getSessionById(sessionId) ?: return SessionFinalizationStatus.TARGET_MISSING
-        val resolvedEndLevel = finalizedRow.endLevel ?: finalizedRow.startLevel
         val estimate = BatteryHealthEstimator.estimate(
-            totalMahDelivered = finalizedRow.totalMahDelivered,
-            startLevel = finalizedRow.startLevel,
-            endLevel = resolvedEndLevel,
+            session = finalizedRow,
+            samples = getSamplesForSessionList(sessionId),
             designCapacityMah = designCapacityMah
         )
         if (estimate != null && countHealthLogsForSession(sessionId) == 0) {
@@ -401,16 +401,24 @@ interface BatteryDao {
             // A concurrent/fallback path may have closed the session after the caller
             // prepared an eligible health snapshot but before this transaction acquired
             // the Room write lock. Preserve that snapshot idempotently on the closed path.
-            if (healthLog != null &&
-                healthLog.sessionId == sessionId &&
-                BatteryHealthEstimator.isValidStoredSnapshot(
-                    estimatedCapacityMah = healthLog.estimatedCapacityMah,
-                    designCapacityMah = healthLog.designCapacityMah,
-                    healthPercentage = healthLog.healthPercentage
-                ) &&
-                countHealthLogsForSession(sessionId) == 0
-            ) {
-                insertHealthLog(healthLog)
+            val designMah = healthLog?.designCapacityMah
+            val estimate = designMah?.let {
+                BatteryHealthEstimator.estimate(
+                    session = targetSession,
+                    samples = getSamplesForSessionList(sessionId),
+                    designCapacityMah = it
+                )
+            }
+            if (designMah != null && estimate != null && countHealthLogsForSession(sessionId) == 0) {
+                insertHealthLog(
+                    BatteryHealthEntity(
+                        timestamp = targetSession.endTime ?: endTime,
+                        sessionId = sessionId,
+                        estimatedCapacityMah = estimate.estimatedCapacityMah,
+                        designCapacityMah = designMah,
+                        healthPercentage = estimate.healthPercentage
+                    )
+                )
             }
             return SessionFinalizationStatus.ALREADY_CLOSED
         }
@@ -453,16 +461,25 @@ interface BatteryDao {
             )
         )
 
-        if (healthLog != null &&
-            healthLog.sessionId == sessionId &&
-            BatteryHealthEstimator.isValidStoredSnapshot(
-                estimatedCapacityMah = healthLog.estimatedCapacityMah,
-                designCapacityMah = healthLog.designCapacityMah,
-                healthPercentage = healthLog.healthPercentage
-            ) &&
-            countHealthLogsForSession(sessionId) == 0
-        ) {
-            insertHealthLog(healthLog)
+        val designMah = healthLog?.designCapacityMah
+        val updatedForHealth = getSessionById(sessionId)
+        val estimate = if (designMah != null && updatedForHealth != null) {
+            BatteryHealthEstimator.estimate(
+                session = updatedForHealth,
+                samples = getSamplesForSessionList(sessionId),
+                designCapacityMah = designMah
+            )
+        } else null
+        if (designMah != null && estimate != null && countHealthLogsForSession(sessionId) == 0) {
+            insertHealthLog(
+                BatteryHealthEntity(
+                    timestamp = updatedForHealth?.endTime ?: resolvedEndTime,
+                    sessionId = sessionId,
+                    estimatedCapacityMah = estimate.estimatedCapacityMah,
+                    designCapacityMah = designMah,
+                    healthPercentage = estimate.healthPercentage
+                )
+            )
         }
 
         val updatedTarget = getSessionById(sessionId)
