@@ -9,10 +9,12 @@
 - Added evaluator/lifecycle tests and Robolectric DataStore persistence/ranking/cap/deletion tests.
 
 ### Verification
-- Source-level review: IN PROGRESS.
-- Unit tests and Android build: NOT RUN — awaiting exact-HEAD GitHub Actions.
-- Anti-Slop UI Audit Gate: NOT RUN — awaiting exact-HEAD GitHub Actions.
-- Local Gradle and UI audit: NOT RUN (GitHub-connected environment).
+- Final source diff review: PASS — 10 intended files only; no changes to protected service, Room, recovery, or background sampling paths.
+- GitHub Actions Run #1011 on exact source/test HEAD 0ff055f95f7b7b7b74d108cfdd2c9d975e458b21: **Build and Unit Tests PASS**; Gradle 8.9 completed testDebugUnitTest and assembleDebug successfully in 2m 4s.
+- XML test reports: **516 tests across 77 suites; 0 failures, 0 errors, 0 skipped**. The new ChargerBenchmarkEvaluatorTest (10), ChargerBenchmarkLifecycleTest (4), and ChargerProfileStoreTest (4) all passed.
+- GitHub Actions Run #1011: **Anti-Slop UI Audit Gate PASS**; bash scripts/ui-audit.sh completed successfully.
+- Debug APK artifact ID 15311210181 and unit-test report artifact ID 15310916350 uploaded successfully.
+- Local Gradle/UI audit: NOT RUN (GitHub-connected environment; equivalent Gradle tasks and UI audit ran in CI).
 - Physical-device QA at 360dp: NOT RUN.
 
 ### Protected boundaries
