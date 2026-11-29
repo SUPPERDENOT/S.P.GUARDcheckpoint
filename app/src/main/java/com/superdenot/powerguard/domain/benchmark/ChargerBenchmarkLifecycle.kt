@@ -13,6 +13,9 @@ data class ChargerBenchmarkLifecycleState(
 )
 
 object ChargerBenchmarkLifecycle {
+    fun shouldAutoStart(previousCharging: Boolean, currentCharging: Boolean): Boolean =
+        !previousCharging && currentCharging
+
     fun start(state: ChargerBenchmarkLifecycleState, nowElapsedMs: Long): ChargerBenchmarkLifecycleState =
         if (state.phase == ChargerBenchmarkPhase.IDLE || state.phase == ChargerBenchmarkPhase.ABORTED) {
             ChargerBenchmarkLifecycleState(
