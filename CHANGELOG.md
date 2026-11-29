@@ -1,3 +1,26 @@
+## 2026-11-29 — PR #18 Charger & Cable Benchmark (verification pending)
+
+### Changed
+- Added a foreground-only charger benchmark snapshot read through the existing BatteryRepository direct-sensor path. It is invoked only while the benchmark sheet is visible and does not enable or alter Battery Monitoring, its fallback poller, service lifecycle, or background sampling cadence.
+- Added a deterministic 30-second evaluator with 1-second collection, immediate positive-current surge capture, a 3-second non-positive HAL settling guard, trimmed-mean sustained power/current, peak values, voltage spread, temperature delta, and guarded current CoV/stability.
+- Locked verdict priority: (1) no positive intake, (2) temperature >=41.0°C or ΔT >=3.0°C, (3) SoC >50% with sustained <7.5W or sustained <5.0W, (4) stability <85% or voltage spread >=150mV, (5) optimal.
+- Added an eight-entry DataStore JSON profile leaderboard, unique IDs independent of profile names, descending sustained-power ranking, 28-character names, and ID-based deletion.
+- Added the Pengisian entry card and benchmark modal: Armed auto-start, Ready manual start, Running cancellation protection/countdown/instruments, Aborted retry, Completed result preservation, save-name quick picks, two-step delete confirmation, 48dp controls, and screen-on handling only while Armed/Running.
+- Added evaluator/lifecycle tests and Robolectric DataStore persistence/ranking/cap/deletion tests.
+
+### Verification
+- Source-level review: IN PROGRESS.
+- Unit tests and Android build: NOT RUN — awaiting exact-HEAD GitHub Actions.
+- Anti-Slop UI Audit Gate: NOT RUN — awaiting exact-HEAD GitHub Actions.
+- Local Gradle and UI audit: NOT RUN (GitHub-connected environment).
+- Physical-device QA at 360dp: NOT RUN.
+
+### Protected boundaries
+- AccessoryBenchmarkCalculator, BatteryMonitorService, Room entities/schema/DAO/migrations, RECOVERY_HOLD, existing background sensor poller cadence, package/application ID, SDK, dependencies, app version, and build number are unchanged.
+- Benchmark readings are battery-side telemetry; they do not identify cable E-marker, USB charging protocol, adapter input power, or prove thermal throttling.
+
+---
+
 ## 2026-11-29 — PR #17 Tema & Gauge settings-row alignment
 
 ### Changed
