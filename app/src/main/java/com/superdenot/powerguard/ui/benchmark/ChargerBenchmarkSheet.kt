@@ -93,6 +93,7 @@ fun ChargerBenchmarkSheet(
     val profiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var phaseState by remember { mutableStateOf(ChargerBenchmarkLifecycleState()) }
+    val latestFlowState by rememberUpdatedState(initialState)
     var latestState by remember { mutableStateOf(initialState) }
     var startingSoc by remember { mutableStateOf(initialState.level) }
     val samples = remember { mutableStateListOf<ChargerBenchmarkSample>() }
@@ -152,7 +153,7 @@ fun ChargerBenchmarkSheet(
 
     LaunchedEffect(phaseState.phase, visible) {
         while (visible && (phaseState.phase == ChargerBenchmarkPhase.IDLE || phaseState.phase == ChargerBenchmarkPhase.RUNNING)) {
-            val snapshot = runCatching { readSnapshot() }.getOrElse { latestState }
+            val snapshot = runCatching { readSnapshot() }.getOrElse { latestFlowState }
             latestState = snapshot
             val now = SystemClock.elapsedRealtime()
             when (phaseState.phase) {
