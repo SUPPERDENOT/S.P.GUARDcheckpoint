@@ -1671,9 +1671,12 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [x] Added Pengisian entry card, responsive modal, Armed/Ready/Running/Aborted/Completed states, screen-on only in Armed/Running, quick-pick save dialog, SoC badge, leaderboard, and 48dp action targets.
 - [x] Added unit tests for verdict priorities, thermal/SoC/instability boundaries, surge/settling behavior, math guards, lifecycle transitions, profile ranking/cap/unique-ID deletion, and persistence.
 - [x] Reviewed protected source paths: AccessoryBenchmarkCalculator, BatteryMonitorService, Room schema/entities/DAOs/migrations, and RECOVERY_HOLD are not modified.
-- [ ] Exact-HEAD GitHub Actions Build and Unit Tests — pending.
-- [ ] Exact-HEAD GitHub Actions Anti-Slop UI Audit Gate — pending.
-- [ ] Local Gradle and UI audit — NOT RUN (GitHub-connected environment).
+- [x] Final diff review: exactly 10 intended files; only the Charging screen, foreground benchmark snapshot method, new benchmark domain/UI/store/tests, and requested documentation changed.
+- [x] GitHub Actions Run #1011 on source/test HEAD 0ff055f95f7b7b7b74d108cfdd2c9d975e458b21: Build and Unit Tests PASS; testDebugUnitTest and assembleDebug completed successfully.
+- [x] XML reports verified: 516 tests across 77 suites, 0 failures, 0 errors, 0 skipped; new tests passed (10 evaluator, 4 lifecycle, 4 profile-store).
+- [x] GitHub Actions Run #1011: Anti-Slop UI Audit Gate PASS.
+- [x] Debug APK and unit-test report artifacts uploaded (IDs 15311210181 and 15310916350).
+- [ ] Local Gradle and UI audit — NOT RUN (GitHub-connected environment; CI executed both checks).
 - [ ] Physical-device QA at 360dp — NOT RUN.
-- [ ] Final diff review and PR #18 creation — pending.
+- [x] PR #18 opened against main and remains OPEN / UNMERGED.
 
