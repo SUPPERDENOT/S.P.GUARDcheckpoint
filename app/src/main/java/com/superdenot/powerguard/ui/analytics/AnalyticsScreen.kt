@@ -64,6 +64,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -119,6 +120,8 @@ import java.util.Locale
 import java.text.NumberFormat
 import kotlin.math.roundToLong
 import java.time.LocalDate
+
+private enum class HistoryDeletionAction { SHORT_SESSIONS, ALL_COMPLETED }
 
 internal fun formatSessionLevelRange(startLevel: Int, endLevel: Int?): String =
     if (endLevel == null) "$startLevel% \u2192 —" else "$startLevel% \u2192 $endLevel%"
@@ -251,6 +254,7 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
     var expandedSessionId by remember { mutableStateOf<Long?>(null) }
     var isCurveExpanded by remember { mutableStateOf(false) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
+    var pendingHistoryDeletion by remember { mutableStateOf<HistoryDeletionAction?>(null) }
     var longPressInfoTitle by remember { mutableStateOf<String?>(null) }
     var longPressInfoBody by remember { mutableStateOf("") }
     fun showLongPressInfo(title: String, body: String) {
@@ -669,14 +673,7 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
                             onClick = {
-                                viewModel.deleteCompletedShortSessions { count ->
-                                    snackbarScope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            if (count > 0) "$count sesi singkat selesai dihapus."
-                                            else "Tidak ada sesi selesai di bawah satu menit."
-                                        )
-                                    }
-                                }
+                                pendingHistoryDeletion = HistoryDeletionAction.SHORT_SESSIONS
                                 showClearHistoryDialog = false
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -685,14 +682,7 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                         }
                         OutlinedButton(
                             onClick = {
-                                viewModel.deleteAllCompletedSessions { count ->
-                                    snackbarScope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            if (count > 0) "$count sesi selesai dihapus."
-                                            else "Tidak ada riwayat sesi selesai untuk dihapus."
-                                        )
-                                    }
-                                }
+                                pendingHistoryDeletion = HistoryDeletionAction.ALL_COMPLETED
                                 showClearHistoryDialog = false
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -709,6 +699,51 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                 }
             }
         }
+    }
+
+    pendingHistoryDeletion?.let { action ->
+        val confirmationMessage = when (action) {
+            HistoryDeletionAction.SHORT_SESSIONS ->
+                "Sesi selesai dengan durasi di bawah satu menit akan dihapus."
+            HistoryDeletionAction.ALL_COMPLETED ->
+                "Semua riwayat sesi yang sudah selesai akan dihapus. Sesi aktif tetap dipertahankan."
+        }
+        AlertDialog(
+            onDismissRequest = { pendingHistoryDeletion = null },
+            title = { Text("Konfirmasi Penghapusan") },
+            text = { Text("$confirmationMessage Penghapusan ini tidak dapat dibatalkan.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val onComplete: (Int) -> Unit = { count ->
+                            snackbarScope.launch {
+                                val message = when (action) {
+                                    HistoryDeletionAction.SHORT_SESSIONS ->
+                                        if (count > 0) "$count sesi singkat selesai dihapus."
+                                        else "Tidak ada sesi selesai di bawah satu menit."
+                                    HistoryDeletionAction.ALL_COMPLETED ->
+                                        if (count > 0) "$count sesi selesai dihapus."
+                                        else "Tidak ada riwayat sesi selesai untuk dihapus."
+                                }
+                                snackbarHostState.showSnackbar(message)
+                            }
+                        }
+                        when (action) {
+                            HistoryDeletionAction.SHORT_SESSIONS -> viewModel.deleteCompletedShortSessions(onComplete)
+                            HistoryDeletionAction.ALL_COMPLETED -> viewModel.deleteAllCompletedSessions(onComplete)
+                        }
+                        pendingHistoryDeletion = null
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text("Ya, Hapus", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { pendingHistoryDeletion = null },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text("Batal") }
+            }
+        )
     }
 
     if (showResetAllAccessoryLabelsConfirmation) {

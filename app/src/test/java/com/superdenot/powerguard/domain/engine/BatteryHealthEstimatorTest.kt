@@ -30,15 +30,36 @@ class BatteryHealthEstimatorTest {
     }
 
     @Test
-    fun clampsIndividualSnapshotToFiftyThroughOneHundredFivePercent() {
+    fun clampsIndividualSnapshotToFiftyThroughOneHundredPercent() {
         val low = BatteryHealthEstimator.estimate(300.0, 0, 100, 5_000)
         val high = BatteryHealthEstimator.estimate(8_000.0, 20, 70, 5_000)
         assertNotNull(low)
         assertNotNull(high)
         assertEquals(50f, low!!.healthPercentage, 0.01f)
-        assertEquals(105f, high!!.healthPercentage, 0.01f)
+        assertEquals(100f, high!!.healthPercentage, 0.01f)
+        assertEquals(5_000, high.estimatedCapacityMah)
         assertTrue(BatteryHealthEstimator.isValidStoredSnapshot(low.estimatedCapacityMah, 5_000, low.healthPercentage))
         assertFalse(BatteryHealthEstimator.isValidStoredSnapshot(4_500, 5_000, 49f))
+        assertFalse(BatteryHealthEstimator.isValidStoredSnapshot(5_250, 5_000, 105f))
+    }
+
+    @Test
+    fun missingPreFullSamplesFallBackToCompletedSessionMahAndClampAboveOneHundredPercent() {
+        val hotCompletedSession = session(
+            start = 64,
+            end = 100,
+            totalMah = 1_926.0
+        ).copy(isAnomaly = true, anomalyReason = "HIGH_TEMPERATURE")
+
+        val estimate = BatteryHealthEstimator.estimate(
+            session = hotCompletedSession,
+            samples = emptyList(),
+            designCapacityMah = 5_000
+        )
+
+        assertNotNull(estimate)
+        assertEquals(5_000, estimate!!.estimatedCapacityMah)
+        assertEquals(100f, estimate.healthPercentage, 0.01f)
     }
 
     @Test

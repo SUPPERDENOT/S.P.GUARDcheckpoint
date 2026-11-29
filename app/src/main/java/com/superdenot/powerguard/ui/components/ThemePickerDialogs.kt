@@ -112,19 +112,13 @@ fun ThemePickerDialogs(
                         overflow = TextOverflow.Ellipsis)
                 }
             }
-            IconButton(
+            PowerChevronButton(
                 onClick = {
                     draft = config
                     showPackagePicker = true
                 },
-                modifier = Modifier.size(48.dp)
-            ) {
-                androidx.compose.material3.Icon(
-                    Icons.Rounded.ChevronRight,
-                    contentDescription = "Konfigurasi tema dan gauge",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+                contentDescription = "Konfigurasi tema dan gauge"
+            )
         }
     }
 

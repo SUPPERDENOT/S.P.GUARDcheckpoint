@@ -221,7 +221,7 @@ internal fun PopupDetectorSheet(
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 420.dp).heightIn(max = 560.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).widthIn(max = 420.dp).heightIn(max = 560.dp),
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -231,7 +231,7 @@ internal fun PopupDetectorSheet(
         ) {
             Column(Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Text("Lini masa detektor pop-up", style = MaterialTheme.typography.titleMedium)
@@ -250,15 +250,6 @@ internal fun PopupDetectorSheet(
                             onClick = { showSafeListDialog = true },
                             modifier = Modifier.weight(1f)
                         )
-                        if (BuildConfig.DEBUG) {
-                            CompactActionButton(
-                                label = "Uji Simulasi",
-                                contentDescription = "Tampilkan insiden contoh dalam memori untuk pengujian",
-                                onClick = onRunSimulation,
-                                enabled = !state.isScanning && !state.isLoadingArchive,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
                         CompactActionButton(
                             label = "Pindai Ulang",
                             contentDescription = "Pindai ulang aktivitas aplikasi",
@@ -273,7 +264,7 @@ internal fun PopupDetectorSheet(
                     modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
                         .then(if (timeline.isEmpty()) Modifier.wrapContentHeight() else Modifier.heightIn(max = 420.dp)),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp
+                        start = 10.dp, end = 10.dp, top = 4.dp, bottom = 4.dp
                     ),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -308,11 +299,26 @@ internal fun PopupDetectorSheet(
                         }
                     }
                     item(key = "timeline-section-title") {
-                        Text(
-                            "Lini Masa",
-                            style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.semantics { heading() }
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                "Lini Masa",
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.weight(1f).semantics { heading() }
+                            )
+                            if (BuildConfig.DEBUG) {
+                                CompactActionButton(
+                                    label = "Uji Simulasi",
+                                    contentDescription = "Tampilkan insiden contoh dalam memori untuk pengujian",
+                                    onClick = onRunSimulation,
+                                    enabled = !state.isScanning && !state.isLoadingArchive,
+                                    modifier = Modifier.width(118.dp)
+                                )
+                            }
+                        }
                     }
                     item(key = "timeline-filter-chips") {
                         Row(
@@ -355,14 +361,6 @@ internal fun PopupDetectorSheet(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                if (state.timelineFilter != TimelineRiskFilter.ALL) {
-                                    CompactActionButton(
-                                        label = "Reset Filter",
-                                        contentDescription = "Reset filter Lini Masa ke Semua",
-                                        onClick = { onSelectTimelineFilter(TimelineRiskFilter.ALL) },
-                                        modifier = Modifier.width(120.dp)
-                                    )
-                                }
                             }
                         }
                     } else {
@@ -382,7 +380,7 @@ internal fun PopupDetectorSheet(
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                    Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp, end = 12.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(
@@ -563,12 +561,13 @@ private fun PopupIncidentCard(
                     fontWeight = FontWeight.SemiBold
                 )
             }
+            val summary = incidentSummary(incident)
             Text(
-                "Skor indikasi " + incident.riskScore + "/100 · " + incidentSummary(incident),
+                "Skor indikasi " + incident.riskScore + "/100 · " + summary,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            incident.reasons.forEach { reason ->
+            incident.reasons.filter { reasonDisplayLabel(it) != summary }.forEach { reason ->
                 Text(
                     reasonDisplayLabel(reason),
                     style = MaterialTheme.typography.labelSmall,

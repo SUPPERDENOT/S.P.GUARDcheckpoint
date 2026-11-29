@@ -21,11 +21,11 @@ object BatteryHealthEstimator {
     const val MIN_DESIGN_CAPACITY_MAH = 1_000
     const val MAX_DESIGN_CAPACITY_MAH = 20_000
     const val MIN_ESTIMATED_CAPACITY_MAH = 500
-    const val MAX_ESTIMATED_CAPACITY_MAH = 21_000
+    const val MAX_ESTIMATED_CAPACITY_MAH = 20_000
     const val MIN_CHARGE_DELTA_PERCENT = 30
     const val MIN_DELIVERED_MAH = 250.0
     const val MIN_HEALTH_PERCENT = 50f
-    const val MAX_HEALTH_PERCENT = 105f
+    const val MAX_HEALTH_PERCENT = 100f
     const val RECENT_SESSION_WINDOW = 8
     private const val MAX_SAMPLE_GAP_MS = 5_000L
     private const val MILLIS_PER_HOUR = 3_600_000.0
@@ -55,7 +55,9 @@ object BatteryHealthEstimator {
     ): BatteryHealthEstimate? {
         val endLevel = session.endLevel ?: return null
         val effectiveMah = if (endLevel >= 100) {
-            integrateChargeUntilFirstFullSample(samples) ?: return null
+            // Prefer integration through the first 100% sample to exclude post-full trickle.
+            // If no pre-100% interval was persisted, fall back to the completed session aggregate.
+            integrateChargeUntilFirstFullSample(samples) ?: session.totalMahDelivered
         } else {
             session.totalMahDelivered
         }

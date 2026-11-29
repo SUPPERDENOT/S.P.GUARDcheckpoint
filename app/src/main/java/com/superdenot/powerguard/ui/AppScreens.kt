@@ -71,6 +71,7 @@ import com.superdenot.powerguard.ui.components.PowerActionButton
 import com.superdenot.powerguard.ui.components.PowerSaveButton
 import com.superdenot.powerguard.ui.components.POWER_BUTTON_CLOSE_DELAY_MS
 import com.superdenot.powerguard.ui.components.pressScaleClickable
+import com.superdenot.powerguard.ui.components.PowerChevronButton
 import com.superdenot.powerguard.ui.dashboard.DesignCapacityDialog
 import com.superdenot.powerguard.ui.components.BatteryGaugeView
 import com.superdenot.powerguard.ui.components.ThemePickerDialogs
@@ -481,40 +482,48 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                         )
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    DiagnosticLine("Sumber daya", if (state.isPowerConnected) state.chargeSource else "Tidak terhubung")
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            CHARGING_SOURCE_CAPABILITY_LABEL,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.weight(0.9f)
-                        )
-                        InfoBadge(
-                            contentDescription = "Penjelasan kemampuan sumber pengisian",
-                            onClick = { showProtocolInfo = true }
-                        )
-                        Text(
-                            if (state.isPowerConnected) state.chargingProtocol else "—",
-                            modifier = Modifier.weight(1.1f),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.SemiBold,
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            softWrap = false
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        DiagnosticLine("Sumber daya", if (state.isPowerConnected) state.chargeSource else "Tidak terhubung")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1.6f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    CHARGING_SOURCE_CAPABILITY_LABEL,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    softWrap = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                InfoBadge(
+                                    contentDescription = "Penjelasan kemampuan sumber pengisian",
+                                    onClick = { showProtocolInfo = true }
+                                )
+                            }
+                            Text(
+                                if (state.isPowerConnected) state.chargingProtocol else "—",
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.End,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                        DiagnosticLine(
+                            "Estimasi penuh",
+                            if (state.isCharging && state.isChargingEtaTracking) ChargingEtaEstimator.formatEta(state.chargingEtaMinutes)
+                            else if (state.isCharging) "Menunggu pemantauan"
+                            else "Tidak mengisi"
                         )
                     }
-                    DiagnosticLine(
-                        "Estimasi penuh",
-                        if (state.isCharging && state.isChargingEtaTracking) ChargingEtaEstimator.formatEta(state.chargingEtaMinutes)
-                        else if (state.isCharging) "Menunggu pemantauan"
-                        else "Tidak mengisi"
-                    )
                 }
             }
         }
@@ -820,10 +829,7 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
                 Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text("Persiapan Izin", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    IconButton(onClick = onOpenPermissionSetup, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = "Buka Persiapan Izin",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    PowerChevronButton(onClick = onOpenPermissionSetup, contentDescription = "Buka Persiapan Izin")
                 }
             }
         }
@@ -838,10 +844,7 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
                     Text("Kapasitas Baterai", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                     Text(capacity.capacityMah?.let { "$it mAh" } ?: "—",
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    IconButton(onClick = { showCapacityDialog = true }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = "Atur Kapasitas Baterai",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    PowerChevronButton(onClick = { showCapacityDialog = true }, contentDescription = "Atur Kapasitas Baterai")
                 }
             }
         }
@@ -854,10 +857,7 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
                 Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text("Peringatan & Nada", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    IconButton(onClick = ::openChargeGuardDialog, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = "Atur Peringatan dan Nada",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    PowerChevronButton(onClick = ::openChargeGuardDialog, contentDescription = "Atur Peringatan dan Nada")
                 }
             }
         }

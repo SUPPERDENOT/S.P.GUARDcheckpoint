@@ -1,3 +1,21 @@
+## 2026-11-29 — PR #17 targeted popup, charging, settings, History, and SOH follow-up
+
+- [x] Re-read QUALITY_CHECKLIST.md, scripts/ui-audit.sh, DESIGN.md, Android Engineering Guide, and task-matched Android/Compose/Anti-Slop source skills before editing.
+- [x] Popup dialog width/gutters, two-button action row, Timeline-inline debug simulation, Reset Filter removal, reason de-duplication, and compact 48dp Mengerti footer reviewed against the 48dp rule.
+- [x] Pengisian labels and values use bodyMedium; capability label/info affordance share a weighted left column; the three diagnostic rows use 6dp spacing.
+- [x] Persiapan Izin, Kapasitas Baterai, Peringatan & Nada, and Tema & Gauge remain chevron-only with 48dp targets and ripple/scale/nudge feedback; Status Bar Indicator title-area navigation remains unchanged.
+- [x] History deletion has a second irreversible-action confirmation; Ya, Hapus and Batal each meet 48dp, followed by a completion Snackbar. Existing 36dp visual / 48dp target header pills and endTime-based Aktif logic remain intact.
+- [x] SOH max is 100%; missing pre-100% sample integration falls back to completed-session mAh; high-temperature anomaly metadata alone does not disqualify an eligible session.
+- [x] 24-hour usage excludes CATEGORY_HOME and explicit/generic launcher package patterns.
+- [x] Regression tests updated for >100% SOH clamp, missing pre-full samples/high-temperature metadata, launcher package filtering, and Reset Filter removal.
+- [x] Protected-boundary review: no BatteryMonitorService, Room schema/migrations, RECOVERY_HOLD, sensor/sampling, dependencies, SDK, package, app version, or build-number changes.
+- [ ] Full diff review and GitHub Actions Build and Unit Tests — PENDING.
+- [ ] GitHub Actions Anti-Slop UI Audit Gate — PENDING.
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow).
+- [ ] Physical-device QA at 360dp — NOT RUN.
+
+---
+
 ## 2026-11-29 — PR #17 ETA power-state, status contrast, and History dialog follow-up
 
 - [x] Re-read `docs/engineering/QUALITY_CHECKLIST.md`, `scripts/ui-audit.sh`, and `DESIGN.md` before source edits; retained the 48dp minimum interactive target, semantic theme-token policy, 8dp spacing system, and Industrial Instrument direction.

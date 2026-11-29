@@ -1,3 +1,28 @@
+## 2026-11-29 — PR #17 targeted popup, charging, settings, History, and SOH follow-up
+
+### Changed
+- Expanded the popup Timeline dialog to 8dp outer gutters and 10dp content gutters; moved debug-only simulation beside the Timeline heading, retained two equal-width primary actions, removed the redundant Reset Filter action, and tightened the Mengerti footer while preserving 48dp controls.
+- Kept simulated cards in-memory and their safe-list action disabled; duplicate reason text is suppressed when the summary already communicates the same reason.
+- Charging source/capability/ETA rows now share bodyMedium typography, balanced label/value widths, and compact 6dp row spacing.
+- Settings chevrons retain exclusive 48dp click targets and now provide ripple, press-scale, and subtle horizontal-nudge feedback. The Status Bar Indicator title-area interaction is unchanged.
+- History deletion now requires an explicit second confirmation before either completed-session deletion action. The confirmation explains irreversibility, offers 48dp Ya, Hapus/Batal actions, and retains completion Snackbar feedback. Existing 36dp/48dp header pills and endTime-based Aktif state are preserved.
+- SOH estimates now clamp at 100%; full-charge sessions fall back to persisted completed-session mAh only when no usable pre-100% sample integration exists. High-temperature anomaly metadata alone does not exclude an otherwise eligible session.
+- 24-hour app usage additionally excludes the Transsion, MIUI, Samsung, and generic launcher packages.
+- Added regression tests for over-100% SOH clamping and missing pre-full samples, launcher-package exclusions, and removal of Reset Filter.
+
+### Verification
+- Source diff review: PENDING.
+- GitHub Actions Build and Unit Tests: PENDING.
+- GitHub Actions Anti-Slop UI Audit Gate: PENDING.
+- Local Gradle/UI audit: NOT RUN in this GitHub-connected environment.
+- Physical-device QA at 360dp: NOT RUN.
+
+### Protected boundaries
+- No changes to BatteryMonitorService, Room entities/schema/migrations, RECOVERY_HOLD checkpoints, or sensor acquisition/sampling.
+- No package, SDK, dependency, application version, or build-number changes. PR #17 remains on feat/on-demand-popup-detector; no merge to main.
+
+---
+
 ## 2026-11-29 — PR #17 ETA power-state, status contrast, and History dialog follow-up
 
 ### Changed

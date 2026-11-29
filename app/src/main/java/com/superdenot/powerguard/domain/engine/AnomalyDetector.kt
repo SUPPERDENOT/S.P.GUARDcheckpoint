@@ -12,8 +12,17 @@ import com.superdenot.powerguard.domain.model.LiveBatteryState
 internal fun isNetDrainWhilePowerConnected(state: LiveBatteryState): Boolean =
     state.isPowerConnected && state.isCurrentAvailable && state.currentMa < 0
 
+private val excluded24HourLauncherPackages = setOf(
+    "com.transsion.itel.launcher",
+    "com.miui.home",
+    "com.sec.android.app.launcher"
+)
+
 internal fun isEligible24HourAppPackage(packageName: String, ownPackage: String, homePackages: Set<String>): Boolean =
-    packageName != ownPackage && packageName !in homePackages
+    packageName != ownPackage &&
+        packageName !in homePackages &&
+        packageName !in excluded24HourLauncherPackages &&
+        !packageName.endsWith(".launcher")
 
 class AnomalyDetector(private val context: Context) {
 
