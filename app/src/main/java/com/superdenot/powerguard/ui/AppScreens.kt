@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -490,26 +491,42 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Row(
-                                modifier = Modifier.weight(1.6f),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
                                     CHARGING_SOURCE_CAPABILITY_LABEL,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                    softWrap = true,
-                                    modifier = Modifier.weight(1f)
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
-                                InfoBadge(
-                                    contentDescription = "Penjelasan kemampuan sumber pengisian",
-                                    onClick = { showProtocolInfo = true }
-                                )
+                                Spacer(Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                        .clickable(role = Role.Button, onClick = { showProtocolInfo = true }),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.Info,
+                                            contentDescription = "Penjelasan kemampuan sumber pengisian",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(11.dp)
+                                        )
+                                    }
+                                }
                             }
                             Text(
                                 if (state.isPowerConnected) state.chargingProtocol else "—",
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.wrapContentWidth(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 textAlign = TextAlign.End,

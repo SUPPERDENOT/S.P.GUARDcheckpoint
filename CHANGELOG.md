@@ -1,3 +1,23 @@
+## 2026-11-29 — PR #17 targeted UI polish: Charging capability alignment and popup Timeline density
+
+### Changed
+- The Pengisian `Kemampuan sumber` row now gives the label/info affordance the remaining weighted width while the protocol value wraps to its natural content width. The label remains on one line; the 16dp info mark sits 6dp after it inside a 48dp clickable target.
+- Reduced the Popup Detector header stack to 6dp spacing and 6dp combined separation into the Timeline section; Timeline sections retain an 8dp rhythm. The debug-only `Uji Simulasi` pill is 32dp visually while preserving its 48dp touch target.
+- Removed the standalone scan-summary list row. A concise state-aware, one-line status summary now occupies the left side of the footer beside the 48dp `Mengerti` action, returning vertical space to Timeline content.
+- Added focused unit coverage for spacing tokens, simulation visual height, active-suspect footer count, and permission/loading/scanning/unavailable summary states.
+
+### Verification
+- Source diff review: PENDING.
+- GitHub Actions Build and Unit Tests: PENDING.
+- GitHub Actions Anti-Slop UI Audit Gate: PENDING.
+- Local Gradle/UI audit: NOT RUN (GitHub-connected workflow).
+- Physical-device QA at 360dp: NOT RUN.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, Room entities/schema/migrations, `RECOVERY_HOLD`, sensor sampling, charging calculations, dependencies, SDK, package, app version, or build number.
+
+---
+
 ## 2026-11-29 — PR #17 micro-patch: Settings chevrons, History active state, and simulation copy
 
 ### Changed

@@ -202,6 +202,24 @@ internal fun PopupDetectorCard(
     }
 }
 
+internal const val POPUP_HEADER_VERTICAL_SPACING_DP = 6f
+internal const val POPUP_TIMELINE_VERTICAL_SPACING_DP = 8f
+internal const val POPUP_SIMULATION_VISUAL_HEIGHT_DP = 32f
+
+internal fun popupTimelineFooterSummary(
+    hasUsagePermission: Boolean,
+    isLoadingArchive: Boolean,
+    isScanning: Boolean,
+    hasActivityData: Boolean,
+    activeSuspectCount: Int
+): String = when {
+    !hasUsagePermission -> "Akses penggunaan nonaktif"
+    isLoadingArchive -> "Memuat arsip..."
+    isScanning -> "Memindai aktivitas..."
+    !hasActivityData -> "Data 24 jam belum tersedia"
+    else -> "${activeSuspectCount.coerceAtLeast(0)} indikasi aktif · 24 jam"
+}
+
 @Composable
 internal fun PopupDetectorSheet(
     state: PopupDetectorUiState,
@@ -218,6 +236,13 @@ internal fun PopupDetectorSheet(
     var showSafeListDialog by remember { mutableStateOf(false) }
     val safePackages = remember(state.safePackages) { state.safePackages.sorted() }
     val timeline = state.filteredTimelineEvents
+    val footerSummary = popupTimelineFooterSummary(
+        hasUsagePermission = state.hasUsagePermission,
+        isLoadingArchive = state.isLoadingArchive,
+        isScanning = state.isScanning,
+        hasActivityData = state.hasActivityData,
+        activeSuspectCount = state.suspects.size
+    )
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
@@ -231,8 +256,8 @@ internal fun PopupDetectorSheet(
         ) {
             Column(Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                    Modifier.fillMaxWidth().padding(start = 10.dp, top = 8.dp, end = 10.dp, bottom = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(POPUP_HEADER_VERTICAL_SPACING_DP.dp)
                 ) {
                     Text("Lini masa detektor pop-up", style = MaterialTheme.typography.titleMedium)
                     Text(
@@ -264,23 +289,10 @@ internal fun PopupDetectorSheet(
                     modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
                         .then(if (timeline.isEmpty()) Modifier.wrapContentHeight() else Modifier.heightIn(max = 420.dp)),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        start = 10.dp, end = 10.dp, top = 4.dp, bottom = 4.dp
+                        start = 10.dp, end = 10.dp, top = 2.dp, bottom = 4.dp
                     ),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(POPUP_TIMELINE_VERTICAL_SPACING_DP.dp)
                 ) {
-                    item(key = "scan-summary") {
-                        Text(
-                            when {
-                                !state.hasUsagePermission -> "Akses Penggunaan belum aktif. Pemindaian nyata belum tersedia."
-                                state.isLoadingArchive -> "Memuat dan memeriksa arsip deteksi..."
-                                state.isScanning -> "Sedang membaca jejak aktivitas aplikasi..."
-                                !state.hasActivityData -> "Belum ada riwayat perpindahan aktivitas yang dapat dinilai."
-                                state.suspects.isEmpty() -> "Tidak ada indikasi aktif yang memenuhi ambang pemeriksaan."
-                                else -> "${state.suspects.size} aplikasi memiliki indikasi untuk diperiksa."
-                            },
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
                     if (!state.hasUsagePermission) {
                         item(key = "usage-permission") {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -315,7 +327,8 @@ internal fun PopupDetectorSheet(
                                     contentDescription = "Tampilkan insiden contoh dalam memori untuk pengujian",
                                     onClick = onRunSimulation,
                                     enabled = !state.isScanning && !state.isLoadingArchive,
-                                    modifier = Modifier.width(118.dp)
+                                    modifier = Modifier.width(118.dp),
+                                    visualHeight = POPUP_SIMULATION_VISUAL_HEIGHT_DP.dp
                                 )
                             }
                         }
@@ -380,9 +393,18 @@ internal fun PopupDetectorSheet(
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 Row(
-                    Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp, end = 12.dp),
-                    horizontalArrangement = Arrangement.End
+                    Modifier.fillMaxWidth().padding(start = 10.dp, top = 2.dp, bottom = 4.dp, end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    Text(
+                        footerSummary,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.heightIn(min = 48.dp).semantics {
@@ -676,7 +698,7 @@ private fun TimelineFilterChip(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth().height(36.dp),
+            modifier = Modifier.fillMaxWidth().height(visualHeight),
             shape = CircleShape,
             color = if (selected) MaterialTheme.colorScheme.secondaryContainer
                 else MaterialTheme.colorScheme.surfaceContainerLow,
@@ -754,7 +776,8 @@ private fun CompactActionButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     primary: Boolean = false,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    visualHeight: androidx.compose.ui.unit.Dp = 36.dp
 ) {
     Box(
         modifier = modifier

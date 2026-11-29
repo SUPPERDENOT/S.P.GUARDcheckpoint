@@ -1,3 +1,19 @@
+## 2026-11-29 — PR #17 targeted UI polish: Charging capability alignment and popup Timeline density
+
+- [x] Inspected this checklist and `scripts/ui-audit.sh` before source changes; retained 48dp minimum interactive targets, semantic theme tokens, and the Industrial Instrument layout system.
+- [x] Audited the actual `Kemampuan sumber` label/value row. The label now uses natural single-line width inside a weighted left container, followed by a 6dp gap and a 48dp clickable info target; the right protocol value uses `wrapContentWidth()`.
+- [x] Popup Detector header spacing is 6dp, Timeline section spacing is 8dp, and debug-only `Uji Simulasi` is 32dp visually with its existing 48dp hit area.
+- [x] Removed the standalone scan-summary row from the Timeline list and moved a state-aware one-line summary into the footer left of `Mengerti`; loading, scanning, permission, and unavailable states remain explicit.
+- [x] Added focused tests for spacing/visual-height tokens and footer summary states.
+- [x] Protected-boundary review: no `BatteryMonitorService`, Room entities/schema/migrations, `RECOVERY_HOLD`, sensor sampling, or charging-calculation changes.
+- [ ] Source diff review — pending.
+- [ ] GitHub Actions Build and Unit Tests — pending.
+- [ ] GitHub Actions Anti-Slop UI Audit Gate — pending.
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow).
+- [ ] Physical-device QA at 360dp — NOT RUN.
+
+---
+
 ## 2026-11-29 — PR #17 micro-patch verification
 
 - [x] Inspected the actual Setelan `Card`/`Row`/`Text` modifiers. `Persiapan Izin`, `Kapasitas Baterai`, `Peringatan & Nada`, and `Tema & Gauge` now share a non-clickable card/title component with only the trailing 48dp chevron actionable.
