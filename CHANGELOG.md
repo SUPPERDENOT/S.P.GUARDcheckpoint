@@ -10,9 +10,11 @@
 
 ### Verification
 - Source review: PASS — tap/long-press callbacks, haptic modifier ordering, 48dp interactive targets, compact typography, button shapes/padding, and guide spacing checked.
-- GitHub Actions Build and Unit Tests: PENDING on the UI-polish commit.
-- GitHub Actions Anti-Slop UI Audit Gate: PENDING on the UI-polish commit.
-- Local Gradle/UI audit: NOT RUN (GitHub-connected workflow).
+- GitHub Actions Run #1021 on exact branch HEAD `7d99128e020b85f34319526836a4db397a95bc0b`: **Build and Unit Tests PASS**; Gradle 8.9 completed `testDebugUnitTest assembleDebug` with `BUILD SUCCESSFUL`.
+- XML reports: **517 tests across 77 suites; 0 failures, 0 errors, 0 skipped**. ChargerBenchmarkEvaluatorTest (11), ChargerBenchmarkLifecycleTest (4), and ChargerProfileStoreTest (4) all passed.
+- GitHub Actions Run #1021: **Anti-Slop UI Audit Gate PASS**; `bash scripts/ui-audit.sh` completed successfully.
+- Debug APK artifact ID `15316901212`; unit-test report artifact ID `15316801452`.
+- Local Gradle/UI audit: NOT RUN (GitHub-connected workflow; CI executed both checks).
 - Physical-device QA at 360dp: NOT RUN.
 
 ### Protected boundaries
