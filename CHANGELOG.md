@@ -1,3 +1,21 @@
+## 2026-11-29 — PR #17 Tema & Gauge settings-row alignment
+
+### Changed
+- Removed Tema & Gauge's custom row overrides so it uses the same `SettingsChevronRow` defaults as Persiapan Izin, Kapasitas Baterai, and Peringatan & Nada: 52dp minimum card height, 2dp vertical content padding, 6dp horizontal end-padding, 14dp corner radius, 8dp row spacing, and semibold title weight.
+- The compact Setelan row keeps supporting text hidden; its trailing 48dp chevron remains the only clickable target. The AppScreens call site and dialog behavior are unchanged.
+
+### Verification
+- Source review: SUCCESS; only the component that defines the Tema & Gauge row was changed. The default shared row layout provides the same chevron bounds and right-edge inset as the three reference rows.
+- GitHub Actions Build and Unit Tests: PENDING on this commit.
+- GitHub Actions Anti-Slop UI Audit Gate: PENDING on this commit.
+- Local Gradle/UI audit: NOT RUN (GitHub-connected workflow).
+- Physical-device QA: NOT RUN.
+
+### Protected boundaries
+- No BatteryMonitorService, Room schema/migrations, RECOVERY_HOLD, sensor sampling, charging calculations, dependencies, SDK, package, app version, or build-number changes.
+
+---
+
 ## 2026-11-29 — PR #17 targeted UI polish: Charging capability alignment and popup Timeline density
 
 ### Changed

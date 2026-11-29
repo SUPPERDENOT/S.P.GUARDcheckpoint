@@ -99,12 +99,7 @@ fun ThemePickerDialogs(
             draft = config
             showPackagePicker = true
         },
-        modifier = modifier,
-        cornerRadius = 16.dp,
-        verticalPadding = 12.dp,
-        horizontalEndPadding = 14.dp,
-        rowSpacing = 10.dp,
-        titleFontWeight = FontWeight.Bold
+        modifier = modifier
     )
 
     if (showPackagePicker) {

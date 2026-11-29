@@ -1,3 +1,17 @@
+## 2026-11-29 — PR #17 Tema & Gauge settings-row alignment
+
+- [x] Inspected `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; reviewed `DESIGN.md`, Android Engineering Guide, Development Standards, Anti-Slop Policy, and task-relevant Android/Compose/Anti-Slop skills.
+- [x] Traced the actual card definition: `AppScreens.kt` invokes `ThemePickerDialogs`, while `ui/components/ThemePickerDialogs.kt` supplies non-default row dimensions to the shared `SettingsChevronRow`.
+- [x] Removed only those overrides. Tema & Gauge now inherits the shared 52dp minimum height, 2dp vertical padding, 6dp end-padding, 14dp radius, 8dp spacing, and semibold title weight used by the other Settings chevron rows.
+- [x] Preserved the compact no-supporting-text presentation and chevron-only click behavior; the trailing target remains 48dp.
+- [x] Source diff is limited to one Kotlin UI file; no service, persistence, sensor, charging, dependency, SDK, package, or version paths changed.
+- [ ] GitHub Actions Build and Unit Tests — pending exact-HEAD CI.
+- [ ] GitHub Actions Anti-Slop UI Audit Gate — pending exact-HEAD CI.
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow).
+- [ ] Physical-device QA — NOT RUN.
+
+---
+
 ## 2026-11-29 — PR #17 targeted UI polish: Charging capability alignment and popup Timeline density
 
 - [x] Inspected this checklist and `scripts/ui-audit.sh` before source changes; retained 48dp minimum interactive targets, semantic theme tokens, and the Industrial Instrument layout system.
