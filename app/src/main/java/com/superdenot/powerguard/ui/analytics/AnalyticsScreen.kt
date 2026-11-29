@@ -1,6 +1,7 @@
 package com.superdenot.powerguard.ui.analytics
 
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -28,21 +29,26 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -55,7 +61,10 @@ import com.superdenot.powerguard.ui.components.PowerSaveButton
 import com.superdenot.powerguard.ui.components.POWER_BUTTON_CLOSE_DELAY_MS
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -63,6 +72,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -75,12 +85,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
 import com.superdenot.powerguard.domain.analytics.HistorySessionFilter
 import com.superdenot.powerguard.domain.analytics.HistorySessionFilterMatcher
 import com.superdenot.powerguard.domain.analytics.SessionAnomaly
+import com.superdenot.powerguard.domain.analytics.resolveHistorySessionBadges
 import com.superdenot.powerguard.domain.analytics.SessionAnomalyEvaluator
 import com.superdenot.powerguard.domain.analytics.SessionPresentationMapper
 import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkResult
@@ -89,9 +104,11 @@ import com.superdenot.powerguard.domain.analytics.DailyCycleTrend
 import com.superdenot.powerguard.domain.analytics.DailyCycleTrendPoint
 import com.superdenot.powerguard.ui.components.ChargingCurveChart
 import com.superdenot.powerguard.ui.components.InfoLongPressDialog
+import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
 import com.superdenot.powerguard.ui.components.infoLongPress
 import com.superdenot.powerguard.ui.theme.AmberThermal
 import com.superdenot.powerguard.ui.theme.CrimsonAnomaly
+import kotlinx.coroutines.launch
 import com.superdenot.powerguard.ui.theme.CyanFastCharge
 import com.superdenot.powerguard.ui.theme.EmeraldCharge
 import com.superdenot.powerguard.service.NotificationVisualRenderer
@@ -104,6 +121,8 @@ import java.text.NumberFormat
 import kotlin.math.roundToLong
 import java.time.LocalDate
 
+private enum class HistoryDeletionAction { SHORT_SESSIONS, ALL_COMPLETED }
+
 internal fun formatSessionLevelRange(startLevel: Int, endLevel: Int?): String =
     if (endLevel == null) "$startLevel% \u2192 —" else "$startLevel% \u2192 $endLevel%"
 
@@ -115,15 +134,36 @@ internal fun isDailyRollupSelected(dateKey: String, selectedDate: LocalDate?): B
 
 
 @Composable
-fun AnalyticsScreen(
+internal fun AnalyticsScreen(
     viewModel: PowerGuardViewModel,
     contentPadding: PaddingValues,
     initialSubTab: Int = 0,
-    visibleSubTabs: List<Int> = listOf(0, 1, 2)
+    visibleSubTabs: List<Int> = listOf(0, 1, 2),
+    popupDetectorOpenRequest: Int = 0,
+    popupDetectorViewModel: PopupDetectorViewModel,
+    onConsumeOpenPopupDetector: () -> Unit = {}
 ) {
     val availableTabs = visibleSubTabs.filter { it in 0..2 }.ifEmpty { listOf(0) }
-    var selectedSubTab by remember(availableTabs, initialSubTab) {
-        mutableIntStateOf(if (initialSubTab in availableTabs) initialSubTab else availableTabs.first())
+    // Initial-only: acknowledging the tile request must not reinitialize the chosen sub-tab.
+    var selectedSubTab by remember(availableTabs) {
+        mutableIntStateOf(
+            resolveInitialAnalyticsSubTab(availableTabs, initialSubTab, popupDetectorOpenRequest)
+        )
+    }
+    var showPopupDetectorSheet by remember { mutableStateOf(false) }
+    fun openPopupDetectorSheet() {
+        popupDetectorViewModel.openDetector()
+        showPopupDetectorSheet = true
+    }
+    LaunchedEffect(popupDetectorOpenRequest) {
+        popupDetectorLaunchRoute(popupDetectorOpenRequest)?.let { route ->
+            if (route.opensDetectorSheet) {
+                if (route.analyticsSubTab in availableTabs) selectedSubTab = route.analyticsSubTab
+                viewModel.refreshPermissionsAndUsage()
+                openPopupDetectorSheet()
+                onConsumeOpenPopupDetector()
+            }
+        }
     }
     val subTabs = listOf("Sesi & Kurva", "Siklus Harian", "Aktivitas Aplikasi")
     val bottomScrollPadding = PaddingValues(
@@ -140,7 +180,7 @@ fun AnalyticsScreen(
         if (availableTabs.size > 1) Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp)
+                .padding(vertical = 4.dp)
                 .background(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = RoundedCornerShape(12.dp)
@@ -161,11 +201,11 @@ fun AnalyticsScreen(
                     shape = RoundedCornerShape(9.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(38.dp)
+                        .heightIn(min = 48.dp)
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.padding(horizontal = 4.dp)
+                        modifier = Modifier.padding(horizontal = 4.dp).height(36.dp)
                     ) {
                         Text(
                             text = title,
@@ -185,7 +225,17 @@ fun AnalyticsScreen(
         when (selectedSubTab) {
             0 -> SessionsAndCurveTab(viewModel, bottomScrollPadding)
             1 -> CyclesAndRollupTab(viewModel, bottomScrollPadding)
-            2 -> AppUsageTab(viewModel, bottomScrollPadding)
+            2 -> AppUsageTab(
+                viewModel = viewModel,
+                bottomScrollPadding = bottomScrollPadding,
+                popupDetectorViewModel = popupDetectorViewModel,
+                showPopupDetectorSheet = showPopupDetectorSheet,
+                onOpenPopupDetectorSheet = { openPopupDetectorSheet() },
+                onDismissPopupDetectorSheet = {
+                popupDetectorViewModel.clearSimulation()
+                showPopupDetectorSheet = false
+            }
+            )
         }
     }
 }
@@ -203,6 +253,8 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
     var showResetAllAccessoryLabelsConfirmation by remember { mutableStateOf(false) }
     var expandedSessionId by remember { mutableStateOf<Long?>(null) }
     var isCurveExpanded by remember { mutableStateOf(false) }
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
+    var pendingHistoryDeletion by remember { mutableStateOf<HistoryDeletionAction?>(null) }
     var longPressInfoTitle by remember { mutableStateOf<String?>(null) }
     var longPressInfoBody by remember { mutableStateOf("") }
     fun showLongPressInfo(title: String, body: String) {
@@ -225,6 +277,9 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
         }
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarScope = rememberCoroutineScope()
+    Box(Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -265,13 +320,17 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                         softWrap = false
                     )
                 }
-                PowerActionButton(
+                HistoryHeaderPill(
+                    label = "Bersihkan",
+                    contentDescription = "Bersihkan riwayat sesi selesai",
+                    onClick = { showClearHistoryDialog = true }
+                )
+                HistoryHeaderPill(
+                    label = "Kurva",
+                    contentDescription = "Buka kurva sesi",
                     onClick = { isCurveExpanded = true },
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Icon(Icons.Rounded.ShowChart, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Text("Kurva")
-                }
+                    icon = Icons.Rounded.ShowChart
+                )
             }
         }
         AnimatedVisibility(
@@ -342,7 +401,8 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                 val delta = presentation.deltaPercent
                 val isExpanded = expandedSessionId == session.id
                 val isSelected = selectedSessionId == session.id
-                val isActive = session.endTime == null
+                val isActive = SessionPresentationMapper.isActive(session)
+                val badgeState = resolveHistorySessionBadges(isActive, delta, presentation.anomalies)
                 val currentDate = SessionPresentationMapper.localDate(session.startTime)
                 val previousDate = visibleSessions.getOrNull(index - 1)?.let { SessionPresentationMapper.localDate(it.startTime) }
                 if (index == 0 || currentDate != previousDate) {
@@ -396,14 +456,20 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                             maxLines = 2,
                             color = if (isActive) CyanFastCharge else MaterialTheme.colorScheme.onSurface
                         )
-                        Text(
-                            text = formatSessionLevelRange(session.startLevel, endLevel),
+                        Row(
                             modifier = Modifier.weight(0.29f),
-                            style = MaterialTheme.typography.labelSmall,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            softWrap = false
-                        )
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text("${session.startLevel}%", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            Icon(
+                                Icons.AutoMirrored.Rounded.ArrowForward,
+                                contentDescription = null,
+                                modifier = Modifier.size(13.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(endLevel?.let { "${it}%" } ?: "—", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
                         Text(
                             text = NumberFormat.getIntegerInstance(Locale("id", "ID")).format(session.totalMahDelivered) + " mAh",
                             modifier = Modifier.weight(0.22f),
@@ -412,7 +478,7 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                             color = EmeraldCharge,
                             fontWeight = FontWeight.Bold
                         )
-                        if (isSelected) {
+                        if (isActive) {
                             Surface(
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -449,6 +515,16 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                             Text(metadata, style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                        if (badgeState.showZeroPercentGain) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                shape = RoundedCornerShape(50.dp)
+                            ) {
+                                Text("0% Kenaikan", modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                    style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
+                        }
                         session.accessoryLabel?.takeIf { it.isNotBlank() }?.let { label ->
                             Surface(color = MaterialTheme.colorScheme.secondaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -457,7 +533,7 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                                     style = MaterialTheme.typography.labelSmall, maxLines = 1)
                             }
                         }
-                        presentation.anomalies.forEach { anomaly ->
+                        badgeState.visibleAnomalies.forEach { anomaly ->
                             val badgeColor = if (anomaly == SessionAnomaly.HIGH_TEMPERATURE) AmberThermal else CrimsonAnomaly
                             Surface(color = badgeColor.copy(alpha = 0.12f), contentColor = badgeColor,
                                 shape = RoundedCornerShape(50.dp),
@@ -535,6 +611,11 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
         item { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
+    SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)
+    )
+    }
 
     editingAccessorySession?.let { session ->
         AccessoryLabelDialog(
@@ -566,6 +647,105 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
         )
     }
 
+    if (showClearHistoryDialog) {
+        Dialog(onDismissRequest = { showClearHistoryDialog = false }) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        "Bersihkan Riwayat Sesi",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        "Pilih riwayat selesai yang ingin dihapus. Sesi yang masih aktif akan selalu dipertahankan.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                pendingHistoryDeletion = HistoryDeletionAction.SHORT_SESSIONS
+                                showClearHistoryDialog = false
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
+                            Text("Hapus Sesi < 1 Menit")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                pendingHistoryDeletion = HistoryDeletionAction.ALL_COMPLETED
+                                showClearHistoryDialog = false
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
+                            Text("Hapus Semua Riwayat Selesai")
+                        }
+                        OutlinedButton(
+                            onClick = { showClearHistoryDialog = false },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
+                            Text("Batal")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    pendingHistoryDeletion?.let { action ->
+        val confirmationMessage = when (action) {
+            HistoryDeletionAction.SHORT_SESSIONS ->
+                "Sesi selesai dengan durasi di bawah satu menit akan dihapus."
+            HistoryDeletionAction.ALL_COMPLETED ->
+                "Semua riwayat sesi yang sudah selesai akan dihapus. Sesi aktif tetap dipertahankan."
+        }
+        AlertDialog(
+            onDismissRequest = { pendingHistoryDeletion = null },
+            title = { Text("Konfirmasi Penghapusan") },
+            text = { Text("$confirmationMessage Penghapusan ini tidak dapat dibatalkan.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val onComplete: (Int) -> Unit = { count ->
+                            snackbarScope.launch {
+                                val message = when (action) {
+                                    HistoryDeletionAction.SHORT_SESSIONS ->
+                                        if (count > 0) "$count sesi singkat selesai dihapus."
+                                        else "Tidak ada sesi selesai di bawah satu menit."
+                                    HistoryDeletionAction.ALL_COMPLETED ->
+                                        if (count > 0) "$count sesi selesai dihapus."
+                                        else "Tidak ada riwayat sesi selesai untuk dihapus."
+                                }
+                                snackbarHostState.showSnackbar(message)
+                            }
+                        }
+                        when (action) {
+                            HistoryDeletionAction.SHORT_SESSIONS -> viewModel.deleteCompletedShortSessions(onComplete)
+                            HistoryDeletionAction.ALL_COMPLETED -> viewModel.deleteAllCompletedSessions(onComplete)
+                        }
+                        pendingHistoryDeletion = null
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text("Ya, Hapus", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { pendingHistoryDeletion = null },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text("Batal") }
+            }
+        )
+    }
+
     if (showResetAllAccessoryLabelsConfirmation) {
         AlertDialog(
             onDismissRequest = { showResetAllAccessoryLabelsConfirmation = false },
@@ -579,6 +759,38 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
             },
             dismissButton = { PowerActionButton(onClick = { showResetAllAccessoryLabelsConfirmation = false }, clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS) { Text("Batal") } }
         )
+    }
+}
+
+@Composable
+private fun HistoryHeaderPill(
+    label: String,
+    contentDescription: String,
+    onClick: () -> Unit,
+    icon: ImageVector? = null
+) {
+    Box(
+        modifier = Modifier.height(48.dp)
+            .semantics { this.contentDescription = contentDescription }
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier.height(36.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp))
+                Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
+            }
+        }
     }
 }
 
@@ -907,15 +1119,25 @@ private fun SevenDayCycleMiniChart(
 }
 
 @Composable
-private fun AppUsageTab(viewModel: PowerGuardViewModel, bottomScrollPadding: PaddingValues) {
+private fun AppUsageTab(
+    viewModel: PowerGuardViewModel,
+    bottomScrollPadding: PaddingValues,
+    popupDetectorViewModel: PopupDetectorViewModel,
+    showPopupDetectorSheet: Boolean,
+    onOpenPopupDetectorSheet: () -> Unit,
+    onDismissPopupDetectorSheet: () -> Unit
+) {
     val context = LocalContext.current
     val hasPerm by viewModel.hasUsagePermission.collectAsState()
     val apps by viewModel.appUsageList.collectAsState()
+    val isLoadingAppUsage by viewModel.isLoadingAppUsage.collectAsState()
+    val popupDetectorState by popupDetectorViewModel.uiState.collectAsState()
     var showLongPressInfo by remember { mutableStateOf(false) }
+    var showPopupDetectorInfo by remember { mutableStateOf(false) }
 
     LazyColumn(
         contentPadding = bottomScrollPadding,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         item {
@@ -926,30 +1148,27 @@ private fun AppUsageTab(viewModel: PowerGuardViewModel, bottomScrollPadding: Pad
             )
         }
 
-        if (!hasPerm) {
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth().infoLongPress(onLongPress = { showLongPressInfo = true }),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = "Diperlukan untuk menampilkan aplikasi aktif selama 24 jam terakhir.",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        PowerActionButton(
-                            onClick = {
-                                runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
-                            }
-                        ) {
-                            Text("Buka Pengaturan Izin", fontWeight = FontWeight.SemiBold)
-                        }
-                    }
+        item {
+            PopupDetectorCard(
+                state = popupDetectorState,
+                onOpenTimeline = onOpenPopupDetectorSheet,
+                onRescan = popupDetectorViewModel::scan,
+                onInfo = { showPopupDetectorInfo = true },
+                onOpenUsageSettings = {
+                    runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
                 }
+            )
+        }
+
+        if (hasPerm && apps.isEmpty() && isLoadingAppUsage) {
+            item {
+                Text(
+                    text = "Memuat aktivitas aplikasi...",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        } else if (apps.isEmpty()) {
+        } else if (hasPerm && apps.isEmpty()) {
             item {
                 Text(
                     text = "Tidak ada aktivitas aplikasi signifikan dalam 24 jam terakhir.",
@@ -957,7 +1176,7 @@ private fun AppUsageTab(viewModel: PowerGuardViewModel, bottomScrollPadding: Pad
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        } else {
+        } else if (hasPerm) {
             items(apps, key = { it.packageName }) { app ->
                 Card(
                     modifier = Modifier.fillMaxWidth().infoLongPress(onLongPress = { showLongPressInfo = true }),
@@ -967,18 +1186,29 @@ private fun AppUsageTab(viewModel: PowerGuardViewModel, bottomScrollPadding: Pad
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val appDisplayName = remember(app.packageName) {
-                            val systemLabel = runCatching {
-                                val applicationInfo = context.packageManager.getApplicationInfo(app.packageName, 0)
-                                context.packageManager.getApplicationLabel(applicationInfo).toString()
-                            }.getOrNull()
-                            AppDisplayNameFormatter.format(app.packageName, systemLabel)
+                        val appDisplayName by androidx.compose.runtime.produceState(
+                            initialValue = AppDisplayNameFormatter.format(app.packageName, null),
+                            key1 = app.packageName
+                        ) {
+                            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                val systemLabel = try {
+                                    val applicationInfo = context.packageManager.getApplicationInfo(app.packageName, 0)
+                                    context.packageManager.getApplicationLabel(applicationInfo).toString()
+                                } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+                                    null
+                                }
+                                AppDisplayNameFormatter.format(app.packageName, systemLabel)
+                            }
                         }
-                        Column(modifier = Modifier.weight(1f)) {
+                        PopupAppIcon(app.packageName, appDisplayName, Modifier.size(32.dp))
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
                             Text(appDisplayName, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
                                 app.packageName,
@@ -990,14 +1220,45 @@ private fun AppUsageTab(viewModel: PowerGuardViewModel, bottomScrollPadding: Pad
                         }
                         Text(
                             text = "${app.foregroundTimeMinutes} mnt",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = CyanFastCharge,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
             }
         }
+    }
+    if (showPopupDetectorInfo) {
+        PopupDetectorInfoDialog(
+            title = "Detektor Pop-up & Pembajak Layar",
+            body = "Detektor membaca riwayat perpindahan aktivitas dan status layar Android selama 24 jam terakhir. Skor merupakan heuristik; Riwayat aktivitas tidak membuktikan jendela overlay benar-benar tampil atau memastikan suatu aplikasi adalah malware. Pemindaian berjalan hanya saat tab ini dibuka, tombol Pindai Ulang digunakan, atau tile Cek Pop-up diketuk.",
+            onDismiss = { showPopupDetectorInfo = false }
+        )
+    }
+    if (showPopupDetectorSheet) {
+        PopupDetectorSheet(
+            state = popupDetectorState,
+            onDismiss = onDismissPopupDetectorSheet,
+            onRescan = popupDetectorViewModel::scan,
+            onMarkSafe = popupDetectorViewModel::markSafe,
+            onRestoreSafeList = popupDetectorViewModel::restoreSafeList,
+            onRestoreSafePackage = popupDetectorViewModel::restoreSafePackage,
+            onOpenUsageSettings = {
+                runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+            },
+            onOpenAppDetails = { packageName ->
+                runCatching {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.parse("package:" + packageName)
+                        }
+                    )
+                }
+            },
+            onSelectTimelineFilter = popupDetectorViewModel::setTimelineFilter,
+            onRunSimulation = popupDetectorViewModel::showSimulation
+        )
     }
     if (showLongPressInfo) {
         InfoLongPressDialog(

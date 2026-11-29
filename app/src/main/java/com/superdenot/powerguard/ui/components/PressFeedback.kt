@@ -12,10 +12,15 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -82,6 +87,50 @@ fun Modifier.pressScale(
     interactionSource: MutableInteractionSource,
     pressedScale: Float = POWER_BUTTON_PRESSED_SCALE
 ): Modifier = powerButtonClickEffect(interactionSource, pressedScale)
+
+@Composable
+fun Modifier.pressScaleAndNudge(
+    interactionSource: MutableInteractionSource,
+    pressedScale: Float = 0.96f,
+    pressedNudgePx: Float = 2f
+): Modifier {
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) pressedScale else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
+        label = "chevron-press-scale"
+    )
+    val nudge by animateFloatAsState(
+        targetValue = if (isPressed) pressedNudgePx else 0f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
+        label = "chevron-press-nudge"
+    )
+    return graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+        translationX = nudge
+    }
+}
+
+@Composable
+fun PowerChevronButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    IconButton(
+        onClick = onClick,
+        modifier = modifier.size(48.dp).pressScaleAndNudge(interactionSource),
+        interactionSource = interactionSource
+    ) {
+        Icon(
+            Icons.Rounded.ChevronRight,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
 
 @Composable
 fun Modifier.pressScaleClickable(

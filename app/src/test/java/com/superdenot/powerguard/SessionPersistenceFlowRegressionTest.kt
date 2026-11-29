@@ -8,10 +8,14 @@ import com.superdenot.powerguard.data.local.dao.SampleFlushStatus
 import com.superdenot.powerguard.data.local.entity.BatteryHealthEntity
 import com.superdenot.powerguard.data.local.entity.BatterySampleEntity
 import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
+import com.superdenot.powerguard.domain.analytics.SessionPresentationMapper
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -140,9 +144,25 @@ class SessionPersistenceFlowRegressionTest {
         )
 
         val finalized = dao.getSessionById(sessionId)!!
+        assertNotNull(finalized.endTime)
+        assertFalse(SessionPresentationMapper.isActive(finalized))
         // 0.75 mAh for the first 1s interval + 0.5 mAh for the last;
         // the 8s gap is excluded and negative current is treated as zero.
         assertEquals(1.25, finalized.totalMahDelivered, 0.0001)
+    }
+
+    @Test
+    fun closingStaleOpenSessionsMakesHistoryTreatThemAsCompleted() = runBlocking {
+        val dao = database.batteryDao()
+        val sessionId = dao.insertSession(
+            ChargingSessionEntity(startTime = 1_000L, startLevel = 40, chargerType = "AC Adapter")
+        )
+
+        assertTrue(SessionPresentationMapper.isActive(dao.getSessionById(sessionId)!!))
+        assertEquals(1, dao.closeStaleOpenSessionsExcept(-1L, 5_000L, 45))
+        val closed = dao.getSessionById(sessionId)!!
+        assertNotNull(closed.endTime)
+        assertFalse(SessionPresentationMapper.isActive(closed))
     }
 
     @Test
@@ -461,4 +481,57 @@ class SessionPersistenceFlowRegressionTest {
         assertEquals(1, dao.getSamplesForSessionFlow(thirdId).first().size)
     }
 
+
+    @Test
+    fun safeHistoryClearing_deletesOnlyCompletedShortSessionsAndNeverActiveSessions() = runBlocking {
+        val dao = database.batteryDao()
+        val shortCompletedId = dao.insertSession(
+            ChargingSessionEntity(
+                startTime = 1_000L, endTime = 60_999L,
+                startLevel = 20, endLevel = 21, chargerType = "AC Adapter"
+            )
+        )
+        val oneMinuteCompletedId = dao.insertSession(
+            ChargingSessionEntity(
+                startTime = 1_000L, endTime = 61_000L,
+                startLevel = 20, endLevel = 21, chargerType = "AC Adapter"
+            )
+        )
+        val activeSessionId = dao.insertSession(
+            ChargingSessionEntity(
+                startTime = 1_000L, startLevel = 20, chargerType = "AC Adapter"
+            )
+        )
+        dao.insertHealthLog(
+            BatteryHealthEntity(
+                timestamp = 60_999L, sessionId = shortCompletedId,
+                estimatedCapacityMah = 5_000, designCapacityMah = 5_000, healthPercentage = 100f
+            )
+        )
+        dao.insertHealthLog(
+            BatteryHealthEntity(
+                timestamp = 60_000L, sessionId = activeSessionId,
+                estimatedCapacityMah = 5_000, designCapacityMah = 5_000, healthPercentage = 100f
+            )
+        )
+        dao.insertSample(
+            BatterySampleEntity(
+                sessionId = shortCompletedId, timestamp = 2_000L, batteryLevel = 20,
+                currentMa = 1_000, voltageMv = 4_000, tempCelsius = 35f,
+                powerWatt = 4f, isScreenOn = false
+            )
+        )
+
+        assertEquals(1, dao.deleteCompletedShortSessionsSafely())
+        assertNull(dao.getSessionById(shortCompletedId))
+        assertNotNull(dao.getSessionById(oneMinuteCompletedId))
+        assertNotNull(dao.getSessionById(activeSessionId))
+        assertEquals(0, dao.countHealthLogsForSession(shortCompletedId))
+        assertEquals(1, dao.countHealthLogsForSession(activeSessionId))
+        assertTrue(dao.getSamplesForSessionFlow(shortCompletedId).first().isEmpty())
+
+        assertEquals(1, dao.deleteAllCompletedSessionsSafely())
+        assertNull(dao.getSessionById(oneMinuteCompletedId))
+        assertNotNull(dao.getSessionById(activeSessionId))
+    }
 }

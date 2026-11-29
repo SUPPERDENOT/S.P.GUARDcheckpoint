@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -73,8 +74,6 @@ import com.superdenot.powerguard.ui.components.PowerSaveButton
 import com.superdenot.powerguard.ui.theme.basicAccentSwatches
 import com.superdenot.powerguard.ui.theme.midnightAccentSwatches
 import com.superdenot.powerguard.ui.components.pressScale
-import com.superdenot.powerguard.ui.components.InfoLongPressDialog
-import com.superdenot.powerguard.ui.components.infoLongPress
 
 @Composable
 fun ThemePickerDialogs(
@@ -84,46 +83,24 @@ fun ThemePickerDialogs(
     temperatureCelsius: Float,
     isTemperatureAvailable: Boolean,
     onSave: (ThemePackConfig) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     var showPackagePicker by remember { mutableStateOf(false) }
     var showConfiguration by remember { mutableStateOf(false) }
-    var showLongPressInfo by remember { mutableStateOf(false) }
     var draft by remember(config) { mutableStateOf(config) }
     val (themeSummary, gaugeSummary) = ThemeGaugeSummaryFormatter.format(config)
 
-    Card(
-        modifier = modifier.fillMaxWidth().infoLongPress(
-            onLongPress = { showLongPressInfo = true },
-            onClick = {
-                draft = config
-                showPackagePicker = true
-            }
-        ),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Tema & Gauge", fontWeight = FontWeight.Bold)
-                Text(themeSummary, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
-                Text(gaugeSummary, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
-            }
-            androidx.compose.material3.Icon(
-                Icons.Rounded.ChevronRight,
-                contentDescription = "Konfigurasi tema dan gauge",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
+    SettingsChevronRow(
+        title = "Tema & Gauge",
+        supportingText = if (compact) emptyList() else listOf(themeSummary, gaugeSummary),
+        contentDescription = "Konfigurasi tema dan gauge",
+        onClick = {
+            draft = config
+            showPackagePicker = true
+        },
+        modifier = modifier
+    )
 
     if (showPackagePicker) {
         Dialog(onDismissRequest = { showPackagePicker = false }) {
@@ -386,14 +363,7 @@ fun ThemePickerDialogs(
             }
         }
     }
-    if (showLongPressInfo) {
-        InfoLongPressDialog(
-            title = "Tema & Gauge",
-            body = "Paket tema mengatur palet warna Material 3, sedangkan model gauge dan animasi mengatur tampilan indikator baterai. Perubahan konfigurasi baru disimpan setelah tombol Simpan ditekan.",
-            onDismiss = { showLongPressInfo = false }
-        )
     }
-}
 
 @Composable
 private fun ThemePackageChoice(

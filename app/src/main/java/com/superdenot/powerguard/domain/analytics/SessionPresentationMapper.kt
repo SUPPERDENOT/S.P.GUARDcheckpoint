@@ -18,6 +18,9 @@ data class SessionPresentation(
 )
 
 object SessionPresentationMapper {
+    /** Session activity is derived exclusively from the persisted completion timestamp. */
+    fun isActive(session: ChargingSessionEntity): Boolean = session.endTime == null
+
     fun map(session: ChargingSessionEntity, liveLevel: Int, nowEpochMs: Long): SessionPresentation {
         val endLevel = session.endLevel ?: if (session.endTime == null) liveLevel else null
         val endTime = session.endTime ?: nowEpochMs

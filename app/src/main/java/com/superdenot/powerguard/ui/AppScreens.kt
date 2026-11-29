@@ -28,8 +28,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
@@ -70,6 +72,7 @@ import com.superdenot.powerguard.ui.components.PowerActionButton
 import com.superdenot.powerguard.ui.components.PowerSaveButton
 import com.superdenot.powerguard.ui.components.POWER_BUTTON_CLOSE_DELAY_MS
 import com.superdenot.powerguard.ui.components.pressScaleClickable
+import com.superdenot.powerguard.ui.components.SettingsChevronRow
 import com.superdenot.powerguard.ui.dashboard.DesignCapacityDialog
 import com.superdenot.powerguard.ui.components.BatteryGaugeView
 import com.superdenot.powerguard.ui.components.ThemePickerDialogs
@@ -82,6 +85,7 @@ import com.superdenot.powerguard.domain.model.hasStatusBarIndicatorUnsavedChange
 import com.superdenot.powerguard.domain.model.isCustomStatusBarInterval
 import com.superdenot.powerguard.domain.model.isStatusBarIntervalPresetSelected
 import com.superdenot.powerguard.ui.analytics.AnalyticsScreen
+import com.superdenot.powerguard.ui.analytics.popupDetectorLaunchRoute
 import com.superdenot.powerguard.ui.components.ProtocolInfoDialog
 import com.superdenot.powerguard.ui.components.InfoDialogSurface
 import com.superdenot.powerguard.ui.components.InfoLongPressDialog
@@ -101,6 +105,7 @@ import com.superdenot.powerguard.ui.theme.InstrumentGraphite
 import com.superdenot.powerguard.service.LiveStatusBarRenderer
 import com.superdenot.powerguard.ui.components.ChargingThermalSummaryPanel
 import com.superdenot.powerguard.ui.viewmodel.PowerGuardViewModel
+import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import java.util.Locale
@@ -184,7 +189,9 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
             temperatureCelsius = state.tempCelsius,
             isTemperatureAvailable = state.isTemperatureAvailable,
             liveCurrentMa = state.currentMa.takeIf { state.isCurrentAvailable },
-            inMemoryPeakCurrentMa = inMemorySessionPeakCurrentMa.takeIf { it > 0 }
+            inMemoryPeakCurrentMa = inMemorySessionPeakCurrentMa.takeIf { it > 0 },
+            batteryLevel = state.level.takeIf { state.isLevelAvailable },
+            isPowerConnected = state.isPowerConnected
         )
     }
     val sohSummary = OverviewMetricsFormatter.formatSohSummary(healthSummary?.healthPercentage)
@@ -296,13 +303,14 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
                 value = sohSummary,
                 onInfo = {
                     val detail = if (healthSummary == null) {
-                        "Belum ada snapshot SOH valid. Estimasi kapasitas akan tersedia setelah sesi memenuhi kriteria penghitungan."
+                        sohCriteriaExplanation()
                     } else {
                         "Kapasitas terestimasi: " + healthSummary.estimatedCapacityMah + " mAh\n" +
                             "Estimasi SOH: " + String.format(Locale.US, "%.1f%%", healthSummary.healthPercentage) + "\n" +
                             "Kapasitas desain: " + healthSummary.designCapacityMah + " mAh\n" +
                             "Sumber kapasitas desain: " + (if (capacity.isManualOverride) "Manual" else "Otomatis") +
-                            "\n\nSOH merupakan estimasi berbasis data sesi, bukan pengukuran kapasitas laboratorium."
+                            "\n\nSOH merupakan estimasi berbasis data sesi, bukan pengukuran kapasitas laboratorium." +
+                            "\n\nKriteria penghitungan:\n" + sohCriteriaExplanation()
                     }
                     showLongPressInfo("Kesehatan Baterai (SOH)", detail)
                 }
@@ -336,6 +344,13 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
 
 internal data class OverviewMetricItem(val title: String, val value: String, val explanation: String)
 
+private fun sohCriteriaExplanation(): String = listOf(
+    "• Kenaikan level baterai minimal 30% dalam satu sesi pengisian utuh (misalnya dari 20% hingga 65% atau lebih).",
+    "• Akumulasi muatan masuk di atas 250 mAh selama sesi pengisian berjalan.",
+    "• Sesi pengisian selesai secara normal saat pengisi daya dilepas agar data tersimpan.",
+    "• Kapasitas desain baterai sudah diatur sesuai spesifikasi perangkat di menu Setelan."
+).joinToString("\n") + "\n\nTips: mulai pengisian pada level ≤ 20% hingga ≥ 80% dalam kondisi suhu normal untuk memperoleh rentang data yang lebih representatif."
+
 @Composable
 internal fun OverviewMetricsGrid(metrics: List<OverviewMetricItem>, onInfo: (String, String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(OVERVIEW_GRID_GAP_DP.dp)) {
@@ -343,7 +358,7 @@ internal fun OverviewMetricsGrid(metrics: List<OverviewMetricItem>, onInfo: (Str
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(OVERVIEW_GRID_GAP_DP.dp)) {
                 rowMetrics.forEach { metric ->
                     Card(
-                        modifier = Modifier.weight(1f).heightIn(min = OVERVIEW_GRID_MIN_CELL_HEIGHT_DP.dp).infoLongPress(
+                        modifier = Modifier.weight(1f).heightIn(min = if (metric.title == "Estimasi Waktu") 88.dp else OVERVIEW_GRID_MIN_CELL_HEIGHT_DP.dp).infoLongPress(
                             onLongPress = { onInfo(metric.title, metric.explanation) },
                             onClick = { onInfo(metric.title, metric.explanation) }
                         ),
@@ -453,42 +468,79 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                             Text("LEVEL BATERAI", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
                             Text(if (state.isLevelAvailable) "${state.level}%" else "—", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                         }
-                        StatusPill(if (!state.isChargingStatusAvailable) "STATUS TIDAK TERSEDIA" else if (state.isCharging) "MENGISI" else "TIDAK MENGISI", if (!state.isChargingStatusAvailable) MaterialTheme.colorScheme.onSurfaceVariant else if (state.isCharging) EmeraldCharge else AmberThermal)
+                        val isFullyChargedAndConnected =
+                            state.isPowerConnected && state.isLevelAvailable && state.level >= 100
+                        val statusLabel = when {
+                            isFullyChargedAndConnected -> "PENUH"
+                            !state.isChargingStatusAvailable -> "STATUS TIDAK TERSEDIA"
+                            state.isCharging -> "MENGISI"
+                            running -> "AKTIF"
+                            else -> "TIDAK MENGISI"
+                        }
+                        StatusPill(
+                            label = statusLabel,
+                            isCharging = statusLabel == "MENGISI"
+                        )
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    DiagnosticLine("Sumber daya", if (state.isCharging) state.chargeSource else "Tidak terhubung")
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        DiagnosticLine("Sumber daya", if (state.isPowerConnected) state.chargeSource else "Tidak terhubung")
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(INFO_BADGE_GAP_DP.dp)
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    CHARGING_SOURCE_CAPABILITY_LABEL,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                        .clickable(role = Role.Button, onClick = { showProtocolInfo = true }),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.Info,
+                                            contentDescription = "Penjelasan kemampuan sumber pengisian",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(11.dp)
+                                        )
+                                    }
+                                }
+                            }
                             Text(
-                                CHARGING_SOURCE_CAPABILITY_LABEL,
-                                modifier = Modifier.weight(1f, fill = false),
+                                if (state.isPowerConnected) state.chargingProtocol else "—",
+                                modifier = Modifier.wrapContentWidth(),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            InfoBadge(
-                                contentDescription = "Penjelasan kemampuan sumber pengisian",
-                                onClick = { showProtocolInfo = true }
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.End,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
-                        Text(
-                            state.chargingProtocol,
-                            modifier = Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Start,
-                            maxLines = 2
+                        DiagnosticLine(
+                            "Estimasi penuh",
+                            if (state.isCharging && state.isChargingEtaTracking) ChargingEtaEstimator.formatEta(state.chargingEtaMinutes)
+                            else if (state.isCharging) "Menunggu pemantauan"
+                            else "Tidak mengisi"
                         )
                     }
-                    DiagnosticLine(
-                        "Estimasi penuh",
-                        if (state.isCharging && state.isChargingEtaTracking) ChargingEtaEstimator.formatEta(state.chargingEtaMinutes)
-                        else if (state.isCharging) "Menunggu pemantauan"
-                        else "Tidak mengisi"
-                    )
                 }
             }
         }
@@ -543,14 +595,14 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        "RINGKASAN SESI",
+                        "RINGKASAN SESI PENGISIAN",
                         color = CyanFastCharge,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
                     )
                     DiagnosticLine("Muatan bersih tercatat", String.format(Locale.US, "%+.2f mAh", state.sessionMahDelivered))
-                    DiagnosticLine("Durasi sesi", "${state.sessionDurationSec / 60} menit")
+                    DiagnosticLine("Durasi sesi", if (state.sessionDurationSec in 1L..59L) "< 1 menit" else "${state.sessionDurationSec / 60} menit")
                     DiagnosticLine("Mode tidur CPU", "${(state.deepSleepRatio * 100).toInt()}%")
                 }
             }
@@ -579,7 +631,16 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
 }
 
 @Composable
-fun InsightsScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
+fun InsightsScreen(
+    vm: PowerGuardViewModel,
+    padding: PaddingValues,
+    openPopupDetectorRequest: Int = 0,
+    onConsumeOpenPopupDetector: () -> Unit = {}
+) {
+    val popupDetectorViewModel: PopupDetectorViewModel = viewModel()
+    LaunchedEffect(Unit) {
+        if (openPopupDetectorRequest == 0) popupDetectorViewModel.scan()
+    }
     val health by vm.latestHealth.collectAsState()
     val healthSummary = remember(health) {
         health?.let { BatteryHealthSummaryMapper.map(it.estimatedCapacityMah, it.healthPercentage, it.designCapacityMah) }
@@ -602,7 +663,7 @@ fun InsightsScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                         Text("Estimasi SOH", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             healthSummary?.let { String.format(Locale.US, "%.1f%%", it.healthPercentage) } ?: "Belum tersedia",
-                            style = MaterialTheme.typography.titleLarge,
+                            style = if (healthSummary == null) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -618,16 +679,24 @@ fun InsightsScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
             }
         }
         Box(Modifier.weight(1f)) {
-            AnalyticsScreen(viewModel = vm, contentPadding = PaddingValues(0.dp), initialSubTab = 1, visibleSubTabs = listOf(1, 2))
+            AnalyticsScreen(
+                viewModel = vm,
+                contentPadding = PaddingValues(0.dp),
+                initialSubTab = popupDetectorLaunchRoute(openPopupDetectorRequest)?.analyticsSubTab ?: 1,
+                visibleSubTabs = listOf(1, 2),
+                popupDetectorOpenRequest = openPopupDetectorRequest,
+                popupDetectorViewModel = popupDetectorViewModel,
+                onConsumeOpenPopupDetector = onConsumeOpenPopupDetector
+            )
         }
     }
     if (showLongPressInfo) {
         InfoLongPressDialog(
-            title = "Estimasi SOH baterai",
+            title = "Kesehatan Baterai (SOH)",
             body = if (healthSummary == null) {
-                "Belum ada snapshot SOH valid. Estimasi akan tersedia setelah sesi pengisian memenuhi kriteria."
+                sohCriteriaExplanation()
             } else {
-                "Taksiran SOH tersimpan. Kapasitas desain " + healthSummary.designCapacityMah + " mAh (" +
+                "Taksiran SOH dihitung dari hingga 8 sesi pengisian selesai yang memenuhi kriteria, dengan bobot kenaikan level baterai. Kapasitas desain " + healthSummary.designCapacityMah + " mAh (" +
                     (if (capacity.isManualOverride) "manual" else "otomatis") +
                     "). Nilai ini merupakan estimasi berbasis data sesi, bukan pengukuran kapasitas laboratorium."
             },
@@ -638,8 +707,15 @@ fun InsightsScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
 
 @Composable
 fun HistoryScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
+    val popupDetectorViewModel: PopupDetectorViewModel = viewModel()
     Column(Modifier.fillMaxSize().padding(padding).padding(top = 8.dp)) {
-        AnalyticsScreen(viewModel = vm, contentPadding = PaddingValues(0.dp), initialSubTab = 0, visibleSubTabs = listOf(0))
+        AnalyticsScreen(
+            viewModel = vm,
+            contentPadding = PaddingValues(0.dp),
+            initialSubTab = 0,
+            visibleSubTabs = listOf(0),
+            popupDetectorViewModel = popupDetectorViewModel
+        )
     }
 }
 
@@ -734,7 +810,7 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
         contentPadding = PaddingValues(
             bottom = 96.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         ),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
             Card(
@@ -742,9 +818,9 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
                     showLongPressInfo("Pemantauan Baterai", "Toggle ini mengatur layanan Battery Monitoring. Saat ON, layanan mengikuti lifecycle pengisian yang diizinkan Android; saat OFF, layanan dihentikan.")
                 }),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(14.dp)
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Pemantauan Baterai", fontWeight = FontWeight.Bold)
@@ -762,44 +838,44 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
             }
         }
         item {
+            SettingsChevronRow(
+                title = "Persiapan Izin",
+                contentDescription = "Buka Persiapan Izin",
+                onClick = onOpenPermissionSetup
+            )
+        }
+        item {
+            SettingsChevronRow(
+                title = "Kapasitas Baterai",
+                trailingValue = capacity.capacityMah?.let { "$it mAh" } ?: "—",
+                contentDescription = "Atur Kapasitas Baterai",
+                onClick = { showCapacityDialog = true }
+            )
+        }
+        item {
+            SettingsChevronRow(
+                title = "Peringatan & Nada",
+                contentDescription = "Atur Peringatan dan Nada",
+                onClick = ::openChargeGuardDialog
+            )
+        }
+        item {
             Card(
-                modifier = Modifier.fillMaxWidth().infoLongPress(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).infoLongPress(
                     onLongPress = {
                         val info = InfoLongPressContentFactory.statusBarIndicator()
                         showLongPressInfo(info.title, info.body)
                     },
-                    onClick = {}
+                    onClick = { showStatusBarSettingsDialog = true }
                 ),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(14.dp)
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(
-                            Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Text("Indikator status bar", fontWeight = FontWeight.Bold)
-                            Text(
-                                "Rotasi 2 dtk · W, A/mA, °C, Sumber",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                            )
-                        }
-                        CompactSwitch(checked = statusBarSetting.enabled, onCheckedChange = vm::setStatusBarIndicatorEnabled,
-                            contentDescription = "Indikator status bar")
-                    }
-                    PowerActionButton(
-                        onClick = { showStatusBarSettingsDialog = true },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Atur indikator")
-                    }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text("Indikator Status Bar", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    CompactSwitch(checked = statusBarSetting.enabled, onCheckedChange = vm::setStatusBarIndicatorEnabled,
+                        contentDescription = "Indikator Status Bar")
                 }
             }
         }
@@ -810,93 +886,12 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
                 isCharging = previewBatteryState.isChargingStatusAvailable && previewBatteryState.isCharging,
                 temperatureCelsius = previewBatteryState.tempCelsius,
                 isTemperatureAvailable = previewBatteryState.isTemperatureAvailable,
-                onSave = vm::setThemePackConfig
+                onSave = vm::setThemePackConfig,
+                compact = true
             )
         }
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth().infoLongPress(onLongPress = {
-                    showLongPressInfo("Kapasitas baterai", "Kapasitas desain menjadi acuan perhitungan SOH. Sumber dapat berasal dari nilai otomatis sistem atau nilai manual yang ditetapkan pengguna.")
-                }),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Kapasitas baterai", fontWeight = FontWeight.Bold)
-                    Text(
-                        "Kapasitas desain: ${capacity.capacityMah?.let { "$it mAh" } ?: "Tidak tersedia"}",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        "Sumber: ${if (capacity.isManualOverride) "Manual" else "Otomatis"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    PowerActionButton(onClick = { showCapacityDialog = true }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Rounded.Edit, null)
-                        Text("  Ubah Kapasitas Desain")
-                    }
-                }
-            }
-        }
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth().infoLongPress(onLongPress = {
-                    showLongPressInfo("Persiapan Izin", "Halaman ini membuka pengaturan Android yang diperlukan oleh fitur pemantauan dan analisis. Status izin tetap ditentukan oleh sistem Android.")
-                }),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Persiapan Izin", fontWeight = FontWeight.Bold)
-                    Text("Periksa dan atur akses Android yang mendukung pemantauan serta analisis.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    PowerActionButton(onClick = onOpenPermissionSetup, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Rounded.Settings, null)
-                        Text("  Buka Pengaturan Awal")
-                    }
-                }
-            }
-        }
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth().infoLongPress(
-                    onLongPress = { showLongPressInfo("Peringatan & Nada", "Atur batas pengisian, ambang suhu tinggi, pola pengulangan, suara, dan getaran. Pengaturan ini tidak mengubah protokol pengisian yang dideteksi perangkat.") },
-                    onClick = ::openChargeGuardDialog
-                ),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Peringatan & Nada", fontWeight = FontWeight.Bold)
-                        Text(
-                            ChargeGuardSettingsSummaryFormatter.formatRules(chargeGuardConfig),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1, softWrap = false,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                        Text(
-                            ChargeGuardSettingsSummaryFormatter.formatAlert(
-                                chargeGuardAlertSound.title, chargeGuardAlertSound.vibrationPattern.title
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1, softWrap = false,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Atur peringatan dan nada",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-        item {
-            PowerActionButton(onClick = { showInfo = true }, modifier = Modifier.fillMaxWidth()) {
+            PowerActionButton(onClick = { showInfo = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Rounded.Info, null)
                 Text("  Tentang SUPERD POWER GUARD")
             }
@@ -1233,7 +1228,7 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            "Indikator status bar",
+                            "Indikator Status Bar",
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold
@@ -1715,9 +1710,35 @@ private fun MiniMetric(label: String, value: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun StatusPill(label: String, accent: Color) {
-    Surface(color = accent.copy(alpha = .14f), shape = RoundedCornerShape(50)) {
-        Text(label, Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = accent, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+private fun StatusPill(label: String, isCharging: Boolean) {
+    val containerColor = if (isCharging) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
+    val contentColor = if (isCharging) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val borderColor = if (isCharging) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outline
+    }
+    Surface(
+        color = containerColor,
+        contentColor = contentColor,
+        shape = RoundedCornerShape(50),
+        border = BorderStroke(1.dp, borderColor)
+    ) {
+        Text(
+            label,
+            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            color = contentColor,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 

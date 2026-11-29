@@ -1,3 +1,312 @@
+## 2026-11-29 — PR #17 Tema & Gauge settings-row alignment
+
+- [x] Inspected `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; reviewed `DESIGN.md`, Android Engineering Guide, Development Standards, Anti-Slop Policy, and task-relevant Android/Compose/Anti-Slop skills.
+- [x] Traced the actual card definition: `AppScreens.kt` invokes `ThemePickerDialogs`, while `ui/components/ThemePickerDialogs.kt` supplies non-default row dimensions to the shared `SettingsChevronRow`.
+- [x] Removed only those overrides. Tema & Gauge now inherits the shared 52dp minimum height, 2dp vertical padding, 6dp end-padding, 14dp radius, 8dp spacing, and semibold title weight used by the other Settings chevron rows.
+- [x] Preserved the compact no-supporting-text presentation and chevron-only click behavior; the trailing target remains 48dp.
+- [x] Source diff is limited to one Kotlin UI file; no service, persistence, sensor, charging, dependency, SDK, package, or version paths changed.
+- [ ] GitHub Actions Build and Unit Tests — pending exact-HEAD CI.
+- [ ] GitHub Actions Anti-Slop UI Audit Gate — pending exact-HEAD CI.
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow).
+- [ ] Physical-device QA — NOT RUN.
+
+---
+
+## 2026-11-29 — PR #17 targeted UI polish: Charging capability alignment and popup Timeline density
+
+- [x] Inspected this checklist and `scripts/ui-audit.sh` before source changes; retained 48dp minimum interactive targets, semantic theme tokens, and the Industrial Instrument layout system.
+- [x] Audited the actual `Kemampuan sumber` label/value row. The label now uses natural single-line width inside a weighted left container, followed by a 6dp gap and a 48dp clickable info target; the right protocol value uses `wrapContentWidth()`.
+- [x] Popup Detector header spacing is 6dp, Timeline section spacing is 8dp, and debug-only `Uji Simulasi` is 32dp visually with its existing 48dp hit area.
+- [x] Removed the standalone scan-summary row from the Timeline list and moved a state-aware one-line summary into the footer left of `Mengerti`; loading, scanning, permission, and unavailable states remain explicit.
+- [x] Added focused tests for spacing/visual-height tokens and footer summary states.
+- [x] Protected-boundary review: no `BatteryMonitorService`, Room entities/schema/migrations, `RECOVERY_HOLD`, sensor sampling, or charging-calculation changes.
+- [x] Full 5-file source diff reviewed; protected service, Room schema/migrations, recovery, sampling, and charging-calculation paths are unchanged.
+- [x] GitHub Actions Run #1005 on exact source/test HEAD `08a79041584c47b65b997f1a324daaf02d416ae8`: Build and Unit Tests SUCCESS — `testDebugUnitTest assembleDebug`, 498 tests across 74 suites, 0 failures/errors/skips; all 3 new PopupDetectorSheetLayoutTest cases passed.
+- [x] GitHub Actions Run #1005: Anti-Slop UI Audit Gate SUCCESS; `bash scripts/ui-audit.sh` passed.
+- [x] Debug APK and unit-test report artifacts uploaded successfully (IDs `15298958763` and `15299312148`).
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow).
+- [ ] Physical-device QA at 360dp — NOT RUN.
+
+---
+
+## 2026-11-29 — PR #17 micro-patch verification
+
+- [x] Inspected the actual Setelan `Card`/`Row`/`Text` modifiers. `Persiapan Izin`, `Kapasitas Baterai`, `Peringatan & Nada`, and `Tema & Gauge` now share a non-clickable card/title component with only the trailing 48dp chevron actionable.
+- [x] Kept `Indikator Status Bar` left/title-area click behavior unchanged.
+- [x] Added a Compose UI test that taps each of the four titles (no action) and each trailing chevron (one action).
+- [x] History `Aktif` pill now renders only when the session completion timestamp is null. No persisted `isActive` column exists; DAO stale-session closure sets `endTime`, and mapper status derives from that field.
+- [x] Added a regression test for DAO stale-session closure and completed-session active-state derivation.
+- [x] Simulated incident card reason labels exclude the reason category already summarized in the score line; added Google Play Store / post-unlock simulation regression coverage.
+- [x] Protected-boundary review: no `BatteryMonitorService`, Room entity/schema/migration, `RECOVERY_HOLD`, or sensor/sampling changes. Compose UI dependencies are test/debug-only.
+- [x] Full source diff reviewed; protected paths unchanged. Final test HEAD `b58ceedf8956aecf041d66288d9913f5af952b3c` passed GitHub Actions Run #999: Build and Unit Tests (assembleDebug + 495/495 tests, 0 failures) and Anti-Slop UI Audit Gate.
+- [x] Debug APK and unit-test report artifacts uploaded successfully by Run #999.
+- [ ] Local Gradle/UI audit — NOT RUN in this GitHub-connected workflow.
+- [ ] Physical-device QA — NOT RUN.
+
+---
+
+## 2026-11-29 — PR #17 targeted popup, charging, settings, History, and SOH follow-up
+
+- [x] Re-read QUALITY_CHECKLIST.md, scripts/ui-audit.sh, DESIGN.md, Android Engineering Guide, and task-matched Android/Compose/Anti-Slop source skills before editing.
+- [x] Popup dialog width/gutters, two-button action row, Timeline-inline debug simulation, Reset Filter removal, reason de-duplication, and compact 48dp Mengerti footer reviewed against the 48dp rule.
+- [x] Pengisian labels and values use bodyMedium; capability label/info affordance share a weighted left column; the three diagnostic rows use 6dp spacing.
+- [x] Persiapan Izin, Kapasitas Baterai, Peringatan & Nada, and Tema & Gauge remain chevron-only with 48dp targets and ripple/scale/nudge feedback; Status Bar Indicator title-area navigation remains unchanged.
+- [x] History deletion has a second irreversible-action confirmation; Ya, Hapus and Batal each meet 48dp, followed by a completion Snackbar. Existing 36dp visual / 48dp target header pills and endTime-based Aktif logic remain intact.
+- [x] SOH max is 100%; missing pre-100% sample integration falls back to completed-session mAh; high-temperature anomaly metadata alone does not disqualify an eligible session.
+- [x] 24-hour usage excludes CATEGORY_HOME and explicit/generic launcher package patterns.
+- [x] Regression tests updated for >100% SOH clamp, missing pre-full samples/high-temperature metadata, launcher package filtering, and Reset Filter removal.
+- [x] Protected-boundary review: no BatteryMonitorService, Room schema/migrations, RECOVERY_HOLD, sensor/sampling, dependencies, SDK, package, app version, or build-number changes.
+- [x] Full 12-file diff reviewed; protected paths unchanged. GitHub Actions Run #995 on exact source/test HEAD `153fc659313e7ac4b9d7470132614468bd99f4ef`: Build and Unit Tests SUCCESS (`testDebugUnitTest`, `assembleDebug`); debug APK and unit-test report artifacts uploaded.
+- [x] GitHub Actions Run #995: Anti-Slop UI Audit Gate SUCCESS. The missing chevron-helper compile issue reported by Run #993 was corrected before this passing run.
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow).
+- [ ] Physical-device QA at 360dp — NOT RUN.
+
+---
+
+## 2026-11-29 — PR #17 ETA power-state, status contrast, and History dialog follow-up
+
+- [x] Re-read `docs/engineering/QUALITY_CHECKLIST.md`, `scripts/ui-audit.sh`, and `DESIGN.md` before source edits; retained the 48dp minimum interactive target, semantic theme-token policy, 8dp spacing system, and Industrial Instrument direction.
+- [x] Audited the active SOH estimator, DAO/Repository/ViewModel data flow, popup simulation state, and current UI/test implementations. Existing first-100% saturation trimming, 50%–105% clamping, ≥30% / >250mAh eligibility, delta-weighted completed-session aggregation, and Room-backed immediate re-evaluation were retained.
+- [x] Added a completed exact-30% / >250mAh Room-session backfill regression test; existing estimator tests continue to cover post-100% trickle exclusion and weighted multi-session aggregation.
+- [x] ETA now receives `isPowerConnected`: unplugged state reports “Tidak mengisi” even if charging status is unavailable; a plugged 100% battery reports “Terisi penuh (100%)” even if Android’s active charging flag is false. Added tests for both edge cases and for unknown-but-connected state.
+- [x] Charging status pill uses semantic filled primary-container styling for “MENGISI” and outlined surface styling for “PENUH” / “AKTIF” / neutral states, including Monochrome without hardcoded colors.
+- [x] History clearing uses a dedicated Dialog with the three actions in a vertical Column, 8dp spacing, and 48dp minimum button heights. Existing completion Snackbar and safe completed-only deletion operations are preserved.
+- [x] Re-verified existing compliance: 48dp Settings chevron targets and Status Bar Indicator title/switch interaction; single-line Charging source/capability rows; detector modal width/gutters and footer; debug simulation exclusions; CATEGORY_HOME filtering; 36dp/48dp History pills; and single 0% Kenaikan badge.
+- [x] GitHub Actions #991 on exact follow-up HEAD `c6dfa71`: Build and Unit Tests SUCCESS; Gradle 8.9 completed `gradle --no-daemon testDebugUnitTest assembleDebug` successfully in 1m 54s and uploaded the debug APK and unit-test reports.
+- [x] GitHub Actions #991: Anti-Slop UI Audit Gate SUCCESS; `bash scripts/ui-audit.sh` completed successfully.
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
+- [ ] Physical-device QA at 360dp and Monochrome theme — NOT RUN.
+
+## 2026-11-29 — PR #17 calibrated SOH, launcher filtering, and History interaction fixes
+
+- [x] Re-read QUALITY_CHECKLIST.md, scripts/ui-audit.sh, and DESIGN.md before implementation.
+- [x] SOH engine accepts SOC delta ≥30 percentage points with start level ≤70% and delivered charge >250 mAh; individual estimates are clamped to 50%–105% of design capacity.
+- [x] Full-charge estimator integrates persisted current samples only through the first sample at 100%; later CV/trickle charge is excluded.
+- [x] Recent completed sessions are evaluated from Room relations and delta-weighted; valid existing sessions can populate the UI immediately when design capacity is configured.
+- [x] DAO finalization uses sample-aware SOH computation; no BatteryMonitorService edits, Room entity/schema/migration changes, RECOVERY_HOLD edits, or sensor/sampling edits.
+- [x] ETA distinguishes unplugged (“Tidak mengisi”) and plugged 100% (“Terisi penuh (100%)”); 1–59 second active sessions show “< 1 menit”.
+- [x] Charging source/capability rows are single-line; disconnected capability is “—”.
+- [x] Setelan navigation rows use only 48dp trailing chevrons, while Status Bar Indicator retains title/left-area navigation and its trailing switch.
+- [x] Header pill uses semantic MaterialTheme roles with distinct Mengisi/Penuh/Aktif treatments, including Monochrome.
+- [x] Popup dialog uses platform width override and 12dp inner gutters; debug simulation excludes android and com.android.settings and labels its disabled action “Simulasi”.
+- [x] 24-hour app usage excludes CATEGORY_HOME packages.
+- [x] History clear actions are vertically stacked with ≥48dp targets and completion Snackbar; header pills are 36dp visuals within 48dp targets.
+- [x] Completed zero-delta sessions render one 0% Kenaikan badge.
+- [x] Added unit tests for estimator threshold/clamping/saturation/weighted backfill, launcher filtering, simulation package exclusions, ETA states, and badge de-duplication.
+- [x] GitHub Actions #988 on exact source/test commit `ec2b5e`: Build and Unit Tests SUCCESS; Gradle 8.9 completed `testDebugUnitTest assembleDebug` successfully and uploaded the debug APK and unit-test reports.
+- [x] GitHub Actions #986: Anti-Slop UI Audit Gate SUCCESS; `bash scripts/ui-audit.sh` completed successfully.
+- [x] Corrected CI findings before the passing run: ExperimentalLayoutApi opt-in placement (#984), stale Title Case assertion (#985), and exact delta-weighted average assertion (#988).
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
+- [ ] Physical-device QA, including 360dp layout and Monochrome theme — NOT RUN.
+
+## 2026-11-28 — PR #17 SOH criteria, compact UI, safe History clearing, and debug simulation
+
+- [x] Re-inspected DAO, BatteryRepository, PowerGuardViewModel, and PopupDetectorViewModel before adding session clearing and simulation behavior.
+- [x] Verified the active SOH engine thresholds in domain/engine/BatteryHealthEstimator: SOC delta ≥40 percentage points and delivered charge >300 mAh; UI copy reflects the implementation rather than the separate unused legacy analytics estimator.
+- [x] Ringkasan and Analisis SOH information now explain all four requested eligibility requirements and include the normal-temperature ≤20% to ≥80% tip.
+- [x] Estimasi Waktu cell has additional vertical room for two-line values; charging capability is a horizontal key-value row; charging/idle status uses distinct semantic theme roles.
+- [x] Setelan rows are ordered as specified; non-monitoring rows omit explanatory subtext and retain ≥48dp interaction height. Theme & Gauge uses its compact row variant.
+- [x] Shared information-dialog footer uses 6dp top/bottom padding and a 48dp button target.
+- [x] Room deletion queries explicitly exclude open sessions using endTime IS NOT NULL; short-session deletion also enforces endTime >= startTime and duration <60,000ms. Health-log cleanup is transactional; samples use the existing FK cascade.
+- [x] PowerGuardViewModel exposes completed-only deletion actions; no service, recovery checkpoint, schema, or migration code was changed.
+- [x] Uji Simulasi is rendered only when BuildConfig.DEBUG; PackageManager launcher packages are resolved on Dispatchers.IO and examples live only in simulatedIncidents StateFlow state.
+- [x] Simulation data is separate from current/archived incidents and real suspects; rescan, detector reopen, and modal dismissal clear it.
+- [x] Popup detector footer spacing is 6dp; empty Timeline uses wrapContentHeight(); debug simulation action is a compact pill.
+- [x] Analytics app activity rows use 32dp icons, 6dp vertical padding, 6dp list spacing, and labelLarge semibold duration. Sub-tab controls retain 48dp touch bounds with 36dp visual height.
+- [x] History transition uses Icons.AutoMirrored.Rounded.ArrowForward in a 13dp icon row; filter label is ≥ 1 mnt; completed 0% delta sessions show 0% Kenaikan.
+- [x] Added SessionPersistenceFlowRegressionTest coverage for deleting only completed sessions shorter than one minute and preserving active sessions/active health logs.
+- [x] Added PopupDetectorSimulationStateTest coverage proving simulation incidents remain outside real suspects/current/archive state and disappear when cleared.
+- [x] Existing SessionLevelRangeFormatterTest verifies that transition text contains no corrupted 'n sequence.
+- [x] No BatteryMonitorService, RECOVERY_HOLD, sensor/sampling, Room schema/migrations, P0 protocol, dependency, SDK, package, version, or build-number edits.
+- [x] Source-level changes were made through GitHub on feat/on-demand-popup-detector; no main merge.
+- [x] Exact implementation/documentation commit `ad08a07` verified by GitHub Actions #980: Build and Unit Tests PASS; Gradle 8.9 completed `testDebugUnitTest assembleDebug` successfully and uploaded the debug APK and unit-test reports.
+- [x] GitHub Actions #980: Anti-Slop UI Audit Gate PASS; `bash scripts/ui-audit.sh` completed successfully.
+- [x] Intermediate CI findings were corrected: stale 36dp/old-footer token expectations updated to 48dp/6dp, and the simulation card's missing FontWeight import was added. Both required jobs also passed on source commit `9e104de` in run #978.
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
+- [ ] Physical-device QA at 360dp — NOT RUN.
+
+## 2026-11-28 — PR #17 Quick Settings navigation and detector modal refinement
+
+- [x] Re-read `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; repository checklist requires at least 48dp interactive targets and the audit centralizes theme colors under `ui/theme/`.
+- [x] Read `DESIGN.md`, `AGENTS.md`, Development Standards, Anti-Slop Policy, Android Engineering Guide, Skills Index, and ChatGPT Workflow before implementation.
+- [x] Read relevant upstream Android Skills: android-dev, android-testing, android-ux, Compose, Compose side-effects/state-management/accessibility/navigation references, and Anti-Slop UI/Human.
+- [x] Quick Settings route is shared by MainActivity and AnalyticsScreen: bottom tab 2 (Analisis), sub-tab 2 (Aktivitas Aplikasi), detector modal open.
+- [x] MainActivity initial bottom tab is derived synchronously from the pending tile request; later onNewIntent requests still route to Analisis without resetting user navigation after acknowledgement.
+- [x] AnalyticsScreen remembers sub-tab by available-tab set, not the changing initialSubTab argument; consuming the one-shot request cannot revert to Siklus Harian. Its route initializer is covered by unit assertions, and the interactive sub-tab surfaces meet 48dp minimum height.
+- [x] Modal open path resets Timeline filter to `TimelineRiskFilter.ALL` before scanning, for both tile and Lihat Lini Masa.
+- [x] Unit tests cover the tile route (bottom tab, sub-tab, modal intent), consumed/no-route behavior, and modal-open filter reset.
+- [x] App usage loading is represented explicitly; transient empty-state copy is shown only after the 24-hour usage query completes.
+- [x] Popup detector card shows a preparation state before reporting unavailable activity data; info cue is inline with title and card touch height is >=48dp.
+- [x] App activity rows use 36dp icons, 10dp row padding, 2dp name/package spacing, 8dp list spacing, and theme color roles.
+- [x] Dialog header/footer vertical padding tightened; empty Timeline list is no longer capped at 180dp; Reset Filter retains 36dp visual / 48dp interactive sizing.
+- [x] No new hard-coded colors; existing MaterialTheme roles and theme tokens are retained.
+- [x] No Battery Monitoring lifecycle, sensor/sampling, Room schema, calibration, `RECOVERY_HOLD`, charging calculations, dependencies, SDK, package, app version, or build-number changes.
+- [x] Source diff review complete; no unrelated source or protected lifecycle changes.
+- [x] GitHub Actions #951 on code commit `c67634a`: Build and Unit Tests PASS; Gradle 8.9 completed `testDebugUnitTest assembleDebug` successfully and uploaded the debug APK and test reports.
+- [x] GitHub Actions #951: Anti-Slop UI Audit Gate PASS; `bash scripts/ui-audit.sh` passed.
+- [x] CI correction documented: #950 caught the missing `heightIn` import; commit `c67634a` contains the fix and is the passing code commit.
+- [ ] Local `./gradlew --no-daemon testDebugUnitTest assembleDebug` and local `bash scripts/ui-audit.sh` — NOT RUN in connected GitHub-only environment; CI used installed Gradle 8.9 and the same task set.
+- [ ] Physical-device cold-start, Quick Settings routing, filter reset, and 360dp UI QA — NOT RUN.
+
+## 2026-11-28 — PR #17 Quick Settings one-shot trigger and UI polish
+
+- [x] Re-read `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; retained the 48dp interactive-target rule and centralized theme-token policy.
+- [x] `onCreate` and `onNewIntent` consume the tile launch extra once and remove it immediately.
+- [x] MainActivity stores a monotonic request token; AnalyticsScreen opens the modal, starts one scan, then acknowledges the matching token.
+- [x] Regression tests cover repeated consumption and stale acknowledgements against a newer tile request.
+- [x] Timeline filter slots use 0.82 / 1.15 / 1.03 weights, 6dp spacing, 36dp visual capsules, and 48dp clickable bounds.
+- [x] Empty Timeline viewport is capped at 180dp; Reset Filter continues using the shared 36dp / 48dp compact-action helper.
+- [x] 24-hour app-usage rows reuse asynchronous real app icons; PackageManager work is performed on Dispatchers.IO.
+- [x] Tapping the popup-detector card opens its heuristic explanation; the trailing Info cue is accessible and the separate Lihat Lini Masa action still opens the timeline. Quick Settings artwork is a monochrome shield-radar vector.
+- [x] Charging summary label now reads `RINGKASAN SESI PENGISIAN`; no unsupported charging-protocol claims introduced.
+- [x] Source-level diff review complete; no protected Battery Monitoring or architecture paths changed.
+- [x] Exact-HEAD GitHub Actions #948 on `747c52f`: Build and Unit Tests PASS; Gradle 8.9 executed `gradle --no-daemon testDebugUnitTest assembleDebug`; debug APK and unit-test report artifacts uploaded.
+- [x] Exact-HEAD GitHub Actions #948: Anti-Slop UI Audit Gate PASS; `bash scripts/ui-audit.sh` completed successfully.
+- [ ] Local `./gradlew --no-daemon testDebugUnitTest assembleDebug` and local UI audit — NOT RUN in this connected GitHub-only environment.
+- [ ] Physical-device Quick Settings, modal lifecycle, 360dp layout, and icon QA — NOT RUN.
+- [x] No Battery Monitoring lifecycle, sensor/sampling, Room schema, calibration, `RECOVERY_HOLD`, dependencies, SDK, package, app version, or build number changes.
+
+## 2026-11-28 — PR #17 UI and detector accuracy follow-up
+
+- [x] Read `QUALITY_CHECKLIST.md`, `scripts/ui-audit.sh`, `AGENTS.md`, Development Standards, Anti-Slop Policy, `DESIGN.md`, Android Engineering Guide, Skills Index, and ChatGPT Workflow before implementation.
+- [x] Read the relevant Android Skills: `android-dev`, `android-testing`, `android-ux`, Compose, Compose accessibility/list-scrolling references, and Anti-Slop UI/Human skills.
+- [x] Added launcher and HTTPS intent queries without `QUERY_ALL_PACKAGES`.
+- [x] App icon resolution is asynchronous and package-keyed; only `NameNotFoundException` uses the generic icon fallback.
+- [x] Mencurigakan and Perlu Dicek use distinct semantic red and amber capsule colors.
+- [x] Safe List is a dedicated Dialog; inline accordion and production simulation actions are removed.
+- [x] Compact action visuals are 36dp with 48dp interactive bounds; Timeline filters are weighted and non-scrolling.
+- [x] Screen-hijack, sandwich-loop, and browser-redirect chains require rapid entry/exit transitions <=3,500ms; burst clusters are limited to <=5 minutes with <=2.5-minute average gaps. Home/recorded Recent Apps surfaces are excluded.
+- [x] Added regression tests for manual opens after 40–349 minutes, single opens after a 40-minute foreground gap, direct messaging-to-browser navigation, rapid redirect boundaries, Home/Recent Apps surfaces, burst boundaries, and Safe List count.
+- [x] Source diff review complete across all 10 changed files; battery-monitoring lifecycle and protected architecture remain unchanged.
+- [x] GitHub Actions #941, code commit `a5e4fc6`: Build and Unit Tests PASS; Gradle 8.9 ran `gradle --no-daemon testDebugUnitTest assembleDebug`; debug APK and unit-test reports uploaded.
+- [x] GitHub Actions #941: Anti-Slop UI Audit Gate PASS; `bash scripts/ui-audit.sh` passed.
+- [ ] Local `./gradlew --no-daemon testDebugUnitTest assembleDebug` — NOT RUN; CI executed the same Gradle tasks with the installed Gradle 8.9 executable.
+- [ ] Local `bash scripts/ui-audit.sh` — NOT RUN separately; verified by CI.
+- [ ] Physical-device UI/runtime verification at 360dp / 720p — NOT RUN.
+- [x] No battery-monitoring lifecycle, Room schema, sensor/sampling, calibration, `RECOVERY_HOLD`, Gradle/dependency/SDK, application identity, or versioning changes.
+
+## 2026-11-28 — PR #17 detector attribution, safe-list reconciliation, and Timeline filters
+
+- [x] Pure deterministic `evaluateEvents(...)` entry point is independent of UsageStatsManager and Context; repository adapter calls it.
+- [x] Foreground transitions use the immediately preceding event via `lastOrNull`; same-package Activity transitions are coalesced and ignored.
+- [x] Home Launcher grace is explicit and tested at the 10-second boundary.
+- [x] Browser redirect is attributed to the non-launcher/non-browser trigger in the App A → trigger → browser chain within the 5-second redirect window; direct app → browser navigation is not automatically accused.
+- [x] Strict deduplication coalesces repeated package events within 5 seconds and excludes simulated/mock and safe-list packages from suspect summaries and Timeline entries.
+- [x] Risk classification is limited to `SUSPICIOUS` and `NEEDS_REVIEW`; legacy `NEEDS_CHECK` archive data is migrated.
+- [x] `TimelineRiskFilter` exposes ALL / SUSPICIOUS / NEEDS_REVIEW; counts and filtered entries are derived from the same deduplicated Timeline snapshot.
+- [x] Safe-list updates reconcile cached raw scan incidents and safe packages in one StateFlow update; scan/add/remove operations use one Mutex.
+- [x] CancellationException is rethrown; SecurityException clears `hasUsagePermission`; scan flags reset on failures.
+- [x] Timeline uses keyed LazyColumn items, horizontal FilterChip row, zero-match empty state, and Reset Filter.
+- [x] Filter chips and popup detector buttons use minHeight 48dp and explicit contentDescription semantics.
+- [x] Status badges use capsule shape, a colored status dot, and Material color-scheme contrast roles.
+- [x] App labels are resolved asynchronously through produceState + Dispatchers.IO, keyed by package name.
+- [x] Unit tests cover same-package transitions, multi-Activity pause timing, browser attribution, launcher grace, deduplication, filter modes/counts, concurrent safe-list reconciliation, cached restoration, and legacy status migration.
+- [ ] Local `./gradlew testDebugUnitTest` — NOT RUN in this connected GitHub-only environment.
+- [ ] Local `bash scripts/ui-audit.sh` — NOT RUN in this connected GitHub-only environment.
+- [x] Exact-HEAD GitHub Actions Run #931 (`e060d35325b9cb9461d8574d921554bf3bcffe2b`): `testDebugUnitTest` and `assembleDebug` SUCCESS; Anti-Slop UI Audit Gate (`bash scripts/ui-audit.sh`) SUCCESS. [Workflow](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/46118951758).
+- [ ] Physical-device UI and runtime verification — NOT RUN.
+- [x] No AndroidManifest.xml, Room DB v3, BatteryMonitorService, battery sensor/sampling, or P0 charging-protocol/source files changed.
+
+## 2026-11-28 — PR #17 multi-activity and PackageManager threading follow-up
+
+- [x] Fast interruption duration selects the last matching ACTIVITY_PAUSED event before the previous app resumes.
+- [x] Regression test covers two internal activity transitions within one suspect package and verifies the final pause is used for the <=2-second return window.
+- [x] Scan, Mark Safe, restore-one, and restore-all operations share a coroutine Mutex so a rescan waits for any earlier scan instead of being skipped or overlapping.
+- [x] Mark Safe reconciles optimistic UI state against a fresh scan and persisted safe/archive state when repository persistence returns false.
+- [x] restoreSafePackage handles CancellationException separately and catches ordinary failures while resetting the scanning state.
+- [x] PopupIncidentCard and PopupSafePackageRow resolve application labels via produceState + Dispatchers.IO; synchronous PackageManager label lookup is removed from composition.
+- [ ] Local `./gradlew testDebugUnitTest assembleDebug` — NOT RUN in this connected GitHub-only environment; exact-HEAD CI pending.
+- [ ] Local `bash scripts/ui-audit.sh` — NOT RUN in this connected GitHub-only environment; exact-HEAD CI pending.
+- [x] Intermediate Actions Run #881 on pre-correction HEAD `6e988fae2324f999da1808bb81256b2722be945b`: Anti-Slop UI Audit Gate PASS; Kotlin compilation FAIL due the compact incident summary retaining the old display-name helper call. Corrected by routing the summary through the same asynchronous label producer in commit `5b46e087a0e5d8cadee5d2fdbee8bdf6e47f0ff1`.
+- [ ] Exact-HEAD GitHub Actions unit tests, assembleDebug, and Anti-Slop UI Audit Gate — pending.
+- [ ] Physical-device runtime/UI verification — NOT RUN.
+- [x] No AndroidManifest.xml, Room DB v3, BatteryMonitorService, or P0 source/protocol files changed.
+
+## 2026-11-28 — PR #17 final detector polish
+
+- [x] Daftar Aman is collapsed by default; count is visible and list rows plus Pulihkan Semua are only rendered when expanded.
+- [x] Established launcher apps (launcher icon, install age >=14 days, no SYSTEM_ALERT_WINDOW) require a literal browser redirect or >=3 measured 1–6 second interruptions within <=30 minutes and average gaps <=10 minutes to reach >=45. Fast interruptions also require the previous app to resume within 2 seconds after the suspect activity pauses.
+- [x] Detector captures ACTIVITY_PAUSED duration evidence; fast-burst duration data is persisted with the JSON archive.
+- [x] Archive load re-evaluates installed-package launcher, install-age, overlay, safe-list, and system-exclusion signals. Legacy launcher false positives without qualifying evidence are removed; missing legacy duration evidence is not assumed valid.
+- [x] PackageManager archive metadata checks execute on Dispatchers.IO; unknown or zero install timestamps are not treated as proof of an established app.
+- [x] Fallback formatter skips generic trailing package segments and generic PackageManager labels; com.github.android resolves to GitHub.
+- [x] Browser redirect scoring requires a literal non-browser App A → suspect → browser chain. Validated redirect evidence is persisted; unverified legacy redirect reasons are discarded for established launchers and system packages.
+- [x] Archive read/merge operations are serialized while package metadata is re-evaluated on Dispatchers.IO.
+- [x] Detail-dialog reasons are separate bullet lines; existing simulation tests assert both score bands, and the UI source keeps Tandai Aman disabled for simulated items.
+- [x] Unit tests added for WhatsApp/GitHub/HRMS normal multitasking, valid/invalid fast bursts, redirect threshold, archive cleanup, formatter fallback, and JSON duration round-trip.
+- [x] No AndroidManifest, Room DB v3, BatteryMonitorService, sensor/sampling, calibration 1x, RECOVERY_HOLD, Gradle/dependency/SDK, app ID, version, or build-number changes.
+- [x] Intermediate Run #864 on HEAD `feca66934d137fec06d7a5245fce6a9943164de8`: Anti-Slop UI Audit Gate, `testDebugUnitTest`, `assembleDebug`, APK upload, and unit-test report upload all SUCCESS. APK Artifact ID `15245385508`; test-report Artifact ID `15245031505`.
+- [ ] Final source diff review and exact-HEAD CI after the install-age/background-loading follow-up — pending.
+- [ ] Final Anti-Slop UI Audit Gate, testDebugUnitTest, assembleDebug, and Upload APK — pending exact-HEAD workflow.
+- [ ] Physical itel P55 360dp / 720p UI and runtime re-test — NOT RUN.
+
+## 2026-11-28 — PR #17 Quick Settings Shield Icon
+
+- [x] Scope limited to the popup tile VectorDrawable, tile service icon refresh, manifest resource reference, and required documentation.
+- [x] Added 24dp × 24dp VectorDrawable with 24 × 24 viewport, transparent canvas, white path fill, even-odd frame cutout, and shield/exclamation negative space.
+- [x] Manifest references `@drawable/ic_qs_popup_shield` for `.service.PopupCheckTileService`.
+- [x] `onTileAdded()` and `onStartListening()` refresh the icon before `updateTile()`; existing click/navigation behavior is preserved.
+- [x] No new permission or `QUERY_ALL_PACKAGES`; no Gradle/dependency/SDK/app version changes.
+- [x] Protected P0 boundaries (Room DB v3, sensor/sampling, calibration 1x, foreground battery monitoring, and `RECOVERY_HOLD`) remain outside the diff.
+- [x] GitHub Actions Run #856 SUCCESS on source HEAD `6825a43aacb93e913eebd63363703db629dca9ab`: `testDebugUnitTest` and `assembleDebug` completed successfully; Anti-Slop UI Audit Gate and both artifact uploads succeeded.
+- [x] Debug APK Artifact ID `15220856236`; unit-test report Artifact ID `15220451734`.
+- [ ] Physical Quick Settings icon rendering and cache refresh on itel P55 — NOT RUN.
+
+## 2026-11-27 — PR #17 Calibration / Safe-List Polish
+
+- [x] Risk bands are 0–44 omitted, 45–74 Perlu Dicek, and 75–100 Mencurigakan; burst count does not force a status.
+- [x] Burst candidates require a <=45-minute cluster and average gap <=15 minutes; tests cover 44, 73, and 466 minutes plus exact 45-minute / 15-minute boundaries.
+- [x] Explicit itel/Transsion and Google OEM packages and package names containing photopicker are excluded.
+- [x] FLAG_SYSTEM / FLAG_UPDATED_SYSTEM_APP packages are excluded except when the literal App A → package → external-browser redirect is present; the normal risk threshold still applies.
+- [x] Mark Safe removes a real package from active and archived state, persists it, and subsequent scans skip it; simulated items cannot be permanently whitelisted.
+- [x] Daftar Aman lists app icon, readable app label, package name, and per-item Pulihkan action.
+- [x] Archive load migration removes safe/excluded packages, invalid old burst entries, and duplicate packageName records; merge deduplicates by packageName.
+- [x] Analysis summary and timeline use the same PopupDetectorViewModel instance.
+- [x] Established launcher apps (>=14 days, no overlay) are suppressed when evidence consists only of weak post-unlock / sandwich combinations; valid burst or browser redirect evidence remains eligible.
+- [x] Archive migration resolves the active HOME package and checks PackageManager FLAG_SYSTEM / FLAG_UPDATED_SYSTEM_APP flags, preserving the literal browser-chain exception without requiring overlay AppOp evidence.
+- [x] GitHub Actions Run #846 SUCCESS on implementation HEAD `2c0bf724109b9681bd9c2fc4f31bb3cbedec0ca5`: `testDebugUnitTest`, `assembleDebug`, Anti-Slop UI Audit Gate, and both artifact uploads passed.
+- [x] Debug APK Artifact ID `15213563223`; unit-test report Artifact ID `15213702957`.
+- [ ] Exact-HEAD verification after this documentation-only update — pending.
+- [ ] Physical itel P55 360dp / 720p visual, touch, safe-list, and Quick Settings verification — NOT RUN.
+
+### UI self-crosscheck
+- [x] Status badges use pill Surface, MaterialTheme error/tertiary container tokens, 1dp semantic border, labelSmall, and 8dp × 3dp inner padding.
+- [x] App label/package column uses weight(1f); status pill is single-line and non-wrapping.
+- [x] Safe-list rows use original PackageManager icon and readable app label with package fallback.
+- [ ] 360dp / 720p physical layout and touch-target validation — NOT RUN.
+
+## 2026-11-27 — PR #17 On-Demand Popup Detector (verification in progress)
+
+- [x] Base verified: branch `feat/on-demand-popup-detector` created from exact `main` HEAD `9c88a8c5d9b30a86b415375152015c83122b9a12`; branch is 0 commits behind base.
+- [x] Required repository docs read: `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, and ChatGPT Workflow.
+- [x] Relevant supplied source skills reviewed: `android-dev`, `android-testing`, `android-ux`, Compose, and Anti-Slop UI / human guidance.
+- [x] Existing CI inspected: `.github/workflows/android-ci.yml` runs the existing `Anti-Slop UI Audit Gate` via `bash scripts/ui-audit.sh`; no duplicate workflow or script added.
+- [x] Pure Kotlin detector separated from Android UsageStatsManager / PackageManager adapter.
+- [x] Six heuristic groups implemented with score cap 0–100; burst 2x and 3x+ behavior is distinct, with a 15-minute average-gap boundary test.
+- [x] False-positive exclusions include browser packages, document/media pickers, active HOME launcher, active IME, installer, permission controller, SystemUI, dialer, Settings, self package, and user whitelist.
+- [x] No-launcher-icon scoring is gated on successfully resolved package metadata and non-system status.
+- [x] SharedPreferences JSON safe list and 30-item non-simulated incident archive implemented; Robolectric persistence tests added.
+- [x] Simulation scenario is in-memory and excluded from persistent archive.
+- [x] Quick Settings service uses the required binding permission, exported=true, API 34 PendingIntent path and pre-34 fallback; MainActivity handles the extra in onCreate and onNewIntent.
+- [x] Manifest review: only the PopupCheckTileService component was added; no QUERY_ALL_PACKAGES or new uses-permission declaration.
+- [x] Gradle review: compileSdk remains 35; no dependency or Gradle configuration change.
+- [x] Protected-area source scope review: Room schema, sensor/sampling engine, calibration defaults, BatteryMonitorService lifecycle, RECOVERY_HOLD, and app identity files are not part of the intended diff.
+- [x] Run `:app:testDebugUnitTest` and `:app:assembleDebug` — GitHub Actions Run #827 SUCCESS on source HEAD `382a5c705b002fe9f5adbb51473ffc424ce2b207`.
+- [x] Anti-Slop UI Audit Gate — Run #827 SUCCESS.
+- [x] Review exact source diff and workflow output; no protected battery/Room/Gradle paths changed.
+- [ ] Physical layout / interaction check on itel P55 at 360dp / 720p — NOT RUN.
+- [ ] Quick Settings tile runtime verification on physical device — NOT RUN.
+
+### UI self-crosscheck (source-level only)
+- [x] New UI uses Material 3 color-scheme tokens; no literal hex color or emoji added.
+- [x] Timeline reuses InfoDialogSurface (surfaceContainerHigh, 20dp radius, outlineVariant border, zero tonal elevation, existing 12dp scroll fade).
+- [x] Detector card and suspect rows use the existing combinedClickable long-press helper with haptic feedback.
+- [x] Main actions and per-suspect actions use weighted one-row buttons with single-line ellipsis.
+- [x] Loading, no-permission, no-activity-data, clean-scan, incident, simulation, and error states are represented.
+- [ ] Actual 360dp / 720p visual and touch-target behavior — NOT RUN.
+- [x] Run #827 artifacts uploaded: debug APK `15201462713`; unit-test reports `15202417277`.
+
+
 ## 2026-11-27 — PR #16 focused polish follow-up
 
 - [x] Baseline verified: PR #16 OPEN / UNMERGED; branch feat/compact-overview-and-longpress-info at parent 5225e8a8bc09314afc2446014909fc260d77fa1e; base remains 97a2710ce61f4842f45ad8663ba0f64b0e5d750c.

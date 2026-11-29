@@ -128,7 +128,10 @@ dependencies {
     // DataStore (Menyimpan Kalibrasi Sensor & Kapasitas Desain Pabrik)
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
-    // Unit & Regression Testing (Room + Robolectric + Coroutines)
+    // Unit & Regression Testing (Room + Robolectric + Coroutines + Compose UI)
+    testImplementation(platform("androidx.compose:compose-bom:2024.11.00"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core-ktx:1.6.1")

@@ -47,6 +47,8 @@ import com.superdenot.powerguard.ui.components.InfoLongPressDialog
 import com.superdenot.powerguard.ui.components.InfoLongPressContent
 import com.superdenot.powerguard.ui.components.infoLongPress
 import com.superdenot.powerguard.ui.dashboard.selectDashboardLiveState
+import com.superdenot.powerguard.ui.analytics.PopupDetectorOpenTrigger
+import com.superdenot.powerguard.ui.analytics.popupDetectorLaunchRoute
 import com.superdenot.powerguard.ui.theme.PowerGuardTheme
 import com.superdenot.powerguard.ui.theme.EmeraldCharge
 import com.superdenot.powerguard.ui.theme.StatusReadyGreen
@@ -54,15 +56,47 @@ import com.superdenot.powerguard.ui.theme.StatusErrorRed
 import com.superdenot.powerguard.ui.viewmodel.PowerGuardViewModel
 
 class MainActivity : ComponentActivity() {
+    private val popupDetectorOpenTrigger = mutableStateOf(PopupDetectorOpenTrigger())
+
+    companion object {
+        const val EXTRA_OPEN_POPUP_DETECTOR = "com.superdenot.powerguard.extra.OPEN_POPUP_DETECTOR"
+    }
+
+    private fun consumePopupDetectorLaunchExtra(source: Intent?): Boolean {
+        val shouldOpen = source?.getBooleanExtra(EXTRA_OPEN_POPUP_DETECTOR, false) == true
+        source?.removeExtra(EXTRA_OPEN_POPUP_DETECTOR)
+        return shouldOpen
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (consumePopupDetectorLaunchExtra(intent)) {
+            popupDetectorOpenTrigger.value = popupDetectorOpenTrigger.value.issue()
+        }
+    }
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (consumePopupDetectorLaunchExtra(intent)) {
+            popupDetectorOpenTrigger.value = popupDetectorOpenTrigger.value.issue()
+        }
         setContent {
             val vm: PowerGuardViewModel = viewModel()
             val themePackConfig by vm.themePackConfig.collectAsState()
             PowerGuardTheme(config = themePackConfig) {
                 val context = LocalContext.current
-                var currentTab by remember { mutableIntStateOf(0) }
+                val popupDetectorRequest = popupDetectorOpenTrigger.value.pendingRequestId
+                val popupDetectorRoute = popupDetectorLaunchRoute(popupDetectorRequest)
+                // Initial-only: select Analisis before the first frame on a tile cold start.
+                var currentTab by remember {
+                    mutableIntStateOf(popupDetectorRoute?.bottomNavigationTab ?: 0)
+                }
+                LaunchedEffect(popupDetectorRequest) {
+                    popupDetectorLaunchRoute(popupDetectorRequest)?.let { route ->
+                        currentTab = route.bottomNavigationTab
+                    }
+                }
                 var headerLongPressInfo by remember { mutableStateOf<InfoLongPressContent?>(null) }
                 val setupPrefs = remember { context.getSharedPreferences("spg_initial_setup", 0) }
                 var showPermissionSetup by remember { mutableStateOf(!setupPrefs.getBoolean("completed", false)) }
@@ -102,14 +136,29 @@ class MainActivity : ComponentActivity() {
                     headerServiceAt, headerFallbackAt, SystemClock.elapsedRealtime()
                 )
                 val headerLabel = when {
-                    headerBatteryState.isChargingStatusAvailable && headerBatteryState.isLevelAvailable && headerBatteryState.level >= 100 && !headerBatteryState.isCharging -> "Penuh"
+                    headerBatteryState.isChargingStatusAvailable && headerBatteryState.isCharging &&
+                        headerBatteryState.isLevelAvailable && headerBatteryState.level >= 100 -> "Penuh"
                     headerBatteryState.isChargingStatusAvailable && headerBatteryState.isCharging -> "Mengisi"
+                    headerBatteryState.isChargingStatusAvailable && headerBatteryState.isLevelAvailable &&
+                        headerBatteryState.level >= 100 -> "Penuh"
                     headerServiceRunning -> "Aktif"
                     else -> "Siaga"
                 }
-                val headerStatusColor = when {
-                    headerLabel == "Mengisi" || headerLabel == "Penuh" -> EmeraldCharge
-                    headerLabel == "Aktif" -> MaterialTheme.colorScheme.primary
+                val headerPillContainer = when (headerLabel) {
+                    "Mengisi" -> MaterialTheme.colorScheme.primary
+                    "Penuh" -> MaterialTheme.colorScheme.secondaryContainer
+                    "Aktif" -> MaterialTheme.colorScheme.surfaceContainerLow
+                    else -> MaterialTheme.colorScheme.surfaceVariant
+                }
+                val headerPillContent = when (headerLabel) {
+                    "Mengisi" -> MaterialTheme.colorScheme.onPrimary
+                    "Penuh" -> MaterialTheme.colorScheme.onSecondaryContainer
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                val headerStatusColor = when (headerLabel) {
+                    "Mengisi" -> MaterialTheme.colorScheme.onPrimary
+                    "Penuh" -> MaterialTheme.colorScheme.onSecondaryContainer
+                    "Aktif" -> MaterialTheme.colorScheme.primary
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 val navColors = NavigationBarItemDefaults.colors(
@@ -144,7 +193,10 @@ class MainActivity : ComponentActivity() {
                                         },
                                         onClick = {}
                                     ),
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    color = headerPillContainer,
+                                    contentColor = headerPillContent,
+                                    border = if (headerLabel == "Mengisi") null else
+                                        androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                     shape = RoundedCornerShape(50)
                                 ) {
                                     Row(Modifier.padding(horizontal = 9.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
@@ -152,7 +204,7 @@ class MainActivity : ComponentActivity() {
                                         Box(Modifier.size(7.dp).clip(CircleShape).background(headerStatusColor))
                                         Text(headerLabel, style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
-                                            color = MaterialTheme.colorScheme.onSurface)
+                                            color = headerPillContent)
                                     }
                                 }
                             }
@@ -207,7 +259,15 @@ class MainActivity : ComponentActivity() {
                     when (currentTab) {
                         0 -> SuperdDashboardScreen(vm, padding, isActive = !showPermissionSetup)
                         1 -> ChargingScreen(vm, padding)
-                        2 -> InsightsScreen(vm, padding)
+                        2 -> InsightsScreen(
+                            vm,
+                            padding,
+                            openPopupDetectorRequest = popupDetectorRequest,
+                            onConsumeOpenPopupDetector = {
+                                popupDetectorOpenTrigger.value =
+                                    popupDetectorOpenTrigger.value.consume(popupDetectorRequest)
+                            }
+                        )
                         3 -> HistoryScreen(vm, padding)
                         else -> SettingsScreen(vm, padding, onOpenPermissionSetup = { showPermissionSetup = true })
                     }

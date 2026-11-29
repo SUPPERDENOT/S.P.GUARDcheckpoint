@@ -9,6 +9,7 @@ import com.superdenot.powerguard.data.local.entity.DailyRollupEntity
 import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkSample
 import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkSession
 import com.superdenot.powerguard.domain.engine.AnomalyDetector
+import com.superdenot.powerguard.domain.engine.BatteryHealthEstimator
 import com.superdenot.powerguard.domain.engine.BatteryMonitorEngine
 import com.superdenot.powerguard.domain.model.AppUsageSummary
 import com.superdenot.powerguard.domain.model.BatteryCurrentScale
@@ -17,6 +18,7 @@ import com.superdenot.powerguard.service.BatteryMonitorService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.util.concurrent.TimeUnit
 
@@ -60,11 +62,38 @@ class BatteryRepository(private val context: Context) {
                 )
             }
         }
-    val latestHealthFlow: Flow<BatteryHealthEntity?> = dao.getLatestHealthFlow()
-    val recentRollupsFlow: Flow<List<DailyRollupEntity>> = dao.getRecentRollupsFlow()
-
     val designCapacitySettingFlow: Flow<DesignCapacitySetting> =
         DesignCapacitySettings.observe(context, engine)
+
+    val latestHealthFlow: Flow<BatteryHealthEntity?> = combine(
+        dao.getLatestHealthFlow(),
+        dao.getRecentCompletedSessionsWithSamplesFlow(),
+        designCapacitySettingFlow
+    ) { stored, recentSessions, capacitySetting ->
+        val designMah = capacitySetting.capacityMah ?: stored?.designCapacityMah
+        if (designMah == null) {
+            stored?.takeIf {
+                BatteryHealthEstimator.isValidStoredSnapshot(it.estimatedCapacityMah, it.designCapacityMah, it.healthPercentage)
+            }
+        } else {
+            val aggregate = BatteryHealthEstimator.estimateRecentSessions(recentSessions, designMah)
+            if (aggregate != null) {
+                BatteryHealthEntity(
+                    timestamp = aggregate.timestamp,
+                    sessionId = aggregate.latestSessionId,
+                    estimatedCapacityMah = aggregate.estimate.estimatedCapacityMah,
+                    designCapacityMah = designMah,
+                    healthPercentage = aggregate.estimate.healthPercentage
+                )
+            } else {
+                stored?.takeIf {
+                    BatteryHealthEstimator.isValidStoredSnapshot(it.estimatedCapacityMah, it.designCapacityMah, it.healthPercentage)
+                }
+            }
+        }
+    }
+
+    val recentRollupsFlow: Flow<List<DailyRollupEntity>> = dao.getRecentRollupsFlow()
     val batteryMonitoringEnabledFlow: Flow<Boolean> = BatteryMonitoringSettings.observe(context)
     val statusBarIndicatorSettingFlow: Flow<StatusBarIndicatorSetting> =
         StatusBarIndicatorSettings.observe(context)
@@ -129,6 +158,9 @@ class BatteryRepository(private val context: Context) {
     }
 
     suspend fun clearAllAccessoryLabels(): Int = dao.clearAllAccessoryLabels()
+    suspend fun deleteCompletedShortSessions(): Int = dao.deleteCompletedShortSessionsSafely()
+
+    suspend fun deleteAllCompletedSessions(): Int = dao.deleteAllCompletedSessionsSafely()
 
     fun hasUsageStatsPermission(): Boolean {
         return anomalyDetector.hasUsageStatsPermission()
