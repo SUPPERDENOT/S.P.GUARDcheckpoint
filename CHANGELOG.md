@@ -1,3 +1,25 @@
+## 2026-11-29 — PR #18 Charger Benchmark UI polish
+
+### Changed
+- Reused the shared `infoLongPress` modifier for the Pengisian entry-card title/info header and the benchmark modal title/subtitle. Both tap and long-press open `Tentang Benchmark`; long-press retains the shared `HapticFeedbackType.LongPress` feedback.
+- Applied `clip(RoundedCornerShape(8.dp))` before the combined-click interaction and kept the entire entry header at a minimum 48dp touch height. The modal trailing info control remains 48dp with an 18dp icon.
+- Reduced the modal title to 16sp semibold and subtitle to 11.5sp, each constrained to one line with ellipsis; header padding is now 10dp top / 8dp bottom.
+- Replaced the entry and modal action-button pill geometry with 10dp rounded industrial controls, minimum 48dp height, compact 13sp single-line labels, and specified content padding.
+- Tightened the three-step guide to 12sp bodySmall / 16sp line height with 4dp item spacing.
+- The entry card implementation lives beside the benchmark sheet in `ui/benchmark/ChargerBenchmarkSheet.kt`; `ui/AppScreens.kt` wires its info action into the existing screen-level information dialog. No duplicate card or dialog mechanism was introduced.
+
+### Verification
+- Source review: PASS — tap/long-press callbacks, haptic modifier ordering, 48dp interactive targets, compact typography, button shapes/padding, and guide spacing checked.
+- GitHub Actions Build and Unit Tests: PENDING on the UI-polish commit.
+- GitHub Actions Anti-Slop UI Audit Gate: PENDING on the UI-polish commit.
+- Local Gradle/UI audit: NOT RUN (GitHub-connected workflow).
+- Physical-device QA at 360dp: NOT RUN.
+
+### Protected boundaries
+- No service, Room, RECOVERY_HOLD, sensor sampling, benchmark evaluation, persistence, dependencies, SDK, package, application ID, app version, or build-number behavior changed.
+
+---
+
 ## 2026-11-29 — PR #18 Charger & Cable Benchmark (verification pending)
 
 ### Changed
