@@ -1,7 +1,7 @@
 package com.superdenot.powerguard.domain.benchmark
 
 enum class ChargerBenchmarkPhase { IDLE, RUNNING, ABORTED, COMPLETED }
-enum class ChargerBenchmarkAbortReason { CHARGER_DISCONNECTED, APP_LEFT }
+enum class ChargerBenchmarkAbortReason { CHARGER_DISCONNECTED, APP_LEFT, USER_CANCELLED }
 
 data class ChargerBenchmarkLifecycleState(
     val phase: ChargerBenchmarkPhase = ChargerBenchmarkPhase.IDLE,
