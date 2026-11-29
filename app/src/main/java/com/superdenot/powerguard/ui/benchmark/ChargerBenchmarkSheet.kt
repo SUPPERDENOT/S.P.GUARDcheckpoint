@@ -1,0 +1,412 @@
+package com.superdenot.powerguard.ui.benchmark
+
+import android.app.Activity
+import android.content.ContextWrapper
+import android.os.SystemClock
+import android.view.WindowManager
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.superdenot.powerguard.data.repository.ChargerProfile
+import com.superdenot.powerguard.data.repository.ChargerProfileStore
+import com.superdenot.powerguard.domain.benchmark.CHARGER_BENCHMARK_DURATION_MS
+import com.superdenot.powerguard.domain.benchmark.CHARGER_BENCHMARK_SAMPLE_INTERVAL_MS
+import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkAbortReason
+import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkEvaluator
+import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkLifecycle
+import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkLifecycleState
+import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkPhase
+import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkSample
+import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkResult
+import com.superdenot.powerguard.domain.model.LiveBatteryState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+@Composable
+fun ChargerBenchmarkEntryCard(topProfile: ChargerProfile?, onOpen: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Benchmark Charger & Kabel", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Bandingkan hasil pengisian dari sisi baterai", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Button(onClick = onOpen, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
+                    Text("Uji Charger", maxLines = 1)
+                }
+            }
+            if (topProfile == null) {
+                Text("Belum ada profil tersimpan", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("#1", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                        Text(topProfile.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                        Text("Sustained " + "%.2f W · Peak %.2f W".format(Locale.US, topProfile.sustainedPowerW, topProfile.peakPowerW), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ChargerBenchmarkSheet(
+    visible: Boolean,
+    initialState: LiveBatteryState,
+    readSnapshot: suspend () -> LiveBatteryState,
+    onDismiss: () -> Unit
+) {
+    if (!visible) return
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val profiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var phaseState by remember { mutableStateOf(ChargerBenchmarkLifecycleState()) }
+    var latestState by remember { mutableStateOf(initialState) }
+    var startingSoc by remember { mutableStateOf(initialState.level) }
+    val samples = remember { mutableStateListOf<ChargerBenchmarkSample>() }
+    var result by remember { mutableStateOf<ChargerBenchmarkResult?>(null) }
+    var elapsedMs by remember { mutableStateOf(0L) }
+    var showInfo by remember { mutableStateOf(false) }
+    var showSave by remember { mutableStateOf(false) }
+    var saveName by remember { mutableStateOf("") }
+    var deleteTarget by remember { mutableStateOf<ChargerProfile?>(null) }
+    var previousCharging by remember { mutableStateOf(initialState.isCharging) }
+
+    fun sampleFrom(state: LiveBatteryState, elapsed: Long) = ChargerBenchmarkSample(
+        elapsedMs = elapsed,
+        currentMa = if (state.isCurrentAvailable) state.currentMa else 0,
+        voltageMv = if (state.isVoltageAvailable) state.voltageMv else 0,
+        temperatureCelsius = state.tempCelsius.takeIf { state.isTemperatureAvailable },
+        isCharging = state.isChargingStatusAvailable && state.isCharging
+    )
+
+    fun startTest(state: LiveBatteryState) {
+        samples.clear()
+        result = null
+        elapsedMs = 0L
+        startingSoc = if (state.isLevelAvailable) state.level else 0
+        phaseState = ChargerBenchmarkLifecycle.start(ChargerBenchmarkLifecycleState(), SystemClock.elapsedRealtime())
+        samples += sampleFrom(state, 0L)
+        previousCharging = state.isCharging
+    }
+
+    val armed = phaseState.phase == ChargerBenchmarkPhase.IDLE && !latestState.isCharging
+    val running = phaseState.phase == ChargerBenchmarkPhase.RUNNING
+    val ready = phaseState.phase == ChargerBenchmarkPhase.IDLE && latestState.isCharging
+    val keepScreenOn = armed || running
+    val view = LocalView.current
+    DisposableEffect(keepScreenOn, view) {
+        val activity = generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
+            .filterIsInstance<Activity>().firstOrNull()
+        val window = activity?.window
+        val wasAlreadySet = (window?.attributes?.flags?.and(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) ?: 0) != 0
+        if (keepScreenOn) window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose {
+            if (keepScreenOn && !wasAlreadySet) window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    DisposableEffect(lifecycleOwner, phaseState.phase) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP && phaseState.phase == ChargerBenchmarkPhase.RUNNING) {
+                phaseState = ChargerBenchmarkLifecycle.appStopped(phaseState)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(phaseState.phase, visible) {
+        while (visible && (phaseState.phase == ChargerBenchmarkPhase.IDLE || phaseState.phase == ChargerBenchmarkPhase.RUNNING)) {
+            val snapshot = runCatching { readSnapshot() }.getOrElse { latestState }
+            latestState = snapshot
+            val now = SystemClock.elapsedRealtime()
+            when (phaseState.phase) {
+                ChargerBenchmarkPhase.IDLE -> {
+                    if (!previousCharging && snapshot.isChargingStatusAvailable && snapshot.isCharging) {
+                        startTest(snapshot)
+                    } else if (snapshot.isChargingStatusAvailable) {
+                        previousCharging = snapshot.isCharging
+                    }
+                }
+                ChargerBenchmarkPhase.RUNNING -> {
+                    if (!snapshot.isChargingStatusAvailable || !snapshot.isCharging) {
+                        phaseState = ChargerBenchmarkLifecycle.observeCharging(phaseState, false)
+                        break
+                    }
+                    val started = phaseState.startedAtElapsedMs ?: now
+                    val elapsed = (now - started).coerceAtLeast(0L)
+                    elapsedMs = elapsed.coerceAtMost(CHARGER_BENCHMARK_DURATION_MS)
+                    samples += sampleFrom(snapshot, elapsed)
+                    if (elapsed >= CHARGER_BENCHMARK_DURATION_MS) {
+                        val evaluated = ChargerBenchmarkEvaluator.evaluate(samples.toList(), startingSoc)
+                        result = evaluated
+                        phaseState = ChargerBenchmarkLifecycle.complete(phaseState, now, evaluated)
+                        break
+                    }
+                }
+                else -> break
+            }
+            delay(CHARGER_BENCHMARK_SAMPLE_INTERVAL_MS)
+        }
+    }
+
+    val remainingSeconds = ((CHARGER_BENCHMARK_DURATION_MS - elapsedMs).coerceAtLeast(0L) / 1_000L).toInt()
+    val scrollState = rememberScrollState()
+    Dialog(
+        onDismissRequest = { if (!running) onDismiss() },
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = !running, dismissOnBackPress = !running)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            tonalElevation = 0.dp
+        ) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 760.dp)) {
+                Column(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Benchmark Charger & Kabel", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Box(Modifier.size(48.dp).clickable { showInfo = true }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.Info, contentDescription = "Informasi benchmark", tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                    Text("Pengukuran daya dan arus pada sisi baterai", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(
+                    Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(scrollState).padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    when {
+                        armed -> {
+                            Text("Siaga Colok · Auto-Start", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                            OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                                Text("Menunggu Kabel Dicolok...")
+                            }
+                        }
+                        ready -> Button(onClick = { startTest(latestState) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                            Text("Mulai Uji 30 Detik")
+                        }
+                        running -> {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text("Pengujian berlangsung", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text("%02d dtk".format(remainingSeconds), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            }
+                            LinearProgressIndicator(
+                                progress = { (elapsedMs.toFloat() / CHARGER_BENCHMARK_DURATION_MS).coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            InstrumentGrid(
+                                listOf(
+                                    "Daya Puncak" to "%.2f W".format(Locale.US, samples.maxOfOrNull { it.intakePowerW } ?: 0.0),
+                                    "Daya Live" to "%.2f W".format(Locale.US, sampleFrom(latestState, elapsedMs).intakePowerW),
+                                    "Arus mA" to if (latestState.isCurrentAvailable) latestState.currentMa.toString() + " mA" else "—",
+                                    "Tegangan · Suhu" to (if (latestState.isVoltageAvailable) "%.2f V".format(Locale.US, latestState.voltageMv / 1000.0) else "—") +
+                                        " · " + (if (latestState.isTemperatureAvailable) "%.1f°C".format(Locale.US, latestState.tempCelsius) else "—")
+                                )
+                            )
+                            OutlinedButton(
+                                onClick = { phaseState = phaseState.copy(phase = ChargerBenchmarkPhase.ABORTED, abortReason = ChargerBenchmarkAbortReason.USER_CANCELLED) },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            ) { Text("Batalkan Uji") }
+                        }
+                        phaseState.phase == ChargerBenchmarkPhase.ABORTED -> {
+                            val reason = when (phaseState.abortReason) {
+                                ChargerBenchmarkAbortReason.CHARGER_DISCONNECTED -> "Pengujian Dihentikan · Charger Terlepas"
+                                ChargerBenchmarkAbortReason.USER_CANCELLED -> "Pengujian Dibatalkan"
+                                else -> "Pengujian Dihentikan · Aplikasi Ditinggalkan"
+                            }
+                            Text(reason, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Button(onClick = {
+                                phaseState = ChargerBenchmarkLifecycle.retry()
+                                samples.clear()
+                                result = null
+                                previousCharging = latestState.isCharging
+                            }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Coba Lagi") }
+                        }
+                        phaseState.phase == ChargerBenchmarkPhase.COMPLETED && result != null -> {
+                            Text(result!!.verdict.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            InstrumentGrid(
+                                listOf(
+                                    "Sustained / Peak" to "%.2f / %.2f W".format(Locale.US, result!!.sustainedPowerW, result!!.peakPowerW),
+                                    "Arus" to result!!.sustainedCurrentMa.toString() + " / " + result!!.peakCurrentMa + " mA",
+                                    "Voltage Spread" to result!!.voltageSpreadMv.toString() + " mV",
+                                    "Stabilitas" to result!!.currentStabilityPercent.toString() + "%"
+                                )
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        phaseState = ChargerBenchmarkLifecycle.retry()
+                                        samples.clear()
+                                        result = null
+                                        previousCharging = latestState.isCharging
+                                    },
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                ) { Text("Uji Ulang", maxLines = 1) }
+                                Button(
+                                    onClick = { showSave = true; saveName = "" },
+                                    enabled = !phaseState.isSaved,
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                ) { Text(if (phaseState.isSaved) "Tersimpan ✓" else "Simpan Profil", maxLines = 1) }
+                            }
+                        }
+                    }
+                    if (phaseState.phase == ChargerBenchmarkPhase.IDLE) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Text("Panduan singkat", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text("1. Siapkan charger dan kabel yang ingin dibandingkan.")
+                        Text("2. Colokkan charger untuk auto-start, atau mulai saat sudah terhubung.")
+                        Text("3. Biarkan pengujian berjalan 30 detik; gunakan charger yang sama untuk perbandingan.")
+                    }
+                    Text("Leaderboard · Maksimal 8 profil", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    if (profiles.isEmpty()) Text("Belum ada profil tersimpan.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else profiles.forEachIndexed { index, profile -> ProfileRow(profile, index + 1) { deleteTarget = profile } }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp, end = 12.dp), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss, enabled = !running, modifier = Modifier.heightIn(min = 48.dp)) { Text("Tutup") }
+                }
+            }
+        }
+    }
+
+    if (showInfo) AlertDialog(
+        onDismissRequest = { showInfo = false },
+        title = { Text("Tentang Benchmark") },
+        text = { Text("Peak menangkap lonjakan awal. Sustained adalah trimmed mean yang mengurangi pengaruh 15% sampel tertinggi dan terendah. Untuk perbandingan lebih adil, mulai di bawah 50% SoC dan gunakan charger yang sama. Layar aktif selama pengujian dapat menambah beban dan panas; label suhu adalah indikasi, bukan bukti throttling Android.") },
+        confirmButton = { TextButton(onClick = { showInfo = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Mengerti") } }
+    )
+
+    if (showSave && result != null) AlertDialog(
+        onDismissRequest = { showSave = false },
+        title = { Text("Simpan Profil") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf("Charger Utama", "Kabel Cadangan", "Powerbank").forEach { quick ->
+                        AssistChip(onClick = { saveName = quick }, label = { Text(quick, maxLines = 1) })
+                    }
+                }
+                OutlinedTextField(
+                    value = saveName,
+                    onValueChange = { saveName = it.take(ChargerProfileStore.MAX_NAME_LENGTH) },
+                    label = { Text("Nama profil") },
+                    singleLine = true,
+                    supportingText = { Text(saveName.length.toString() + "/28") }
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = saveName.isNotBlank(),
+                onClick = {
+                    val finalResult = result ?: return@TextButton
+                    scope.launch {
+                        ChargerProfileStore.save(context, saveName, finalResult)
+                        phaseState = ChargerBenchmarkLifecycle.markSaved(phaseState)
+                        showSave = false
+                    }
+                },
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) { Text("Simpan") }
+        },
+        dismissButton = { TextButton(onClick = { showSave = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Batal") } }
+    )
+
+    deleteTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Konfirmasi Penghapusan") },
+            text = { Text("Hapus profil “" + target.name + "”? Tindakan ini tidak dapat dibatalkan.") },
+            confirmButton = {
+                TextButton(
+                    onClick = { scope.launch { ChargerProfileStore.delete(context, target.id); deleteTarget = null } },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text("Ya, Hapus", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Batal") } }
+        )
+    }
+}
+
+@Composable
+private fun InstrumentGrid(items: List<Pair<String, String>>) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.chunked(2).forEach { rowItems ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                rowItems.forEach { (label, value) ->
+                    Card(
+                        modifier = Modifier.weight(1f),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileRow(profile: ChargerProfile, rank: Int, onDelete: () -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("#" + rank, modifier = Modifier.width(26.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(profile.name, modifier = Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.width(6.dp))
+                    Text(profile.startingSocPercent.toString() + "% SoC", style = MaterialTheme.typography.labelSmall, color = if (profile.startingSocPercent > 50) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    "S %.2f W / P %.2f W · %d / %d mA".format(Locale.US, profile.sustainedPowerW, profile.peakPowerW, profile.sustainedCurrentMa, profile.peakCurrentMa),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    "ΔV %d mV · Stabil %d%% · ΔT %+.1f°C".format(Locale.US, profile.voltageSpreadMv, profile.stabilityPercent, profile.temperatureDeltaCelsius) +
+                        if (profile.startingSocPercent > 50) " · Terbatas PMIC" else "",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Outlined.Delete, contentDescription = "Hapus profil " + profile.name, tint = MaterialTheme.colorScheme.error)
+            }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
