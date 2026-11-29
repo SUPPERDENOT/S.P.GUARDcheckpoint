@@ -7,6 +7,8 @@ import android.view.WindowManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -75,6 +77,7 @@ fun ChargerBenchmarkEntryCard(topProfile: ChargerProfile?, onOpen: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChargerBenchmarkSheet(
     visible: Boolean,
@@ -314,7 +317,7 @@ fun ChargerBenchmarkSheet(
         title = { Text("Simpan Profil") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("Charger Utama", "Kabel Cadangan", "Powerbank").forEach { quick ->
                         AssistChip(onClick = { saveName = quick }, label = { Text(quick, maxLines = 1) })
                     }
