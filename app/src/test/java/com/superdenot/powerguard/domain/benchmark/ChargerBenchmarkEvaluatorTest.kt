@@ -23,7 +23,7 @@ class ChargerBenchmarkEvaluatorTest {
     @Test
     fun verdictPriorityOneNoPositiveIntakeWinsAndStabilityIsZero() {
         val result = ChargerBenchmarkEvaluator.evaluate(
-            listOf(sample(0, 0), sample(1_000, -250), sample(2_000, 0)),
+            listOf(sample(0, current = 0, temp = 42f), sample(1_000, current = -250, temp = 42f), sample(2_000, current = 0, temp = 42f)),
             30
         )
         assertEquals(ChargerBenchmarkVerdict.NET_NEGATIVE, result.verdict)
@@ -52,10 +52,10 @@ class ChargerBenchmarkEvaluatorTest {
 
     @Test
     fun verdictPriorityThreeHighSocLowSustainedPowerWinsOverInstability() {
-        val result = ChargerBenchmarkEvaluator.evaluate(
-            stableSamples(count = 30, current = 1_500, voltage = 4_000),
-            51
-        )
+        val unstableHighSoc = stableSamples(count = 30, current = 1_500, voltage = 4_000).mapIndexed { index, item ->
+            item.copy(currentMa = if (index % 2 == 0) 1_000 else 2_000)
+        }
+        val result = ChargerBenchmarkEvaluator.evaluate(unstableHighSoc, 51)
         assertEquals(6.0, result.sustainedPowerW, 0.001)
         assertEquals(ChargerBenchmarkVerdict.STANDARD_OR_HIGH_SOC, result.verdict)
     }
@@ -87,6 +87,20 @@ class ChargerBenchmarkEvaluatorTest {
             ChargerBenchmarkVerdict.CHECK_CABLE,
             ChargerBenchmarkEvaluator.evaluate(ripple, 30).verdict
         )
+    }
+
+    @Test
+    fun stabilityThresholdIsStrictlyBelowEightyFivePercent() {
+        val exactlyEightyFive = stableSamples().mapIndexed { index, item ->
+            item.copy(currentMa = if (index % 2 == 0) 1_700 else 2_300)
+        }
+        val belowEightyFive = stableSamples().mapIndexed { index, item ->
+            item.copy(currentMa = if (index % 2 == 0) 1_698 else 2_302)
+        }
+        assertEquals(85, ChargerBenchmarkEvaluator.evaluate(exactlyEightyFive, 30).currentStabilityPercent)
+        assertEquals(ChargerBenchmarkVerdict.OPTIMAL, ChargerBenchmarkEvaluator.evaluate(exactlyEightyFive, 30).verdict)
+        assertEquals(84, ChargerBenchmarkEvaluator.evaluate(belowEightyFive, 30).currentStabilityPercent)
+        assertEquals(ChargerBenchmarkVerdict.CHECK_CABLE, ChargerBenchmarkEvaluator.evaluate(belowEightyFive, 30).verdict)
     }
 
     @Test
