@@ -51,7 +51,7 @@ object ChargerBenchmarkEvaluator {
         startingSocPercent: Int
     ): ChargerBenchmarkResult {
         val ordered = samples.sortedBy { it.elapsedMs }
-        val positive = ordered.filter { it.currentMa > 0 && it.voltageMv > 0 }
+        val positive = ordered.filter { it.currentMa > 0 }
         val peak = positive.maxByOrNull { it.intakePowerW }
         val sustainedPower = trimmedMean(positive.map { it.intakePowerW })
         val sustainedCurrent = trimmedMean(positive.map { it.currentMa.toDouble() })
@@ -99,8 +99,8 @@ object ChargerBenchmarkEvaluator {
 
     /** Captures every positive tick immediately; negative/zero ticks are ignored. */
     fun shouldRecord(sample: ChargerBenchmarkSample, chargingTransitionElapsedMs: Long): Boolean =
-        sample.currentMa > 0 && sample.voltageMv > 0 &&
-            (sample.elapsedMs >= 0L || sample.elapsedMs < chargingTransitionElapsedMs + CHARGER_BENCHMARK_SETTLING_MS)
+        sample.currentMa > 0 ||
+            sample.elapsedMs >= chargingTransitionElapsedMs + CHARGER_BENCHMARK_SETTLING_MS
 
     private fun trimmedMean(values: List<Double>): Double {
         if (values.isEmpty()) return 0.0
