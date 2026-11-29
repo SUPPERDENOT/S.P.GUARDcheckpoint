@@ -707,7 +707,6 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HistoryHeaderPill(
     label: String,
@@ -740,6 +739,7 @@ private fun HistoryHeaderPill(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AccessoryLabelDialog(
     session: ChargingSessionEntity,
