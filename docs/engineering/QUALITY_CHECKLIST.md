@@ -1,3 +1,21 @@
+## 2026-11-29 — PR #18 Charger Benchmark UI polish
+
+- [x] Re-read `AGENTS.md`, Development Standards, Quality Checklist, Design System, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh` before editing.
+- [x] Reviewed the shared `infoLongPress` implementation in `ProtocolInfoDialog.kt`; it uses `combinedClickable` and emits `HapticFeedbackType.LongPress`. Both benchmark headers reuse it rather than adding another haptic implementation.
+- [x] Entry-card title/info header is one clipped 48dp-minimum combined-click target; tap and long-press open `Tentang Benchmark` from Pengisian. The separate `Uji Charger` button remains the modal action.
+- [x] Modal title/subtitle block is clipped before combined-click handling; tap and long-press open the info dialog. Trailing info target is 48dp with an 18dp icon.
+- [x] Modal header title/subtitle are single-line ellipsized at 16sp / 11.5sp, with 2dp title-to-subtitle spacing and 10dp/8dp vertical header padding.
+- [x] Entry and modal action buttons use 10dp rounded shapes, minimum 48dp heights, 13sp single-line labels, and the requested compact horizontal/vertical content padding.
+- [x] Three guide steps use 12sp bodySmall, 16sp line height, and 4dp item spacing.
+- [x] Reviewed 360dp width constraints and all touched interactive targets; no standalone undersized info button was introduced.
+- [x] Protected-boundary review: no benchmark logic, service, Room schema/DAO/migrations, RECOVERY_HOLD, sensor sampling, persistence, build configuration, dependencies, SDK, package, or version paths changed.
+- [ ] GitHub Actions Build and Unit Tests — pending exact-HEAD CI.
+- [ ] GitHub Actions Anti-Slop UI Audit Gate — pending exact-HEAD CI.
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow).
+- [ ] Physical-device QA at 360dp — NOT RUN.
+
+---
+
 ## 2026-11-29 — PR #17 Tema & Gauge settings-row alignment
 
 - [x] Inspected `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; reviewed `DESIGN.md`, Android Engineering Guide, Development Standards, Anti-Slop Policy, and task-relevant Android/Compose/Anti-Slop skills.
