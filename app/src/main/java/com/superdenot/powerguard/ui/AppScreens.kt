@@ -106,6 +106,9 @@ import com.superdenot.powerguard.service.LiveStatusBarRenderer
 import com.superdenot.powerguard.ui.components.ChargingThermalSummaryPanel
 import com.superdenot.powerguard.ui.viewmodel.PowerGuardViewModel
 import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
+import com.superdenot.powerguard.ui.benchmark.ChargerBenchmarkEntryCard
+import com.superdenot.powerguard.ui.benchmark.ChargerBenchmarkSheet
+import com.superdenot.powerguard.data.repository.ChargerProfileStore
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import java.util.Locale
@@ -422,6 +425,9 @@ private fun HeroMetric(
 
 @Composable
 fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
+    val context = LocalContext.current
+    val benchmarkProfiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
+    var showChargerBenchmark by remember { mutableStateOf(false) }
     val service by vm.liveState.collectAsState()
     val fallback by vm.fallbackState.collectAsState()
     val running by vm.isServiceRunning.collectAsState()
@@ -453,6 +459,12 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            ChargerBenchmarkEntryCard(
+                topProfile = benchmarkProfiles.firstOrNull(),
+                onOpen = { showChargerBenchmark = true }
+            )
+        }
         item {
             Card(
                 modifier = Modifier.fillMaxWidth().infoLongPress(onLongPress = {
@@ -608,6 +620,12 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
             }
         }
     }
+    ChargerBenchmarkSheet(
+        visible = showChargerBenchmark,
+        initialState = state,
+        readSnapshot = { vm.readChargerBenchmarkSnapshot() },
+        onDismiss = { showChargerBenchmark = false }
+    )
     if (showProtocolInfo) {
         ProtocolInfoDialog(
             protocolLabel = state.chargingProtocol,
