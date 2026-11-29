@@ -462,7 +462,13 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
         item {
             ChargerBenchmarkEntryCard(
                 topProfile = benchmarkProfiles.firstOrNull(),
-                onOpen = { showChargerBenchmark = true }
+                onOpen = { showChargerBenchmark = true },
+                onInfo = {
+                    showLongPressInfo(
+                        "Tentang Benchmark",
+                        "Benchmark mengukur daya dan arus pada sisi baterai, bukan daya input charger. Peak menangkap lonjakan awal, sedangkan Sustained menggunakan trimmed mean yang mengurangi pengaruh 15% sampel tertinggi dan terendah. Untuk perbandingan lebih adil, mulai di bawah 50% SoC dan gunakan charger yang sama. Layar tetap aktif selama pengujian dan dapat menambah beban serta panas; indikator suhu bukan bukti throttling."
+                    )
+                }
             )
         }
         item {
