@@ -52,7 +52,8 @@ object ChargerBenchmarkEvaluator {
     ): ChargerBenchmarkResult {
         val ordered = samples.sortedBy { it.elapsedMs }
         val positive = ordered.filter { it.currentMa > 0 }
-        val peak = positive.maxByOrNull { it.intakePowerW }
+        val peakPower = positive.maxOfOrNull { it.intakePowerW } ?: 0.0
+        val peakCurrent = positive.maxOfOrNull { it.currentMa } ?: 0
         val sustainedPower = trimmedMean(positive.filter { it.voltageMv > 0 }.map { it.intakePowerW })
         val sustainedCurrent = trimmedMean(positive.map { it.currentMa.toDouble() })
         val currents = positive.map { it.currentMa.toDouble() }
@@ -84,8 +85,8 @@ object ChargerBenchmarkEvaluator {
             else -> ChargerBenchmarkVerdict.OPTIMAL
         }
         return ChargerBenchmarkResult(
-            peakPowerW = peak?.intakePowerW ?: 0.0,
-            peakCurrentMa = peak?.currentMa ?: 0,
+            peakPowerW = peakPower,
+            peakCurrentMa = peakCurrent,
             sustainedPowerW = sustainedPower,
             sustainedCurrentMa = sustainedCurrent.toInt(),
             voltageSpreadMv = voltageSpread,
