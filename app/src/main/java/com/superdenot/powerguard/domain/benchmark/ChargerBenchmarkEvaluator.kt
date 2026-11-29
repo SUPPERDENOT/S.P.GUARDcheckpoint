@@ -100,8 +100,7 @@ object ChargerBenchmarkEvaluator {
     /** Captures every positive tick immediately; negative/zero ticks are ignored. */
     fun shouldRecord(sample: ChargerBenchmarkSample, chargingTransitionElapsedMs: Long): Boolean =
         sample.currentMa > 0 && sample.voltageMv > 0 &&
-            (sample.elapsedMs >= 0L || sample.elapsedMs < CHARGER_BENCHMARK_SETTLING_MS ||
-                sample.elapsedMs >= chargingTransitionElapsedMs + CHARGER_BENCHMARK_SETTLING_MS)
+            (sample.elapsedMs >= 0L || sample.elapsedMs < chargingTransitionElapsedMs + CHARGER_BENCHMARK_SETTLING_MS)
 
     private fun trimmedMean(values: List<Double>): Double {
         if (values.isEmpty()) return 0.0
