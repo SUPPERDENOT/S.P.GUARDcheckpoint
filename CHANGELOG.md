@@ -7,9 +7,10 @@
 - Added Compose UI coverage for all four Settings rows, a stale-session DAO/mapper regression test, and a simulated post-unlock copy regression test. Added Compose UI test-only dependencies; no production runtime dependency was introduced.
 
 ### Verification
-- Source diff review: PENDING.
-- GitHub Actions Build and Unit Tests: PENDING.
-- GitHub Actions Anti-Slop UI Audit Gate: PENDING.
+- Source diff review: SUCCESS; the final 14-file patch was reviewed and confirms no protected service, Room entity/schema/migration, recovery, or sampling paths changed.
+- GitHub Actions Run #999 on exact test HEAD `b58ceedf8956aecf041d66288d9913f5af952b3c`: **Build and Unit Tests SUCCESS**; `assembleDebug` passed and all 495 tests across 73 suites passed (0 failures, 0 errors, 0 skipped). Compose chevron UI, popup presentation, and stale-session regression tests all passed.
+- GitHub Actions Run #999: **Anti-Slop UI Audit Gate SUCCESS**. The WorkManager startup issue in earlier test runs #997/#998 was isolated with a dedicated Robolectric test Application and passed on #999.
+- Debug APK and unit-test report artifacts uploaded successfully (Run #999).
 - Local Gradle/UI audit: NOT RUN (GitHub-connected workflow).
 - Physical-device QA: NOT RUN.
 
