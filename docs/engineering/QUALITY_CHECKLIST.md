@@ -11,7 +11,6 @@
 - [x] Debug APK and unit-test report artifacts uploaded successfully by Run #999.
 - [ ] Local Gradle/UI audit — NOT RUN in this GitHub-connected workflow.
 - [ ] Physical-device QA — NOT RUN.
-- [ ] Physical-device QA — NOT RUN.
 
 ---
 
