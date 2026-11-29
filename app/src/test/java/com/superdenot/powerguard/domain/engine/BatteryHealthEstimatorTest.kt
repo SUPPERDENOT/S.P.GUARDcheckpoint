@@ -70,6 +70,26 @@ class BatteryHealthEstimatorTest {
     }
 
     @Test
+    fun completedThirtyPercentFullChargeCanBackfillWithoutAnotherChargeCycle() {
+        val completedSession = session(
+            id = 64L,
+            start = 70,
+            end = 100,
+            totalMah = 1_900.0,
+            endTime = 64_000L
+        )
+
+        val aggregate = BatteryHealthEstimator.estimateRecentSessions(
+            sessions = listOf(ChargingSessionWithSamples(completedSession, fullChargeSamples())),
+            designCapacityMah = 5_000
+        )
+
+        assertNotNull(aggregate)
+        assertEquals(64L, aggregate!!.latestSessionId)
+        assertEquals(50f, aggregate.estimate.healthPercentage, 0.01f)
+    }
+
+    @Test
     fun validatesStoredSnapshotAgainstPhysicalBoundsAndDesignCapacity() {
         assertTrue(BatteryHealthEstimator.isValidStoredSnapshot(4_500, 5_000, 90f))
         assertFalse(BatteryHealthEstimator.isValidStoredSnapshot(4_500, 5_000, 80f))

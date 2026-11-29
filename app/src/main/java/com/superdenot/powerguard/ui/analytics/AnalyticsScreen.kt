@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -86,6 +88,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
 import com.superdenot.powerguard.domain.analytics.HistorySessionFilter
@@ -641,54 +644,71 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
     }
 
     if (showClearHistoryDialog) {
-        AlertDialog(
-            onDismissRequest = { showClearHistoryDialog = false },
-            title = { Text("Bersihkan Riwayat Sesi") },
-            text = { Text("Pilih riwayat selesai yang ingin dihapus. Sesi yang masih aktif akan selalu dipertahankan.") },
-            confirmButton = {
+        Dialog(onDismissRequest = { showClearHistoryDialog = false }) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.fillMaxWidth().padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    PowerActionButton(
-                        onClick = {
-                            viewModel.deleteCompletedShortSessions { count ->
-                                snackbarScope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        if (count > 0) "$count sesi singkat selesai dihapus."
-                                        else "Tidak ada sesi selesai di bawah satu menit."
-                                    )
+                    Text(
+                        "Bersihkan Riwayat Sesi",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        "Pilih riwayat selesai yang ingin dihapus. Sesi yang masih aktif akan selalu dipertahankan.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                viewModel.deleteCompletedShortSessions { count ->
+                                    snackbarScope.launch {
+                                        snackbarHostState.showSnackbar(
+                                            if (count > 0) "$count sesi singkat selesai dihapus."
+                                            else "Tidak ada sesi selesai di bawah satu menit."
+                                        )
+                                    }
                                 }
-                            }
-                            showClearHistoryDialog = false
-                        },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS
-                    ) { Text("Hapus Sesi < 1 Menit") }
-                    PowerActionButton(
-                        onClick = {
-                            viewModel.deleteAllCompletedSessions { count ->
-                                snackbarScope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        if (count > 0) "$count sesi selesai dihapus."
-                                        else "Tidak ada riwayat sesi selesai untuk dihapus."
-                                    )
+                                showClearHistoryDialog = false
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
+                            Text("Hapus Sesi < 1 Menit")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                viewModel.deleteAllCompletedSessions { count ->
+                                    snackbarScope.launch {
+                                        snackbarHostState.showSnackbar(
+                                            if (count > 0) "$count sesi selesai dihapus."
+                                            else "Tidak ada riwayat sesi selesai untuk dihapus."
+                                        )
+                                    }
                                 }
-                            }
-                            showClearHistoryDialog = false
-                        },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS
-                    ) { Text("Hapus Semua Riwayat Selesai") }
-                    PowerActionButton(
-                        onClick = { showClearHistoryDialog = false },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS
-                    ) { Text("Batal") }
+                                showClearHistoryDialog = false
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
+                            Text("Hapus Semua Riwayat Selesai")
+                        }
+                        OutlinedButton(
+                            onClick = { showClearHistoryDialog = false },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
+                            Text("Batal")
+                        }
+                    }
                 }
-            },
-            dismissButton = {}
-        )
+            }
+        }
     }
 
     if (showResetAllAccessoryLabelsConfirmation) {

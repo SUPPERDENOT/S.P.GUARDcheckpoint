@@ -188,7 +188,8 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
             isTemperatureAvailable = state.isTemperatureAvailable,
             liveCurrentMa = state.currentMa.takeIf { state.isCurrentAvailable },
             inMemoryPeakCurrentMa = inMemorySessionPeakCurrentMa.takeIf { it > 0 },
-            batteryLevel = state.level.takeIf { state.isLevelAvailable }
+            batteryLevel = state.level.takeIf { state.isLevelAvailable },
+            isPowerConnected = state.isPowerConnected
         )
     }
     val sohSummary = OverviewMetricsFormatter.formatSohSummary(healthSummary?.healthPercentage)
@@ -465,19 +466,18 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                             Text("LEVEL BATERAI", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
                             Text(if (state.isLevelAvailable) "${state.level}%" else "—", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                         }
+                        val isFullyChargedAndConnected =
+                            state.isPowerConnected && state.isLevelAvailable && state.level >= 100
+                        val statusLabel = when {
+                            isFullyChargedAndConnected -> "PENUH"
+                            !state.isChargingStatusAvailable -> "STATUS TIDAK TERSEDIA"
+                            state.isCharging -> "MENGISI"
+                            running -> "AKTIF"
+                            else -> "TIDAK MENGISI"
+                        }
                         StatusPill(
-                            label = when {
-                                !state.isChargingStatusAvailable -> "STATUS TIDAK TERSEDIA"
-                                state.isCharging -> "MENGISI"
-                                running -> "AKTIF"
-                                else -> "TIDAK MENGISI"
-                            },
-                            accent = when {
-                                !state.isChargingStatusAvailable -> MaterialTheme.colorScheme.onSurfaceVariant
-                                state.isCharging -> MaterialTheme.colorScheme.primary
-                                running -> MaterialTheme.colorScheme.secondary
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
-                            }
+                            label = statusLabel,
+                            isCharging = statusLabel == "MENGISI"
                         )
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -1712,9 +1712,35 @@ private fun MiniMetric(label: String, value: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun StatusPill(label: String, accent: Color) {
-    Surface(color = accent.copy(alpha = .14f), shape = RoundedCornerShape(50)) {
-        Text(label, Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = accent, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+private fun StatusPill(label: String, isCharging: Boolean) {
+    val containerColor = if (isCharging) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
+    val contentColor = if (isCharging) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val borderColor = if (isCharging) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outline
+    }
+    Surface(
+        color = containerColor,
+        contentColor = contentColor,
+        shape = RoundedCornerShape(50),
+        border = BorderStroke(1.dp, borderColor)
+    ) {
+        Text(
+            label,
+            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            color = contentColor,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 

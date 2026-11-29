@@ -1,3 +1,17 @@
+## 2026-11-29 — PR #17 ETA power-state, status contrast, and History dialog follow-up
+
+- [x] Re-read `docs/engineering/QUALITY_CHECKLIST.md`, `scripts/ui-audit.sh`, and `DESIGN.md` before source edits; retained the 48dp minimum interactive target, semantic theme-token policy, 8dp spacing system, and Industrial Instrument direction.
+- [x] Audited the active SOH estimator, DAO/Repository/ViewModel data flow, popup simulation state, and current UI/test implementations. Existing first-100% saturation trimming, 50%–105% clamping, ≥30% / >250mAh eligibility, delta-weighted completed-session aggregation, and Room-backed immediate re-evaluation were retained.
+- [x] Added a completed exact-30% / >250mAh Room-session backfill regression test; existing estimator tests continue to cover post-100% trickle exclusion and weighted multi-session aggregation.
+- [x] ETA now receives `isPowerConnected`: unplugged state reports “Tidak mengisi” even if charging status is unavailable; a plugged 100% battery reports “Terisi penuh (100%)” even if Android’s active charging flag is false. Added tests for both edge cases and for unknown-but-connected state.
+- [x] Charging status pill uses semantic filled primary-container styling for “MENGISI” and outlined surface styling for “PENUH” / “AKTIF” / neutral states, including Monochrome without hardcoded colors.
+- [x] History clearing uses a dedicated Dialog with the three actions in a vertical Column, 8dp spacing, and 48dp minimum button heights. Existing completion Snackbar and safe completed-only deletion operations are preserved.
+- [x] Re-verified existing compliance: 48dp Settings chevron targets and Status Bar Indicator title/switch interaction; single-line Charging source/capability rows; detector modal width/gutters and footer; debug simulation exclusions; CATEGORY_HOME filtering; 36dp/48dp History pills; and single 0% Kenaikan badge.
+- [ ] GitHub Actions `testDebugUnitTest assembleDebug` — PENDING for this follow-up commit.
+- [ ] GitHub Actions `bash scripts/ui-audit.sh` — PENDING for this follow-up commit.
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
+- [ ] Physical-device QA at 360dp and Monochrome theme — NOT RUN.
+
 ## 2026-11-29 — PR #17 calibrated SOH, launcher filtering, and History interaction fixes
 
 - [x] Re-read QUALITY_CHECKLIST.md, scripts/ui-audit.sh, and DESIGN.md before implementation.

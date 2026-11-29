@@ -37,9 +37,12 @@ internal object OverviewMetricsFormatter {
         isTemperatureAvailable: Boolean,
         liveCurrentMa: Int? = null,
         inMemoryPeakCurrentMa: Int? = null,
-        batteryLevel: Int? = null
+        batteryLevel: Int? = null,
+        isPowerConnected: Boolean? = null
     ): OverviewMetricsPresentation = OverviewMetricsPresentation(
-        estimatedTime = formatEstimatedTime(isChargingStatusAvailable, isCharging, etaMinutes, isEtaTracking, batteryLevel),
+        estimatedTime = formatEstimatedTime(
+            isChargingStatusAvailable, isCharging, etaMinutes, isEtaTracking, batteryLevel, isPowerConnected
+        ),
         peakCurrent = formatPeakCurrent(
             isChargingStatusAvailable, isCharging, currentSamples, liveCurrentMa, inMemoryPeakCurrentMa
         ),
@@ -54,9 +57,15 @@ internal object OverviewMetricsFormatter {
         isCharging: Boolean,
         etaMinutes: Long?,
         isEtaTracking: Boolean,
-        batteryLevel: Int? = null
+        batteryLevel: Int? = null,
+        isPowerConnected: Boolean? = null
     ): String {
-        if (isChargingStatusAvailable && !isCharging) return "Tidak mengisi"
+        if (isPowerConnected == true && batteryLevel != null && batteryLevel >= 100) {
+            return "Terisi penuh (100%)"
+        }
+        if (isPowerConnected == false || (isChargingStatusAvailable && !isCharging)) {
+            return "Tidak mengisi"
+        }
         if (isChargingStatusAvailable && isCharging && batteryLevel != null && batteryLevel >= 100) {
             return "Terisi penuh (100%)"
         }

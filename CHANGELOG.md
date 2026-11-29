@@ -1,3 +1,21 @@
+## 2026-11-29 — PR #17 ETA power-state, status contrast, and History dialog follow-up
+
+### Changed
+- Overview ETA now receives the explicit power-connected state. A disconnected device reports “Tidak mengisi” even if the charging-status API is unavailable; a connected battery at 100% reports “Terisi penuh (100%)” even when Android has already stopped reporting the active charging flag. A connected device below full with unavailable charging status remains an estimate state rather than an invented full or charging claim.
+- Charging status pill now uses a filled primary-container treatment only for “MENGISI”; “PENUH”, “AKTIF”, and neutral states use an outlined surface treatment. Foreground, container, and border colors come from semantic MaterialTheme color-scheme roles so the distinction remains structural in Monochrome.
+- Replaced the History clear AlertDialog action slot with an explicit Dialog/Surface layout. “Hapus Sesi < 1 Menit”, “Hapus Semua Riwayat Selesai”, and “Batal” are arranged vertically with 8dp spacing and 48dp minimum button heights. Existing post-delete Snackbar feedback and completed-only ViewModel/DAO paths are retained.
+- Re-audited the existing SOH estimator: the active engine already trims integration at the first 100% sample, applies 50%–105% physical clamping, uses the ≥30% / >250mAh eligibility threshold, and delta-weights recent completed sessions. Added an exact-30% completed-session backfill regression test; no estimator or persistence algorithm changes were needed.
+- Re-audited the existing 48dp chevron-only Settings rows, Status Bar Indicator title navigation/switch, single-line Charging source rows, 36dp/48dp History header pills, CATEGORY_HOME filter, debug simulation package exclusions, and zero-gain badge de-duplication. Those already satisfy the requested behavior and were left unchanged.
+
+### Verification
+- GitHub Actions verification for this follow-up commit: PENDING.
+- Required commands: `gradle --no-daemon testDebugUnitTest assembleDebug` and `bash scripts/ui-audit.sh` via GitHub Actions.
+- Local shell and physical-device QA (360dp and Monochrome): NOT RUN.
+
+### Protected boundaries
+- No edits to BatteryMonitorService, Room entities/schema/migrations, RECOVERY_HOLD checkpoints, or sensor/sampling logic.
+- No package, SDK, dependency, application version, or build-number changes. PR #17 remains on `feat/on-demand-popup-detector`; no merge to main.
+
 ## 2026-11-29 — PR #17 calibrated SOH, launcher filtering, and History interaction fixes
 
 ### Changed

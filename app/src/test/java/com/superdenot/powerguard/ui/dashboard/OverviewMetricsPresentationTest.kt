@@ -32,6 +32,51 @@ class OverviewMetricsPresentationTest {
     }
 
     @Test
+    fun disconnectedBatteryShowsNotChargingEvenWhenChargingStatusIsUnavailable() {
+        assertEquals(
+            "Tidak mengisi",
+            OverviewMetricsFormatter.formatEstimatedTime(
+                isChargingStatusAvailable = false,
+                isCharging = false,
+                etaMinutes = null,
+                isEtaTracking = false,
+                batteryLevel = 100,
+                isPowerConnected = false
+            )
+        )
+    }
+
+    @Test
+    fun fullBatteryRemainsFullWhenPluggedButAndroidChargingFlagIsFalse() {
+        assertEquals(
+            "Terisi penuh (100%)",
+            OverviewMetricsFormatter.formatEstimatedTime(
+                isChargingStatusAvailable = true,
+                isCharging = false,
+                etaMinutes = null,
+                isEtaTracking = false,
+                batteryLevel = 100,
+                isPowerConnected = true
+            )
+        )
+    }
+
+    @Test
+    fun connectedButUnreportedChargingStateDoesNotInventFullOrEta() {
+        assertEquals(
+            "Estimasi aktif",
+            OverviewMetricsFormatter.formatEstimatedTime(
+                isChargingStatusAvailable = false,
+                isCharging = false,
+                etaMinutes = null,
+                isEtaTracking = false,
+                batteryLevel = 72,
+                isPowerConnected = true
+            )
+        )
+    }
+
+    @Test
     fun chargingPresentationUsesOnlyAvailableEtaCurrentAndSourceMetadata() {
         val result = OverviewMetricsFormatter.format(
             isChargingStatusAvailable = true, isCharging = true, etaMinutes = 84L, isEtaTracking = true,
