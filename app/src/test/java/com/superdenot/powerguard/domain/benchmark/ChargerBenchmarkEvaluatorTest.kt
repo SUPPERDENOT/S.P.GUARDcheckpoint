@@ -121,8 +121,10 @@ class ChargerBenchmarkEvaluatorTest {
     fun peakCapturesInitialSurgeWhileSustainedUsesTrimmedMean() {
         val samples = stableSamples().toMutableList()
         samples[0] = sample(0, current = 5_000)
+        samples[1] = sample(1_000, current = 6_000, voltage = 3_000)
         val result = ChargerBenchmarkEvaluator.evaluate(samples, 30)
         assertEquals(20.0, result.peakPowerW, 0.001)
+        assertEquals(6_000, result.peakCurrentMa)
         assertTrue(result.sustainedPowerW < result.peakPowerW)
     }
 }
