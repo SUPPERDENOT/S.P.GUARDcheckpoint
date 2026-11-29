@@ -1658,3 +1658,22 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - Root cause attribution to Unisoc HAL / a missing or delayed `ACTION_CHARGING` event: **NOT VERIFIED** — the captures prove the unsatisfied JobScheduler constraint, not the underlying framework/HAL cause.
 - Android build and unit tests: **N/A** — documentation-only recording of device evidence; no application source or runtime behavior changed in this entry.
 - Changelog cross-reference and evidence limitations recorded: **PASS**.
+
+## 2026-11-29 — PR #18 Charger & Cable Benchmark (verification pending)
+
+- [x] Re-read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and scripts/ui-audit.sh before implementation.
+- [x] Read task-relevant Android baseline, Compose, Flow/coroutines, DataStore, Android testing/UX, and Anti-Slop UI/human guidance.
+- [x] Confirmed AnomalyDetector's existing thermal condition is charging + available temperature >=41.0°C + available current in 0..499mA; benchmark uses the same 41.0°C threshold without modifying the detector.
+- [x] Added direct-sensor reads scoped to the visible foreground benchmark only. Existing Battery Monitoring toggle, fallback poller, service lifecycle, background cadence, and RECOVERY_HOLD are not changed.
+- [x] Added deterministic 30-second/1-second evaluator, positive surge capture, 3-second non-positive settling filter, trimmed means, voltage spread, ΔT, guarded CoV, and all five ordered verdict tiers.
+- [x] Added lifecycle transition model for false→true auto-start, charger-unplug abort, ON_STOP abort, completion preservation, retry, and saved state.
+- [x] Added Preferences DataStore JSON store with UUID IDs, max 8 ranked profiles, 28-character names, and ID-based deletion; no new dependency or Room change.
+- [x] Added Pengisian entry card, responsive modal, Armed/Ready/Running/Aborted/Completed states, screen-on only in Armed/Running, quick-pick save dialog, SoC badge, leaderboard, and 48dp action targets.
+- [x] Added unit tests for verdict priorities, thermal/SoC/instability boundaries, surge/settling behavior, math guards, lifecycle transitions, profile ranking/cap/unique-ID deletion, and persistence.
+- [x] Reviewed protected source paths: AccessoryBenchmarkCalculator, BatteryMonitorService, Room schema/entities/DAOs/migrations, and RECOVERY_HOLD are not modified.
+- [ ] Exact-HEAD GitHub Actions Build and Unit Tests — pending.
+- [ ] Exact-HEAD GitHub Actions Anti-Slop UI Audit Gate — pending.
+- [ ] Local Gradle and UI audit — NOT RUN (GitHub-connected environment).
+- [ ] Physical-device QA at 360dp — NOT RUN.
+- [ ] Final diff review and PR #18 creation — pending.
+
