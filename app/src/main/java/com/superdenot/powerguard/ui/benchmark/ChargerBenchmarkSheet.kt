@@ -5,6 +5,7 @@ import android.content.ContextWrapper
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
@@ -19,11 +20,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
@@ -41,12 +44,18 @@ import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkPhase
 import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkSample
 import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkResult
 import com.superdenot.powerguard.domain.model.LiveBatteryState
+import com.superdenot.powerguard.ui.components.infoLongPress
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ChargerBenchmarkEntryCard(topProfile: ChargerProfile?, onOpen: () -> Unit) {
+fun ChargerBenchmarkEntryCard(
+    topProfile: ChargerProfile?,
+    onOpen: () -> Unit,
+    onInfo: () -> Unit
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -55,12 +64,50 @@ fun ChargerBenchmarkEntryCard(topProfile: ChargerProfile?, onOpen: () -> Unit) {
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Benchmark Charger & Kabel", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text("Bandingkan hasil pengisian dari sisi baterai", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(
+                    modifier = Modifier.weight(1f)
+                        .defaultMinSize(minHeight = 48.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .infoLongPress(onLongPress = onInfo, onClick = onInfo),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            "Benchmark Charger & Kabel",
+                            modifier = Modifier.weight(1f, fill = false),
+                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Icon(
+                            Icons.Outlined.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                    Text(
+                        "Bandingkan hasil pengisian dari sisi baterai",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-                Button(onClick = onOpen, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
-                    Text("Uji Charger", maxLines = 1)
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    onClick = onOpen,
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        "Uji Charger",
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
             }
             if (topProfile == null) {
@@ -79,7 +126,7 @@ fun ChargerBenchmarkEntryCard(topProfile: ChargerProfile?, onOpen: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun ChargerBenchmarkSheet(
     visible: Boolean,
@@ -200,14 +247,42 @@ fun ChargerBenchmarkSheet(
             tonalElevation = 0.dp
         ) {
             Column(Modifier.fillMaxWidth().heightIn(max = 760.dp)) {
-                Column(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 8.dp)) {
+                Column(Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, end = 8.dp, bottom = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Benchmark Charger & Kabel", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Box(Modifier.size(48.dp).clickable { showInfo = true }, contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.Info, contentDescription = "Informasi benchmark", tint = MaterialTheme.colorScheme.primary)
+                        Column(
+                            modifier = Modifier.weight(1f)
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .infoLongPress(
+                                    onLongPress = { showInfo = true },
+                                    onClick = { showInfo = true }
+                                ),
+                            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
+                        ) {
+                            Text(
+                                "Benchmark Charger & Kabel",
+                                style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp),
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                "Pengukuran daya dan arus pada sisi baterai",
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        IconButton(onClick = { showInfo = true }, modifier = Modifier.size(48.dp)) {
+                            Icon(
+                                Icons.Outlined.Info,
+                                contentDescription = "Informasi benchmark",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
-                    Text("Pengukuran daya dan arus pada sisi baterai", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Column(
@@ -217,12 +292,23 @@ fun ChargerBenchmarkSheet(
                     when {
                         armed -> {
                             Text("Siaga Colok · Auto-Start", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                            OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                                Text("Menunggu Kabel Dicolok...")
+                            OutlinedButton(
+                                onClick = {},
+                                enabled = false,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                            ) {
+                                Text("Menunggu Kabel Dicolok...", style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), maxLines = 1, softWrap = false)
                             }
                         }
-                        ready -> Button(onClick = { startTest(latestState) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                            Text("Mulai Uji 30 Detik")
+                        ready -> Button(
+                            onClick = { startTest(latestState) },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                        ) {
+                            Text("Mulai Uji 30 Detik", style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), maxLines = 1, softWrap = false)
                         }
                         running -> {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -244,8 +330,12 @@ fun ChargerBenchmarkSheet(
                             )
                             OutlinedButton(
                                 onClick = { phaseState = phaseState.copy(phase = ChargerBenchmarkPhase.ABORTED, abortReason = ChargerBenchmarkAbortReason.USER_CANCELLED) },
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            ) { Text("Batalkan Uji") }
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                            ) {
+                                Text("Batalkan Uji", style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), maxLines = 1, softWrap = false)
+                            }
                         }
                         phaseState.phase == ChargerBenchmarkPhase.ABORTED -> {
                             val reason = when (phaseState.abortReason) {
@@ -254,12 +344,19 @@ fun ChargerBenchmarkSheet(
                                 else -> "Pengujian Dihentikan · Aplikasi Ditinggalkan"
                             }
                             Text(reason, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Button(onClick = {
-                                phaseState = ChargerBenchmarkLifecycle.retry()
-                                samples.clear()
-                                result = null
-                                previousCharging = latestState.isCharging
-                            }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Coba Lagi") }
+                            Button(
+                                onClick = {
+                                    phaseState = ChargerBenchmarkLifecycle.retry()
+                                    samples.clear()
+                                    result = null
+                                    previousCharging = latestState.isCharging
+                                },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                            ) {
+                                Text("Coba Lagi", style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), maxLines = 1, softWrap = false)
+                            }
                         }
                         phaseState.phase == ChargerBenchmarkPhase.COMPLETED && result != null -> {
                             Text(result!!.verdict.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -279,22 +376,41 @@ fun ChargerBenchmarkSheet(
                                         result = null
                                         previousCharging = latestState.isCharging
                                     },
-                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                ) { Text("Uji Ulang", maxLines = 1) }
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                                ) {
+                                    Text("Uji Ulang", style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), maxLines = 1, softWrap = false)
+                                }
                                 Button(
                                     onClick = { showSave = true; saveName = "" },
                                     enabled = !phaseState.isSaved,
-                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                ) { Text(if (phaseState.isSaved) "Tersimpan ✓" else "Simpan Profil", maxLines = 1) }
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                                ) {
+                                    Text(if (phaseState.isSaved) "Tersimpan ✓" else "Simpan Profil", style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), maxLines = 1, softWrap = false)
+                                }
                             }
                         }
                     }
                     if (phaseState.phase == ChargerBenchmarkPhase.IDLE) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Text("Panduan singkat", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text("1. Siapkan charger dan kabel yang ingin dibandingkan.")
-                        Text("2. Colokkan charger untuk auto-start, atau mulai saat sudah terhubung.")
-                        Text("3. Biarkan pengujian berjalan 30 detik; gunakan charger yang sama untuk perbandingan.")
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                "1. Siapkan charger dan kabel yang ingin dibandingkan.",
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp)
+                            )
+                            Text(
+                                "2. Colokkan charger untuk auto-start, atau mulai saat sudah terhubung.",
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp)
+                            )
+                            Text(
+                                "3. Biarkan pengujian berjalan 30 detik; gunakan charger yang sama untuk perbandingan.",
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp)
+                            )
+                        }
                     }
                     Text("Leaderboard · Maksimal 8 profil", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     if (profiles.isEmpty()) Text("Belum ada profil tersimpan.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
