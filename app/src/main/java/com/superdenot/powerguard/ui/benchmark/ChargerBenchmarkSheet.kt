@@ -150,7 +150,7 @@ fun ChargerBenchmarkSheet(
             val now = SystemClock.elapsedRealtime()
             when (phaseState.phase) {
                 ChargerBenchmarkPhase.IDLE -> {
-                    if (!previousCharging && snapshot.isChargingStatusAvailable && snapshot.isCharging) {
+                    if (ChargerBenchmarkLifecycle.shouldAutoStart(previousCharging, snapshot.isChargingStatusAvailable && snapshot.isCharging)) {
                         startTest(snapshot)
                     } else if (snapshot.isChargingStatusAvailable) {
                         previousCharging = snapshot.isCharging
@@ -390,15 +390,19 @@ private fun ProfileRow(profile: ChargerProfile, rank: Int, onDelete: () -> Unit)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(profile.name, modifier = Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.width(6.dp))
-                    Text(profile.startingSocPercent.toString() + "% SoC", style = MaterialTheme.typography.labelSmall, color = if (profile.startingSocPercent > 50) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        if (profile.startingSocPercent > 50) "SoC " + profile.startingSocPercent + "% · Terbatas PMIC"
+                        else "SoC " + profile.startingSocPercent + "%",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (profile.startingSocPercent > 50) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
                 Text(
                     "S %.2f W / P %.2f W · %d / %d mA".format(Locale.US, profile.sustainedPowerW, profile.peakPowerW, profile.sustainedCurrentMa, profile.peakCurrentMa),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    "ΔV %d mV · Stabil %d%% · ΔT %+.1f°C".format(Locale.US, profile.voltageSpreadMv, profile.stabilityPercent, profile.temperatureDeltaCelsius) +
-                        if (profile.startingSocPercent > 50) " · Terbatas PMIC" else "",
+                    "ΔV %d mV · Stabil %d%% · ΔT %+.1f°C".format(Locale.US, profile.voltageSpreadMv, profile.stabilityPercent, profile.temperatureDeltaCelsius),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
