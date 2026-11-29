@@ -10,10 +10,10 @@
 
 ### Verification
 - Final source diff review: PASS — 10 intended files only; no changes to protected service, Room, recovery, or background sampling paths.
-- GitHub Actions Run #1011 on exact source/test HEAD 0ff055f95f7b7b7b74d108cfdd2c9d975e458b21: **Build and Unit Tests PASS**; Gradle 8.9 completed testDebugUnitTest and assembleDebug successfully in 2m 4s.
-- XML test reports: **516 tests across 77 suites; 0 failures, 0 errors, 0 skipped**. The new ChargerBenchmarkEvaluatorTest (10), ChargerBenchmarkLifecycleTest (4), and ChargerProfileStoreTest (4) all passed.
-- GitHub Actions Run #1011: **Anti-Slop UI Audit Gate PASS**; bash scripts/ui-audit.sh completed successfully.
-- Debug APK artifact ID 15311210181 and unit-test report artifact ID 15310916350 uploaded successfully.
+- GitHub Actions Run #1016 on exact source/test HEAD 5a02d7e4baba5a642ef1ce41206eb6a0ac7110cc: **Build and Unit Tests PASS**; Gradle 8.9 completed testDebugUnitTest and assembleDebug successfully.
+- XML test reports: **517 tests across 77 suites; 0 failures, 0 errors, 0 skipped**. New tests passed: ChargerBenchmarkEvaluatorTest (11), ChargerBenchmarkLifecycleTest (4), ChargerProfileStoreTest (4).
+- GitHub Actions Run #1016: **Anti-Slop UI Audit Gate PASS**; bash scripts/ui-audit.sh completed successfully.
+- Debug APK artifact ID 15310673616 and unit-test report artifact ID 15310996861 uploaded successfully.
 - Local Gradle/UI audit: NOT RUN (GitHub-connected environment; equivalent Gradle tasks and UI audit ran in CI).
 - Physical-device QA at 360dp: NOT RUN.
 
