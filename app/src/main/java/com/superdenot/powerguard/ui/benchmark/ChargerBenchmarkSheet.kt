@@ -61,31 +61,22 @@ fun ChargerBenchmarkEntryCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = RoundedCornerShape(16.dp)
     ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(
                     modifier = Modifier.weight(1f)
                         .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .infoLongPress(onLongPress = onInfo, onClick = onInfo),
+                        .infoLongPress(onLongPress = onInfo),
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            "Benchmark Charger & Kabel",
-                            modifier = Modifier.weight(1f, fill = false),
-                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Icon(
-                            Icons.Outlined.Info,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
+                    Text(
+                        "Benchmark Charger & Kabel",
+                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false
+                    )
                     Text(
                         "Bandingkan hasil pengisian dari sisi baterai",
                         style = MaterialTheme.typography.bodySmall,
@@ -94,24 +85,28 @@ fun ChargerBenchmarkEntryCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(Modifier.width(8.dp))
-                Button(
+                Spacer(Modifier.width(10.dp))
+                OutlinedButton(
                     onClick = onOpen,
-                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    modifier = Modifier.defaultMinSize(minWidth = 64.dp, minHeight = 48.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                        contentColor = MaterialTheme.colorScheme.primary
+                    ),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        "Uji Charger",
-                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
+                        "Mulai",
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = false
                     )
                 }
             }
-            if (topProfile == null) {
-                Text("Belum ada profil tersimpan", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else {
+            if (topProfile != null) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("#1", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -252,10 +247,7 @@ fun ChargerBenchmarkSheet(
                             modifier = Modifier.weight(1f)
                                 .defaultMinSize(minHeight = 48.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .infoLongPress(
-                                    onLongPress = { showInfo = true },
-                                    onClick = { showInfo = true }
-                                ),
+                                .infoLongPress(onLongPress = { showInfo = true }),
                             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
                         ) {
                             Text(

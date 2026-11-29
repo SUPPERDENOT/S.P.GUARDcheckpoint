@@ -1,3 +1,24 @@
+## 2026-11-29 — PR #18 final 360dp UI polish (CI pending)
+
+### Changed
+- Slimmed the Pengisian benchmark entry card to 12dp internal padding; removed the empty-profile placeholder and show the #1 profile summary only when a saved profile exists.
+- Replaced the entry CTA with a compact 48dp-target “Mulai” outlined action (64dp minimum width, 8dp corners, 12.5sp semibold) and reserved a 10dp gap for it.
+- Removed the redundant inline info icon and set the entry title to 15sp single-line text; entry title tap is a no-op and long-press alone opens “Tentang Benchmark” with the shared haptic feedback.
+- Modal title tap is also a no-op; long-press opens “Tentang Benchmark”, while the separate 48dp trailing info button opens it on tap.
+- Tightened Pengisian/Analisis vertical rhythm, section-header spacing, and Pengisian bottom scroll clearance. Existing thermal-unavailable and session-summary copy/layout remain compact.
+- Kept modal typography, action geometry, and the three-step guide at the previously audited compact values.
+
+### Verification
+- Source/diff review: PENDING.
+- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `bash scripts/ui-audit.sh`: PENDING on the resulting commit.
+- Physical-device QA at 360dp: NOT RUN.
+
+### Protected boundaries
+- No edits to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling/polling.
+- No dependency, SDK, package/application ID, app version, or build-number changes.
+
+---
+
 ## 2026-11-29 — PR #18 Charger Benchmark UI polish
 
 ### Changed

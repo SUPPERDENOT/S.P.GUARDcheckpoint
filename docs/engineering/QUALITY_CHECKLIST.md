@@ -1,3 +1,18 @@
+## 2026-11-29 — PR #18 final 360dp UI polish
+
+- [x] Re-read AGENTS, Development Standards, Quality Checklist, DESIGN, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.
+- [x] Read the supplied Android `android-dev`, Compose, and Android UX skill sources plus Anti-Slop `antislop-ui` and `antislop-human`; reviewed Compose accessibility and screen-structure references.
+- [x] Entry card is 12dp padded; no empty-profile placeholder; #1 profile summary appears only when a saved profile exists.
+- [x] Entry title is 15sp single-line; redundant inline info icon removed; compact “Mulai” CTA retains a 64dp minimum width and 48dp minimum height with semantic primary border/surface.
+- [x] Entry and modal title blocks have clipped long-press-only info interactions; shared `infoLongPress` emits `HapticFeedbackType.LongPress`; normal title taps are no-ops. Modal trailing info target remains 48dp with an 18dp icon.
+- [x] Pengisian and Analisis spacing, battery-reading header padding, and bottom scroll clearance reviewed; thermal unavailable state and session summary kept compact.
+- [x] Modal header, modal actions, and guide typography retained the previously reviewed 360dp compact layout.
+- [x] Protected-boundary review: no service, benchmark calculator, Room schema/migrations, RECOVERY_HOLD, background sensor sampling, dependencies, SDK, package, or version paths changed.
+- [ ] Full diff review and final CI on exact resulting commit — PENDING.
+- [ ] Physical-device QA at 360dp — NOT RUN.
+
+---
+
 ## 2026-11-29 — PR #18 Charger Benchmark UI polish
 
 - [x] Re-read `AGENTS.md`, Development Standards, Quality Checklist, Design System, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh` before editing.
