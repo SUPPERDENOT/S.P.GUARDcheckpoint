@@ -1,4 +1,4 @@
-## 2026-11-29 — PR #18 final 360dp UI polish (CI pending)
+## 2026-11-29 — PR #18 final 360dp UI polish
 
 ### Changed
 - Slimmed the Pengisian benchmark entry card to 12dp internal padding; removed the empty-profile placeholder and show the #1 profile summary only when a saved profile exists.
@@ -9,8 +9,12 @@
 - Kept modal typography, action geometry, and the three-step guide at the previously audited compact values.
 
 ### Verification
-- Source/diff review: PENDING.
-- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `bash scripts/ui-audit.sh`: PENDING on the resulting commit.
+- Source/diff review: PASS — final branch diff reviewed; only the intended UI and documentation paths were changed in this follow-up. Protected P0 paths are absent from the diff.
+- GitHub Actions Run #1026 on exact UI/source commit `b2eeaff741c248720288790d59eee684d161eb41`: **Build and Unit Tests PASS**; Gradle 8.9 completed `testDebugUnitTest assembleDebug` with `BUILD SUCCESSFUL`.
+- XML test reports: **517 tests across 77 suites; 0 failures, 0 errors, 0 skipped**.
+- GitHub Actions Run #1026: **Anti-Slop UI Audit Gate PASS**; `bash scripts/ui-audit.sh` completed successfully.
+- Debug APK artifact ID `15317294390`; unit-test report artifact ID `15317264591`.
+- Local Gradle/UI audit: NOT RUN (the equivalent checks ran in GitHub Actions).
 - Physical-device QA at 360dp: NOT RUN.
 
 ### Protected boundaries
