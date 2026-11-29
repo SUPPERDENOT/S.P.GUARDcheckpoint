@@ -74,8 +74,7 @@ object ChargerProfileStore {
             current += profile
             preferences[PROFILES_JSON] = encode(
                 current.sortedWith(
-                    compareByDescending<ChargerProfile> { it.sustainedPowerW }
-                        .thenBy { it.timestampMillis }
+                    compareByDescending<ChargerProfile> { it.timestampMillis }
                         .thenBy { it.id }
                 ).take(MAX_PROFILES)
             )
