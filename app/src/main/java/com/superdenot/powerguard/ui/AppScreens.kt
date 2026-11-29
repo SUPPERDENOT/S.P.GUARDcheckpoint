@@ -563,12 +563,11 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
             }
         }
         item {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
+                    modifier = Modifier.fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp)
+                        .padding(top = 6.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(INFO_BADGE_GAP_DP.dp)
                 ) {
