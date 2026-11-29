@@ -567,9 +567,9 @@ private fun PopupIncidentCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            incident.reasons.filter { reasonDisplayLabel(it) != summary }.forEach { reason ->
+            incidentReasonLabels(incident).forEach { reasonLabel ->
                 Text(
-                    reasonDisplayLabel(reason),
+                    reasonLabel,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -844,7 +844,31 @@ private fun PopupSafePackageRow(packageName: String, onRestore: () -> Unit) {
 private fun popupDisplayName(packageName: String, label: String?): String =
     AppDisplayNameFormatter.format(packageName, label)
 
-private fun incidentSummary(incident: PopupIncident): String {
+private fun incidentSummaryReasons(incident: PopupIncident): Set<PopupSignalReason> {
+    val times = incident.eventTimesMs.distinct().sorted()
+    val burst = PopupSignalReason.BURST_LOOP_2 in incident.reasons ||
+        PopupSignalReason.BURST_LOOP_3_PLUS in incident.reasons
+    if (burst && times.size >= 2) {
+        return setOf(PopupSignalReason.BURST_LOOP_2, PopupSignalReason.BURST_LOOP_3_PLUS)
+    }
+    return when {
+        PopupSignalReason.BROWSER_REDIRECT_CHAIN in incident.reasons -> setOf(PopupSignalReason.BROWSER_REDIRECT_CHAIN)
+        PopupSignalReason.SANDWICH_LOOP in incident.reasons -> setOf(PopupSignalReason.SANDWICH_LOOP)
+        PopupSignalReason.POST_UNLOCK_AMBUSH in incident.reasons -> setOf(PopupSignalReason.POST_UNLOCK_AMBUSH)
+        PopupSignalReason.SCREEN_HIJACKING in incident.reasons -> setOf(PopupSignalReason.SCREEN_HIJACKING)
+        else -> emptySet()
+    }
+}
+
+internal fun incidentReasonLabels(incident: PopupIncident): List<String> {
+    val summary = incidentSummary(incident)
+    val summarizedReasons = incidentSummaryReasons(incident)
+    return incident.reasons
+        .filterNot { it in summarizedReasons || reasonDisplayLabel(it) == summary }
+        .map(::reasonDisplayLabel)
+}
+
+internal fun incidentSummary(incident: PopupIncident): String {
     val times = incident.eventTimesMs.distinct().sorted()
     val burst = PopupSignalReason.BURST_LOOP_2 in incident.reasons ||
         PopupSignalReason.BURST_LOOP_3_PLUS in incident.reasons

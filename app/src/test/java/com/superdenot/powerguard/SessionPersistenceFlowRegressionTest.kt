@@ -8,10 +8,12 @@ import com.superdenot.powerguard.data.local.dao.SampleFlushStatus
 import com.superdenot.powerguard.data.local.entity.BatteryHealthEntity
 import com.superdenot.powerguard.data.local.entity.BatterySampleEntity
 import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
+import com.superdenot.powerguard.domain.analytics.SessionPresentationMapper
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -142,9 +144,25 @@ class SessionPersistenceFlowRegressionTest {
         )
 
         val finalized = dao.getSessionById(sessionId)!!
+        assertNotNull(finalized.endTime)
+        assertFalse(SessionPresentationMapper.isActive(finalized))
         // 0.75 mAh for the first 1s interval + 0.5 mAh for the last;
         // the 8s gap is excluded and negative current is treated as zero.
         assertEquals(1.25, finalized.totalMahDelivered, 0.0001)
+    }
+
+    @Test
+    fun closingStaleOpenSessionsMakesHistoryTreatThemAsCompleted() = runBlocking {
+        val dao = database.batteryDao()
+        val sessionId = dao.insertSession(
+            ChargingSessionEntity(startTime = 1_000L, startLevel = 40, chargerType = "AC Adapter")
+        )
+
+        assertTrue(SessionPresentationMapper.isActive(dao.getSessionById(sessionId)!!))
+        assertEquals(1, dao.closeStaleOpenSessionsExcept(-1L, 5_000L, 45))
+        val closed = dao.getSessionById(sessionId)!!
+        assertNotNull(closed.endTime)
+        assertFalse(SessionPresentationMapper.isActive(closed))
     }
 
     @Test

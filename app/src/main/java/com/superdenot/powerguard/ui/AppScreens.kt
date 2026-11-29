@@ -71,7 +71,7 @@ import com.superdenot.powerguard.ui.components.PowerActionButton
 import com.superdenot.powerguard.ui.components.PowerSaveButton
 import com.superdenot.powerguard.ui.components.POWER_BUTTON_CLOSE_DELAY_MS
 import com.superdenot.powerguard.ui.components.pressScaleClickable
-import com.superdenot.powerguard.ui.components.PowerChevronButton
+import com.superdenot.powerguard.ui.components.SettingsChevronRow
 import com.superdenot.powerguard.ui.dashboard.DesignCapacityDialog
 import com.superdenot.powerguard.ui.components.BatteryGaugeView
 import com.superdenot.powerguard.ui.components.ThemePickerDialogs
@@ -821,45 +821,26 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
             }
         }
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text("Persiapan Izin", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    PowerChevronButton(onClick = onOpenPermissionSetup, contentDescription = "Buka Persiapan Izin")
-                }
-            }
+            SettingsChevronRow(
+                title = "Persiapan Izin",
+                contentDescription = "Buka Persiapan Izin",
+                onClick = onOpenPermissionSetup
+            )
         }
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Kapasitas Baterai", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    Text(capacity.capacityMah?.let { "$it mAh" } ?: "—",
-                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    PowerChevronButton(onClick = { showCapacityDialog = true }, contentDescription = "Atur Kapasitas Baterai")
-                }
-            }
+            SettingsChevronRow(
+                title = "Kapasitas Baterai",
+                trailingValue = capacity.capacityMah?.let { "$it mAh" } ?: "—",
+                contentDescription = "Atur Kapasitas Baterai",
+                onClick = { showCapacityDialog = true }
+            )
         }
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text("Peringatan & Nada", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    PowerChevronButton(onClick = ::openChargeGuardDialog, contentDescription = "Atur Peringatan dan Nada")
-                }
-            }
+            SettingsChevronRow(
+                title = "Peringatan & Nada",
+                contentDescription = "Atur Peringatan dan Nada",
+                onClick = ::openChargeGuardDialog
+            )
         }
         item {
             Card(

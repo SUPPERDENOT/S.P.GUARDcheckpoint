@@ -91,36 +91,21 @@ fun ThemePickerDialogs(
     var draft by remember(config) { mutableStateOf(config) }
     val (themeSummary, gaugeSummary) = ThemeGaugeSummaryFormatter.format(config)
 
-    Card(
-        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Tema & Gauge", fontWeight = FontWeight.Bold)
-                if (!compact) {
-                    Text(themeSummary, style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis)
-                    Text(gaugeSummary, style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis)
-                }
-            }
-            PowerChevronButton(
-                onClick = {
-                    draft = config
-                    showPackagePicker = true
-                },
-                contentDescription = "Konfigurasi tema dan gauge"
-            )
-        }
-    }
+    SettingsChevronRow(
+        title = "Tema & Gauge",
+        supportingText = if (compact) emptyList() else listOf(themeSummary, gaugeSummary),
+        contentDescription = "Konfigurasi tema dan gauge",
+        onClick = {
+            draft = config
+            showPackagePicker = true
+        },
+        modifier = modifier,
+        cornerRadius = 16.dp,
+        verticalPadding = 12.dp,
+        horizontalEndPadding = 14.dp,
+        rowSpacing = 10.dp,
+        titleFontWeight = FontWeight.Bold
+    )
 
     if (showPackagePicker) {
         Dialog(onDismissRequest = { showPackagePicker = false }) {

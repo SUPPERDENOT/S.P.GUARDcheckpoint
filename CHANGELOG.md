@@ -1,3 +1,23 @@
+## 2026-11-29 — PR #17 micro-patch: Settings chevrons, History active state, and simulation copy
+
+### Changed
+- Consolidated the four chevron-only Settings entries into `SettingsChevronRow`. The card and title remain non-clickable; only the trailing 48dp animated chevron invokes navigation/dialog actions. `Indikator Status Bar` keeps its existing left-area click behavior.
+- History now derives active state solely from `endTime == null`; the `Aktif` pill no longer represents selection. The Room session entity has no persisted `isActive` field, so stale-session closure continues to set `endTime` as the single source of truth without a schema change.
+- Popup incident cards now suppress the reason category already represented by the score summary, including the `POST_UNLOCK_AMBUSH` simulation reason.
+- Added Compose UI coverage for all four Settings rows, a stale-session DAO/mapper regression test, and a simulated post-unlock copy regression test. Added Compose UI test-only dependencies; no production runtime dependency was introduced.
+
+### Verification
+- Source diff review: PENDING.
+- GitHub Actions Build and Unit Tests: PENDING.
+- GitHub Actions Anti-Slop UI Audit Gate: PENDING.
+- Local Gradle/UI audit: NOT RUN (GitHub-connected workflow).
+- Physical-device QA: NOT RUN.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, Room entities/schema/migrations, `RECOVERY_HOLD`, sensor sampling, application ID, app version, SDK, or production runtime dependencies.
+
+---
+
 ## 2026-11-29 — PR #17 targeted popup, charging, settings, History, and SOH follow-up
 
 ### Changed

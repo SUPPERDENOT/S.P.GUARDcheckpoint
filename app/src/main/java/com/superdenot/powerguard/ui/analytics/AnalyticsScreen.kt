@@ -401,7 +401,7 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                 val delta = presentation.deltaPercent
                 val isExpanded = expandedSessionId == session.id
                 val isSelected = selectedSessionId == session.id
-                val isActive = session.endTime == null
+                val isActive = SessionPresentationMapper.isActive(session)
                 val badgeState = resolveHistorySessionBadges(isActive, delta, presentation.anomalies)
                 val currentDate = SessionPresentationMapper.localDate(session.startTime)
                 val previousDate = visibleSessions.getOrNull(index - 1)?.let { SessionPresentationMapper.localDate(it.startTime) }
@@ -478,7 +478,7 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                             color = EmeraldCharge,
                             fontWeight = FontWeight.Bold
                         )
-                        if (isSelected) {
+                        if (isActive) {
                             Surface(
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

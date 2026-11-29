@@ -1,3 +1,19 @@
+## 2026-11-29 — PR #17 micro-patch verification
+
+- [x] Inspected the actual Setelan `Card`/`Row`/`Text` modifiers. `Persiapan Izin`, `Kapasitas Baterai`, `Peringatan & Nada`, and `Tema & Gauge` now share a non-clickable card/title component with only the trailing 48dp chevron actionable.
+- [x] Kept `Indikator Status Bar` left/title-area click behavior unchanged.
+- [x] Added a Compose UI test that taps each of the four titles (no action) and each trailing chevron (one action).
+- [x] History `Aktif` pill now renders only when the session completion timestamp is null. No persisted `isActive` column exists; DAO stale-session closure sets `endTime`, and mapper status derives from that field.
+- [x] Added a regression test for DAO stale-session closure and completed-session active-state derivation.
+- [x] Simulated incident card reason labels exclude the reason category already summarized in the score line; added Google Play Store / post-unlock simulation regression coverage.
+- [x] Protected-boundary review: no `BatteryMonitorService`, Room entity/schema/migration, `RECOVERY_HOLD`, or sensor/sampling changes. Compose UI dependencies are test/debug-only.
+- [x] Source and tests prepared for CI verification; exact-head CI status pending.
+- [ ] GitHub Actions Build and Unit Tests — PENDING.
+- [ ] GitHub Actions Anti-Slop UI Audit Gate — PENDING.
+- [ ] Physical-device QA — NOT RUN.
+
+---
+
 ## 2026-11-29 — PR #17 targeted popup, charging, settings, History, and SOH follow-up
 
 - [x] Re-read QUALITY_CHECKLIST.md, scripts/ui-audit.sh, DESIGN.md, Android Engineering Guide, and task-matched Android/Compose/Anti-Slop source skills before editing.
