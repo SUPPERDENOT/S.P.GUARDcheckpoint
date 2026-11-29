@@ -103,6 +103,7 @@ class ChargerBenchmarkEvaluatorTest {
         val transitional = sample(1_000, current = 0)
         assertTrue(ChargerBenchmarkEvaluator.shouldRecord(surge, 0L))
         assertFalse(ChargerBenchmarkEvaluator.shouldRecord(transitional, 0L))
+        assertTrue(ChargerBenchmarkEvaluator.shouldRecord(transitional.copy(elapsedMs = 3_000L), 0L))
     }
 
     @Test
@@ -137,6 +138,9 @@ class ChargerBenchmarkLifecycleTest {
     @Test
     fun armedAutoStartBeginsOnFalseToTrueChargingObservation() {
         val armed = ChargerBenchmarkLifecycleState()
+        assertFalse(ChargerBenchmarkLifecycle.shouldAutoStart(false, false))
+        assertFalse(ChargerBenchmarkLifecycle.shouldAutoStart(true, true))
+        assertTrue(ChargerBenchmarkLifecycle.shouldAutoStart(false, true))
         val running = ChargerBenchmarkLifecycle.start(armed, 5_000L)
         assertEquals(ChargerBenchmarkPhase.RUNNING, running.phase)
         assertEquals(5_000L, running.startedAtElapsedMs)
