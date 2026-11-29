@@ -698,7 +698,7 @@ private fun TimelineFilterChip(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth().height(visualHeight),
+            modifier = Modifier.fillMaxWidth().height(36.dp),
             shape = CircleShape,
             color = if (selected) MaterialTheme.colorScheme.secondaryContainer
                 else MaterialTheme.colorScheme.surfaceContainerLow,
@@ -787,7 +787,7 @@ private fun CompactActionButton(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth().height(36.dp),
+            modifier = Modifier.fillMaxWidth().height(visualHeight),
             shape = CircleShape,
             color = when {
                 !enabled -> MaterialTheme.colorScheme.surfaceVariant
