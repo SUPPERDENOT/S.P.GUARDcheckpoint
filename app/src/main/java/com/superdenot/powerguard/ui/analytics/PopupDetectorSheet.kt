@@ -56,6 +56,7 @@ import android.content.pm.PackageManager
 import com.superdenot.powerguard.BuildConfig
 import com.superdenot.powerguard.ui.theme.AmberThermal
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.contentDescription
@@ -218,9 +219,9 @@ internal fun PopupDetectorSheet(
     val safePackages = remember(state.safePackages) { state.safePackages.sorted() }
     val timeline = state.filteredTimelineEvents
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
-            modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).heightIn(max = 560.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 420.dp).heightIn(max = 560.dp),
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -230,7 +231,7 @@ internal fun PopupDetectorSheet(
         ) {
             Column(Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Text("Lini masa detektor pop-up", style = MaterialTheme.typography.titleMedium)
@@ -241,7 +242,7 @@ internal fun PopupDetectorSheet(
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         CompactActionButton(
                             label = "Daftar Aman (${safePackages.size})",
@@ -249,6 +250,15 @@ internal fun PopupDetectorSheet(
                             onClick = { showSafeListDialog = true },
                             modifier = Modifier.weight(1f)
                         )
+                        if (BuildConfig.DEBUG) {
+                            CompactActionButton(
+                                label = "Uji Simulasi",
+                                contentDescription = "Tampilkan insiden contoh dalam memori untuk pengujian",
+                                onClick = onRunSimulation,
+                                enabled = !state.isScanning && !state.isLoadingArchive,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                         CompactActionButton(
                             label = "Pindai Ulang",
                             contentDescription = "Pindai ulang aktivitas aplikasi",
@@ -258,23 +268,12 @@ internal fun PopupDetectorSheet(
                             modifier = Modifier.weight(1f)
                         )
                     }
-                    if (BuildConfig.DEBUG) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            CompactActionButton(
-                                label = "Uji Simulasi",
-                                contentDescription = "Tampilkan insiden contoh dalam memori untuk pengujian",
-                                onClick = onRunSimulation,
-                                enabled = !state.isScanning && !state.isLoadingArchive,
-                                modifier = Modifier.width(132.dp)
-                            )
-                        }
-                    }
                 }
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
                         .then(if (timeline.isEmpty()) Modifier.wrapContentHeight() else Modifier.heightIn(max = 420.dp)),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp
+                        start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp
                     ),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -383,7 +382,7 @@ internal fun PopupDetectorSheet(
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(
@@ -594,8 +593,12 @@ private fun PopupIncidentCard(
                     modifier = Modifier.weight(1f)
                 )
                 CompactActionButton(
-                    label = "Tandai Aman",
-                    contentDescription = "Tandai ${incident.packageName} sebagai aplikasi aman",
+                    label = if (incident.isSimulated) "Simulasi" else "Tandai Aman",
+                    contentDescription = if (incident.isSimulated) {
+                        "Aksi Tandai Aman dinonaktifkan untuk insiden simulasi"
+                    } else {
+                        "Tandai ${incident.packageName} sebagai aplikasi aman"
+                    },
                     onClick = onMarkSafe,
                     enabled = !incident.isSimulated,
                     primary = true,

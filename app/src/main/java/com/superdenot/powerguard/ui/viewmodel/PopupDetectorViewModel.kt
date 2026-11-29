@@ -27,6 +27,10 @@ internal enum class TimelineRiskFilter(val label: String) {
     NEEDS_REVIEW("Perlu Dicek")
 }
 
+internal fun filterSimulationPackages(packages: List<String>, ownPackage: String, safePackages: Set<String>): List<String> =
+    packages.filter { it != ownPackage && it !in safePackages && it != "com.android.settings" && it != "android" }
+        .distinct().take(2)
+
 internal data class PopupDetectorUiState(
     val isScanning: Boolean = false,
     val isLoadingArchive: Boolean = false,
@@ -199,11 +203,12 @@ internal class PopupDetectorViewModel(application: Application) : AndroidViewMod
             val safe = _uiState.value.safePackages
             val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val installedPackages = runCatching {
-                getApplication<Application>().packageManager.queryIntentActivities(launcherIntent, 0)
-                    .mapNotNull { it.activityInfo?.packageName }
-                    .filter { it != getApplication<Application>().packageName && it !in safe }
-                    .distinct()
-                    .take(2)
+                filterSimulationPackages(
+                    packages = getApplication<Application>().packageManager.queryIntentActivities(launcherIntent, 0)
+                        .mapNotNull { it.activityInfo?.packageName },
+                    ownPackage = getApplication<Application>().packageName,
+                    safePackages = safe
+                )
             }.getOrDefault(emptyList())
             val now = System.currentTimeMillis()
             val simulated = installedPackages.mapIndexed { index, packageName ->

@@ -14,10 +14,21 @@ class OverviewMetricsPresentationTest {
             chargingProtocol = "Tidak Terhubung", healthPercentage = null, temperatureCelsius = 36f,
             isTemperatureAvailable = true
         )
-        assertEquals("Estimasi aktif", result.estimatedTime)
+        assertEquals("Tidak mengisi", result.estimatedTime)
         assertEquals("—", result.peakCurrent)
         assertEquals("Tidak terhubung", result.powerLimitProfile)
         assertEquals("SOH belum tersedia · Suhu aman", result.cellCondition)
+    }
+
+    @Test
+    fun fullBatteryWhileStillChargingShowsFullStateInsteadOfEtaSpinner() {
+        val result = OverviewMetricsFormatter.format(
+            isChargingStatusAvailable = true, isCharging = true, etaMinutes = null, isEtaTracking = false,
+            currentSamples = emptyList(), chargeSource = "AC Adapter", isChargeSourceAvailable = true,
+            chargingProtocol = "AC — Kemampuan Sumber Standar", healthPercentage = null,
+            temperatureCelsius = null, isTemperatureAvailable = false, batteryLevel = 100
+        )
+        assertEquals("Terisi penuh (100%)", result.estimatedTime)
     }
 
     @Test

@@ -7,7 +7,7 @@ internal data class InfoLongPressContent(
 
 internal object InfoLongPressContentFactory {
     fun statusBarIndicator(): InfoLongPressContent = InfoLongPressContent(
-        title = "Indikator status bar",
+        title = "Indikator Status Bar",
         body = "Indikator status bar menampilkan parameter baterai yang dipilih pengguna pada area status bar. Komponen ini berbeda dari Monitoring Notification yang tampil di panel notifikasi."
     )
 

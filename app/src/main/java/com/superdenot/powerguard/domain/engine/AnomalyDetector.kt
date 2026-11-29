@@ -3,6 +3,7 @@ package com.superdenot.powerguard.domain.engine
 import android.app.AppOpsManager
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.content.Intent
 import android.os.Process
 import android.os.SystemClock
 import com.superdenot.powerguard.domain.model.AppUsageSummary
@@ -10,6 +11,9 @@ import com.superdenot.powerguard.domain.model.LiveBatteryState
 
 internal fun isNetDrainWhilePowerConnected(state: LiveBatteryState): Boolean =
     state.isPowerConnected && state.isCurrentAvailable && state.currentMa < 0
+
+internal fun isEligible24HourAppPackage(packageName: String, ownPackage: String, homePackages: Set<String>): Boolean =
+    packageName != ownPackage && packageName !in homePackages
 
 class AnomalyDetector(private val context: Context) {
 
@@ -119,8 +123,13 @@ class AnomalyDetector(private val context: Context) {
         ) ?: return emptyList()
 
         val pm = context.packageManager
+        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val homePackages = runCatching {
+            pm.queryIntentActivities(homeIntent, 0).mapNotNull { it.activityInfo?.packageName }.toSet()
+        }.getOrDefault(emptySet())
         return stats
-            .filter { it.totalTimeInForeground > 60_000L && it.packageName != context.packageName }
+            .filter { it.totalTimeInForeground > 60_000L }
+            .filter { isEligible24HourAppPackage(it.packageName, context.packageName, homePackages) }
             .groupBy { it.packageName }
             .map { (pkg, list) ->
                 val totalMs = list.sumOf { it.totalTimeInForeground }

@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 
 internal suspend fun <T> executeSuspendFailClosed(
@@ -453,12 +454,32 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun deleteCompletedShortSessions() {
-        viewModelScope.launch(Dispatchers.IO) { repository.deleteCompletedShortSessions() }
+    fun deleteCompletedShortSessions(onComplete: (Int) -> Unit = {}) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val deleted = repository.deleteCompletedShortSessions()
+                withContext(Dispatchers.Main) { onComplete(deleted) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.e("PowerGuard", "Gagal menghapus sesi singkat selesai", error)
+                withContext(Dispatchers.Main) { onComplete(0) }
+            }
+        }
     }
 
-    fun deleteAllCompletedSessions() {
-        viewModelScope.launch(Dispatchers.IO) { repository.deleteAllCompletedSessions() }
+    fun deleteAllCompletedSessions(onComplete: (Int) -> Unit = {}) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val deleted = repository.deleteAllCompletedSessions()
+                withContext(Dispatchers.Main) { onComplete(deleted) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.e("PowerGuard", "Gagal menghapus riwayat sesi selesai", error)
+                withContext(Dispatchers.Main) { onComplete(0) }
+            }
+        }
     }
 
     fun selectSessionForCurve(sessionId: Long?) {

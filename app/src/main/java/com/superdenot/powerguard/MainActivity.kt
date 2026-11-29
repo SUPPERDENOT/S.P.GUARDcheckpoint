@@ -136,14 +136,29 @@ class MainActivity : ComponentActivity() {
                     headerServiceAt, headerFallbackAt, SystemClock.elapsedRealtime()
                 )
                 val headerLabel = when {
-                    headerBatteryState.isChargingStatusAvailable && headerBatteryState.isLevelAvailable && headerBatteryState.level >= 100 && !headerBatteryState.isCharging -> "Penuh"
+                    headerBatteryState.isChargingStatusAvailable && headerBatteryState.isCharging &&
+                        headerBatteryState.isLevelAvailable && headerBatteryState.level >= 100 -> "Penuh"
                     headerBatteryState.isChargingStatusAvailable && headerBatteryState.isCharging -> "Mengisi"
+                    headerBatteryState.isChargingStatusAvailable && headerBatteryState.isLevelAvailable &&
+                        headerBatteryState.level >= 100 -> "Penuh"
                     headerServiceRunning -> "Aktif"
                     else -> "Siaga"
                 }
-                val headerStatusColor = when {
-                    headerLabel == "Mengisi" || headerLabel == "Penuh" -> EmeraldCharge
-                    headerLabel == "Aktif" -> MaterialTheme.colorScheme.primary
+                val headerPillContainer = when (headerLabel) {
+                    "Mengisi" -> MaterialTheme.colorScheme.primary
+                    "Penuh" -> MaterialTheme.colorScheme.secondaryContainer
+                    "Aktif" -> MaterialTheme.colorScheme.surfaceContainerLow
+                    else -> MaterialTheme.colorScheme.surfaceVariant
+                }
+                val headerPillContent = when (headerLabel) {
+                    "Mengisi" -> MaterialTheme.colorScheme.onPrimary
+                    "Penuh" -> MaterialTheme.colorScheme.onSecondaryContainer
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                val headerStatusColor = when (headerLabel) {
+                    "Mengisi" -> MaterialTheme.colorScheme.onPrimary
+                    "Penuh" -> MaterialTheme.colorScheme.onSecondaryContainer
+                    "Aktif" -> MaterialTheme.colorScheme.primary
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 val navColors = NavigationBarItemDefaults.colors(
@@ -178,7 +193,10 @@ class MainActivity : ComponentActivity() {
                                         },
                                         onClick = {}
                                     ),
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    color = headerPillContainer,
+                                    contentColor = headerPillContent,
+                                    border = if (headerLabel == "Mengisi") null else
+                                        androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                     shape = RoundedCornerShape(50)
                                 ) {
                                     Row(Modifier.padding(horizontal = 9.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
@@ -186,7 +204,7 @@ class MainActivity : ComponentActivity() {
                                         Box(Modifier.size(7.dp).clip(CircleShape).background(headerStatusColor))
                                         Text(headerLabel, style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
-                                            color = MaterialTheme.colorScheme.onSurface)
+                                            color = headerPillContent)
                                     }
                                 }
                             }

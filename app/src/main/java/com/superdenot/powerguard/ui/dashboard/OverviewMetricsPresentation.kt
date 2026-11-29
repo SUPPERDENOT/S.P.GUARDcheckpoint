@@ -36,9 +36,10 @@ internal object OverviewMetricsFormatter {
         temperatureCelsius: Float?,
         isTemperatureAvailable: Boolean,
         liveCurrentMa: Int? = null,
-        inMemoryPeakCurrentMa: Int? = null
+        inMemoryPeakCurrentMa: Int? = null,
+        batteryLevel: Int? = null
     ): OverviewMetricsPresentation = OverviewMetricsPresentation(
-        estimatedTime = formatEstimatedTime(isChargingStatusAvailable, isCharging, etaMinutes, isEtaTracking),
+        estimatedTime = formatEstimatedTime(isChargingStatusAvailable, isCharging, etaMinutes, isEtaTracking, batteryLevel),
         peakCurrent = formatPeakCurrent(
             isChargingStatusAvailable, isCharging, currentSamples, liveCurrentMa, inMemoryPeakCurrentMa
         ),
@@ -52,8 +53,13 @@ internal object OverviewMetricsFormatter {
         isChargingStatusAvailable: Boolean,
         isCharging: Boolean,
         etaMinutes: Long?,
-        isEtaTracking: Boolean
+        isEtaTracking: Boolean,
+        batteryLevel: Int? = null
     ): String {
+        if (isChargingStatusAvailable && !isCharging) return "Tidak mengisi"
+        if (isChargingStatusAvailable && isCharging && batteryLevel != null && batteryLevel >= 100) {
+            return "Terisi penuh (100%)"
+        }
         if (!isChargingStatusAvailable || !isCharging || !isEtaTracking || etaMinutes == null || etaMinutes <= 0L) {
             return "Estimasi aktif"
         }

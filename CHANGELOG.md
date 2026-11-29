@@ -1,3 +1,22 @@
+## 2026-11-29 — PR #17 calibrated SOH, launcher filtering, and History interaction fixes
+
+### Changed
+- Calibrated the active BatteryHealthEstimator to accept completed charge windows of at least 30 percentage points (start level ≤70%) with delivered charge strictly above 250 mAh. Individual estimates are clamped to 50%–105% of configured design capacity.
+- For sessions ending at 100%, estimate charge from persisted current samples only through the first sample at 100%; post-100% CV/trickle accumulation is excluded. Recent completed sessions are re-evaluated from Room sample relations and combined with SOC-delta weighting, so valid existing sessions can populate Ringkasan and Analisis without waiting for another cycle.
+- Room finalization recomputes the SOH snapshot with the sample-aware estimator. No Room entities, schema versions, migrations, or BatteryMonitorService code were changed.
+- Overview ETA now reports “Tidak mengisi” when unplugged and “Terisi penuh (100%)” at full level while charging. Active sessions lasting 1–59 seconds show “< 1 menit”.
+- Charging power-source values now use single-line aligned rows; unplugged capability is shown as “—”. Setelan navigation is chevron-only for permission, capacity, alerts, and theme rows; Status Bar Indicator remains title/left-area navigation with its independent trailing switch.
+- Header pill uses distinct semantic filled/outlined roles for Mengisi, Penuh, and Aktif, including Monochrome theme packs.
+- Popup detector dialog uses platform-width override with 16dp outer gutters and 12dp inner gutters. Uji Simulasi stays in the compact header, excludes android and com.android.settings, and displays a disabled “Simulasi” action on simulated cards.
+- The 24-hour app list excludes packages resolving CATEGORY_HOME. History clearing presents three vertically stacked 48dp actions and a completion Snackbar; Bersihkan/Kurva use 36dp visual pills inside 48dp touch bounds. Completed zero-delta sessions render only one 0% Kenaikan badge.
+- Added focused tests for 30%/>250mAh eligibility, saturation trimming, weighted recent-session backfill, simulation package exclusions, launcher filtering, ETA full/unplugged states, and zero-gain badge de-duplication.
+
+### Verification
+- GitHub Actions verification for this follow-up commit: PENDING.
+- Required commands: `gradle --no-daemon testDebugUnitTest assembleDebug` and `bash scripts/ui-audit.sh` via GitHub Actions.
+- Local shell and physical-device QA: NOT RUN.
+- Protected scope: BatteryMonitorService, Room schema/migrations, RECOVERY_HOLD, and sensor sampling are unchanged.
+
 ## 2026-11-28 — PR #17 SOH criteria, compact UI, safe History clearing, and debug simulation
 
 ### Changed

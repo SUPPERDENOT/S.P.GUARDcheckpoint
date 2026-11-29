@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -58,6 +59,8 @@ import com.superdenot.powerguard.ui.components.PowerSaveButton
 import com.superdenot.powerguard.ui.components.POWER_BUTTON_CLOSE_DELAY_MS
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +69,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -78,6 +82,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -85,6 +91,7 @@ import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
 import com.superdenot.powerguard.domain.analytics.HistorySessionFilter
 import com.superdenot.powerguard.domain.analytics.HistorySessionFilterMatcher
 import com.superdenot.powerguard.domain.analytics.SessionAnomaly
+import com.superdenot.powerguard.domain.analytics.resolveHistorySessionBadges
 import com.superdenot.powerguard.domain.analytics.SessionAnomalyEvaluator
 import com.superdenot.powerguard.domain.analytics.SessionPresentationMapper
 import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkResult
@@ -97,6 +104,7 @@ import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
 import com.superdenot.powerguard.ui.components.infoLongPress
 import com.superdenot.powerguard.ui.theme.AmberThermal
 import com.superdenot.powerguard.ui.theme.CrimsonAnomaly
+import kotlinx.coroutines.launch
 import com.superdenot.powerguard.ui.theme.CyanFastCharge
 import com.superdenot.powerguard.ui.theme.EmeraldCharge
 import com.superdenot.powerguard.service.NotificationVisualRenderer
@@ -262,6 +270,9 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
         }
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarScope = rememberCoroutineScope()
+    Box(Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -302,19 +313,17 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                         softWrap = false
                     )
                 }
-                PowerActionButton(
-                    onClick = { showClearHistoryDialog = true },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                ) { Text("Bersihkan") }
-                PowerActionButton(
+                HistoryHeaderPill(
+                    label = "Bersihkan",
+                    contentDescription = "Bersihkan riwayat sesi selesai",
+                    onClick = { showClearHistoryDialog = true }
+                )
+                HistoryHeaderPill(
+                    label = "Kurva",
+                    contentDescription = "Buka kurva sesi",
                     onClick = { isCurveExpanded = true },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Icon(Icons.Rounded.ShowChart, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Text("Kurva")
-                }
+                    icon = Icons.Rounded.ShowChart
+                )
             }
         }
         AnimatedVisibility(
@@ -386,6 +395,7 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                 val isExpanded = expandedSessionId == session.id
                 val isSelected = selectedSessionId == session.id
                 val isActive = session.endTime == null
+                val badgeState = resolveHistorySessionBadges(isActive, delta, presentation.anomalies)
                 val currentDate = SessionPresentationMapper.localDate(session.startTime)
                 val previousDate = visibleSessions.getOrNull(index - 1)?.let { SessionPresentationMapper.localDate(it.startTime) }
                 if (index == 0 || currentDate != previousDate) {
@@ -498,7 +508,7 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                             Text(metadata, style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        if (!isActive && delta == 0) {
+                        if (badgeState.showZeroPercentGain) {
                             Surface(
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -516,7 +526,7 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
                                     style = MaterialTheme.typography.labelSmall, maxLines = 1)
                             }
                         }
-                        presentation.anomalies.forEach { anomaly ->
+                        badgeState.visibleAnomalies.forEach { anomaly ->
                             val badgeColor = if (anomaly == SessionAnomaly.HIGH_TEMPERATURE) AmberThermal else CrimsonAnomaly
                             Surface(color = badgeColor.copy(alpha = 0.12f), contentColor = badgeColor,
                                 shape = RoundedCornerShape(50.dp),
@@ -594,6 +604,11 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
         item { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
+    SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)
+    )
+    }
 
     editingAccessorySession?.let { session ->
         AccessoryLabelDialog(
@@ -631,22 +646,48 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
             title = { Text("Bersihkan Riwayat Sesi") },
             text = { Text("Pilih riwayat selesai yang ingin dihapus. Sesi yang masih aktif akan selalu dipertahankan.") },
             confirmButton = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     PowerActionButton(
-                        onClick = { viewModel.deleteCompletedShortSessions(); showClearHistoryDialog = false },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        onClick = {
+                            viewModel.deleteCompletedShortSessions { count ->
+                                snackbarScope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        if (count > 0) "$count sesi singkat selesai dihapus."
+                                        else "Tidak ada sesi selesai di bawah satu menit."
+                                    )
+                                }
+                            }
+                            showClearHistoryDialog = false
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS
                     ) { Text("Hapus Sesi < 1 Menit") }
                     PowerActionButton(
-                        onClick = { viewModel.deleteAllCompletedSessions(); showClearHistoryDialog = false },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        onClick = {
+                            viewModel.deleteAllCompletedSessions { count ->
+                                snackbarScope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        if (count > 0) "$count sesi selesai dihapus."
+                                        else "Tidak ada riwayat sesi selesai untuk dihapus."
+                                    )
+                                }
+                            }
+                            showClearHistoryDialog = false
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS
                     ) { Text("Hapus Semua Riwayat Selesai") }
+                    PowerActionButton(
+                        onClick = { showClearHistoryDialog = false },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS
+                    ) { Text("Batal") }
                 }
             },
-            dismissButton = {
-                PowerActionButton(onClick = { showClearHistoryDialog = false }, clickDelayMillis = POWER_BUTTON_CLOSE_DELAY_MS) { Text("Batal") }
-            }
+            dismissButton = {}
         )
     }
 
@@ -667,6 +708,38 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
 }
 
 @OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun HistoryHeaderPill(
+    label: String,
+    contentDescription: String,
+    onClick: () -> Unit,
+    icon: ImageVector? = null
+) {
+    Box(
+        modifier = Modifier.height(48.dp)
+            .semantics { this.contentDescription = contentDescription }
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier.height(36.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp))
+                Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}
+
 @Composable
 private fun AccessoryLabelDialog(
     session: ChargingSessionEntity,

@@ -1,3 +1,24 @@
+## 2026-11-29 — PR #17 calibrated SOH, launcher filtering, and History interaction fixes
+
+- [x] Re-read QUALITY_CHECKLIST.md, scripts/ui-audit.sh, and DESIGN.md before implementation.
+- [x] SOH engine accepts SOC delta ≥30 percentage points with start level ≤70% and delivered charge >250 mAh; individual estimates are clamped to 50%–105% of design capacity.
+- [x] Full-charge estimator integrates persisted current samples only through the first sample at 100%; later CV/trickle charge is excluded.
+- [x] Recent completed sessions are evaluated from Room relations and delta-weighted; valid existing sessions can populate the UI immediately when design capacity is configured.
+- [x] DAO finalization uses sample-aware SOH computation; no BatteryMonitorService edits, Room entity/schema/migration changes, RECOVERY_HOLD edits, or sensor/sampling edits.
+- [x] ETA distinguishes unplugged (“Tidak mengisi”) and plugged 100% (“Terisi penuh (100%)”); 1–59 second active sessions show “< 1 menit”.
+- [x] Charging source/capability rows are single-line; disconnected capability is “—”.
+- [x] Setelan navigation rows use only 48dp trailing chevrons, while Status Bar Indicator retains title/left-area navigation and its trailing switch.
+- [x] Header pill uses semantic MaterialTheme roles with distinct Mengisi/Penuh/Aktif treatments, including Monochrome.
+- [x] Popup dialog uses platform width override and 12dp inner gutters; debug simulation excludes android and com.android.settings and labels its disabled action “Simulasi”.
+- [x] 24-hour app usage excludes CATEGORY_HOME packages.
+- [x] History clear actions are vertically stacked with ≥48dp targets and completion Snackbar; header pills are 36dp visuals within 48dp targets.
+- [x] Completed zero-delta sessions render one 0% Kenaikan badge.
+- [x] Added unit tests for estimator threshold/clamping/saturation/weighted backfill, launcher filtering, simulation package exclusions, ETA states, and badge de-duplication.
+- [ ] GitHub Actions Build and Unit Tests — PENDING exact follow-up commit.
+- [ ] GitHub Actions Anti-Slop UI Audit Gate — PENDING exact follow-up commit.
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
+- [ ] Physical-device QA, including 360dp layout and Monochrome theme — NOT RUN.
+
 ## 2026-11-28 — PR #17 SOH criteria, compact UI, safe History clearing, and debug simulation
 
 - [x] Re-inspected DAO, BatteryRepository, PowerGuardViewModel, and PopupDetectorViewModel before adding session clearing and simulation behavior.
