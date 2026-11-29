@@ -7,9 +7,10 @@
 - [x] Added a regression test for DAO stale-session closure and completed-session active-state derivation.
 - [x] Simulated incident card reason labels exclude the reason category already summarized in the score line; added Google Play Store / post-unlock simulation regression coverage.
 - [x] Protected-boundary review: no `BatteryMonitorService`, Room entity/schema/migration, `RECOVERY_HOLD`, or sensor/sampling changes. Compose UI dependencies are test/debug-only.
-- [x] Source and tests prepared for CI verification; exact-head CI status pending.
-- [ ] GitHub Actions Build and Unit Tests — PENDING.
-- [ ] GitHub Actions Anti-Slop UI Audit Gate — PENDING.
+- [x] Full source diff reviewed; protected paths unchanged. Final test HEAD `b58ceedf8956aecf041d66288d9913f5af952b3c` passed GitHub Actions Run #999: Build and Unit Tests (assembleDebug + 495/495 tests, 0 failures) and Anti-Slop UI Audit Gate.
+- [x] Debug APK and unit-test report artifacts uploaded successfully by Run #999.
+- [ ] Local Gradle/UI audit — NOT RUN in this GitHub-connected workflow.
+- [ ] Physical-device QA — NOT RUN.
 - [ ] Physical-device QA — NOT RUN.
 
 ---
