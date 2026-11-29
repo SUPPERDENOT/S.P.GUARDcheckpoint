@@ -8,7 +8,7 @@ class InfoLongPressContentFactoryTest {
     @Test
     fun statusBarCardExplanationKeepsIndicatorSeparateFromMonitoringNotification() {
         val info = InfoLongPressContentFactory.statusBarIndicator()
-        assertEquals("Indikator status bar", info.title)
+        assertEquals("Indikator Status Bar", info.title)
         assertTrue(info.body.contains("parameter baterai"))
         assertTrue(info.body.contains("Monitoring Notification"))
         assertTrue(info.body.contains("panel notifikasi"))
