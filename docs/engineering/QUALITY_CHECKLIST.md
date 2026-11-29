@@ -7,8 +7,8 @@
 - [x] Charging status pill uses semantic filled primary-container styling for “MENGISI” and outlined surface styling for “PENUH” / “AKTIF” / neutral states, including Monochrome without hardcoded colors.
 - [x] History clearing uses a dedicated Dialog with the three actions in a vertical Column, 8dp spacing, and 48dp minimum button heights. Existing completion Snackbar and safe completed-only deletion operations are preserved.
 - [x] Re-verified existing compliance: 48dp Settings chevron targets and Status Bar Indicator title/switch interaction; single-line Charging source/capability rows; detector modal width/gutters and footer; debug simulation exclusions; CATEGORY_HOME filtering; 36dp/48dp History pills; and single 0% Kenaikan badge.
-- [ ] GitHub Actions `testDebugUnitTest assembleDebug` — PENDING for this follow-up commit.
-- [ ] GitHub Actions `bash scripts/ui-audit.sh` — PENDING for this follow-up commit.
+- [x] GitHub Actions #991 on exact follow-up HEAD `c6dfa71`: Build and Unit Tests SUCCESS; Gradle 8.9 completed `gradle --no-daemon testDebugUnitTest assembleDebug` successfully in 1m 54s and uploaded the debug APK and unit-test reports.
+- [x] GitHub Actions #991: Anti-Slop UI Audit Gate SUCCESS; `bash scripts/ui-audit.sh` completed successfully.
 - [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
 - [ ] Physical-device QA at 360dp and Monochrome theme — NOT RUN.
 

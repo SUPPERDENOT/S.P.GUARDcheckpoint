@@ -8,8 +8,8 @@
 - Re-audited the existing 48dp chevron-only Settings rows, Status Bar Indicator title navigation/switch, single-line Charging source rows, 36dp/48dp History header pills, CATEGORY_HOME filter, debug simulation package exclusions, and zero-gain badge de-duplication. Those already satisfy the requested behavior and were left unchanged.
 
 ### Verification
-- GitHub Actions verification for this follow-up commit: PENDING.
-- Required commands: `gradle --no-daemon testDebugUnitTest assembleDebug` and `bash scripts/ui-audit.sh` via GitHub Actions.
+- GitHub Actions #991 on exact source/test HEAD `c6dfa71`: **Build and Unit Tests SUCCESS**. Gradle 8.9 ran `gradle --no-daemon testDebugUnitTest assembleDebug`; `BUILD SUCCESSFUL` (1m 54s). Debug APK and unit-test report artifacts were uploaded.
+- GitHub Actions #991: **Anti-Slop UI Audit Gate SUCCESS**; `bash scripts/ui-audit.sh` completed successfully.
 - Local shell and physical-device QA (360dp and Monochrome): NOT RUN.
 
 ### Protected boundaries
