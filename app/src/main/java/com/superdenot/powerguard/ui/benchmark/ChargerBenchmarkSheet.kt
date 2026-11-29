@@ -416,6 +416,13 @@ private fun ProfileRow(profile: ChargerProfile, rank: Int, onDelete: () -> Unit)
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Text(
+                    profile.verdictLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
             IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Outlined.Delete, contentDescription = "Hapus profil " + profile.name, tint = MaterialTheme.colorScheme.error)
