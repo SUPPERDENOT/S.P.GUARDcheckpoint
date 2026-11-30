@@ -106,7 +106,6 @@ import com.superdenot.powerguard.domain.analytics.DailyCycleTrend
 import com.superdenot.powerguard.domain.analytics.DailyCycleTrendPoint
 import com.superdenot.powerguard.domain.analytics.StandbyAuditCalculator
 import com.superdenot.powerguard.domain.analytics.StandbyAuditClock
-import com.superdenot.powerguard.domain.analytics.StandbyAuditSample
 import com.superdenot.powerguard.domain.analytics.DeepSleepRatioResult
 import com.superdenot.powerguard.ui.components.ChargingCurveChart
 import com.superdenot.powerguard.ui.components.InfoLongPressDialog
@@ -1096,19 +1095,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
         refreshAudit()
     }
 
-    val drain = remember(history.samples) {
-        StandbyAuditCalculator.calculateDrain(
-            history.samples.map { sample ->
-                StandbyAuditSample(
-                    timestampMs = sample.timestamp,
-                    batteryLevelPercent = sample.batteryLevel.takeIf { sample.isLevelAvailable },
-                    currentMa = sample.currentMa.takeIf { sample.isCurrentAvailable },
-                    isChargingStatusAvailable = sample.isChargingStatusAvailable,
-                    isCharging = sample.isCharging
-                )
-            }
-        )
-    }
+    val drain = history.drainResult
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -1173,14 +1160,14 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
             ) {
                 StandbyAuditMetric(
                     label = "Drain standby",
-                    value = drain.drainPercentPerHour?.let {
+                    value = drain?.drainPercentPerHour?.let {
                         String.format(Locale.US, "%.1f %%/jam", it)
                     } ?: "—",
                     modifier = Modifier.weight(1f)
                 )
                 StandbyAuditMetric(
                     label = "Arus rata-rata",
-                    value = drain.averageCurrentMa?.let {
+                    value = drain?.averageCurrentMa?.let {
                         String.format(Locale.US, "%.0f mA", it)
                     } ?: "—",
                     modifier = Modifier.weight(1f)
@@ -1188,7 +1175,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
             }
 
             when {
-                history.isLoading && history.samples.isEmpty() -> {
+                history.isLoading && history.sampleCount == 0 -> {
                     Text(
                         "Memuat riwayat sampel…",
                         style = MaterialTheme.typography.bodySmall,
@@ -1202,7 +1189,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
                         color = MaterialTheme.colorScheme.error
                     )
                 }
-                drain.hasSufficientData -> {
+                drain?.hasSufficientData == true -> {
                     Text(
                         "Durasi dianalisis: ${formatStandbyAuditDuration(drain.analyzedDurationMs)} • ${drain.contributingSegmentCount} segmen",
                         style = MaterialTheme.typography.labelSmall,
