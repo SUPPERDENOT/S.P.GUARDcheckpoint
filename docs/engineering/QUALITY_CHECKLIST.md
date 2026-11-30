@@ -1,3 +1,14 @@
+## 2026-11-30 — PR #18 Pengisian battery-reading header compactness
+
+- [x] Re-inspected the current `ChargingScreen()` implementation and confirmed the 8dp LazyColumn item gap, 14dp bottom inset in the upper charging-summary card, 8dp local header/metric gap, and 6dp/4dp header padding were accumulating.
+- [x] Reduced only the Charging screen list spacing to 6dp, the upper card bottom inset to 10dp, and the header-to-metric gap to 4dp.
+- [x] Moved the 2dp vertical inset to the header label rather than wrapping the 48dp clickable InfoBadge target in extra vertical padding; the header row remains at least 48dp high.
+- [x] No benchmark logic, P0 protected paths, persistence, charging lifecycle, or background sensor sampling changed.
+- [ ] Final diff review and GitHub Actions `testDebugUnitTest assembleDebug` / `bash scripts/ui-audit.sh` — PENDING.
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
 ## 2026-11-30 — PR #18 Pengisian & Analisis scroll-density follow-up
 
 - [x] Re-read branch instructions, Development Standards, Design System, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, Quality Checklist, and `scripts/ui-audit.sh`.
