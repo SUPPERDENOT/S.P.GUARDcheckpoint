@@ -1,3 +1,22 @@
+## 2026-11-30 — PR #18 Pengisian battery-reading header compactness (CI pending)
+
+### Changed
+- Reduced the Pengisian list's parent item spacing from 8dp to 6dp and the local header-to-metric gap from 8dp to 4dp.
+- Reduced the upper charging-summary card's bottom inset from 14dp to 10dp.
+- Set the battery-reading label's vertical inset to 2dp while keeping the header row at a 48dp minimum. The adjacent InfoBadge remains its own 48dp clickable target; the header no longer adds vertical padding outside that target.
+- Kept benchmark calculations, charging/session data, service lifecycle, persistence, and sensor sampling unchanged.
+
+### Verification
+- Source/diff review: PENDING.
+- GitHub Actions `testDebugUnitTest assembleDebug` and Anti-Slop UI Audit Gate (`bash scripts/ui-audit.sh`): PENDING.
+- Physical-device / 360dp visual QA: NOT RUN.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room schema/entities/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling.
+- No dependency, SDK, package/application ID, app version, or build-number changes.
+
+---
+
 ## 2026-11-30 — PR #18 Pengisian & Analisis scroll-density follow-up (CI PASS — Run #1030)
 
 ### Changed
