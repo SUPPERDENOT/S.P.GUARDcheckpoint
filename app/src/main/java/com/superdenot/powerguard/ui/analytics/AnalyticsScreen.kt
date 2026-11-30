@@ -971,6 +971,13 @@ private fun SessionDetailMiniBox(
     }
 }
 
+private fun formatStandbyAuditDuration(durationMs: Long): String {
+    val totalMinutes = durationMs.coerceAtLeast(0L) / 60_000L
+    val hours = totalMinutes / 60L
+    val minutes = totalMinutes % 60L
+    return if (hours > 0L) "${hours}j ${minutes}m" else "${totalMinutes} menit"
+}
+
 internal fun formatDurationIndo(totalSeconds: Long): String {
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
@@ -1197,7 +1204,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
                 }
                 drain.hasSufficientData -> {
                     Text(
-                        "Durasi dianalisis: ${formatDurationIndo(drain.analyzedDurationMs / 1_000L)} • ${drain.contributingSegmentCount} segmen",
+                        "Durasi dianalisis: ${formatStandbyAuditDuration(drain.analyzedDurationMs)} • ${drain.contributingSegmentCount} segmen",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
