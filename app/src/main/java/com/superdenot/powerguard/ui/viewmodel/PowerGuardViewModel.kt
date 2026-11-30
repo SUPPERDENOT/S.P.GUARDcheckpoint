@@ -66,7 +66,7 @@ internal suspend fun <T> executeSuspendFailClosed(
 }
 
 data class StandbyAuditHistoryState(
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val samples: List<BatterySampleEntity> = emptyList(),
     val errorMessage: String? = null
 )
