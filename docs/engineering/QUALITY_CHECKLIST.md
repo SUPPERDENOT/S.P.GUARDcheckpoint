@@ -1,3 +1,100 @@
+## 2026-11-30 — PR #18 battery-reading header text micro-spacing
+
+- [x] Inspected only the battery-reading header text/InfoBadge row in `ChargingScreen()` and verified its Row minHeight and InfoBadge clickable target both remain at least 48dp.
+- [x] Removed the label's extra 2dp vertical padding; no parent gap, metric grid, card, or other UI component changed.
+- [x] Protected-boundary review: no `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room schema/entities/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling paths changed.
+- [ ] Final branch diff review — PENDING.
+- [ ] GitHub Actions `testDebugUnitTest assembleDebug` and Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PENDING.
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
+## 2026-11-30 — PR #18 Pengisian battery-reading header compactness
+
+- [x] Re-inspected the current `ChargingScreen()` implementation and confirmed the 8dp LazyColumn item gap, 14dp bottom inset in the upper charging-summary card, 8dp local header/metric gap, and 6dp/4dp header padding were accumulating.
+- [x] Reduced only the Charging screen list spacing to 6dp, the upper card bottom inset to 10dp, and the header-to-metric gap to 4dp.
+- [x] Moved the 2dp vertical inset to the header label rather than wrapping the 48dp clickable InfoBadge target in extra vertical padding; the header row remains at least 48dp high.
+- [x] No benchmark logic, P0 protected paths, persistence, charging lifecycle, or background sensor sampling changed.
+- [x] Final diff review: PASS — only `AppScreens.kt`, `CHANGELOG.md`, and `QUALITY_CHECKLIST.md` changed; no protected P0 path appears in the diff.
+- [x] GitHub Actions Run #1032 on source commit `7bb40546f39f02bb49d8b624ce6dd2aae67418a1`: `testDebugUnitTest assembleDebug` — PASS; Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PASS.
+- [x] Debug APK and unit-test report artifacts uploaded (IDs `15351520472` and `15350278433`).
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
+## 2026-11-30 — PR #18 Pengisian & Analisis scroll-density follow-up
+
+- [x] Re-read branch instructions, Development Standards, Design System, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, Quality Checklist, and `scripts/ui-audit.sh`.
+- [x] Read supplied Android `android-dev`, Compose, Compose list-scrolling/screen-structure, Android UX, and Anti-Slop `antislop-ui` / `antislop-human` skill sources.
+- [x] Traced `ui/AppScreens.kt`: `ChargingScreen` owns Pengisian; `InsightsScreen` hosts `AnalyticsScreen` for Analisis.
+- [x] Located thermal unavailable-state rendering in `ui/components/ChargingCurveChart.kt` via `ChargingThermalSummaryPanel`.
+- [x] Preserved the battery-reading header's 6dp/4dp padding and kept its total minimum height at 48dp by applying minimum sizing after padding.
+- [x] Kept the thermal panel's long-press surface at a minimum 48dp height while reducing only internal vertical padding.
+- [x] Reduced Pengisian and Analisis section gaps, removed the sessions list's redundant 16dp trailing spacer, and trimmed extra scroll-tail padding; Scaffold content padding continues to reserve the bottom navigation bar and system insets.
+- [x] No benchmark logic, protected P0 paths, persistence, or sensor sampling changed.
+- [x] Final diff review: PASS — only `AppScreens.kt`, `AnalyticsScreen.kt`, `ChargingCurveChart.kt`, `CHANGELOG.md`, and `QUALITY_CHECKLIST.md` changed; no protected P0 path appears in the diff.
+- [x] GitHub Actions Run #1030 on source commit `c0d51a9c17a8dbd25c7f3b28c3463a5b46b32508`: `testDebugUnitTest assembleDebug` — PASS (`BUILD SUCCESSFUL`).
+- [x] GitHub Actions Run #1030 Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PASS.
+- [x] Debug APK and unit-test report artifacts uploaded (IDs `15340323357` and `15340253705`).
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
+## 2026-11-30 — PR #18 compact benchmark CTA press feedback
+
+- [x] Re-read the branch's `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.
+- [x] Read supplied Android `android-dev`, Compose, Compose animation/accessibility, Android UX, and Anti-Slop `antislop-ui` / `antislop-human` skill sources.
+- [x] Verified the entry card is invoked from `AppScreens.kt` but its CTA implementation is owned by `ui/benchmark/ChargerBenchmarkSheet.kt`; edited the actual component rather than duplicating it at the call site.
+- [x] CTA uses exactly one outer clickable target with a 64dp minimum width and 48dp minimum height; no nested clickable modifiers.
+- [x] Visual pill is 30dp high with 8dp corners, 1dp semantic primary border, subtle primary tint, 12dp horizontal padding, and 12sp semibold single-line label.
+- [x] Outer touch target clips a bounded Material 3 ripple; inner pill uses a remembered interaction source and a 0.96 no-bounce spring scale animation.
+- [x] Existing card title, empty state, profile summary, and modal launch callback remain unchanged.
+- [x] Protected P0 paths and background sensor sampling are outside the change.
+- [ ] Final diff review and GitHub Actions build/unit/UI audit — PENDING.
+- [ ] Android Studio Layout Inspector / physical-device visual QA at 360dp — NOT RUN.
+
+---
+
+## 2026-11-29 — PR #18 final 360dp UI polish
+
+- [x] Re-read AGENTS, Development Standards, Quality Checklist, DESIGN, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.
+- [x] Read the supplied Android `android-dev`, Compose, and Android UX skill sources plus Anti-Slop `antislop-ui` and `antislop-human`; reviewed Compose accessibility and screen-structure references.
+- [x] Entry card is 12dp padded; no empty-profile placeholder; #1 profile summary appears only when a saved profile exists.
+- [x] Entry title is 15sp single-line; redundant inline info icon removed; compact “Mulai” CTA retains a 64dp minimum width and 48dp minimum height with semantic primary border/surface.
+- [x] Entry and modal title blocks have clipped long-press-only info interactions; shared `infoLongPress` emits `HapticFeedbackType.LongPress`; normal title taps are no-ops. Modal trailing info target remains 48dp with an 18dp icon.
+- [x] Pengisian and Analisis spacing, battery-reading header padding, and bottom scroll clearance reviewed; thermal unavailable state and session summary kept compact.
+- [x] Modal header, modal actions, and guide typography retained the previously reviewed 360dp compact layout.
+- [x] Protected-boundary review: no service, benchmark calculator, Room schema/migrations, RECOVERY_HOLD, background sensor sampling, dependencies, SDK, package, or version paths changed.
+- [x] Final follow-up diff reviewed: 4 intended files (AppScreens, ChargerBenchmarkSheet, CHANGELOG, QUALITY_CHECKLIST); no protected P0 files or runtime data/monitoring paths changed.
+- [x] GitHub Actions Run #1026 on exact UI/source commit `b2eeaff741c248720288790d59eee684d161eb41`: `testDebugUnitTest assembleDebug` — PASS; Gradle reported `BUILD SUCCESSFUL`.
+- [x] XML reports parsed: 517 tests / 77 suites / 0 failures / 0 errors / 0 skipped.
+- [x] GitHub Actions Anti-Slop UI Audit Gate — PASS; `bash scripts/ui-audit.sh` passed.
+- [x] Debug APK and unit-test reports uploaded (artifact IDs `15317294390` and `15317264591`).
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions executed equivalent checks).
+- [ ] Physical-device QA at 360dp — NOT RUN.
+
+---
+
+## 2026-11-29 — PR #18 Charger Benchmark UI polish
+
+- [x] Re-read `AGENTS.md`, Development Standards, Quality Checklist, Design System, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh` before editing.
+- [x] Reviewed the shared `infoLongPress` implementation in `ProtocolInfoDialog.kt`; it uses `combinedClickable` and emits `HapticFeedbackType.LongPress`. Both benchmark headers reuse it rather than adding another haptic implementation.
+- [x] Entry-card title/info header is one clipped 48dp-minimum combined-click target; tap and long-press open `Tentang Benchmark` from Pengisian. The separate `Uji Charger` button remains the modal action.
+- [x] Modal title/subtitle block is clipped before combined-click handling; tap and long-press open the info dialog. Trailing info target is 48dp with an 18dp icon.
+- [x] Modal header title/subtitle are single-line ellipsized at 16sp / 11.5sp, with 2dp title-to-subtitle spacing and 10dp/8dp vertical header padding.
+- [x] Entry and modal action buttons use 10dp rounded shapes, minimum 48dp heights, 13sp single-line labels, and the requested compact horizontal/vertical content padding.
+- [x] Three guide steps use 12sp bodySmall, 16sp line height, and 4dp item spacing.
+- [x] Reviewed 360dp width constraints and all touched interactive targets; no standalone undersized info button was introduced.
+- [x] Protected-boundary review: no benchmark logic, service, Room schema/DAO/migrations, RECOVERY_HOLD, sensor sampling, persistence, build configuration, dependencies, SDK, package, or version paths changed.
+- [x] GitHub Actions Run #1021 on exact branch HEAD `7d99128e020b85f34319526836a4db397a95bc0b`: Build and Unit Tests PASS; `testDebugUnitTest assembleDebug` completed successfully.
+- [x] XML reports verified: 517 tests across 77 suites, 0 failures, 0 errors, 0 skipped; charger benchmark evaluator (11), lifecycle (4), and profile store (4) tests passed.
+- [x] GitHub Actions Run #1021: Anti-Slop UI Audit Gate PASS; `bash scripts/ui-audit.sh` passed.
+- [x] Debug APK and unit-test report artifacts uploaded (IDs `15316901212` and `15316801452`).
+- [ ] Local Gradle/UI audit — NOT RUN (GitHub-connected workflow; CI executed both checks).
+- [ ] Physical-device QA at 360dp — NOT RUN.
+
+---
+
 ## 2026-11-29 — PR #17 Tema & Gauge settings-row alignment
 
 - [x] Inspected `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; reviewed `DESIGN.md`, Android Engineering Guide, Development Standards, Anti-Slop Policy, and task-relevant Android/Compose/Anti-Slop skills.
@@ -1658,3 +1755,25 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - Root cause attribution to Unisoc HAL / a missing or delayed `ACTION_CHARGING` event: **NOT VERIFIED** — the captures prove the unsatisfied JobScheduler constraint, not the underlying framework/HAL cause.
 - Android build and unit tests: **N/A** — documentation-only recording of device evidence; no application source or runtime behavior changed in this entry.
 - Changelog cross-reference and evidence limitations recorded: **PASS**.
+
+## 2026-11-29 — PR #18 Charger & Cable Benchmark (CI PASS; physical-device QA NOT RUN; merge pending)
+
+- [x] Re-read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and scripts/ui-audit.sh before implementation.
+- [x] Read task-relevant Android baseline, Compose, Flow/coroutines, DataStore, Android testing/UX, and Anti-Slop UI/human guidance.
+- [x] Confirmed AnomalyDetector's existing thermal condition is charging + available temperature >=41.0°C + available current in 0..499mA; benchmark uses the same 41.0°C threshold without modifying the detector.
+- [x] Added direct-sensor reads scoped to the visible foreground benchmark only. Existing Battery Monitoring toggle, fallback poller, service lifecycle, background cadence, and RECOVERY_HOLD are not changed.
+- [x] Added deterministic 30-second/1-second evaluator, positive surge capture, 3-second non-positive settling filter, trimmed means, voltage spread, ΔT, guarded CoV, and all five ordered verdict tiers.
+- [x] Added lifecycle transition model for false→true auto-start, charger-unplug abort, ON_STOP abort, completion preservation, retry, and saved state.
+- [x] Added Preferences DataStore JSON store with UUID IDs, max 8 ranked profiles, 28-character names, and ID-based deletion; no new dependency or Room change.
+- [x] Added Pengisian entry card, responsive modal, Armed/Ready/Running/Aborted/Completed states, screen-on only in Armed/Running, quick-pick save dialog, SoC badge, leaderboard, and 48dp action targets.
+- [x] Added unit tests for verdict priorities, thermal/SoC/instability boundaries, surge/settling behavior, math guards, lifecycle transitions, profile ranking/cap/unique-ID deletion, and persistence.
+- [x] Reviewed protected source paths: AccessoryBenchmarkCalculator, BatteryMonitorService, Room schema/entities/DAOs/migrations, and RECOVERY_HOLD are not modified.
+- [x] Final diff review: exactly 10 intended files; only the Charging screen, foreground benchmark snapshot method, new benchmark domain/UI/store/tests, and requested documentation changed.
+- [x] GitHub Actions Run #1016 on source/test HEAD 5a02d7e4baba5a642ef1ce41206eb6a0ac7110cc: Build and Unit Tests PASS; testDebugUnitTest and assembleDebug completed successfully.
+- [x] XML reports verified: 517 tests across 77 suites, 0 failures, 0 errors, 0 skipped; new tests passed (11 evaluator, 4 lifecycle, 4 profile-store).
+- [x] GitHub Actions Run #1016: Anti-Slop UI Audit Gate PASS.
+- [x] Debug APK and unit-test report artifacts uploaded (IDs 15310673616 and 15310996861).
+- [ ] Local Gradle and UI audit — NOT RUN (GitHub-connected environment; CI executed both checks).
+- [ ] Physical-device QA at 360dp — NOT RUN.
+- [x] PR #18 opened against main; merge state is tracked in the GitHub PR. At this checklist update, it remains OPEN / UNMERGED.
+

@@ -178,6 +178,15 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
         AutoStartCoordinator.setAppForeground(isForeground)
     }
 
+    /**
+     * Foreground-only direct sensor read for the user-started charger benchmark.
+     * This does not start or modify the background fallback poller or monitoring service.
+     */
+    suspend fun readChargerBenchmarkSnapshot(): LiveBatteryState =
+        withContext(Dispatchers.IO) {
+            repository.readDirectSensorSnapshot(includeProtocolDetection = false)
+        }
+
     fun setThemePackConfig(config: ThemePackConfig) {
         themePreferences.save(config)
         _themePackConfig.value = config

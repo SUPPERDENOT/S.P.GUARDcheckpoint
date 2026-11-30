@@ -106,6 +106,9 @@ import com.superdenot.powerguard.service.LiveStatusBarRenderer
 import com.superdenot.powerguard.ui.components.ChargingThermalSummaryPanel
 import com.superdenot.powerguard.ui.viewmodel.PowerGuardViewModel
 import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
+import com.superdenot.powerguard.ui.benchmark.ChargerBenchmarkEntryCard
+import com.superdenot.powerguard.ui.benchmark.ChargerBenchmarkSheet
+import com.superdenot.powerguard.data.repository.ChargerProfileStore
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import java.util.Locale
@@ -422,6 +425,9 @@ private fun HeroMetric(
 
 @Composable
 fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
+    val context = LocalContext.current
+    val benchmarkProfiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
+    var showChargerBenchmark by remember { mutableStateOf(false) }
     val service by vm.liveState.collectAsState()
     val fallback by vm.fallbackState.collectAsState()
     val running by vm.isServiceRunning.collectAsState()
@@ -449,10 +455,22 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
         modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(
             top = 8.dp,
-            bottom = 96.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            bottom = 16.dp
         ),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
+        item {
+            ChargerBenchmarkEntryCard(
+                topProfile = benchmarkProfiles.firstOrNull(),
+                onOpen = { showChargerBenchmark = true },
+                onInfo = {
+                    showLongPressInfo(
+                        "Tentang Benchmark",
+                        "Benchmark mengukur daya dan arus pada sisi baterai, bukan daya input charger. Peak menangkap lonjakan awal, sedangkan Sustained menggunakan trimmed mean yang mengurangi pengaruh 15% sampel tertinggi dan terendah. Untuk perbandingan lebih adil, mulai di bawah 50% SoC dan gunakan charger yang sama. Layar tetap aktif selama pengujian dan dapat menambah beban serta panas; indikator suhu bukan bukti throttling."
+                    )
+                }
+            )
+        }
         item {
             Card(
                 modifier = Modifier.fillMaxWidth().infoLongPress(onLongPress = {
@@ -462,7 +480,10 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                 shape = RoundedCornerShape(18.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    Modifier.fillMaxWidth().padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column {
                             Text("LEVEL BATERAI", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
@@ -545,9 +566,10 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
             }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(INFO_BADGE_GAP_DP.dp)
                 ) {
@@ -593,7 +615,7 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                 shape = RoundedCornerShape(16.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         "RINGKASAN SESI PENGISIAN",
                         color = CyanFastCharge,
@@ -608,6 +630,12 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
             }
         }
     }
+    ChargerBenchmarkSheet(
+        visible = showChargerBenchmark,
+        initialState = state,
+        readSnapshot = { vm.readChargerBenchmarkSnapshot() },
+        onDismiss = { showChargerBenchmark = false }
+    )
     if (showProtocolInfo) {
         ProtocolInfoDialog(
             protocolLabel = state.chargingProtocol,
@@ -656,7 +684,7 @@ fun InsightsScreen(
             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             shape = RoundedCornerShape(16.dp)
         ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("ESTIMASI SOH BATERAI", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f)) {

@@ -21,9 +21,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -166,9 +163,8 @@ internal fun AnalyticsScreen(
         }
     }
     val subTabs = listOf("Sesi & Kurva", "Siklus Harian", "Aktivitas Aplikasi")
-    val bottomScrollPadding = PaddingValues(
-        bottom = 96.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    )
+    // Scaffold's content padding already reserves the bottom navigation bar and system insets.
+    val bottomScrollPadding = PaddingValues(bottom = 16.dp)
 
     Column(
         modifier = Modifier
@@ -608,7 +604,6 @@ private fun SessionsAndCurveTab(viewModel: PowerGuardViewModel, bottomScrollPadd
             }
         }
 
-        item { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
     SnackbarHost(
@@ -983,7 +978,7 @@ private fun CyclesAndRollupTab(viewModel: PowerGuardViewModel, bottomScrollPaddi
 
     LazyColumn(
         contentPadding = bottomScrollPadding,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         item {
@@ -1137,7 +1132,7 @@ private fun AppUsageTab(
 
     LazyColumn(
         contentPadding = bottomScrollPadding,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         item {

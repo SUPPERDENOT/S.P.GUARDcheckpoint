@@ -1,3 +1,152 @@
+## 2026-11-30 — PR #18 battery-reading header text micro-spacing
+
+### Changed
+- Removed the extra 2dp top/bottom padding from only the `PEMBACAAN BATERAI · SISI BATERAI` label in `ChargingScreen()`.
+- Kept the header Row minimum height at 48dp and retained the shared InfoBadge 48dp minimum clickable target. The icon's hit area and the row's touch geometry are unchanged.
+- No parent spacing, card/grid layout, benchmark behavior, sensor sampling, or P0 boundary was changed.
+
+### Verification
+- Source/diff review: PASS — final PR #18 diff reviewed at HEAD `bbf6c08b4ac8fee756b020456ffaee50eaaf0b0b`; 12 intended files only and no protected P0 paths.
+- GitHub Actions Run #1037 (source follow-up) and Run #1039 (final branch HEAD): Build and Unit Tests PASS (`testDebugUnitTest`, `assembleDebug`); Anti-Slop UI Audit Gate PASS (`bash scripts/ui-audit.sh`).
+- Physical-device / 360dp visual QA: NOT RUN.
+
+---
+
+## 2026-11-30 — PR #18 Pengisian battery-reading header compactness (CI PASS — Run #1032)
+
+### Changed
+- Reduced the Pengisian list's parent item spacing from 8dp to 6dp and the local header-to-metric gap from 8dp to 4dp.
+- Reduced the upper charging-summary card's bottom inset from 14dp to 10dp.
+- Set the battery-reading label's vertical inset to 2dp while keeping the header row at a 48dp minimum. The adjacent InfoBadge remains its own 48dp clickable target; the header no longer adds vertical padding outside that target.
+- Kept benchmark calculations, charging/session data, service lifecycle, persistence, and sensor sampling unchanged.
+
+### Verification
+- Source/diff review: PASS — commit `7bb40546f39f02bb49d8b624ce6dd2aae67418a1`; only `AppScreens.kt`, `CHANGELOG.md`, and `QUALITY_CHECKLIST.md` changed from the pre-task HEAD.
+- GitHub Actions Run #1032 on source commit `7bb40546f39f02bb49d8b624ce6dd2aae67418a1`: Build and Unit Tests — PASS (`testDebugUnitTest assembleDebug`); Anti-Slop UI Audit Gate — PASS (`bash scripts/ui-audit.sh`).
+- Debug APK and unit-test report artifacts uploaded (IDs `15351520472` and `15350278433`).
+- Physical-device / 360dp visual QA: NOT RUN.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room schema/entities/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling.
+- No dependency, SDK, package/application ID, app version, or build-number changes.
+
+---
+
+## 2026-11-30 — PR #18 Pengisian & Analisis scroll-density follow-up (CI PASS — Run #1030)
+
+### Changed
+- Tightened the Pengisian battery-reading section rhythm while preserving the header's 6dp/4dp top/bottom padding and a 48dp minimum row height.
+- Reduced the thermal-distribution panel's internal vertical padding while retaining a 48dp minimum height for its long-press interactive surface.
+- Compacted the session-summary card padding and internal gap.
+- Standardized Pengisian and Analisis list section spacing at 8dp, removed the redundant 16dp trailing spacer from the session list, and reduced scroll-tail padding to 16dp. The parent Scaffold content padding already reserves the bottom navigation bar and system insets.
+- No benchmark calculations, session data, monitoring, or charging lifecycle behavior changed.
+
+### Verification
+- Source/diff review: PASS — commit `c0d51a9c17a8dbd25c7f3b28c3463a5b46b32508`; only the five scoped UI/documentation paths changed.
+- GitHub Actions Run #1030 on the exact source commit: `testDebugUnitTest assembleDebug` — PASS; Gradle reported `BUILD SUCCESSFUL`.
+- GitHub Actions Run #1030 Anti-Slop UI Audit Gate (`bash scripts/ui-audit.sh`) — PASS.
+- Debug APK and unit-test report artifacts uploaded (IDs `15340323357` and `15340253705`).
+- Physical-device / 360dp visual QA: NOT RUN.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room schema/entities/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling.
+- No dependency, SDK, package/application ID, app version, or build-number changes.
+
+---
+
+## 2026-11-30 — PR #18 compact benchmark CTA press feedback (CI pending)
+
+### Changed
+- Replaced the benchmark entry CTA button with one accessible 64dp × 48dp minimum outer click target and a centered 30dp visual pill.
+- Kept the pill's 8dp corners, 1dp semantic primary border, subtle primary tint, 12dp horizontal content padding, and 12sp semibold single-line label.
+- Added a single clipped Material 3 ripple on the outer target and a no-bounce 0.96 press-scale spring on the visual pill, driven by one remembered interaction source.
+- Preserved the entry card title/long-press information behavior, empty-profile state, and modal launch callback. The component implementation lives in `ui/benchmark/ChargerBenchmarkSheet.kt`; `AppScreens.kt` remains its call site.
+
+### Verification
+- Source/diff review: PENDING.
+- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `bash scripts/ui-audit.sh`: PENDING.
+- Physical-device QA / Android Studio Layout Inspector at 360dp: NOT RUN.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling.
+- No dependency, SDK, package/application ID, app version, or build-number changes.
+
+---
+
+## 2026-11-29 — PR #18 final 360dp UI polish
+
+### Changed
+- Slimmed the Pengisian benchmark entry card to 12dp internal padding; removed the empty-profile placeholder and show the #1 profile summary only when a saved profile exists.
+- Replaced the entry CTA with a compact 48dp-target “Mulai” outlined action (64dp minimum width, 8dp corners, 12.5sp semibold) and reserved a 10dp gap for it.
+- Removed the redundant inline info icon and set the entry title to 15sp single-line text; entry title tap is a no-op and long-press alone opens “Tentang Benchmark” with the shared haptic feedback.
+- Modal title tap is also a no-op; long-press opens “Tentang Benchmark”, while the separate 48dp trailing info button opens it on tap.
+- Tightened Pengisian/Analisis vertical rhythm, section-header spacing, and Pengisian bottom scroll clearance. Existing thermal-unavailable and session-summary copy/layout remain compact.
+- Kept modal typography, action geometry, and the three-step guide at the previously audited compact values.
+
+### Verification
+- Source/diff review: PASS — final branch diff reviewed; only the intended UI and documentation paths were changed in this follow-up. Protected P0 paths are absent from the diff.
+- GitHub Actions Run #1026 on exact UI/source commit `b2eeaff741c248720288790d59eee684d161eb41`: **Build and Unit Tests PASS**; Gradle 8.9 completed `testDebugUnitTest assembleDebug` with `BUILD SUCCESSFUL`.
+- XML test reports: **517 tests across 77 suites; 0 failures, 0 errors, 0 skipped**.
+- GitHub Actions Run #1026: **Anti-Slop UI Audit Gate PASS**; `bash scripts/ui-audit.sh` completed successfully.
+- Debug APK artifact ID `15317294390`; unit-test report artifact ID `15317264591`.
+- Local Gradle/UI audit: NOT RUN (the equivalent checks ran in GitHub Actions).
+- Physical-device QA at 360dp: NOT RUN.
+
+### Protected boundaries
+- No edits to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling/polling.
+- No dependency, SDK, package/application ID, app version, or build-number changes.
+
+---
+
+## 2026-11-29 — PR #18 Charger Benchmark UI polish
+
+### Changed
+- Reused the shared `infoLongPress` modifier for the Pengisian entry-card title/info header and the benchmark modal title/subtitle. Both tap and long-press open `Tentang Benchmark`; long-press retains the shared `HapticFeedbackType.LongPress` feedback.
+- Applied `clip(RoundedCornerShape(8.dp))` before the combined-click interaction and kept the entire entry header at a minimum 48dp touch height. The modal trailing info control remains 48dp with an 18dp icon.
+- Reduced the modal title to 16sp semibold and subtitle to 11.5sp, each constrained to one line with ellipsis; header padding is now 10dp top / 8dp bottom.
+- Replaced the entry and modal action-button pill geometry with 10dp rounded industrial controls, minimum 48dp height, compact 13sp single-line labels, and specified content padding.
+- Tightened the three-step guide to 12sp bodySmall / 16sp line height with 4dp item spacing.
+- The entry card implementation lives beside the benchmark sheet in `ui/benchmark/ChargerBenchmarkSheet.kt`; `ui/AppScreens.kt` wires its info action into the existing screen-level information dialog. No duplicate card or dialog mechanism was introduced.
+
+### Verification
+- Source review: PASS — tap/long-press callbacks, haptic modifier ordering, 48dp interactive targets, compact typography, button shapes/padding, and guide spacing checked.
+- GitHub Actions Run #1021 on exact branch HEAD `7d99128e020b85f34319526836a4db397a95bc0b`: **Build and Unit Tests PASS**; Gradle 8.9 completed `testDebugUnitTest assembleDebug` with `BUILD SUCCESSFUL`.
+- XML reports: **517 tests across 77 suites; 0 failures, 0 errors, 0 skipped**. ChargerBenchmarkEvaluatorTest (11), ChargerBenchmarkLifecycleTest (4), and ChargerProfileStoreTest (4) all passed.
+- GitHub Actions Run #1021: **Anti-Slop UI Audit Gate PASS**; `bash scripts/ui-audit.sh` completed successfully.
+- Debug APK artifact ID `15316901212`; unit-test report artifact ID `15316801452`.
+- Local Gradle/UI audit: NOT RUN (GitHub-connected workflow; CI executed both checks).
+- Physical-device QA at 360dp: NOT RUN.
+
+### Protected boundaries
+- No service, Room, RECOVERY_HOLD, sensor sampling, benchmark evaluation, persistence, dependencies, SDK, package, application ID, app version, or build-number behavior changed.
+
+---
+
+## 2026-11-29 — PR #18 Charger & Cable Benchmark (verification pending)
+
+### Changed
+- Added a foreground-only charger benchmark snapshot read through the existing BatteryRepository direct-sensor path. It is invoked only while the benchmark sheet is visible and does not enable or alter Battery Monitoring, its fallback poller, service lifecycle, or background sampling cadence.
+- Added a deterministic 30-second evaluator with 1-second collection, immediate positive-current surge capture, a 3-second non-positive HAL settling guard, trimmed-mean sustained power/current, peak values, voltage spread, temperature delta, and guarded current CoV/stability.
+- Locked verdict priority: (1) no positive intake, (2) temperature >=41.0°C or ΔT >=3.0°C, (3) SoC >50% with sustained <7.5W or sustained <5.0W, (4) stability <85% or voltage spread >=150mV, (5) optimal.
+- Added an eight-entry DataStore JSON profile leaderboard, unique IDs independent of profile names, descending sustained-power ranking, 28-character names, and ID-based deletion.
+- Added the Pengisian entry card and benchmark modal: Armed auto-start, Ready manual start, Running cancellation protection/countdown/instruments, Aborted retry, Completed result preservation, save-name quick picks, two-step delete confirmation, 48dp controls, and screen-on handling only while Armed/Running.
+- Added evaluator/lifecycle tests and Robolectric DataStore persistence/ranking/cap/deletion tests.
+
+### Verification
+- Final source diff review: PASS — 10 intended files only; no changes to protected service, Room, recovery, or background sampling paths.
+- GitHub Actions Run #1016 on exact source/test HEAD 5a02d7e4baba5a642ef1ce41206eb6a0ac7110cc: **Build and Unit Tests PASS**; Gradle 8.9 completed testDebugUnitTest and assembleDebug successfully.
+- XML test reports: **517 tests across 77 suites; 0 failures, 0 errors, 0 skipped**. New tests passed: ChargerBenchmarkEvaluatorTest (11), ChargerBenchmarkLifecycleTest (4), ChargerProfileStoreTest (4).
+- GitHub Actions Run #1016: **Anti-Slop UI Audit Gate PASS**; bash scripts/ui-audit.sh completed successfully.
+- Debug APK artifact ID 15310673616 and unit-test report artifact ID 15310996861 uploaded successfully.
+- Local Gradle/UI audit: NOT RUN (GitHub-connected environment; equivalent Gradle tasks and UI audit ran in CI).
+- Physical-device QA at 360dp: NOT RUN.
+
+### Protected boundaries
+- AccessoryBenchmarkCalculator, BatteryMonitorService, Room entities/schema/DAO/migrations, RECOVERY_HOLD, existing background sensor poller cadence, package/application ID, SDK, dependencies, app version, and build number are unchanged.
+- Benchmark readings are battery-side telemetry; they do not identify cable E-marker, USB charging protocol, adapter input power, or prove thermal throttling.
+
+---
+
 ## 2026-11-29 — PR #17 Tema & Gauge settings-row alignment
 
 ### Changed
