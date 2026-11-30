@@ -1,3 +1,18 @@
+## 2026-11-30 — PR #18 compact benchmark CTA press feedback
+
+- [x] Re-read the branch's `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.
+- [x] Read supplied Android `android-dev`, Compose, Compose animation/accessibility, Android UX, and Anti-Slop `antislop-ui` / `antislop-human` skill sources.
+- [x] Verified the entry card is invoked from `AppScreens.kt` but its CTA implementation is owned by `ui/benchmark/ChargerBenchmarkSheet.kt`; edited the actual component rather than duplicating it at the call site.
+- [x] CTA uses exactly one outer clickable target with a 64dp minimum width and 48dp minimum height; no nested clickable modifiers.
+- [x] Visual pill is 30dp high with 8dp corners, 1dp semantic primary border, subtle primary tint, 12dp horizontal padding, and 12sp semibold single-line label.
+- [x] Outer touch target clips a bounded Material 3 ripple; inner pill uses a remembered interaction source and a 0.96 no-bounce spring scale animation.
+- [x] Existing card title, empty state, profile summary, and modal launch callback remain unchanged.
+- [x] Protected P0 paths and background sensor sampling are outside the change.
+- [ ] Final diff review and GitHub Actions build/unit/UI audit — PENDING.
+- [ ] Android Studio Layout Inspector / physical-device visual QA at 360dp — NOT RUN.
+
+---
+
 ## 2026-11-29 — PR #18 final 360dp UI polish
 
 - [x] Re-read AGENTS, Development Standards, Quality Checklist, DESIGN, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.

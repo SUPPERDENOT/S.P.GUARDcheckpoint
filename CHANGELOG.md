@@ -1,3 +1,22 @@
+## 2026-11-30 — PR #18 compact benchmark CTA press feedback (CI pending)
+
+### Changed
+- Replaced the benchmark entry CTA button with one accessible 64dp × 48dp minimum outer click target and a centered 30dp visual pill.
+- Kept the pill's 8dp corners, 1dp semantic primary border, subtle primary tint, 12dp horizontal content padding, and 12sp semibold single-line label.
+- Added a single clipped Material 3 ripple on the outer target and a no-bounce 0.96 press-scale spring on the visual pill, driven by one remembered interaction source.
+- Preserved the entry card title/long-press information behavior, empty-profile state, and modal launch callback. The component implementation lives in `ui/benchmark/ChargerBenchmarkSheet.kt`; `AppScreens.kt` remains its call site.
+
+### Verification
+- Source/diff review: PENDING.
+- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `bash scripts/ui-audit.sh`: PENDING.
+- Physical-device QA / Android Studio Layout Inspector at 360dp: NOT RUN.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling.
+- No dependency, SDK, package/application ID, app version, or build-number changes.
+
+---
+
 ## 2026-11-29 — PR #18 final 360dp UI polish
 
 ### Changed
