@@ -1,3 +1,24 @@
+## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep
+
+- [x] Re-read `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.
+- [x] Read task-matched Android skills: `android-dev`, `android-data-layer`, `android-testing`, Compose, Compose accessibility/modifier/screen-structure references, Android UX, Anti-Slop `antislop-ui`, and `antislop-human`.
+- [x] Traced `Analisis` subtab routing: `AppScreens.kt` hosts `AnalyticsScreen` with Siklus Harian as the initial Analisis subtab.
+- [x] Traced history source: sessions are emitted newest-first; each Room sample query is ordered by timestamp ascending; `BatterySampleEntity` persists timestamp, battery level/current availability, and charging-status availability/state.
+- [x] Added a read-only repository/ViewModel path over existing per-session sample queries; no Room entity, schema, migration, or sample persistence behavior changed.
+- [x] Added pure Kotlin `StandbyAuditCalculator` with sorting, non-charging segmentation, charging/unknown-state boundaries, five-minute continuity guard, upward-level-jump rejection, finite-value/zero-duration guards, and a 30-minute minimum valid duration.
+- [x] Added time-weighted average current magnitude, withheld unless current coverage is also at least 30 minutes.
+- [x] Added fresh boot-relative Deep Sleep/Awake calculation from elapsed realtime and uptime via an injected clock interface; UI label is `Sejak boot terakhir`.
+- [x] Added compact 12dp-padded card, 8dp section spacing, concise unavailable/loading/error states, and a clipped 48dp info-icon-only tap/long-press target with long-press haptic feedback. Passive section text has no click modifier.
+- [x] Added 13 unit tests covering requested history and Deep Sleep cases.
+- [x] Protected-boundary source review at implementation stage: no `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/migrations, `RECOVERY_HOLD`, or background sampling paths were edited.
+- [ ] Final branch diff review — PENDING.
+- [ ] GitHub Actions `testDebugUnitTest` — PENDING.
+- [ ] GitHub Actions `assembleDebug` — PENDING.
+- [ ] GitHub Actions Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PENDING.
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
 ## 2026-11-30 — PR #18 battery-reading header text micro-spacing
 
 - [x] Inspected only the battery-reading header text/InfoBadge row in `ChargingScreen()` and verified its Row minHeight and InfoBadge clickable target both remain at least 48dp.
