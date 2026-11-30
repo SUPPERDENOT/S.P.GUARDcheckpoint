@@ -4,7 +4,9 @@
 - [x] Reduced only the Charging screen list spacing to 6dp, the upper card bottom inset to 10dp, and the header-to-metric gap to 4dp.
 - [x] Moved the 2dp vertical inset to the header label rather than wrapping the 48dp clickable InfoBadge target in extra vertical padding; the header row remains at least 48dp high.
 - [x] No benchmark logic, P0 protected paths, persistence, charging lifecycle, or background sensor sampling changed.
-- [ ] Final diff review and GitHub Actions `testDebugUnitTest assembleDebug` / `bash scripts/ui-audit.sh` — PENDING.
+- [x] Final diff review: PASS — only `AppScreens.kt`, `CHANGELOG.md`, and `QUALITY_CHECKLIST.md` changed; no protected P0 path appears in the diff.
+- [x] GitHub Actions Run #1032 on source commit `7bb40546f39f02bb49d8b624ce6dd2aae67418a1`: `testDebugUnitTest assembleDebug` — PASS; Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PASS.
+- [x] Debug APK and unit-test report artifacts uploaded (IDs `15351520472` and `15350278433`).
 - [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---
