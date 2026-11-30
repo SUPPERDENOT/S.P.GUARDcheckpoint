@@ -1,3 +1,25 @@
+## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep (implementation; CI pending)
+
+### Changed
+- Added pure Kotlin `StandbyAuditCalculator` for chronological non-charging window segmentation, charging/unknown-status boundaries, a five-minute maximum contiguous sample gap, upward-level-jump rejection, finite-value guards, and a minimum 30-minute aggregate analysis window.
+- Standby drain is calculated from valid battery-level decreases as `%/jam`. Time-weighted average current magnitude is shown only when valid current coverage also reaches 30 minutes; otherwise it remains unavailable.
+- Added a read-only history path that gathers existing Room samples through the current per-session DAO query. No Room entity, schema, migration, or sample-writing path was changed.
+- Added the compact audit card at the top of Analisis > Siklus Harian. The info interaction is isolated to a clipped 48dp icon target; passive title text is not clickable. The card includes compact loading, insufficient-data, and error states.
+- Deep Sleep and Awake ratios are sampled when the Analisis subtab is viewed or refreshed, using `SystemClock.elapsedRealtime()` and `SystemClock.uptimeMillis()`, and are explicitly labeled `Sejak boot terakhir`.
+- Added 13 deterministic unit tests for empty/charging-only history, descending input, separated segments, short windows, upward jumps, normal drain/current integration, invalid intervals, and Deep Sleep ratio boundaries.
+
+### Verification
+- Implementation and automated verification: IN PROGRESS — branch CI has not yet been checked.
+- Source diff / protected-boundary review: PENDING.
+- `testDebugUnitTest`, `assembleDebug`, and `bash scripts/ui-audit.sh`: PENDING.
+- Physical-device / 360dp visual QA: NOT RUN.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/migrations, `RECOVERY_HOLD`, background sensor sampling intervals/workers, dependencies, SDK, package, app version, or build number.
+- The audit can report insufficient standby history because existing persisted samples are tied to monitoring sessions; this change deliberately does not introduce new unplugged/background sampling.
+
+---
+
 ## 2026-11-30 — PR #18 battery-reading header text micro-spacing
 
 ### Changed
