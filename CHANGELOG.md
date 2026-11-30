@@ -9,9 +9,9 @@
 - Added 13 deterministic unit tests for empty/charging-only history, descending input, separated segments, short windows, upward jumps, normal drain/current integration, invalid intervals, and Deep Sleep ratio boundaries.
 
 ### Verification
-- Implementation and automated verification: IN PROGRESS — branch CI has not yet been checked.
-- Source diff / protected-boundary review: PENDING.
-- `testDebugUnitTest`, `assembleDebug`, and `bash scripts/ui-audit.sh`: PENDING.
+- Source/diff review: PASS — compare from base `8b16828445cad4919852414594e73422a72ca081` contains exactly seven intended paths; no protected P0 path is modified.
+- `testDebugUnitTest`, `assembleDebug`, and `bash scripts/ui-audit.sh`: PENDING — PR CI has not yet been checked.
+- Local Android project build/unit-test suite: NOT RUN (no repository checkout/Gradle project is available in this session).
 - Physical-device / 360dp visual QA: NOT RUN.
 
 ### Protected boundaries
