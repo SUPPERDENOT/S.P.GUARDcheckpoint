@@ -11,7 +11,7 @@
 - [x] Added compact 12dp-padded card, 8dp section spacing, concise unavailable/loading/error states, and a clipped 48dp info-icon-only tap/long-press target with long-press haptic feedback. Passive section text has no click modifier.
 - [x] Added 13 unit tests covering requested history and Deep Sleep cases.
 - [x] Protected-boundary source review at implementation stage: no `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/migrations, `RECOVERY_HOLD`, or background sampling paths were edited.
-- [ ] Final branch diff review — PENDING.
+- [x] Final branch diff review: PASS — exactly seven intended paths changed; no protected P0 path appears in the diff.
 - [ ] GitHub Actions `testDebugUnitTest` — PENDING.
 - [ ] GitHub Actions `assembleDebug` — PENDING.
 - [ ] GitHub Actions Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PENDING.
