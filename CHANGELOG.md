@@ -6,8 +6,8 @@
 - No parent spacing, card/grid layout, benchmark behavior, sensor sampling, or P0 boundary was changed.
 
 ### Verification
-- Source/diff review: PASS — pending final branch diff.
-- GitHub Actions `testDebugUnitTest assembleDebug` and Anti-Slop UI Audit Gate (`bash scripts/ui-audit.sh`): PENDING.
+- Source/diff review: PASS — final PR #18 diff reviewed at HEAD `bbf6c08b4ac8fee756b020456ffaee50eaaf0b0b`; 12 intended files only and no protected P0 paths.
+- GitHub Actions Run #1037 (source follow-up) and Run #1039 (final branch HEAD): Build and Unit Tests PASS (`testDebugUnitTest`, `assembleDebug`); Anti-Slop UI Audit Gate PASS (`bash scripts/ui-audit.sh`).
 - Physical-device / 360dp visual QA: NOT RUN.
 
 ---
