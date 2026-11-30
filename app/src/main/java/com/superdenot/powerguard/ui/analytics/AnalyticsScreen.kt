@@ -107,6 +107,7 @@ import com.superdenot.powerguard.domain.analytics.DailyCycleTrendPoint
 import com.superdenot.powerguard.domain.analytics.StandbyAuditCalculator
 import com.superdenot.powerguard.domain.analytics.StandbyAuditClock
 import com.superdenot.powerguard.domain.analytics.DeepSleepRatioResult
+import com.superdenot.powerguard.domain.analytics.StandbyDrainResult
 import com.superdenot.powerguard.ui.components.ChargingCurveChart
 import com.superdenot.powerguard.ui.components.InfoLongPressDialog
 import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
@@ -1095,7 +1096,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
         refreshAudit()
     }
 
-    val drain = history.drainResult
+    val drain = history.drainResult ?: StandbyDrainResult(false, null, null, 0L, 0L, 0)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -1160,14 +1161,14 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
             ) {
                 StandbyAuditMetric(
                     label = "Drain standby",
-                    value = drain?.drainPercentPerHour?.let {
+                    value = drain.drainPercentPerHour?.let {
                         String.format(Locale.US, "%.1f %%/jam", it)
                     } ?: "—",
                     modifier = Modifier.weight(1f)
                 )
                 StandbyAuditMetric(
                     label = "Arus rata-rata",
-                    value = drain?.averageCurrentMa?.let {
+                    value = drain.averageCurrentMa?.let {
                         String.format(Locale.US, "%.0f mA", it)
                     } ?: "—",
                     modifier = Modifier.weight(1f)
@@ -1189,7 +1190,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
                         color = MaterialTheme.colorScheme.error
                     )
                 }
-                drain?.hasSufficientData == true -> {
+                drain.hasSufficientData -> {
                     Text(
                         "Durasi dianalisis: ${formatStandbyAuditDuration(drain.analyzedDurationMs)} • ${drain.contributingSegmentCount} segmen",
                         style = MaterialTheme.typography.labelSmall,
@@ -1205,7 +1206,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
                 }
                 else -> {
                     Text(
-                        "Data standby belum cukup: ${formatDurationIndo(drain.analyzedDurationMs / 1_000L)} dari 30 menit.",
+                        "Data standby belum cukup: ${formatStandbyAuditDuration(drain.analyzedDurationMs)} dari 30 menit.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
