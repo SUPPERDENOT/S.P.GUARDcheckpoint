@@ -1,3 +1,17 @@
+## 2026-11-30 — PR #18 battery-reading header text micro-spacing
+
+### Changed
+- Removed the extra 2dp top/bottom padding from only the `PEMBACAAN BATERAI · SISI BATERAI` label in `ChargingScreen()`.
+- Kept the header Row minimum height at 48dp and retained the shared InfoBadge 48dp minimum clickable target. The icon's hit area and the row's touch geometry are unchanged.
+- No parent spacing, card/grid layout, benchmark behavior, sensor sampling, or P0 boundary was changed.
+
+### Verification
+- Source/diff review: PASS — pending final branch diff.
+- GitHub Actions `testDebugUnitTest assembleDebug` and Anti-Slop UI Audit Gate (`bash scripts/ui-audit.sh`): PENDING.
+- Physical-device / 360dp visual QA: NOT RUN.
+
+---
+
 ## 2026-11-30 — PR #18 Pengisian battery-reading header compactness (CI PASS — Run #1032)
 
 ### Changed
