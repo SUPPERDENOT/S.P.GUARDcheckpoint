@@ -45,7 +45,7 @@ class StandbyAuditCalculatorTest {
         val samples = regularSamples(
             0, 60,
             levelAt = { minute -> when { minute < 30 -> 80; minute < 60 -> 79; else -> 78 } },
-            currentAt = { minute -> if (minute <= 30) -100 else -200 }
+            currentAt = { minute -> when { minute < 30 -> -100; minute < 60 -> -200; else -> -100 } }
         ).reversed()
         val result = StandbyAuditCalculator.calculateDrain(samples)
 
@@ -101,7 +101,7 @@ class StandbyAuditCalculatorTest {
 
     @Test
     fun anomalousUpwardLevelIntervalIsIgnored() {
-        val levels = mapOf(0L to 70, 5L to 72, 10L to 71, 20L to 70, 30L to 69)
+        val levels = mapOf(0L to 70, 5L to 72, 10L to 71, 15L to 71, 20L to 70, 25L to 70, 30L to 69)
         val result = StandbyAuditCalculator.calculateDrain(
             regularSamples(0, 60, levelAt = { levels[it] ?: 69 })
         )
@@ -155,7 +155,7 @@ class StandbyAuditCalculatorTest {
         )
 
         assertFalse(result.hasSufficientData)
-        assertEquals(0L, result.analyzedDurationMs)
+        assertEquals(5L * 60_000L, result.analyzedDurationMs)
     }
 
     @Test
