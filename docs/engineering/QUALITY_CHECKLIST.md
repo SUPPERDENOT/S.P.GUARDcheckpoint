@@ -12,9 +12,10 @@
 - [x] Added 13 unit tests covering requested history and Deep Sleep cases.
 - [x] Protected-boundary source review at implementation stage: no `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/migrations, `RECOVERY_HOLD`, or background sampling paths were edited.
 - [x] Final branch diff review: PASS — exactly seven intended paths changed; no protected P0 path appears in the diff.
-- [ ] GitHub Actions `testDebugUnitTest` — PENDING.
-- [ ] GitHub Actions `assembleDebug` — PENDING.
-- [ ] GitHub Actions Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PENDING.
+- [x] GitHub Actions Run #1044 on source commit `dee25e8e4a3d054075f19e9f21fd5bfe3d3f84e1`: `testDebugUnitTest` — PASS (530 tests, 78 suites, 0 failures/errors/skipped).
+- [x] GitHub Actions Run #1044 `assembleDebug` — PASS (`BUILD SUCCESSFUL`).
+- [x] GitHub Actions Run #1044 Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PASS.
+- [x] Debug APK and unit-test report artifacts uploaded (IDs `15405886860` and `15405012844`).
 - [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---
