@@ -1756,7 +1756,7 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - Android build and unit tests: **N/A** — documentation-only recording of device evidence; no application source or runtime behavior changed in this entry.
 - Changelog cross-reference and evidence limitations recorded: **PASS**.
 
-## 2026-11-29 — PR #18 Charger & Cable Benchmark (verification pending)
+## 2026-11-29 — PR #18 Charger & Cable Benchmark (CI PASS; physical-device QA NOT RUN; merge pending)
 
 - [x] Re-read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and scripts/ui-audit.sh before implementation.
 - [x] Read task-relevant Android baseline, Compose, Flow/coroutines, DataStore, Android testing/UX, and Anti-Slop UI/human guidance.
@@ -1775,5 +1775,5 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [x] Debug APK and unit-test report artifacts uploaded (IDs 15310673616 and 15310996861).
 - [ ] Local Gradle and UI audit — NOT RUN (GitHub-connected environment; CI executed both checks).
 - [ ] Physical-device QA at 360dp — NOT RUN.
-- [x] PR #18 opened against main and remains OPEN / UNMERGED.
+- [x] PR #18 opened against main; merge state is tracked in the GitHub PR. At this checklist update, it remains OPEN / UNMERGED.
 
