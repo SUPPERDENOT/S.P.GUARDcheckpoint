@@ -1,4 +1,4 @@
-## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep (implementation; CI pending)
+## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep (CI PASS; device QA pending)
 
 ### Changed
 - Added pure Kotlin `StandbyAuditCalculator` for chronological non-charging window segmentation, charging/unknown-status boundaries, a five-minute maximum contiguous sample gap, upward-level-jump rejection, finite-value guards, and a minimum 30-minute aggregate analysis window.
@@ -10,9 +10,10 @@
 
 ### Verification
 - Source/diff review: PASS — compare from base `8b16828445cad4919852414594e73422a72ca081` contains exactly seven intended paths; no protected P0 path is modified.
-- GitHub Actions Run #1044 on source commit `dee25e8e4a3d054075f19e9f21fd5bfe3d3f84e1`: `testDebugUnitTest` and `assembleDebug` — PASS; 530 tests / 78 suites / 0 failures / 0 errors / 0 skipped.
+- GitHub Actions Runs #1044 and #1045 on source commit `dee25e8e4a3d054075f19e9f21fd5bfe3d3f84e1`: `testDebugUnitTest` and `assembleDebug` — PASS; 530 tests / 78 suites / 0 failures / 0 errors / 0 skipped.
 - GitHub Actions Run #1044 Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PASS.
 - Debug APK and unit-test report artifacts uploaded (IDs `15405886860` and `15405012844`).
+- Final PR head contains only documentation updates after the tested source commit; no runtime source changed afterward.
 - Local Android project build/unit-test suite: NOT RUN (no repository checkout/Gradle project is available in this session).
 - Physical-device / 360dp visual QA: NOT RUN.
 
