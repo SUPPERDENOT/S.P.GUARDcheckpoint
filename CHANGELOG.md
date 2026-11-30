@@ -1,3 +1,23 @@
+## 2026-11-30 — PR #18 Pengisian & Analisis scroll-density follow-up (CI pending)
+
+### Changed
+- Tightened the Pengisian battery-reading section rhythm while preserving the header's 6dp/4dp top/bottom padding and a 48dp minimum row height.
+- Reduced the thermal-distribution panel's internal vertical padding while retaining a 48dp minimum height for its long-press interactive surface.
+- Compacted the session-summary card padding and internal gap.
+- Standardized Pengisian and Analisis list section spacing at 8dp, removed the redundant 16dp trailing spacer from the session list, and reduced scroll-tail padding to 16dp. The parent Scaffold content padding already reserves the bottom navigation bar and system insets.
+- No benchmark calculations, session data, monitoring, or charging lifecycle behavior changed.
+
+### Verification
+- Source/diff review: PENDING.
+- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `bash scripts/ui-audit.sh`: PENDING.
+- Physical-device / 360dp visual QA: NOT RUN.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room schema/entities/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling.
+- No dependency, SDK, package/application ID, app version, or build-number changes.
+
+---
+
 ## 2026-11-30 — PR #18 compact benchmark CTA press feedback (CI pending)
 
 ### Changed

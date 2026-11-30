@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -375,13 +376,13 @@ internal fun ChargingThermalSummaryPanel(
 ) {
     val infoModifier = onLongPressInfo?.let { Modifier.infoLongPress(onLongPress = it) } ?: Modifier
     Surface(
-        modifier = Modifier.fillMaxWidth().then(infoModifier),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).then(infoModifier),
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(10.dp)
     ) {
         Text(
             text = formatThermalDistributionSummary(summary),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

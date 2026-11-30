@@ -455,9 +455,9 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
         modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(
             top = 8.dp,
-            bottom = 80.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            bottom = 16.dp
         ),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
             ChargerBenchmarkEntryCard(
@@ -563,11 +563,11 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
             }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .defaultMinSize(minHeight = 48.dp)
-                        .padding(top = 6.dp, bottom = 4.dp),
+                        .padding(top = 6.dp, bottom = 4.dp)
+                        .defaultMinSize(minHeight = 48.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(INFO_BADGE_GAP_DP.dp)
                 ) {
@@ -613,7 +613,7 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                 shape = RoundedCornerShape(16.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         "RINGKASAN SESI PENGISIAN",
                         color = CyanFastCharge,

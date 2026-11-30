@@ -1,3 +1,18 @@
+## 2026-11-30 — PR #18 Pengisian & Analisis scroll-density follow-up
+
+- [x] Re-read branch instructions, Development Standards, Design System, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, Quality Checklist, and `scripts/ui-audit.sh`.
+- [x] Read supplied Android `android-dev`, Compose, Compose list-scrolling/screen-structure, Android UX, and Anti-Slop `antislop-ui` / `antislop-human` skill sources.
+- [x] Traced `ui/AppScreens.kt`: `ChargingScreen` owns Pengisian; `InsightsScreen` hosts `AnalyticsScreen` for Analisis.
+- [x] Located thermal unavailable-state rendering in `ui/components/ChargingCurveChart.kt` via `ChargingThermalSummaryPanel`.
+- [x] Preserved the battery-reading header's 6dp/4dp padding and kept its total minimum height at 48dp by applying minimum sizing after padding.
+- [x] Kept the thermal panel's long-press surface at a minimum 48dp height while reducing only internal vertical padding.
+- [x] Reduced Pengisian and Analisis section gaps, removed the sessions list's redundant 16dp trailing spacer, and trimmed extra scroll-tail padding; Scaffold content padding continues to reserve the bottom navigation bar and system insets.
+- [x] No benchmark logic, protected P0 paths, persistence, or sensor sampling changed.
+- [ ] Final diff review and GitHub Actions build/unit/UI audit — PENDING.
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
 ## 2026-11-30 — PR #18 compact benchmark CTA press feedback
 
 - [x] Re-read the branch's `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.
