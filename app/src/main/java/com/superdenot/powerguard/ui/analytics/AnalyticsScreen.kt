@@ -1167,7 +1167,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
                     modifier = Modifier.weight(1f)
                 )
                 StandbyAuditMetric(
-                    label = "Arus rata-rata",
+                    label = "Arus keluar rata-rata",
                     value = drain.averageCurrentMa?.let {
                         String.format(Locale.US, "%.0f mA", it)
                     } ?: "—",
@@ -1255,7 +1255,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
     if (showInfo) {
         InfoLongPressDialog(
             title = "Audit Drain & Deep Sleep",
-            body = "Drain dihitung hanya dari pasangan sampel historis dengan status non-charging yang tersedia. Segmen dipisahkan oleh status charging/tidak tersedia dan jeda sampel lebih dari lima menit. Kenaikan level saat non-charging diabaikan. Hasil drain memerlukan total durasi valid minimal 30 menit; arus rata-rata ditampilkan bila cakupan sampel arus juga mencapai 30 menit.\n\nDeep Sleep dihitung sejak boot terakhir: selisih elapsedRealtime (termasuk waktu deep sleep) dan uptimeMillis (waktu awake). Nilai ini bukan durasi antar-sampel Room.",
+            body = "Drain dihitung hanya dari pasangan sampel historis dengan status non-charging yang tersedia. Segmen dipisahkan oleh status charging/tidak tersedia dan jeda sampel lebih dari lima menit. Kenaikan level saat non-charging diabaikan. Hasil drain memerlukan total durasi valid minimal 30 menit; arus keluar rata-rata ditampilkan sebagai magnitudo bila cakupan sampel arus juga mencapai 30 menit. Riwayat sampel terkait sesi pemantauan; fitur ini tidak menambah sampling saat standby.\n\nDeep Sleep dihitung sejak boot terakhir: selisih elapsedRealtime (termasuk waktu deep sleep) dan uptimeMillis (waktu awake). Nilai ini bukan durasi antar-sampel Room.",
             onDismiss = { showInfo = false }
         )
     }
