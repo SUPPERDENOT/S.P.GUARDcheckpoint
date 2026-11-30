@@ -65,6 +65,12 @@ internal suspend fun <T> executeSuspendFailClosed(
     }
 }
 
+data class StandbyAuditHistoryState(
+    val isLoading: Boolean = false,
+    val samples: List<BatterySampleEntity> = emptyList(),
+    val errorMessage: String? = null
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class PowerGuardViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -152,6 +158,35 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
             if (id == null) flowOf(emptyList()) else repository.getSamplesForSession(id)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private var standbyAuditRefreshJob: Job? = null
+    private val _standbyAuditHistory = MutableStateFlow(StandbyAuditHistoryState())
+    val standbyAuditHistory: StateFlow<StandbyAuditHistoryState> = _standbyAuditHistory.asStateFlow()
+
+    fun refreshStandbyAuditHistory() {
+        standbyAuditRefreshJob?.cancel()
+        standbyAuditRefreshJob = viewModelScope.launch(Dispatchers.IO) {
+            _standbyAuditHistory.value = _standbyAuditHistory.value.copy(
+                isLoading = true,
+                errorMessage = null
+            )
+            try {
+                val samples = repository.getStandbyAuditSamples()
+                _standbyAuditHistory.value = StandbyAuditHistoryState(
+                    isLoading = false,
+                    samples = samples
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.e("PowerGuard", "Gagal membaca sampel historis untuk audit standby", error)
+                _standbyAuditHistory.value = StandbyAuditHistoryState(
+                    isLoading = false,
+                    errorMessage = "Riwayat sampel tidak dapat dibaca."
+                )
+            }
+        }
+    }
 
     private val _appUsageList = MutableStateFlow<List<AppUsageSummary>>(emptyList())
     val appUsageList: StateFlow<List<AppUsageSummary>> = _appUsageList.asStateFlow()
