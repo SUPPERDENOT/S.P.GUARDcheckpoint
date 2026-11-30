@@ -1,4 +1,4 @@
-## 2026-11-30 — PR #18 Pengisian & Analisis scroll-density follow-up (CI pending)
+## 2026-11-30 — PR #18 Pengisian & Analisis scroll-density follow-up (CI PASS — Run #1030)
 
 ### Changed
 - Tightened the Pengisian battery-reading section rhythm while preserving the header's 6dp/4dp top/bottom padding and a 48dp minimum row height.
@@ -8,8 +8,10 @@
 - No benchmark calculations, session data, monitoring, or charging lifecycle behavior changed.
 
 ### Verification
-- Source/diff review: PENDING.
-- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `bash scripts/ui-audit.sh`: PENDING.
+- Source/diff review: PASS — commit `c0d51a9c17a8dbd25c7f3b28c3463a5b46b32508`; only the five scoped UI/documentation paths changed.
+- GitHub Actions Run #1030 on the exact source commit: `testDebugUnitTest assembleDebug` — PASS; Gradle reported `BUILD SUCCESSFUL`.
+- GitHub Actions Run #1030 Anti-Slop UI Audit Gate (`bash scripts/ui-audit.sh`) — PASS.
+- Debug APK and unit-test report artifacts uploaded (IDs `15340323357` and `15340253705`).
 - Physical-device / 360dp visual QA: NOT RUN.
 
 ### Protected boundaries
