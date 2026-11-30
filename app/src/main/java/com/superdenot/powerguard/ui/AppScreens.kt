@@ -575,7 +575,7 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                 ) {
                     Text(
                         "PEMBACAAN BATERAI • SISI BATERAI",
-                        modifier = Modifier.weight(1f, fill = false).padding(vertical = 2.dp),
+                        modifier = Modifier.weight(1f, fill = false),
                         color = CyanFastCharge,
                         maxLines = 2,
                         style = MaterialTheme.typography.labelMedium,
