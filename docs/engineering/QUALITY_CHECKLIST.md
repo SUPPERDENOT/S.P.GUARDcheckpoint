@@ -1,3 +1,14 @@
+## 2026-11-30 — PR #18 battery-reading header text micro-spacing
+
+- [x] Inspected only the battery-reading header text/InfoBadge row in `ChargingScreen()` and verified its Row minHeight and InfoBadge clickable target both remain at least 48dp.
+- [x] Removed the label's extra 2dp vertical padding; no parent gap, metric grid, card, or other UI component changed.
+- [x] Protected-boundary review: no `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room schema/entities/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling paths changed.
+- [ ] Final branch diff review — PENDING.
+- [ ] GitHub Actions `testDebugUnitTest assembleDebug` and Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PENDING.
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
 ## 2026-11-30 — PR #18 Pengisian battery-reading header compactness
 
 - [x] Re-inspected the current `ChargingScreen()` implementation and confirmed the 8dp LazyColumn item gap, 14dp bottom inset in the upper charging-summary card, 8dp local header/metric gap, and 6dp/4dp header padding were accumulating.
