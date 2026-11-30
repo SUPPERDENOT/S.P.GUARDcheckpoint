@@ -14,6 +14,9 @@ import com.superdenot.powerguard.data.local.entity.BatterySampleEntity
 import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
 import com.superdenot.powerguard.data.local.entity.DailyRollupEntity
 import com.superdenot.powerguard.data.repository.BatteryRepository
+import com.superdenot.powerguard.domain.analytics.StandbyAuditCalculator
+import com.superdenot.powerguard.domain.analytics.StandbyAuditSample
+import com.superdenot.powerguard.domain.analytics.StandbyDrainResult
 import com.superdenot.powerguard.data.ThemePreferences
 import com.superdenot.powerguard.ui.theme.ThemePackConfig
 import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkCalculator
@@ -67,7 +70,8 @@ internal suspend fun <T> executeSuspendFailClosed(
 
 data class StandbyAuditHistoryState(
     val isLoading: Boolean = true,
-    val samples: List<BatterySampleEntity> = emptyList(),
+    val sampleCount: Int = 0,
+    val drainResult: StandbyDrainResult? = null,
     val errorMessage: String? = null
 )
 
@@ -172,9 +176,23 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
             )
             try {
                 val samples = repository.getStandbyAuditSamples()
+                val drainResult = withContext(Dispatchers.Default) {
+                    StandbyAuditCalculator.calculateDrain(
+                        samples.map { sample ->
+                            StandbyAuditSample(
+                                timestampMs = sample.timestamp,
+                                batteryLevelPercent = sample.batteryLevel.takeIf { sample.isLevelAvailable },
+                                currentMa = sample.currentMa.takeIf { sample.isCurrentAvailable },
+                                isChargingStatusAvailable = sample.isChargingStatusAvailable,
+                                isCharging = sample.isCharging
+                            )
+                        }
+                    )
+                }
                 _standbyAuditHistory.value = StandbyAuditHistoryState(
                     isLoading = false,
-                    samples = samples
+                    sampleCount = samples.size,
+                    drainResult = drainResult
                 )
             } catch (cancelled: CancellationException) {
                 throw cancelled
