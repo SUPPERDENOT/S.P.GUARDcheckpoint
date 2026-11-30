@@ -1,4 +1,4 @@
-## 2026-11-30 — PR #18 Pengisian battery-reading header compactness (CI pending)
+## 2026-11-30 — PR #18 Pengisian battery-reading header compactness (CI PASS — Run #1032)
 
 ### Changed
 - Reduced the Pengisian list's parent item spacing from 8dp to 6dp and the local header-to-metric gap from 8dp to 4dp.
@@ -7,8 +7,9 @@
 - Kept benchmark calculations, charging/session data, service lifecycle, persistence, and sensor sampling unchanged.
 
 ### Verification
-- Source/diff review: PENDING.
-- GitHub Actions `testDebugUnitTest assembleDebug` and Anti-Slop UI Audit Gate (`bash scripts/ui-audit.sh`): PENDING.
+- Source/diff review: PASS — commit `7bb40546f39f02bb49d8b624ce6dd2aae67418a1`; only `AppScreens.kt`, `CHANGELOG.md`, and `QUALITY_CHECKLIST.md` changed from the pre-task HEAD.
+- GitHub Actions Run #1032 on source commit `7bb40546f39f02bb49d8b624ce6dd2aae67418a1`: Build and Unit Tests — PASS (`testDebugUnitTest assembleDebug`); Anti-Slop UI Audit Gate — PASS (`bash scripts/ui-audit.sh`).
+- Debug APK and unit-test report artifacts uploaded (IDs `15351520472` and `15350278433`).
 - Physical-device / 360dp visual QA: NOT RUN.
 
 ### Protected boundaries
