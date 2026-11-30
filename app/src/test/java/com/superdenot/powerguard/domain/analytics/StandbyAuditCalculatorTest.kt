@@ -21,6 +21,15 @@ class StandbyAuditCalculatorTest {
         isCharging = charging
     )
 
+    private fun regularSamples(
+        startMinute: Long,
+        endMinute: Long,
+        levelAt: (Long) -> Int,
+        currentAt: (Long) -> Int? = { -100 }
+    ) = (startMinute..endMinute step 5L).map { minute ->
+        sample(minute, levelAt(minute), currentAt(minute))
+    }
+
     @Test
     fun emptyHistoryReturnsInsufficientData() {
         val result = StandbyAuditCalculator.calculateDrain(emptyList())
@@ -33,13 +42,16 @@ class StandbyAuditCalculatorTest {
 
     @Test
     fun descendingInputIsSortedBeforeCalculatingDrain() {
-        val result = StandbyAuditCalculator.calculateDrain(
-            listOf(sample(60, 78), sample(30, 79), sample(0, 80))
-        )
+        val samples = regularSamples(
+            0, 60,
+            levelAt = { minute -> when { minute < 30 -> 80; minute < 60 -> 79; else -> 78 } },
+            currentAt = { minute -> if (minute <= 30) -100 else -200 }
+        ).reversed()
+        val result = StandbyAuditCalculator.calculateDrain(samples)
 
         assertTrue(result.hasSufficientData)
         assertEquals(2.0, result.drainPercentPerHour!!, 0.0001)
-        assertEquals(150, result.averageCurrentMa!!, 0.0001)
+        assertEquals(150.0, result.averageCurrentMa!!, 0.0001)
         assertEquals(60L * 60_000L, result.analyzedDurationMs)
     }
 
@@ -48,8 +60,8 @@ class StandbyAuditCalculatorTest {
         val result = StandbyAuditCalculator.calculateDrain(
             listOf(
                 sample(0, 80, charging = true),
-                sample(30, 81, charging = true),
-                sample(60, 82, charging = true)
+                sample(5, 81, charging = true),
+                sample(10, 82, charging = true)
             )
         )
 
@@ -59,16 +71,14 @@ class StandbyAuditCalculatorTest {
 
     @Test
     fun chargingSamplesSplitNonChargingSegmentsWithoutJoiningTheirDeltas() {
+        val firstSegment = regularSamples(0, 20, levelAt = { if (it < 20) 70 else 69 })
+        val secondSegment = regularSamples(
+            30, 50,
+            levelAt = { if (it < 50) 68 else 67 },
+            currentAt = { -200 }
+        )
         val result = StandbyAuditCalculator.calculateDrain(
-            listOf(
-                sample(0, 70, currentMa = -100),
-                sample(10, 70, currentMa = -100),
-                sample(20, 69, currentMa = -100),
-                sample(25, 75, charging = true),
-                sample(30, 68, currentMa = -200),
-                sample(40, 68, currentMa = -200),
-                sample(50, 67, currentMa = -200)
-            )
+            firstSegment + sample(25, 75, charging = true) + secondSegment
         )
 
         assertTrue(result.hasSufficientData)
@@ -81,7 +91,7 @@ class StandbyAuditCalculatorTest {
     @Test
     fun shortWindowsBelowThirtyMinutesRemainInsufficient() {
         val result = StandbyAuditCalculator.calculateDrain(
-            listOf(sample(0, 60), sample(10, 60), sample(20, 59))
+            regularSamples(0, 20, levelAt = { if (it < 20) 60 else 59 })
         )
 
         assertFalse(result.hasSufficientData)
@@ -91,28 +101,23 @@ class StandbyAuditCalculatorTest {
 
     @Test
     fun anomalousUpwardLevelIntervalIsIgnored() {
+        val levels = mapOf(0L to 70, 5L to 72, 10L to 71, 20L to 70, 30L to 69)
         val result = StandbyAuditCalculator.calculateDrain(
-            listOf(
-                sample(0, 70),
-                sample(10, 72),
-                sample(20, 71),
-                sample(40, 70),
-                sample(60, 69)
-            )
+            regularSamples(0, 60, levelAt = { levels[it] ?: 69 })
         )
 
         assertTrue(result.hasSufficientData)
-        assertEquals(3.6, result.drainPercentPerHour!!, 0.0001)
-        assertEquals(50L * 60_000L, result.analyzedDurationMs)
+        assertEquals(3.0 / (55.0 / 60.0), result.drainPercentPerHour!!, 0.0001)
+        assertEquals(55L * 60_000L, result.analyzedDurationMs)
     }
 
     @Test
     fun normalStandbyDrainUsesLevelDeltaAndTimeWeightedCurrent() {
         val result = StandbyAuditCalculator.calculateDrain(
-            listOf(
-                sample(0, 80, currentMa = -100),
-                sample(30, 79, currentMa = -200),
-                sample(60, 78, currentMa = -100)
+            regularSamples(
+                0, 60,
+                levelAt = { minute -> when { minute < 30 -> 80; minute < 60 -> 79; else -> 78 } },
+                currentAt = { minute -> if (minute <= 30) -100 else -200 }
             )
         )
 
@@ -125,17 +130,16 @@ class StandbyAuditCalculatorTest {
     @Test
     fun currentAverageIsUnavailableWhenCurrentCoverageIsTooShort() {
         val result = StandbyAuditCalculator.calculateDrain(
-            listOf(
-                sample(0, 80, currentMa = -100),
-                sample(10, 80, currentMa = -100),
-                sample(20, 79, currentMa = null),
-                sample(30, 79, currentMa = null),
-                sample(40, 79, currentMa = null)
+            regularSamples(
+                0, 40,
+                levelAt = { if (it < 20) 80 else 79 },
+                currentAt = { if (it <= 10) -100 else null }
             )
         )
 
         assertTrue(result.hasSufficientData)
         assertNull(result.averageCurrentMa)
+        assertEquals(10L * 60_000L, result.currentCoverageDurationMs)
     }
 
     @Test
@@ -143,9 +147,10 @@ class StandbyAuditCalculatorTest {
         val result = StandbyAuditCalculator.calculateDrain(
             listOf(
                 sample(0, 70),
+                sample(5, 70),
                 sample(10, 70, chargingStatusAvailable = false),
                 sample(20, 69),
-                sample(60, 68)
+                sample(30, 68)
             )
         )
 
@@ -156,7 +161,7 @@ class StandbyAuditCalculatorTest {
     @Test
     fun duplicateTimestampsDoNotCreateZeroDurationOrNan() {
         val result = StandbyAuditCalculator.calculateDrain(
-            listOf(sample(0, 70), sample(0, 69), sample(30, 68))
+            listOf(sample(0, 70), sample(0, 69), sample(5, 68))
         )
 
         assertFalse(result.hasSufficientData)
