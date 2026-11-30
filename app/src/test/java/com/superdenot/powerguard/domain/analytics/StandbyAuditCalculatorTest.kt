@@ -117,7 +117,7 @@ class StandbyAuditCalculatorTest {
             regularSamples(
                 0, 60,
                 levelAt = { minute -> when { minute < 30 -> 80; minute < 60 -> 79; else -> 78 } },
-                currentAt = { minute -> if (minute <= 30) -100 else -200 }
+                currentAt = { minute -> when { minute < 30 -> -100; minute < 60 -> -200; else -> -100 } }
             )
         )
 
