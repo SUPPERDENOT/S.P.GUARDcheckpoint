@@ -126,7 +126,7 @@ internal fun PopupDetectorCard(
                         )
                         Box(
                             modifier = Modifier
-                                .size(48.dp)
+                                .size(24.dp)
                                 .clip(CircleShape)
                                 .clickable(role = Role.Button) {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -135,9 +135,9 @@ internal fun PopupDetectorCard(
                                 .semantics {
                                     contentDescription = "Ketuk untuk penjelasan heuristik detektor pop-up"
                                 },
-                            contentAlignment = Alignment.CenterStart
+                            contentAlignment = Alignment.Center
                         ) {
-                            InfoGlyphBadge(modifier = Modifier.padding(start = 4.dp))
+                            InfoGlyphBadge()
                         }
                     }
                     Text(
