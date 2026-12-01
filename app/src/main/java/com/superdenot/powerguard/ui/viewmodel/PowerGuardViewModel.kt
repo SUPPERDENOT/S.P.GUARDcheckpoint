@@ -77,7 +77,8 @@ data class StandbyAuditHistoryState(
     val sampleCount: Int = 0,
     val evaluation: StandbyAuditEvaluation? = null,
     val deepSleepSinceBoot: DeepSleepRatioResult? = null,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val lastAuditCheckedAtMs: Long? = null
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -249,7 +250,8 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
                     isLoading = false,
                     sampleCount = snapshot.chargingSessions.size,
                     evaluation = evaluation,
-                    deepSleepSinceBoot = bootDeepSleep
+                    deepSleepSinceBoot = bootDeepSleep,
+                    lastAuditCheckedAtMs = System.currentTimeMillis()
                 )
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -258,7 +260,8 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
                 _standbyAuditHistory.value = StandbyAuditHistoryState(
                     isLoading = false,
                     errorMessage = error.message?.takeIf { it.isNotBlank() }
-                        ?: "Audit standby tidak dapat diperbarui."
+                        ?: "Audit standby tidak dapat diperbarui.",
+                    lastAuditCheckedAtMs = System.currentTimeMillis()
                 )
             }
         }

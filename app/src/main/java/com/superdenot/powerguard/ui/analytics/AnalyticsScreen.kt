@@ -9,6 +9,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -42,7 +43,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -52,6 +53,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +79,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -111,6 +114,7 @@ import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
 import com.superdenot.powerguard.ui.components.infoLongPress
 import com.superdenot.powerguard.ui.theme.AmberThermal
 import com.superdenot.powerguard.ui.theme.CrimsonAnomaly
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.superdenot.powerguard.ui.theme.CyanFastCharge
 import com.superdenot.powerguard.ui.theme.EmeraldCharge
@@ -148,6 +152,7 @@ internal fun AnalyticsScreen(
 ) {
     val availableTabs = visibleSubTabs.filter { it in 0..2 }.ifEmpty { listOf(0) }
     // Initial-only: acknowledging the tile request must not reinitialize the chosen sub-tab.
+    var standbyAuditExpanded by rememberSaveable { mutableStateOf(false) }
     var selectedSubTab by remember(availableTabs) {
         mutableIntStateOf(
             resolveInitialAnalyticsSubTab(availableTabs, initialSubTab, popupDetectorOpenRequest)
@@ -226,7 +231,12 @@ internal fun AnalyticsScreen(
 
         when (selectedSubTab) {
             0 -> SessionsAndCurveTab(viewModel, bottomScrollPadding)
-            1 -> CyclesAndRollupTab(viewModel, bottomScrollPadding)
+            1 -> CyclesAndRollupTab(
+                viewModel = viewModel,
+                bottomScrollPadding = bottomScrollPadding,
+                auditExpanded = standbyAuditExpanded,
+                onAuditExpandedChange = { standbyAuditExpanded = it }
+            )
             2 -> AppUsageTab(
                 viewModel = viewModel,
                 bottomScrollPadding = bottomScrollPadding,
@@ -967,7 +977,7 @@ private fun formatStandbyAuditDuration(durationMs: Long): String {
     val totalMinutes = durationMs.coerceAtLeast(0L) / 60_000L
     val hours = totalMinutes / 60L
     val minutes = totalMinutes % 60L
-    return if (hours > 0L) "${hours}j ${minutes}m" else "${totalMinutes} menit"
+    return if (hours > 0L) "${hours}j ${minutes}m" else "${minutes}m"
 }
 
 internal fun formatDurationIndo(totalSeconds: Long): String {
@@ -982,7 +992,18 @@ internal fun formatDurationIndo(totalSeconds: Long): String {
 }
 
 @Composable
-private fun CyclesAndRollupTab(viewModel: PowerGuardViewModel, bottomScrollPadding: PaddingValues) {
+private fun CyclesAndRollupTab(
+    viewModel: PowerGuardViewModel,
+    bottomScrollPadding: PaddingValues,
+    auditExpanded: Boolean,
+    onAuditExpandedChange: (Boolean) -> Unit
+) {
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            viewModel.refreshStandbyAuditHistory()
+        }
+    }
     val rollups by viewModel.dailyRollups.collectAsState()
     val today = LocalDate.now()
     val trend = remember(rollups, today) { DailyCycleTrend.aggregate(rollups, today) }
@@ -995,7 +1016,11 @@ private fun CyclesAndRollupTab(viewModel: PowerGuardViewModel, bottomScrollPaddi
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            StandbyAuditCard(viewModel = viewModel)
+            StandbyAuditCard(
+                viewModel = viewModel,
+                isExpanded = auditExpanded,
+                onExpandedChange = onAuditExpandedChange
+            )
         }
         item {
             Row(
@@ -1071,15 +1096,17 @@ private fun CyclesAndRollupTab(viewModel: PowerGuardViewModel, bottomScrollPaddi
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
+private fun StandbyAuditCard(
+    viewModel: PowerGuardViewModel,
+    isExpanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit
+) {
     val history by viewModel.standbyAuditHistory.collectAsState()
     var showInfo by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
 
-    fun refreshAudit() = viewModel.refreshStandbyAuditHistory()
-
     LaunchedEffect(viewModel) {
-        refreshAudit()
+        viewModel.refreshStandbyAuditHistory()
     }
 
     val evaluation = history.evaluation
@@ -1088,7 +1115,28 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
     val isTracking = evaluation?.nextCheckpoint != null
     val isBelowMinimum = isTracking &&
         (evaluation?.activeElapsedMinutes ?: 0L) < StandbyAuditCalculator.MINIMUM_WINDOW_DURATION_MS / 60_000L
+    val trackingMinutes = (evaluation?.activeElapsedMinutes ?: 0L).coerceAtLeast(0L)
     val bootDeepSleep = history.deepSleepSinceBoot
+    val activeDeepSleepPercent =
+        evaluation?.activeWindowDeepSleepPercent ?: latestWindow?.deepSleepPercent
+    val deepSleepLabel = activeDeepSleepPercent?.let {
+        String.format(Locale.US, "%.1f%%", it)
+    } ?: "—"
+    val liveSummary = when {
+        isBelowMinimum -> "${trackingMinutes.coerceAtMost(30L)}/30 mnt · Deep Sleep $deepSleepLabel"
+        latestWindow != null ->
+            "${String.format(Locale.US, "%.2f", latestWindow.drainPercentPerHour)}%/jam · Deep Sleep $deepSleepLabel"
+        else -> "Drain — · Deep Sleep $deepSleepLabel"
+    }
+    val checkedAtLabel = history.lastAuditCheckedAtMs?.let { checkedAt ->
+        "Diperbarui " + Instant.ofEpochMilli(checkedAt)
+            .atZone(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern("HH:mm", Locale("id", "ID")))
+    }
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        label = "standbyAuditChevronRotation"
+    )
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -1105,22 +1153,27 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
-                    "Audit Drain & Deep Sleep",
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
-                )
-                TextButton(
-                    onClick = ::refreshAudit,
-                    enabled = !history.isLoading,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Text("Perbarui", maxLines = 1, softWrap = false)
+                    Text(
+                        "Audit Drain & Deep Sleep",
+                        modifier = Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        liveSummary,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 Box(
                     modifier = Modifier
@@ -1135,6 +1188,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
                         )
                         .semantics {
                             contentDescription = "Informasi audit drain dan deep sleep"
+                            role = Role.Button
                         },
                     contentAlignment = Alignment.Center
                 ) {
@@ -1145,180 +1199,277 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
                         modifier = Modifier.size(18.dp)
                     )
                 }
+                IconButton(
+                    onClick = { onExpandedChange(!isExpanded) },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = if (isExpanded) "Tutup detail audit" else "Buka detail audit",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.rotate(chevronRotation)
+                    )
+                }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            AnimatedVisibility(
+                visible = isExpanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
             ) {
-                StandbyAuditMetric(
-                    label = "Drain standby",
-                    value = if (isBelowMinimum) {
-                        "Tracking ${evaluation?.activeElapsedMinutes ?: 0} / 30 mnt"
-                    } else {
-                        latestWindow?.drainPercentPerHour?.let {
-                            String.format(Locale.US, "%.2f %%/jam", it)
-                        } ?: "—"
-                    },
-                    subValue = if (isBelowMinimum) {
-                        "Checkpoint aktif"
-                    } else {
-                        latestWindow?.let {
-                            "${formatStandbyAuditDuration(it.durationMs)} · ${it.precision.displayLabel}"
-                        } ?: "Belum ada jendela valid"
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-                StandbyAuditMetric(
-                    label = "Arus keluar rata-rata",
-                    value = latestWindow?.averageCurrentMa?.let {
-                        String.format(Locale.US, "%.0f mA", it)
-                    } ?: "—",
-                    subValue = when (latestWindow?.precision) {
-                        com.superdenot.powerguard.domain.analytics.StandbyDrainPrecision.CHARGE_COUNTER ->
-                            "Dari charge counter"
-                        com.superdenot.powerguard.domain.analytics.StandbyDrainPrecision.BATTERY_LEVEL ->
-                            "Estimasi dari kapasitas"
-                        null -> "Belum ada jendela valid"
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            when {
-                history.isLoading && evaluation == null -> {
-                    Text(
-                        "Membaca status baterai dan checkpoint…",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                history.errorMessage != null -> {
-                    Text(
-                        history.errorMessage.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-                evaluation != null -> {
-                    Text(
-                        evaluation.statusMessage,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (!isBelowMinimum && latestWindow == null) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         Text(
-                            "Belum ada jendela standby valid minimal 30 menit.",
+                            checkedAtLabel ?: "Audit standby",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                        TextButton(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                viewModel.refreshStandbyAuditHistory()
+                            },
+                            enabled = !history.isLoading,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Text("Perbarui", maxLines = 1, softWrap = false)
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        StandbyAuditMetric(
+                            label = "Drain standby",
+                            value = if (isBelowMinimum) {
+                                "${trackingMinutes.coerceAtMost(30L)} / 30 mnt"
+                            } else {
+                                latestWindow?.drainPercentPerHour?.let {
+                                    String.format(Locale.US, "%.2f%%/jam", it)
+                                } ?: "—"
+                            },
+                            subValue = if (isBelowMinimum) {
+                                "Pelacakan aktif"
+                            } else {
+                                latestWindow?.let {
+                                    "Jendela ${formatStandbyAuditDuration(it.durationMs)} · ${it.precision.displayLabel}"
+                                } ?: "Belum ada jendela valid"
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        StandbyAuditMetric(
+                            label = "Arus keluar rata-rata",
+                            value = latestWindow?.averageCurrentMa?.let {
+                                String.format(Locale.US, "%.0f mA", it)
+                            } ?: "—",
+                            subValue = when (latestWindow?.precision) {
+                                com.superdenot.powerguard.domain.analytics.StandbyDrainPrecision.CHARGE_COUNTER ->
+                                    "Dari charge counter"
+                                com.superdenot.powerguard.domain.analytics.StandbyDrainPrecision.BATTERY_LEVEL ->
+                                    "Estimasi dari kapasitas"
+                                null -> "Belum ada jendela valid"
+                            },
+                            modifier = Modifier.weight(1f)
                         )
                     }
-                }
-            }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    when {
+                        history.isLoading && evaluation == null -> {
+                            Text(
+                                "Membaca status baterai dan checkpoint…",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        history.errorMessage != null -> {
+                            Text(
+                                history.errorMessage.orEmpty(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        evaluation != null && !isBelowMinimum && latestWindow == null -> {
+                            Text(
+                                evaluation.statusMessage,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
 
-            val activeDeepSleepPercent =
-                evaluation?.activeWindowDeepSleepPercent ?: latestWindow?.deepSleepPercent
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        "Deep Sleep · Jendela aktif",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        activeDeepSleepPercent?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        "Awake",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        activeDeepSleepPercent?.let {
-                            String.format(Locale.US, "%.1f%%", (100.0 - it).coerceIn(0.0, 100.0))
-                        } ?: "—",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-            Text(
-                "Rasio jendela dari delta elapsedRealtime dan uptimeMillis",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Sejak boot terakhir", style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold)
-                    Text("Rasio Deep Sleep / Awake", style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                "Deep Sleep · Jendela aktif",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                deepSleepLabel,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Column(
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                "Awake",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                activeDeepSleepPercent?.let {
+                                    String.format(Locale.US, "%.1f%%", (100.0 - it).coerceIn(0.0, 100.0))
+                                } ?: "—",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                     Text(
-                        bootDeepSleep?.deepSleepPercent?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "Awake ${bootDeepSleep?.awakePercent?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—"}",
+                        "Selama jendela standby aktif",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-            }
 
-            if ((summary?.completedWindowCount ?: 0) > 0) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    StandbyAuditMetric(
-                        label = "Best drain",
-                        value = summary?.bestDrainPctPerHour?.let {
-                            String.format(Locale.US, "%.2f%%/j", it)
-                        } ?: "—",
-                        modifier = Modifier.weight(1f)
-                    )
-                    StandbyAuditMetric(
-                        label = "Worst drain",
-                        value = summary?.worstDrainPctPerHour?.let {
-                            String.format(Locale.US, "%.2f%%/j", it)
-                        } ?: "—",
-                        modifier = Modifier.weight(1f)
-                    )
-                    StandbyAuditMetric(
-                        label = "Sisa standby",
-                        value = evaluation?.estimatedRemainingStandbyHours?.let {
-                            String.format(Locale.US, "%.1f jam", it)
-                        } ?: "—",
-                        modifier = Modifier.weight(1f)
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                "Sejak boot terakhir",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                "Rasio Deep Sleep / Awake",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Column(
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                bootDeepSleep?.deepSleepPercent?.let {
+                                    String.format(Locale.US, "%.1f%%", it)
+                                } ?: "—",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "Awake ${bootDeepSleep?.awakePercent?.let {
+                                    String.format(Locale.US, "%.1f%%", it)
+                                } ?: "—"}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    val bestDrain = summary?.bestDrainPctPerHour
+                    val worstDrain = summary?.worstDrainPctPerHour
+                    val remainingHours = evaluation?.estimatedRemainingStandbyHours
+                    if (bestDrain != null || worstDrain != null || remainingHours != null) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            StandbyAuditMetric(
+                                label = "Best drain",
+                                value = bestDrain?.let { String.format(Locale.US, "%.2f%%/j", it) } ?: "—",
+                                modifier = Modifier.weight(1f)
+                            )
+                            StandbyAuditMetric(
+                                label = "Worst drain",
+                                value = worstDrain?.let { String.format(Locale.US, "%.2f%%/j", it) } ?: "—",
+                                modifier = Modifier.weight(1f)
+                            )
+                            StandbyAuditMetric(
+                                label = "Sisa standby",
+                                value = remainingHours?.let { String.format(Locale.US, "%.1f jam", it) } ?: "—",
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 
     if (showInfo) {
-        InfoLongPressDialog(
-            title = "Audit Drain & Deep Sleep",
-            body = "Checkpoint dibuat saat Analisis dibuka atau diperbarui ketika perangkat unplugged. Checkpoint dipertahankan sampai jendela minimal 30 menit, lalu dicatat saat drain terukur; jendela dibatasi 24 jam. Reboot, kenaikan level/charge counter, atau sesi charging yang bertumpang tindih membatalkan jendela.\n\nCHARGE_COUNTER hanya dipakai jika nilai awal/akhir dan referensi kapasitas berada dalam rentang valid; selain itu perhitungan memakai perubahan integer Level %. Label Sub-1% menandai penggunaan charge counter. Pada fallback Level %, nilai mA adalah estimasi dari kapasitas referensi, bukan pembacaan sensor langsung. Estimasi sisa hanya ditampilkan untuk drain minimal 0,05%/jam.\n\nDeep Sleep jendela aktif memakai delta elapsedRealtime dikurangi delta uptimeMillis. Rasio Sejak boot terakhir adalah agregat sejak boot, bukan durasi antar-sampel atau bukti bahwa CPU berada dalam deep sleep pada setiap interval. Audit ini hanya memperbarui saat layar dibuka/diperbarui dan tidak menambah sampling latar belakang.",
-            onDismiss = { showInfo = false }
+        AlertDialog(
+            onDismissRequest = { showInfo = false },
+            title = { Text("Audit Drain & Deep Sleep") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("•", color = MaterialTheme.colorScheme.primary)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Standby Drain", fontWeight = FontWeight.Bold)
+                            Text(
+                                "Drain dihitung dari jendela unplugged minimal 30 menit dan maksimal 24 jam. Reboot, kenaikan level/counter, atau sesi charging membatalkan jendela.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("•", color = MaterialTheme.colorScheme.primary)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Presisi Sub-1% vs Level %", fontWeight = FontWeight.Bold)
+                            Text(
+                                "Sub-1% memakai CHARGE_COUNTER µAh yang valid. Jika tidak tersedia atau tidak terkalibrasi, perhitungan memakai perubahan Level %. Nilai mA pada fallback adalah estimasi.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("•", color = MaterialTheme.colorScheme.primary)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Deep Sleep", fontWeight = FontWeight.Bold)
+                            Text(
+                                "Rasio jendela aktif memakai delta elapsed dan uptime; rasio sejak boot adalah agregat sejak boot, bukan bukti deep sleep pada setiap interval. Audit berjalan hanya saat Siklus Harian terlihat, tanpa sampling latar belakang.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showInfo = false }) { Text("Tutup") }
+            }
         )
     }
 }

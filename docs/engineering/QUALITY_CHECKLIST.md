@@ -1,3 +1,19 @@
+## 2026-12-01 — PR #20 follow-up: collapsible audit card and refresh responsiveness
+
+- [x] Hoisted `rememberSaveable { mutableStateOf(false) }` expansion state to `AnalyticsScreen` so it persists across Analisis subtab switches; collapsed by default.
+- [x] Reworked the header to a single-line title and live summary with separate clipped 48dp info and chevron controls; uses core `KeyboardArrowDown` with animated rotation.
+- [x] Kept passive text non-clickable and confined info interaction to its 48dp circular target.
+- [x] Moved manual refresh into expanded content; added refresh timestamp and `TextHandleMove` haptic feedback.
+- [x] Added a foreground-only 60-second delay-first ticker in `CyclesAndRollupTab`; disposal on subtab exit cancels it.
+- [x] Condensed expanded metrics and the info dialog; removed duplicate tracking copy and internal API jargon.
+- [x] Added optional defaulted `lastAuditCheckedAtMs` to `StandbyAuditHistoryState`; existing call sites remain compatible.
+- [x] Protected-boundary review: no P0 service/calculator, Room schema/entities/migrations, `RECOVERY_HOLD`, or background sampling worker/interval paths changed.
+- [x] Changelog and quality checklist updated in the same commit as source changes.
+- [ ] Final diff review and GitHub Actions `testDebugUnitTest`, `assembleDebug`, Anti-Slop UI Audit Gate / `scripts/ui-audit.sh` — pending on pushed HEAD.
+- [ ] Physical-device 360dp re-test — NOT RUN; source-level layout changes only.
+
+---
+
 ## 2026-12-01 — PR #20 Retroactive Standby Checkpoint & Best/Worst Drain Summary
 
 - [x] Confirmed PR #18 and PR #19 are merged; verified `main` is identical to pinned base `2fd2068c739b2f0d07364defd5d3c52b8cfa9be0`.

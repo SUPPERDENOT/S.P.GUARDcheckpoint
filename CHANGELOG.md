@@ -1,3 +1,23 @@
+## 2026-12-01 — PR #20 follow-up: collapsible Audit Drain & Deep Sleep panel
+
+### Changed
+- Made the Audit Drain & Deep Sleep card collapsible, collapsed by default, with saveable expansion state hoisted to `AnalyticsScreen` so it survives Analisis subtab switches.
+- Reworked the compact header into a one-line live summary plus clipped 48dp info and expand/collapse controls. Replaced the extended expand icon with the built-in `KeyboardArrowDown` icon and animated rotation.
+- Moved refresh into the expanded body, added a `Diperbarui HH:mm` timestamp, and added `TextHandleMove` haptic feedback for manual refresh.
+- Added a one-minute ticker owned by the visible Siklus Harian composable. The first delay occurs before refresh; leaving the subtab cancels the effect and no background worker or sampling loop is introduced.
+- Simplified the expanded metrics, removed duplicate tracking copy, clarified the active-window Deep Sleep subtitle, and condensed the explanation into three bulleted sections.
+- Added optional `lastAuditCheckedAtMs` to `StandbyAuditHistoryState`; existing constructor call sites remain source-compatible.
+
+### Verification
+- Source changes and documentation are committed together. GitHub Actions verification on the resulting HEAD: pending at commit time; final run result is reported in the PR task report.
+- Physical-device re-test at 360dp: pending; the supplied layout findings are addressed in source but device validation is not claimed.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling workers/intervals.
+- No dependencies, SDK, package, app version, or build-number changes.
+
+---
+
 ## 2026-12-01 — PR #20 Retroactive Standby Checkpoint & Best/Worst Drain Summary (CI PASS; device QA pending)
 
 ### Changed
