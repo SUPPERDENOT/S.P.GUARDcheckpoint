@@ -164,9 +164,9 @@ object StandbyAuditCalculator {
             session.startTimeMs < snapshot.timestampMs &&
                 (session.endTimeMs == null || session.endTimeMs > checkpoint.timestampMs)
         }
-        val counterIncreased = isSaneCounter(checkpoint.chargeCounterUah) &&
-            isSaneCounter(snapshot.chargeCounterNowUah) &&
-            snapshot.chargeCounterNowUah!! > checkpoint.chargeCounterUah!!
+        val counterIncreased = checkpoint.chargeCounterUah != null &&
+            snapshot.chargeCounterNowUah != null &&
+            snapshot.chargeCounterNowUah > checkpoint.chargeCounterUah
         if (sessionOverlap || safeLevel > checkpoint.levelPercent || counterIncreased) {
             val action = if (snapshot.isCharging) {
                 StandbyCheckpointAction.ClearAnchor
