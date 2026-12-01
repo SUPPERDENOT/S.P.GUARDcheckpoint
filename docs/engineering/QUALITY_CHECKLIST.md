@@ -11,11 +11,12 @@
 - [x] Added compact 12dp-padded card, 8dp section spacing, concise unavailable/loading/error states, and a clipped 48dp info-icon-only tap/long-press target with long-press haptic feedback. Passive section text has no click modifier.
 - [x] Added 13 unit tests covering requested history and Deep Sleep cases.
 - [x] Protected-boundary source review at implementation stage: no `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/migrations, `RECOVERY_HOLD`, or background sampling paths were edited.
-- [x] Final branch diff review: PASS — exactly seven intended paths changed; no protected P0 path appears in the diff.
-- [x] GitHub Actions Run #1044 on source commit `dee25e8e4a3d054075f19e9f21fd5bfe3d3f84e1`: `testDebugUnitTest` — PASS (530 tests, 78 suites, 0 failures/errors/skipped).
-- [x] GitHub Actions Run #1044 `assembleDebug` — PASS (`BUILD SUCCESSFUL`).
-- [x] GitHub Actions Run #1044 Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PASS.
-- [x] Debug APK and unit-test report artifacts uploaded (IDs `15405886860` and `15405012844`).
+- [x] Final branch diff review: PASS — exactly eight intended paths changed, including the test-only `NotificationVisualRendererTest.kt` stabilization; no protected P0 path appears in the diff.
+- [x] `NotificationVisualRendererTest.persistentNotificationUsesDynamicMetricIconOnlyWhenIndicatorToggleIsEnabled` race fix is test-only: the test drives the same DataStore observed by the service and waits for the rendered icon state; no service implementation was changed.
+- [x] GitHub Actions Run #1049 on final PR HEAD `ddca7f034730d5a84f6456d1021c454cf9f5238b`: `testDebugUnitTest` — PASS (530 tests, 78 suites, 0 failures, 0 errors, 0 skipped).
+- [x] GitHub Actions Run #1049 `assembleDebug` — PASS (`BUILD SUCCESSFUL`).
+- [x] GitHub Actions Run #1049 Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PASS; both jobs and all post-steps completed successfully.
+- [x] Run #1049 debug APK and unit-test report artifacts uploaded successfully.
 - [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---
