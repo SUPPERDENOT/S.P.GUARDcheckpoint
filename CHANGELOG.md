@@ -1,3 +1,20 @@
+## 2026-12-01 — PR #20 inline info badge hit-box precision
+
+### Changed
+- Rebuilt the Benchmark Charger & Kabel modal header as a two-row layout: the title and info trigger share a centered first row, while the longer battery-side measurement subtitle spans the full width below. This prevents the subtitle width from squeezing or clipping the info badge.
+- Reduced all five inline 13.5dp Canvas info triggers to centered 24dp circular single-tap hit boxes: Benchmark modal, Audit Drain & Deep Sleep, Detektor Pop-up, Pengisian source capability, and battery-side power heading.
+- Kept subtle haptic feedback and existing accessible content descriptions. No long-press interaction was added to these info triggers.
+- Audit Drain & Deep Sleep keeps its 12dp horizontal / 6dp vertical card padding, 48dp header row (chevron remains 48dp), 60dp collapsed height, and existing 10dp expanded bottom separation.
+- `scripts/ui-audit.sh` was inspected and does not enforce a blanket 48dp minimum on every clickable container; it was left unchanged. The 24dp size is an explicit, scoped exception for the five compact inline info glyphs only; standard action controls and the expansion chevron retain their existing touch targets.
+- No BatteryMonitorService, AccessoryBenchmarkCalculator, Room schema/entities/migrations, RECOVERY_HOLD, background sensor sampling, Ringkasan, Setelan, or Riwayat behavior was changed.
+
+### Verification
+- Source edits pushed to `feat/retroactive-standby-checkpoint` as sequential per-file commits, as approved.
+- Final diff review, automated UI audit, unit tests, and debug APK assembly: pending on final pushed HEAD.
+- Physical-device / emulator visual and hit-box QA: NOT RUN.
+
+---
+
 ## 2026-12-01 — PR #20 inline info-badge alignment correction
 
 ### Changed
