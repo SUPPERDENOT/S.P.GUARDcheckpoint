@@ -1,3 +1,16 @@
+## 2026-12-01 — PR #20 inline info-badge alignment correction
+
+### Changed
+- Aligned the Benchmark Charger & Kabel modal's 13.5dp Canvas info badge immediately beside the title row, using a 48dp circular single-tap target and a 4dp start/top inset. The title/subtitle column no longer consumes the full header width.
+- Aligned the Audit Drain & Deep Sleep card's 13.5dp Canvas info badge with the title row using a 48dp circular target and 4dp start / 7dp top insets; the trailing expansion chevron and 60dp collapsed header geometry are preserved.
+- No monitoring service, charging calculator, Room schema/entity/migration, RECOVERY_HOLD, sensor sampling, or unrelated UI paths changed.
+
+### Verification
+- Source edits pushed as separate commits to `feat/retroactive-standby-checkpoint` per approved fallback; final four-file diff review and GitHub Actions verification pending.
+- Physical-device / emulator visual QA: NOT RUN.
+
+---
+
 ## 2026-12-01 — PR #20 interaction and compact info-badge refinement
 
 ### Changed
