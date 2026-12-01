@@ -1,3 +1,17 @@
+## 2026-12-01 — PR #20 pixel-aligned inline info hit-box refinement
+
+- [x] Benchmark modal title and inline info trigger occupy a dedicated centered first row; the wider subtitle is placed on a separate full-width row below, so it cannot push the badge away from “Kabel” or clip its circle.
+- [x] All five approved inline info triggers use a centered 24dp circular clickable box around the 13.5dp Canvas glyph, with no internal inset padding: Benchmark modal, Audit Drain & Deep Sleep, Detektor Pop-up, Pengisian source capability, and battery-side power heading.
+- [x] All five triggers remain single-tap-only, preserve their existing haptic feedback and accessible content descriptions, and introduce no long-press behavior.
+- [x] Audit Drain & Deep Sleep header's content row is top-aligned; its outer 48dp header row, 12dp horizontal / 6dp vertical card padding, 60dp collapsed height, trailing 48dp chevron, and expanded 10dp bottom separation remain unchanged.
+- [x] Inspected `scripts/ui-audit.sh`: it does not enforce a blanket 48dp minimum on all clickable containers, so no script change was necessary. The 24dp inline-info target is a narrowly scoped, explicitly requested exception; standard action buttons and chevrons retain their established targets.
+- [x] Passive header text remains non-clickable; only the five dedicated info glyphs open their respective explanations.
+- [x] Protected P0 paths and excluded screens remain untouched: BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/migrations, RECOVERY_HOLD, background sensor sampling, Ringkasan, Setelan, and Riwayat.
+- [ ] Final seven-file diff review and GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` — pending on final pushed HEAD.
+- [ ] Physical-device / emulator pixel and hit-box QA (including 360dp width and taps adjacent to each glyph) — NOT RUN.
+
+---
+
 ## 2026-12-01 — PR #20 inline info-badge alignment correction
 
 - [x] Benchmark modal header uses a full-width top-aligned Row; title/subtitle Column uses `weight(1f, fill = false)` so the info target follows the title block rather than being pushed to the far edge.
