@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Timeline
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -67,6 +66,7 @@ import com.superdenot.powerguard.domain.security.PopupIncident
 import com.superdenot.powerguard.domain.security.PopupRiskStatus
 import com.superdenot.powerguard.domain.security.PopupSignalReason
 import com.superdenot.powerguard.ui.components.infoLongPress
+import com.superdenot.powerguard.ui.components.ThemeInfoIconButton
 import com.superdenot.powerguard.ui.viewmodel.PopupDetectorUiState
 import com.superdenot.powerguard.ui.viewmodel.TimelineRiskFilter
 import java.text.SimpleDateFormat
@@ -93,10 +93,7 @@ internal fun PopupDetectorCard(
         else -> suspects.size.toString() + " indikasi perlu diperiksa"
     }
     Card(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).infoLongPress(
-            onLongPress = onInfo,
-            onClick = onInfo
-        ),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = MaterialTheme.shapes.large
@@ -119,11 +116,9 @@ internal fun PopupDetectorCard(
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Icon(
-                            Icons.Outlined.Info,
-                            contentDescription = "Ketuk untuk penjelasan heuristik detektor pop-up",
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        ThemeInfoIconButton(
+                            contentDescription = "Informasi heuristik detektor pop-up",
+                            onClick = onInfo
                         )
                     }
                     Text(

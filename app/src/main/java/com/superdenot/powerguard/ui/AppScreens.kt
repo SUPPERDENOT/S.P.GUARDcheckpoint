@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -91,7 +90,7 @@ import com.superdenot.powerguard.ui.components.InfoDialogSurface
 import com.superdenot.powerguard.ui.components.InfoLongPressDialog
 import com.superdenot.powerguard.ui.components.InfoLongPressContentFactory
 import com.superdenot.powerguard.ui.components.infoLongPress
-import com.superdenot.powerguard.ui.components.InfoBadge
+import com.superdenot.powerguard.ui.components.ThemeInfoIconButton
 import com.superdenot.powerguard.ui.components.INFO_BADGE_GAP_DP
 import com.superdenot.powerguard.ui.dashboard.ReadMoreInfoDialog
 import com.superdenot.powerguard.ui.dashboard.selectDashboardLiveState
@@ -235,9 +234,7 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
     ) {
         item {
             Card(
-                modifier = Modifier.fillMaxWidth().infoLongPress(onLongPress = {
-                    showLongPressInfo("Ringkasan baterai", "Gauge menunjukkan level baterai. Daya dihitung dari tegangan dan arus sisi baterai. Arus, suhu, tegangan, dan status mengikuti data yang diekspos perangkat.")
-                }),
+                modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(18.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -264,18 +261,47 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
                             Spacer(Modifier.width(6.dp))
                             Text(gaugeStatus, style = MaterialTheme.typography.labelLarge,
                                 color = gaugeColor, fontWeight = FontWeight.Bold)
+                            ThemeInfoIconButton(
+                                contentDescription = "Informasi ringkasan baterai",
+                                onClick = {
+                                    showLongPressInfo(
+                                        "Ringkasan baterai",
+                                        "Gauge menunjukkan level baterai. Daya dihitung dari tegangan dan arus sisi baterai. Arus, suhu, tegangan, dan status mengikuti data yang diekspos perangkat."
+                                    )
+                                }
+                            )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            HeroMetric("Daya", if (state.isPowerAvailable) String.format(Locale.US, "%.2f W", state.powerWatt) else "—",
-                                Modifier.weight(1f).infoLongPress(onLongPress = { showLongPressInfo("Daya", "Daya adalah hasil perhitungan tegangan × arus pada sisi baterai, bukan batas kemampuan adaptor.") }), metricTints.cold)
-                            HeroMetric("Arus", if (state.isCurrentAvailable) "${state.currentMa} mA" else "—",
-                                Modifier.weight(1f).infoLongPress(onLongPress = { showLongPressInfo("Arus", "Arus adalah pembacaan arus baterai yang tersedia dari perangkat. Nilai yang tidak diekspos ditampilkan sebagai tidak tersedia.") }), metricTints.cold)
+                            HeroMetric(
+                                "Daya",
+                                if (state.isPowerAvailable) String.format(Locale.US, "%.2f W", state.powerWatt) else "—",
+                                onInfo = { showLongPressInfo("Daya", "Daya adalah hasil perhitungan tegangan × arus pada sisi baterai, bukan batas kemampuan adaptor.") },
+                                modifier = Modifier.weight(1f),
+                                containerColor = metricTints.cold
+                            )
+                            HeroMetric(
+                                "Arus",
+                                if (state.isCurrentAvailable) "${state.currentMa} mA" else "—",
+                                onInfo = { showLongPressInfo("Arus", "Arus adalah pembacaan arus baterai yang tersedia dari perangkat. Nilai yang tidak diekspos ditampilkan sebagai tidak tersedia.") },
+                                modifier = Modifier.weight(1f),
+                                containerColor = metricTints.cold
+                            )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            HeroMetric("Suhu", if (state.isTemperatureAvailable) String.format(Locale.US, "%.1f °C", state.tempCelsius) else "—",
-                                Modifier.weight(1f).infoLongPress(onLongPress = { showLongPressInfo("Suhu", "Suhu berasal dari sensor/API baterai yang diekspos perangkat. Ambang kategori suhu mengikuti analisis termal SPG.") }), metricTints.warm)
-                            HeroMetric("Tegangan", if (state.isVoltageAvailable) String.format(Locale.US, "%.2f V", state.voltageMv / 1000.0) else "—",
-                                Modifier.weight(1f).infoLongPress(onLongPress = { showLongPressInfo("Tegangan", "Tegangan adalah pembacaan sisi baterai dari Android/perangkat, bukan tegangan keluaran adaptor.") }), metricTints.cold)
+                            HeroMetric(
+                                "Suhu",
+                                if (state.isTemperatureAvailable) String.format(Locale.US, "%.1f °C", state.tempCelsius) else "—",
+                                onInfo = { showLongPressInfo("Suhu", "Suhu berasal dari sensor/API baterai yang diekspos perangkat. Ambang kategori suhu mengikuti analisis termal SPG.") },
+                                modifier = Modifier.weight(1f),
+                                containerColor = metricTints.warm
+                            )
+                            HeroMetric(
+                                "Tegangan",
+                                if (state.isVoltageAvailable) String.format(Locale.US, "%.2f V", state.voltageMv / 1000.0) else "—",
+                                onInfo = { showLongPressInfo("Tegangan", "Tegangan adalah pembacaan sisi baterai dari Android/perangkat, bukan tegangan keluaran adaptor.") },
+                                modifier = Modifier.weight(1f),
+                                containerColor = metricTints.cold
+                            )
                         }
                         state.anomalyAlert?.let {
                             Text("Perlu diperiksa: $it", style = MaterialTheme.typography.labelSmall,
@@ -361,21 +387,31 @@ internal fun OverviewMetricsGrid(metrics: List<OverviewMetricItem>, onInfo: (Str
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(OVERVIEW_GRID_GAP_DP.dp)) {
                 rowMetrics.forEach { metric ->
                     Card(
-                        modifier = Modifier.weight(1f).heightIn(min = if (metric.title == "Estimasi Waktu") 88.dp else OVERVIEW_GRID_MIN_CELL_HEIGHT_DP.dp).infoLongPress(
-                            onLongPress = { onInfo(metric.title, metric.explanation) },
-                            onClick = { onInfo(metric.title, metric.explanation) }
+                        modifier = Modifier.weight(1f).heightIn(
+                            min = if (metric.title == "Estimasi Waktu") 88.dp else OVERVIEW_GRID_MIN_CELL_HEIGHT_DP.dp
                         ),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(metric.title, style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                            Text(metric.value, style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold,
-                                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Text(metric.title, style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                Text(metric.value, style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold,
+                                    maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            }
+                            ThemeInfoIconButton(
+                                contentDescription = "Informasi ${metric.title}",
+                                onClick = { onInfo(metric.title, metric.explanation) }
+                            )
                         }
                     }
                 }
@@ -390,8 +426,7 @@ private fun OverviewSummaryBar(title: String, value: String, onInfo: () -> Unit)
         modifier = Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp))
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
-            .infoLongPress(onLongPress = onInfo, onClick = onInfo)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -399,8 +434,10 @@ private fun OverviewSummaryBar(title: String, value: String, onInfo: () -> Unit)
             color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium, maxLines = 1)
         Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        Icon(Icons.Rounded.ChevronRight, contentDescription = "Lihat rincian " + title,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        ThemeInfoIconButton(
+            contentDescription = "Informasi $title",
+            onClick = onInfo
+        )
     }
 }
 
@@ -408,18 +445,28 @@ private fun OverviewSummaryBar(title: String, value: String, onInfo: () -> Unit)
 private fun HeroMetric(
     label: String,
     value: String,
+    onInfo: () -> Unit,
     modifier: Modifier = Modifier,
     containerColor: Color = Color.Transparent
 ) {
-    Column(
-        modifier = modifier.background(containerColor, RoundedCornerShape(8.dp)).padding(6.dp),
-        verticalArrangement = Arrangement.spacedBy(1.dp)
+    Row(
+        modifier = modifier.background(containerColor, RoundedCornerShape(8.dp)).padding(start = 6.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        Text(value, style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold,
-            maxLines = 1, softWrap = false)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
+            Text(label, style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Text(value, style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold,
+                maxLines = 1, softWrap = false)
+        }
+        ThemeInfoIconButton(
+            contentDescription = "Informasi $label",
+            onClick = onInfo
+        )
     }
 }
 
@@ -523,27 +570,10 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                                     softWrap = false
                                 )
                                 Spacer(Modifier.width(6.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                                        .clickable(role = Role.Button, onClick = { showProtocolInfo = true }),
-                                    contentAlignment = Alignment.CenterStart
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(16.dp)
-                                            .clip(CircleShape)
-                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.Info,
-                                            contentDescription = "Penjelasan kemampuan sumber pengisian",
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(11.dp)
-                                        )
-                                    }
-                                }
+                                ThemeInfoIconButton(
+                                    contentDescription = "Penjelasan kemampuan sumber pengisian",
+                                    onClick = { showProtocolInfo = true }
+                                )
                             }
                             Text(
                                 if (state.isPowerConnected) state.chargingProtocol else "—",
@@ -582,22 +612,38 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
-                    InfoBadge(
+                    ThemeInfoIconButton(
                         contentDescription = "Informasi pengukuran daya baterai",
                         onClick = { showPowerInfo = true }
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MiniMetric("Arus", if (state.isCurrentAvailable) "${state.currentMa} mA" else "Tidak tersedia",
-                        Modifier.weight(1f).infoLongPress(onLongPress = { showLongPressInfo("Arus baterai", "Arus yang ditampilkan merupakan pembacaan sisi baterai dari perangkat.") }))
-                    MiniMetric("Daya baterai", if (state.isPowerAvailable) String.format(Locale.US, "%.2f W", state.powerWatt) else "Tidak tersedia",
-                        Modifier.weight(1f).infoLongPress(onLongPress = { showLongPressInfo("Daya baterai", "Daya dihitung dari tegangan × arus sisi baterai. Ini bukan batas input charger atau identifikasi protokol.") }))
+                    MiniMetric(
+                        "Arus",
+                        if (state.isCurrentAvailable) "${state.currentMa} mA" else "Tidak tersedia",
+                        modifier = Modifier.weight(1f),
+                        onInfo = { showLongPressInfo("Arus baterai", "Arus yang ditampilkan merupakan pembacaan sisi baterai dari perangkat.") }
+                    )
+                    MiniMetric(
+                        "Daya baterai",
+                        if (state.isPowerAvailable) String.format(Locale.US, "%.2f W", state.powerWatt) else "Tidak tersedia",
+                        modifier = Modifier.weight(1f),
+                        onInfo = { showLongPressInfo("Daya baterai", "Daya dihitung dari tegangan × arus sisi baterai. Ini bukan batas input charger atau identifikasi protokol.") }
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MiniMetric("Tegangan", if (state.isVoltageAvailable) String.format(Locale.US, "%.2f V (%d mV)", state.voltageMv / 1000.0, state.voltageMv) else "Tidak tersedia",
-                        Modifier.weight(1f).infoLongPress(onLongPress = { showLongPressInfo("Tegangan baterai", "Tegangan adalah pembacaan sisi baterai yang diekspos perangkat.") }))
-                    MiniMetric("Suhu", if (state.isTemperatureAvailable) String.format(Locale.US, "%.1f°C", state.tempCelsius) else "Tidak tersedia",
-                        Modifier.weight(1f).infoLongPress(onLongPress = { showLongPressInfo("Suhu baterai", "Kategori suhu mengikuti ambang analisis termal SPG: aman di bawah 38°C, hangat mulai 38°C, dan tinggi mulai 40°C.") }))
+                    MiniMetric(
+                        "Tegangan",
+                        if (state.isVoltageAvailable) String.format(Locale.US, "%.2f V (%d mV)", state.voltageMv / 1000.0, state.voltageMv) else "Tidak tersedia",
+                        modifier = Modifier.weight(1f),
+                        onInfo = { showLongPressInfo("Tegangan baterai", "Tegangan adalah pembacaan sisi baterai yang diekspos perangkat.") }
+                    )
+                    MiniMetric(
+                        "Suhu",
+                        if (state.isTemperatureAvailable) String.format(Locale.US, "%.1f°C", state.tempCelsius) else "Tidak tersedia",
+                        modifier = Modifier.weight(1f),
+                        onInfo = { showLongPressInfo("Suhu baterai", "Kategori suhu mengikuti ambang analisis termal SPG: aman di bawah 38°C, hangat mulai 38°C, dan tinggi mulai 40°C.") }
+                    )
                 }
             }
         }
@@ -608,21 +654,33 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
         }
         item {
             Card(
-                modifier = Modifier.fillMaxWidth().infoLongPress(onLongPress = {
-                    showLongPressInfo("Ringkasan sesi", "Muatan bersih, durasi sesi, dan rasio deep sleep dirangkum dari data sesi yang sedang berlangsung. Nilai yang belum tersedia tidak disubstitusi dengan angka perkiraan.")
-                }),
+                modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(16.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        "RINGKASAN SESI PENGISIAN",
-                        color = CyanFastCharge,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "RINGKASAN SESI PENGISIAN",
+                            modifier = Modifier.weight(1f),
+                            color = CyanFastCharge,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                        ThemeInfoIconButton(
+                            contentDescription = "Informasi ringkasan sesi pengisian",
+                            onClick = {
+                                showLongPressInfo(
+                                    "Ringkasan sesi",
+                                    "Muatan bersih, durasi sesi, dan rasio deep sleep dirangkum dari data sesi yang sedang berlangsung. Nilai yang belum tersedia tidak disubstitusi dengan angka perkiraan."
+                                )
+                            }
+                        )
+                    }
                     DiagnosticLine("Muatan bersih tercatat", String.format(Locale.US, "%+.2f mAh", state.sessionMahDelivered))
                     DiagnosticLine("Durasi sesi", if (state.sessionDurationSec in 1L..59L) "< 1 menit" else "${state.sessionDurationSec / 60} menit")
                     DiagnosticLine("Mode tidur CPU", "${(state.deepSleepRatio * 100).toInt()}%")
@@ -842,9 +900,7 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
     ) {
         item {
             Card(
-                modifier = Modifier.fillMaxWidth().infoLongPress(onLongPress = {
-                    showLongPressInfo("Pemantauan Baterai", "Toggle ini mengatur layanan Battery Monitoring. Saat ON, layanan mengikuti lifecycle pengisian yang diizinkan Android; saat OFF, layanan dihentikan.")
-                }),
+                modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 shape = RoundedCornerShape(14.dp)
             ) {
@@ -858,6 +914,15 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        ThemeInfoIconButton(
+                            contentDescription = "Informasi Pemantauan Baterai",
+                            onClick = {
+                                showLongPressInfo(
+                                    "Pemantauan Baterai",
+                                    "Toggle ini mengatur layanan Battery Monitoring. Saat ON, layanan mengikuti lifecycle pengisian yang diizinkan Android; saat OFF, layanan dihentikan."
+                                )
+                            }
+                        )
                         CompactSwitch(checked = monitoringEnabled, onCheckedChange = vm::setBatteryMonitoringEnabled,
                             contentDescription = "Pemantauan Baterai")
                     }
@@ -889,19 +954,21 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
         }
         item {
             Card(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).infoLongPress(
-                    onLongPress = {
-                        val info = InfoLongPressContentFactory.statusBarIndicator()
-                        showLongPressInfo(info.title, info.body)
-                    },
-                    onClick = { showStatusBarSettingsDialog = true }
-                ),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                    .clickable(role = Role.Button, onClick = { showStatusBarSettingsDialog = true }),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text("Indikator Status Bar", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    ThemeInfoIconButton(
+                        contentDescription = "Informasi Indikator Status Bar",
+                        onClick = {
+                            val info = InfoLongPressContentFactory.statusBarIndicator()
+                            showLongPressInfo(info.title, info.body)
+                        }
+                    )
                     CompactSwitch(checked = statusBarSetting.enabled, onCheckedChange = vm::setStatusBarIndicatorEnabled,
                         contentDescription = "Indikator Status Bar")
                 }
@@ -1728,11 +1795,29 @@ private fun ExpandPanel(id: String, title: String, subtitle: String, expanded: S
 }
 
 @Composable
-private fun MiniMetric(label: String, value: String, modifier: Modifier = Modifier) {
+private fun MiniMetric(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    onInfo: () -> Unit
+) {
     Surface(modifier, color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(12.dp)) {
-        Column(Modifier.padding(10.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(1.dp)
+            ) {
+                Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+            ThemeInfoIconButton(
+                contentDescription = "Informasi $label",
+                onClick = onInfo
+            )
         }
     }
 }

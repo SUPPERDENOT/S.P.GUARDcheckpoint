@@ -54,6 +54,7 @@ import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkSample
 import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkResult
 import com.superdenot.powerguard.domain.model.LiveBatteryState
 import com.superdenot.powerguard.ui.components.infoLongPress
+import com.superdenot.powerguard.ui.components.ThemeInfoIconButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -75,9 +76,7 @@ fun ChargerBenchmarkEntryCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(
                     modifier = Modifier.weight(1f)
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .infoLongPress(onLongPress = onInfo),
+                        .defaultMinSize(minHeight = 48.dp),
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
@@ -85,7 +84,8 @@ fun ChargerBenchmarkEntryCard(
                         style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
-                        softWrap = false
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         "Bandingkan hasil pengisian dari sisi baterai",
@@ -95,7 +95,11 @@ fun ChargerBenchmarkEntryCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(Modifier.width(10.dp))
+                ThemeInfoIconButton(
+                    contentDescription = "Informasi benchmark charger dan kabel",
+                    onClick = onInfo
+                )
+                Spacer(Modifier.width(4.dp))
                 val interactionSource = remember { MutableInteractionSource() }
                 val isPressed by interactionSource.collectIsPressedAsState()
                 val pressScale by animateFloatAsState(

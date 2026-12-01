@@ -1,3 +1,18 @@
+## 2026-12-01 — PR #20 final info-trigger consistency and 60dp standby card polish
+
+- [x] Added shared `ThemeInfoIconButton` with 48dp circular clipped ripple target, accessible description, tap/long-press haptics, and Material 3 primary-bound icon/ring tint.
+- [x] Replaced visible information affordances in Analisis (Siklus Harian and Aktivitas Aplikasi), Pengisian, Ringkasan, and Setelan with the shared component.
+- [x] Kept passive headings non-clickable and moved information actions from broad card/title click surfaces onto dedicated icon controls; independent navigation, switch, benchmark-start, and refresh actions remain separate.
+- [x] Collapsed Audit Drain & Deep Sleep card header is 48dp plus 6dp top/bottom padding = 60dp; outer Column uses `Arrangement.Top`; the 8dp gap is only inside expanded content.
+- [x] Header layout uses a single weighted left Row with title/summary Column, 2dp spacer, shared info target, and only the 48dp chevron on the right.
+- [x] Source review confirms all shared info controls use the active `MaterialTheme.colorScheme.primary` and 48dp clipped circular touch target.
+- [x] Protected-boundary review: no BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, or background sensor sampling worker/interval files changed.
+- [x] Changelog and quality checklist updated in the same commit as all UI source changes.
+- [ ] Final diff review and GitHub Actions `testDebugUnitTest`, `assembleDebug`, Anti-Slop UI Audit Gate / `scripts/ui-audit.sh` — pending on pushed HEAD.
+- [ ] Physical-device 360dp QA — NOT RUN; source-level layout and theme checks only.
+
+---
+
 ## 2026-12-01 — PR #20 physical QA follow-up: compact header and standby eligibility
 
 - [x] Rebuilt the header with one weighted left column, title-adjacent clipped 48dp info target, and only the 48dp chevron at the outer row's trailing edge; title and summary remain single-line.
@@ -12,7 +27,7 @@
 - [x] Changelog and checklist updated in the same commit as source/tests.
 - [x] Run #1066 `assembleDebug` — PASS; Anti-Slop UI Audit Gate / `scripts/ui-audit.sh` — PASS.
 - [ ] Run #1066 `testDebugUnitTest` — FAIL: 552/554 tests passed; two newly added assertions expected `activeWindowDeepSleepPercent` to remain populated after a completed window, but that transient value is intentionally cleared on completion. Assertions corrected to verify the ratio via `calculateWindowDeepSleepPercent`.
-- [ ] Follow-up `testDebugUnitTest` on corrected HEAD — pending.
+- [x] Follow-up Run #1067 on corrected HEAD `e3344063277d2e1fb2f509f2b8dbdedcf91353eb`: `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate / `scripts/ui-audit.sh` — PASS.
 - [ ] Physical-device 360dp re-test — NOT RUN; source-level remediation only.
 
 ---

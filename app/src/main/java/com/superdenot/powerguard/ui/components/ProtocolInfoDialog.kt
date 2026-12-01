@@ -6,6 +6,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
@@ -16,6 +17,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -85,31 +88,46 @@ fun Modifier.infoLongPress(
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun InfoBadge(
+internal fun ThemeInfoIconButton(
     contentDescription: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: () -> Unit = onClick
 ) {
+    val hapticFeedback = LocalHapticFeedback.current
+    val primary = MaterialTheme.colorScheme.primary
     Box(
-        modifier = Modifier
-            .defaultMinSize(
-                minWidth = INFO_BADGE_TOUCH_TARGET_DP.dp,
-                minHeight = INFO_BADGE_TOUCH_TARGET_DP.dp
+        modifier = modifier
+            .size(INFO_BADGE_TOUCH_TARGET_DP.dp)
+            .clip(CircleShape)
+            .combinedClickable(
+                role = Role.Button,
+                onClick = {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
+                onLongClickLabel = "Tampilkan penjelasan",
+                onLongClick = {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onLongClick()
+                }
             )
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.CenterStart
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
                 .size(INFO_BADGE_DIAMETER_DP.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+                .background(primary.copy(alpha = 0.12f), CircleShape)
+                .border(1.dp, primary, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Outlined.Info,
-                contentDescription = contentDescription,
-                tint = MaterialTheme.colorScheme.primary,
+                contentDescription = null,
+                tint = primary,
                 modifier = Modifier.size(INFO_BADGE_ICON_DIAMETER_DP.dp)
             )
         }
