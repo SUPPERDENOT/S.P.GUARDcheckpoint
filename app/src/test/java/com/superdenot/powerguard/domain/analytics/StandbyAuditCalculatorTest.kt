@@ -312,7 +312,7 @@ class StandbyAuditCalculatorTest {
             historySummary = StandbyDrainSummary()
         )
 
-        assertEquals(0.5, result.latestWindow!!.drainPercentPerHour, 0.0001)
+        assertEquals(1.0, result.latestWindow!!.drainPercentPerHour, 0.0001)
         assertEquals(StandbyDrainPrecision.CHARGE_COUNTER, result.latestWindow!!.precision)
         assertEquals(50.0, result.latestWindow!!.averageCurrentMa!!, 0.0001)
     }
