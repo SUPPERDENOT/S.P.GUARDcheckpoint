@@ -11,10 +11,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +58,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.LocalTextStyle
 import com.superdenot.powerguard.ui.components.PowerActionButton
 import com.superdenot.powerguard.ui.components.PowerSaveButton
 import com.superdenot.powerguard.ui.components.POWER_BUTTON_CLOSE_DELAY_MS
@@ -83,11 +82,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
@@ -1188,24 +1188,20 @@ private fun StandbyAuditCard(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Spacer(Modifier.width(2.dp))
                     Box(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .combinedClickable(
-                                onClick = { showInfo = true },
-                                onLongClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    showInfo = true
-                                }
-                            )
+                            .clickable(role = Role.Button) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                showInfo = true
+                            }
                             .semantics {
                                 contentDescription = "Informasi audit drain dan deep sleep"
                             },
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.CenterStart
                     ) {
-                        InfoGlyphBadge()
+                        InfoGlyphBadge(modifier = Modifier.padding(start = 4.dp))
                     }
                 }
                 IconButton(
@@ -1747,23 +1743,26 @@ private fun AppUsageTab(
 }
 
 @Composable
-private fun InfoGlyphBadge() {
+private fun InfoGlyphBadge(modifier: Modifier = Modifier) {
     val primary = MaterialTheme.colorScheme.primary
-    Box(
-        modifier = Modifier
-            .size(18.dp)
-            .background(primary.copy(alpha = 0.10f), CircleShape)
-            .border(1.25.dp, primary.copy(alpha = 0.72f), CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "i",
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+    Canvas(modifier = modifier.size(13.5.dp)) {
+        drawCircle(color = primary.copy(alpha = 0.08f))
+        drawCircle(
+            color = primary.copy(alpha = 0.80f),
+            radius = (size.minDimension - 1.dp.toPx()) / 2f,
+            style = Stroke(width = 1.dp.toPx())
+        )
+        drawCircle(
             color = primary,
-            style = LocalTextStyle.current.copy(
-                platformStyle = PlatformTextStyle(includeFontPadding = false)
-            )
+            radius = 0.9.dp.toPx(),
+            center = Offset(size.width / 2f, size.height * 0.31f)
+        )
+        drawLine(
+            color = primary,
+            start = Offset(size.width / 2f, size.height * 0.47f),
+            end = Offset(size.width / 2f, size.height * 0.72f),
+            strokeWidth = 1.35.dp.toPx(),
+            cap = StrokeCap.Round
         )
     }
 }

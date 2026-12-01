@@ -1,3 +1,21 @@
+## 2026-12-01 — PR #20 interaction and compact info-badge refinement
+
+### Changed
+- Changed the Benchmark Charger & Kabel entry subtitle to "Uji & bandingkan performa charger" for a compact single-line label on narrow screens.
+- Removed information-opening gestures from the Benchmark modal title/header body and Popup Detector card body. Their dedicated 48dp circular info controls now open explanations only on single tap with subtle haptic feedback.
+- Converted all five approved info marks to the same theme-primary 13.5dp Canvas glyph: 0.08 alpha fill, 0.80 alpha single ring, centered dot, and rounded stem. Four inline triggers place the glyph 4dp from the label inside clipped 48dp circular targets; the modal header badge remains centered.
+- Changed Kesehatan Baterai and Kesiapan Sistem to long-press-only information with haptic feedback and removed their trailing chevrons.
+- Preserved the 60dp collapsed Audit Drain & Deep Sleep header and the existing 10dp expanded bottom separation.
+- Left Overview Metrics tiles, PopupIncidentCard, daily cycle history cards, Setelan behavior, and all P0 service/calculation/persistence/recovery/sampling paths untouched.
+
+### Verification
+- Source diff allowlist and P0 protected-boundary review: pending final diff inspection before push.
+- Import and static source checks: PASS in candidate source review; no TODO comments found in the four scoped UI files.
+- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate / `scripts/ui-audit.sh`: pending on the pushed PR HEAD.
+- Physical-device / emulator 360dp screenshot QA: NOT RUN; subtitle fit remains unverified by rendered screenshot.
+
+---
+
 ## 2026-12-01 — PR #20 compile correction
 
 ### Fixed
@@ -5,7 +23,7 @@
 
 ### Verification
 - Run #1069 identified the unresolved `sp` reference at `PopupDetectorSheet.kt:945`; the UI audit job passed, while the build/unit-test job stopped at Kotlin compilation. `testDebugUnitTest` and `assembleDebug` did not execute to completion.
-- Follow-up GitHub Actions verification on this commit: pending.
+- GitHub Actions Run #1070 on corrected HEAD `0919e01d25976ce7496ee6c1d8ed4104c59f97ab`: SUCCESS — `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate completed successfully.
 - Physical-device / 360dp visual QA: NOT RUN.
 
 ---

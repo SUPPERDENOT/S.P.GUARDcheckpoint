@@ -1,8 +1,25 @@
+## 2026-12-01 — PR #20 interaction and compact info-badge refinement
+
+- [x] Diff scope limited to the four approved UI source files plus CHANGELOG.md and this checklist.
+- [x] Benchmark entry subtitle uses concise single-line copy; modal title/header body is non-interactive; modal info target is clipped circular 48dp and single-tap-only with subtle haptic.
+- [x] PopupDetectorCard body is passive; only its dedicated clipped circular 48dp info target opens the explanation on single tap with subtle haptic.
+- [x] Audit Drain & Deep Sleep info target is single-tap-only; 48dp target and 4dp inline glyph inset preserved; collapsed header remains 60dp and expanded bottom separation remains 10dp.
+- [x] Both Pengisian info targets are single-tap-only, clipped circular 48dp targets with subtle haptic; their 13.5dp Canvas glyphs sit 4dp from the labels.
+- [x] All five approved info glyphs use the same 13.5dp theme-primary Canvas drawing and proportions; modal header glyph remains centered.
+- [x] Kesehatan Baterai and Kesiapan Sistem now open information only through long-press + LongPress haptic; misleading trailing chevrons removed.
+- [x] Overview Metrics tiles, PopupIncidentCard, daily cycle history cards, and Setelan behavior remain untouched.
+- [x] No TODO comments found in the four scoped UI source files.
+- [x] P0 protected paths excluded from the six-path allowlist.
+- [ ] Final diff/import review and GitHub Actions on pushed HEAD: pending until commit and push; actual result will be reported with the Actions run.
+- [ ] Physical-device / emulator 360dp screenshot QA — NOT RUN.
+
+---
+
 ## 2026-12-01 — PR #20 compile correction
 
 - [x] Added the missing `androidx.compose.ui.unit.sp` import for the 11sp badge glyph; no other source or behavior changed in this follow-up.
 - [x] Recorded Run #1069 accurately: UI audit PASS; Kotlin compile FAIL due to unresolved `sp` in PopupDetectorSheet; unit tests and APK assembly did not complete.
-- [ ] Follow-up `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` on the corrected HEAD — pending.
+- [x] Run #1070 on corrected HEAD: `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` — PASS.
 - [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---

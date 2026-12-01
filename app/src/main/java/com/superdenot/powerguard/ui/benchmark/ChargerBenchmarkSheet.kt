@@ -8,6 +8,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,19 +25,22 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.*
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -92,7 +96,7 @@ fun ChargerBenchmarkEntryCard(
                         softWrap = false
                     )
                     Text(
-                        "Bandingkan hasil pengisian dari sisi baterai",
+                        "Uji & bandingkan performa charger",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -170,6 +174,7 @@ fun ChargerBenchmarkSheet(
 ) {
     if (!visible) return
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val profiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
@@ -285,9 +290,7 @@ fun ChargerBenchmarkSheet(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(
                             modifier = Modifier.weight(1f)
-                                .defaultMinSize(minHeight = 48.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .infoLongPress(onLongPress = { showInfo = true }),
+                                .defaultMinSize(minHeight = 48.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
                         ) {
                             Text(
@@ -309,10 +312,10 @@ fun ChargerBenchmarkSheet(
                             modifier = Modifier
                                 .size(48.dp)
                                 .clip(CircleShape)
-                                .infoLongPress(
-                                    onLongPress = { showInfo = true },
-                                    onClick = { showInfo = true }
-                                )
+                                .clickable(role = Role.Button) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    showInfo = true
+                                }
                                 .semantics {
                                     contentDescription = "Informasi benchmark"
                                 },
@@ -585,23 +588,26 @@ private fun ProfileRow(profile: ChargerProfile, rank: Int, onDelete: () -> Unit)
 }
 
 @Composable
-private fun InfoGlyphBadge() {
+private fun InfoGlyphBadge(modifier: Modifier = Modifier) {
     val primary = MaterialTheme.colorScheme.primary
-    Box(
-        modifier = Modifier
-            .size(18.dp)
-            .background(primary.copy(alpha = 0.10f), CircleShape)
-            .border(1.25.dp, primary.copy(alpha = 0.72f), CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "i",
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+    Canvas(modifier = modifier.size(13.5.dp)) {
+        drawCircle(color = primary.copy(alpha = 0.08f))
+        drawCircle(
+            color = primary.copy(alpha = 0.80f),
+            radius = (size.minDimension - 1.dp.toPx()) / 2f,
+            style = Stroke(width = 1.dp.toPx())
+        )
+        drawCircle(
             color = primary,
-            style = LocalTextStyle.current.copy(
-                platformStyle = PlatformTextStyle(includeFontPadding = false)
-            )
+            radius = 0.9.dp.toPx(),
+            center = Offset(size.width / 2f, size.height * 0.31f)
+        )
+        drawLine(
+            color = primary,
+            start = Offset(size.width / 2f, size.height * 0.47f),
+            end = Offset(size.width / 2f, size.height * 0.72f),
+            strokeWidth = 1.35.dp.toPx(),
+            cap = StrokeCap.Round
         )
     }
 }

@@ -1,6 +1,7 @@
 package com.superdenot.powerguard.ui.analytics
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,7 +34,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,13 +45,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,6 +89,7 @@ internal fun PopupDetectorCard(
     onOpenUsageSettings: () -> Unit
 ) {
     val suspects = state.suspects.take(3)
+    val haptic = LocalHapticFeedback.current
     val statusText = when {
         state.isScanning -> "Sedang memindai..."
         !state.hasUsagePermission -> "Akses Penggunaan belum aktif"
@@ -96,10 +101,7 @@ internal fun PopupDetectorCard(
         else -> suspects.size.toString() + " indikasi perlu diperiksa"
     }
     Card(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).infoLongPress(
-            onLongPress = onInfo,
-            onClick = onInfo
-        ),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = MaterialTheme.shapes.large
@@ -112,7 +114,7 @@ internal fun PopupDetectorCard(
                 Column(Modifier.weight(1f)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
                         Text(
                             "Detektor Pop-up & Pembajak Layar",
@@ -123,12 +125,19 @@ internal fun PopupDetectorCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         Box(
-                            modifier = Modifier.semantics {
-                                contentDescription = "Ketuk untuk penjelasan heuristik detektor pop-up"
-                            },
-                            contentAlignment = Alignment.Center
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .clickable(role = Role.Button) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onInfo()
+                                }
+                                .semantics {
+                                    contentDescription = "Ketuk untuk penjelasan heuristik detektor pop-up"
+                                },
+                            contentAlignment = Alignment.CenterStart
                         ) {
-                            InfoGlyphBadge()
+                            InfoGlyphBadge(modifier = Modifier.padding(start = 4.dp))
                         }
                     }
                     Text(
@@ -932,23 +941,26 @@ private fun formatPopupTime(timestampMs: Long): String =
     SimpleDateFormat("HH:mm", Locale("id", "ID")).format(Date(timestampMs))
 
 @Composable
-private fun InfoGlyphBadge() {
+private fun InfoGlyphBadge(modifier: Modifier = Modifier) {
     val primary = MaterialTheme.colorScheme.primary
-    Box(
-        modifier = Modifier
-            .size(18.dp)
-            .background(primary.copy(alpha = 0.10f), CircleShape)
-            .border(1.25.dp, primary.copy(alpha = 0.72f), CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "i",
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+    Canvas(modifier = modifier.size(13.5.dp)) {
+        drawCircle(color = primary.copy(alpha = 0.08f))
+        drawCircle(
+            color = primary.copy(alpha = 0.80f),
+            radius = (size.minDimension - 1.dp.toPx()) / 2f,
+            style = Stroke(width = 1.dp.toPx())
+        )
+        drawCircle(
             color = primary,
-            style = LocalTextStyle.current.copy(
-                platformStyle = PlatformTextStyle(includeFontPadding = false)
-            )
+            radius = 0.9.dp.toPx(),
+            center = Offset(size.width / 2f, size.height * 0.31f)
+        )
+        drawLine(
+            color = primary,
+            start = Offset(size.width / 2f, size.height * 0.47f),
+            end = Offset(size.width / 2f, size.height * 0.72f),
+            strokeWidth = 1.35.dp.toPx(),
+            cap = StrokeCap.Round
         )
     }
 }
