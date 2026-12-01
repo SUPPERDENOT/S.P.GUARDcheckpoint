@@ -242,7 +242,7 @@ class StandbyAuditCalculatorTest {
         counter: Long? = 5_000_000L,
         elapsedDeltaMs: Long = 30L * 60L * 1_000L,
         bootDriftMs: Long = 0L,
-        uptimeDeltaMs: Long = elapsedDeltaMs,
+        uptimeDeltaMs: Long = elapsedDeltaMs / 4L,
         charging: Boolean = false,
         sessions: List<StandbyChargingSession> = emptyList(),
         calibratedFullUah: Long? = 5_000_000L
@@ -427,7 +427,7 @@ class StandbyAuditCalculatorTest {
             timestampMs = secondAnchor.timestampMs + 30L * 60_000L,
             elapsedRealtimeMs = secondAnchor.elapsedRealtimeMs + 30L * 60_000L,
             bootEpochMs = secondAnchor.bootEpochMs,
-            uptimeMs = secondAnchor.uptimeMs + 30L * 60_000L,
+            uptimeMs = secondAnchor.uptimeMs,
             levelNow = 78,
             isCharging = false,
             isChargingStatusAvailable = true,
@@ -443,6 +443,101 @@ class StandbyAuditCalculatorTest {
         assertEquals(2.0, second.summary.bestDrainPctPerHour!!, 0.0001)
         assertEquals(4.0, second.summary.worstDrainPctPerHour!!, 0.0001)
         assertEquals(2, second.summary.completedWindowCount)
+    }
+
+    @Test
+    fun screenOnWindowBelowFiftyPercentDeepSleepDoesNotCreateStandbySummaryOrAutonomy() {
+        // 314,000 µAh over 30 minutes on a 5,000,000 µAh reference = 12.56%/hour.
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(
+                level = 77,
+                counter = 4_686_000L,
+                elapsedDeltaMs = 30L * 60_000L,
+                uptimeDeltaMs = 22L * 60_000L + 30_000L
+            ),
+            checkpoint = anchor(),
+            historySummary = StandbyDrainSummary()
+        )
+
+        assertEquals(25.0, result.activeWindowDeepSleepPercent!!, 0.0001)
+        assertTrue(result.checkpointAction is StandbyCheckpointAction.ResetAnchor)
+        assertNull(result.summary.bestDrainPctPerHour)
+        assertNull(result.summary.worstDrainPctPerHour)
+        assertNull(result.summary.lastWindow)
+        assertEquals(0, result.summary.completedWindowCount)
+        assertNull(result.estimatedRemainingStandbyHours)
+    }
+
+    @Test
+    fun rejectedScreenOnWindowDoesNotReplaceExistingStandbyBenchmarksOrAutonomyRate() {
+        val previousWindow = StandbyCompletedWindow(
+            drainPercentPerHour = 4.0,
+            averageCurrentMa = 200.0,
+            durationMs = 30L * 60_000L,
+            deepSleepPercent = 60.0,
+            precision = StandbyDrainPrecision.CHARGE_COUNTER
+        )
+        val previousSummary = StandbyDrainSummary(
+            bestDrainPctPerHour = 2.0,
+            worstDrainPctPerHour = 4.0,
+            completedWindowCount = 2,
+            lastWindow = previousWindow
+        )
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(
+                level = 77,
+                counter = 4_686_000L,
+                uptimeDeltaMs = 22L * 60_000L + 30_000L
+            ),
+            checkpoint = anchor(),
+            historySummary = previousSummary
+        )
+
+        assertEquals(2.0, result.summary.bestDrainPctPerHour!!, 0.0001)
+        assertEquals(4.0, result.summary.worstDrainPctPerHour!!, 0.0001)
+        assertEquals(2, result.summary.completedWindowCount)
+        assertEquals(4.0, result.summary.lastWindow!!.drainPercentPerHour, 0.0001)
+        assertEquals(19.25, result.estimatedRemainingStandbyHours!!, 0.0001)
+    }
+
+    @Test
+    fun drainAboveEightPercentPerHourIsRejectedEvenWithSufficientDeepSleep() {
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(level = 77, counter = 4_686_000L, uptimeDeltaMs = 0L),
+            checkpoint = anchor(),
+            historySummary = StandbyDrainSummary()
+        )
+
+        assertEquals(100.0, result.activeWindowDeepSleepPercent!!, 0.0001)
+        assertNull(result.summary.bestDrainPctPerHour)
+        assertNull(result.summary.worstDrainPctPerHour)
+        assertNull(result.summary.lastWindow)
+        assertEquals(0, result.summary.completedWindowCount)
+        assertNull(result.estimatedRemainingStandbyHours)
+    }
+
+    @Test
+    fun persistedSummaryWithPollutedDrainRateIsClearedOnEvaluation() {
+        val pollutedWindow = StandbyCompletedWindow(
+            drainPercentPerHour = 12.56,
+            averageCurrentMa = 628.0,
+            durationMs = 30L * 60_000L,
+            deepSleepPercent = 75.0,
+            precision = StandbyDrainPrecision.CHARGE_COUNTER
+        )
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(elapsedDeltaMs = 0L),
+            checkpoint = anchor(),
+            historySummary = StandbyDrainSummary(
+                bestDrainPctPerHour = 2.0,
+                worstDrainPctPerHour = 12.56,
+                completedWindowCount = 4,
+                lastWindow = pollutedWindow
+            )
+        )
+
+        assertEquals(StandbyDrainSummary(), result.summary)
+        assertNull(result.estimatedRemainingStandbyHours)
     }
 
     @Test
@@ -496,7 +591,7 @@ class StandbyAuditCalculatorTest {
                 level = 80,
                 counter = 5_000_000L,
                 elapsedDeltaMs = StandbyAuditCalculator.MAXIMUM_WINDOW_DURATION_MS,
-                uptimeDeltaMs = StandbyAuditCalculator.MAXIMUM_WINDOW_DURATION_MS
+                uptimeDeltaMs = 0L
             ),
             checkpoint = anchor(),
             historySummary = StandbyDrainSummary()

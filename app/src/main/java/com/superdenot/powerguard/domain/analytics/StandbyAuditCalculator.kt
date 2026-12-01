@@ -109,18 +109,21 @@ object StandbyAuditCalculator {
     const val CHARGE_COUNTER_MAX_UAH = 20_000_000L
     const val BOOT_EPOCH_DRIFT_TOLERANCE_MS = 5_000L
     const val MINIMUM_AUTONOMY_DRAIN_PERCENT_PER_HOUR = 0.05
+    const val MINIMUM_STANDBY_DEEP_SLEEP_PERCENT = 50.0
+    const val MAXIMUM_STANDBY_DRAIN_PERCENT_PER_HOUR = 8.0
 
     fun evaluate(
         snapshot: StandbyAuditSnapshot,
         checkpoint: StandbyCheckpoint?,
         historySummary: StandbyDrainSummary
     ): StandbyAuditEvaluation {
+        val safeHistorySummary = sanitizeHistorySummary(historySummary)
         val safeLevel = snapshot.levelNow.takeIf { it in 0..100 }
         if (!snapshot.isChargingStatusAvailable || safeLevel == null) {
             return evaluation(
                 action = StandbyCheckpointAction.KeepAnchor,
                 checkpoint = checkpoint,
-                summary = historySummary,
+                summary = safeHistorySummary,
                 elapsedMs = 0L,
                 activeDeepSleep = null,
                 latestWindow = null,
@@ -133,13 +136,13 @@ object StandbyAuditCalculator {
         if (checkpoint == null) {
             return if (snapshot.isCharging) {
                 evaluation(
-                    StandbyCheckpointAction.ClearAnchor, null, historySummary, 0L,
+                    StandbyCheckpointAction.ClearAnchor, null, safeHistorySummary, 0L,
                     null, null, safeLevel, "Standby tidak dilacak saat charger terhubung."
                 )
             } else {
                 evaluation(
                     StandbyCheckpointAction.SetNewAnchor(freshAnchor), freshAnchor,
-                    historySummary, 0L, null, null, safeLevel,
+                    safeHistorySummary, 0L, null, null, safeLevel,
                     "Checkpoint standby baru dibuat."
                 )
             }
@@ -149,13 +152,13 @@ object StandbyAuditCalculator {
         val bootEpochDelta = snapshot.bootEpochMs - checkpoint.bootEpochMs
         if (elapsedDelta < 0L || abs(bootEpochDelta) > BOOT_EPOCH_DRIFT_TOLERANCE_MS) {
             return evaluation(
-                StandbyCheckpointAction.DiscardStaleAnchor, null, historySummary, 0L,
+                StandbyCheckpointAction.DiscardStaleAnchor, null, safeHistorySummary, 0L,
                 null, null, safeLevel, "Checkpoint lama dibuang karena perangkat terdeteksi reboot."
             )
         }
         if (elapsedDelta == 0L) {
             return evaluation(
-                StandbyCheckpointAction.KeepAnchor, checkpoint, historySummary, 0L,
+                StandbyCheckpointAction.KeepAnchor, checkpoint, safeHistorySummary, 0L,
                 0.0, null, safeLevel, "Menunggu interval pengukuran berikutnya."
             )
         }
@@ -175,7 +178,7 @@ object StandbyAuditCalculator {
             }
             val next = if (snapshot.isCharging) null else freshAnchor
             return evaluation(
-                action, next, historySummary, 0L, null, null, safeLevel,
+                action, next, safeHistorySummary, 0L, null, null, safeLevel,
                 "Checkpoint direset karena terdeteksi indikasi pengisian di tengah jendela."
             )
         }
@@ -197,7 +200,7 @@ object StandbyAuditCalculator {
 
         if (!shouldComplete) {
             return evaluation(
-                StandbyCheckpointAction.KeepAnchor, checkpoint, historySummary,
+                StandbyCheckpointAction.KeepAnchor, checkpoint, safeHistorySummary,
                 elapsedDelta, activeDeepSleep, null, safeLevel,
                 if (reachesMinimum) "Jendela valid; menunggu perubahan drain atau batas 24 jam."
                 else "Pelacakan aktif: $elapsedMinutes / 30 mnt."
@@ -210,7 +213,7 @@ object StandbyAuditCalculator {
             durationMs = elapsedDelta,
             deepSleepPercent = activeDeepSleep
         )
-        val updatedSummary = completed?.let { recordWindow(historySummary, it) } ?: historySummary
+        val updatedSummary = completed?.let { recordWindow(safeHistorySummary, it) } ?: safeHistorySummary
         val nextAnchor = if (snapshot.isCharging || reachedCap) {
             if (snapshot.isCharging) null else freshAnchor
         } else {
@@ -354,13 +357,14 @@ object StandbyAuditCalculator {
             fullReference != null -> (dropPercent * fullReference.toDouble() / 100.0) / 1_000.0 / durationHours
             else -> null
         }?.takeIf { it.isFinite() && it >= 0.0 }
-        return StandbyCompletedWindow(
+        val completedWindow = StandbyCompletedWindow(
             drainPercentPerHour = drainRate,
             averageCurrentMa = averageCurrent,
             durationMs = durationMs,
             deepSleepPercent = deepSleepPercent,
             precision = precision
         )
+        return completedWindow.takeIf(::isEligibleStandbyWindow)
     }
 
     private fun recordWindow(
@@ -408,6 +412,30 @@ object StandbyAuditCalculator {
         levelPercent = level,
         chargeCounterUah = chargeCounterNowUah
     )
+
+    private fun sanitizeHistorySummary(summary: StandbyDrainSummary): StandbyDrainSummary {
+        val hasPollutedAggregate = listOfNotNull(
+            summary.bestDrainPctPerHour,
+            summary.worstDrainPctPerHour
+        ).any { !isEligibleStandbyDrainRate(it) }
+        val hasPollutedLastWindow = summary.lastWindow?.let { !isEligibleStandbyWindow(it) } == true
+        return if (hasPollutedAggregate || hasPollutedLastWindow) {
+            // Aggregate-only persistence cannot reconstruct a trustworthy count or ranking.
+            StandbyDrainSummary()
+        } else {
+            summary
+        }
+    }
+
+    private fun isEligibleStandbyWindow(window: StandbyCompletedWindow): Boolean =
+        window.durationMs >= MINIMUM_WINDOW_DURATION_MS &&
+            isEligibleStandbyDrainRate(window.drainPercentPerHour) &&
+            window.deepSleepPercent?.let {
+                it.isFinite() && it >= MINIMUM_STANDBY_DEEP_SLEEP_PERCENT
+            } == true
+
+    private fun isEligibleStandbyDrainRate(rate: Double): Boolean =
+        rate.isFinite() && rate >= 0.0 && rate <= MAXIMUM_STANDBY_DRAIN_PERCENT_PER_HOUR
 
     private fun isSaneCounter(value: Long?): Boolean =
         value != null && value in CHARGE_COUNTER_MIN_UAH..CHARGE_COUNTER_MAX_UAH

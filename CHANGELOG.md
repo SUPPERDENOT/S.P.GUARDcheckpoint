@@ -1,3 +1,24 @@
+## 2026-12-01 — PR #20 physical QA follow-up: compact header and standby eligibility
+
+### Changed
+- Rebuilt the Audit Drain & Deep Sleep header so the title and adjacent 48dp info control share the left weighted column; the outer header row now reserves only the trailing 48dp chevron. The single-line live summary sits directly below with 2dp spacing.
+- While tracking, the header's Deep Sleep percentage now uses the boot-relative ratio; after a trusted completed window, it uses that window's Deep Sleep ratio.
+- Added a compact 28dp tonal Perbarui pill centered inside a clickable 48dp minimum touch wrapper. The refresh strip sits 2dp below its divider and 4dp above the metrics grid, without inherited 8dp vertical gaps.
+- Localized footer metrics to Drain terbaik and Drain terburuk.
+- A completed standby window is now recorded only when duration is at least 30 minutes, window Deep Sleep is at least 50.0%, and drain is no more than 8.0%/jam. Rejected windows do not update best/worst drain, completed-window count, last-window rate, or Sisa standby.
+- Persisted summaries containing an out-of-range drain aggregate or an ineligible last window are cleared on evaluation. Since the summary stores aggregates rather than individual records, the full summary is reset instead of retaining an unverifiable count/ranking.
+- Updated standby fixtures to model at least 50% Deep Sleep and added regression coverage for screen-on drain, the 8.0%/jam ceiling, preserved trusted benchmarks, and stale polluted summary cleanup.
+
+### Verification
+- Source, regression tests, changelog, and quality checklist are committed together. GitHub Actions on the pushed HEAD: pending.
+- Physical-device 360dp re-test: NOT RUN; the source changes target the four reported QA findings, but actual device validation is not claimed.
+
+### Protected boundaries
+- No changes to BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, or background sensor sampling workers/intervals.
+- No dependency, SDK, package, app version, or build-number changes.
+
+---
+
 ## 2026-12-01 — PR #20 follow-up: collapsible Audit Drain & Deep Sleep panel
 
 ### Changed

@@ -1,3 +1,20 @@
+## 2026-12-01 — PR #20 physical QA follow-up: compact header and standby eligibility
+
+- [x] Rebuilt the header with one weighted left column, title-adjacent clipped 48dp info target, and only the 48dp chevron at the outer row's trailing edge; title and summary remain single-line.
+- [x] Header live summary uses boot-relative Deep Sleep while tracking and the accepted completed-window ratio afterward.
+- [x] Refresh strip uses a 28dp tonal pill inside a clickable 48dp minimum wrapper, with 2dp divider-to-strip and 4dp strip-to-grid spacing.
+- [x] Localized footer labels to Drain terbaik and Drain terburuk.
+- [x] Enforced completed-window eligibility: duration >=30 minutes, Deep Sleep >=50.0%, and drain <=8.0%/jam.
+- [x] Rejected windows do not update best/worst drain, count, last-window benchmark, or Sisa standby.
+- [x] Polluted persisted summary (>8.0%/jam aggregate or ineligible last window) is cleared on evaluation; aggregate-only history cannot be safely partially reconstructed.
+- [x] Added regression tests for <50% Deep Sleep, >8.0%/jam, preservation of existing valid benchmarks, and stale summary cleanup; updated valid standby fixtures to >=50% Deep Sleep.
+- [x] Protected-boundary diff review: BatteryMonitorService, AccessoryBenchmarkCalculator, Room schema/entities/DAOs/migrations, RECOVERY_HOLD, and background sensor sampling workers/intervals remain untouched.
+- [x] Changelog and checklist updated in the same commit as source/tests.
+- [ ] GitHub Actions on pushed HEAD: testDebugUnitTest, assembleDebug, and Anti-Slop UI Audit Gate / scripts/ui-audit.sh — pending.
+- [ ] Physical-device 360dp re-test — NOT RUN; source-level remediation only.
+
+---
+
 ## 2026-12-01 — PR #20 follow-up: collapsible audit card and refresh responsiveness
 
 - [x] Hoisted `rememberSaveable { mutableStateOf(false) }` expansion state to `AnalyticsScreen` so it persists across Analisis subtab switches; collapsed by default.

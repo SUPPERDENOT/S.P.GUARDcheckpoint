@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
@@ -1126,11 +1127,14 @@ private fun StandbyAuditCard(
     val deepSleepLabel = activeDeepSleepPercent?.let {
         String.format(Locale.US, "%.1f%%", it)
     } ?: "—"
+    val liveSummaryDeepSleep = (
+        if (isTracking) bootDeepSleep?.deepSleepPercent else latestWindow?.deepSleepPercent
+    )?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—"
     val liveSummary = when {
-        isTracking -> "${trackingMinutes.coerceAtMost(30L)}/30 mnt · Deep Sleep $deepSleepLabel"
+        isTracking -> "${trackingMinutes.coerceAtMost(30L)}/30 mnt · Deep Sleep $liveSummaryDeepSleep"
         latestWindow != null ->
-            "${String.format(Locale.US, "%.2f", latestWindow.drainPercentPerHour)}%/jam · Deep Sleep $deepSleepLabel"
-        else -> "Drain — · Deep Sleep $deepSleepLabel"
+            "${String.format(Locale.US, "%.2f", latestWindow.drainPercentPerHour)}%/jam · Deep Sleep $liveSummaryDeepSleep"
+        else -> "Drain — · Deep Sleep $liveSummaryDeepSleep"
     }
     val checkedAtLabel = history.lastAuditCheckedAtMs?.let { checkedAt ->
         "Diperbarui " + Instant.ofEpochMilli(checkedAt)
@@ -1148,28 +1152,52 @@ private fun StandbyAuditCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = RoundedCornerShape(14.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Column(modifier = Modifier.padding(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Text(
-                        "Audit Drain & Deep Sleep",
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Audit Drain & Deep Sleep",
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .semantics { heading() },
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.width(2.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .combinedClickable(
+                                    onClick = { showInfo = true },
+                                    onLongClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        showInfo = true
+                                    }
+                                )
+                                .semantics {
+                                    contentDescription = "Informasi audit drain dan deep sleep"
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
                     Text(
                         liveSummary,
                         style = MaterialTheme.typography.labelSmall,
@@ -1177,29 +1205,6 @@ private fun StandbyAuditCard(
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .combinedClickable(
-                            onClick = { showInfo = true },
-                            onLongClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                showInfo = true
-                            }
-                        )
-                        .semantics {
-                            contentDescription = "Informasi audit drain dan deep sleep"
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
                     )
                 }
                 IconButton(
@@ -1222,10 +1227,9 @@ private fun StandbyAuditCard(
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut()
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(Modifier.height(2.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1233,22 +1237,38 @@ private fun StandbyAuditCard(
                     ) {
                         Text(
                             checkedAtLabel ?: "Audit standby",
+                            modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        TextButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                viewModel.refreshStandbyAuditHistory()
-                            },
-                            enabled = !history.isLoading,
-                            modifier = Modifier.heightIn(min = 48.dp),
-                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        Box(
+                            modifier = Modifier
+                                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                .clip(CircleShape)
+                                .clickable(enabled = !history.isLoading, role = Role.Button) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    viewModel.refreshStandbyAuditHistory()
+                                },
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text("Perbarui", maxLines = 1, softWrap = false)
+                            Surface(
+                                modifier = Modifier.height(28.dp),
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            ) {
+                                Box(
+                                    modifier = Modifier.padding(horizontal = 12.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("Perbarui", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                                }
+                            }
                         }
                     }
+                    Spacer(Modifier.height(4.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1288,6 +1308,7 @@ private fun StandbyAuditCard(
                         )
                     }
 
+                    Spacer(Modifier.height(8.dp))
                     when {
                         history.isLoading && evaluation == null -> {
                             Text(
@@ -1312,7 +1333,9 @@ private fun StandbyAuditCard(
                         }
                     }
 
+                    Spacer(Modifier.height(8.dp))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(Modifier.height(8.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1402,12 +1425,12 @@ private fun StandbyAuditCard(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             StandbyAuditMetric(
-                                label = "Best drain",
+                                label = "Drain terbaik",
                                 value = bestDrain?.let { String.format(Locale.US, "%.2f%%/j", it) } ?: "—",
                                 modifier = Modifier.weight(1f)
                             )
                             StandbyAuditMetric(
-                                label = "Worst drain",
+                                label = "Drain terburuk",
                                 value = worstDrain?.let { String.format(Locale.US, "%.2f%%/j", it) } ?: "—",
                                 modifier = Modifier.weight(1f)
                             )
