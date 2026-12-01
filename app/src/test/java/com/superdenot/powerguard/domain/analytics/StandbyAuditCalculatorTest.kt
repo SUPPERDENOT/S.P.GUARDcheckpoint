@@ -3,6 +3,7 @@ package com.superdenot.powerguard.domain.analytics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -458,6 +459,20 @@ class StandbyAuditCalculatorTest {
 
         assertEquals(0.0, result.latestWindow!!.drainPercentPerHour, 0.0001)
         assertNull(result.estimatedRemainingStandbyHours)
+    }
+
+
+    @Test
+    fun risingChargeCounterInvalidatesWindowWithoutRecordingDrain() {
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(level = 80, counter = 5_100_000L),
+            checkpoint = anchor(),
+            historySummary = StandbyDrainSummary()
+        )
+
+        assertTrue(result.checkpointAction is StandbyCheckpointAction.ResetAnchor)
+        assertEquals(0, result.summary.completedWindowCount)
+        assertEquals(80, result.nextCheckpoint?.levelPercent)
     }
 
 }
