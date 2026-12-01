@@ -1164,7 +1164,7 @@ private fun StandbyAuditCard(
             ) {
                 Row(
                     modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Top
                 ) {
                     Column(
                         modifier = Modifier.weight(1f, fill = false),
@@ -1190,7 +1190,7 @@ private fun StandbyAuditCard(
                     }
                     Box(
                         modifier = Modifier
-                            .size(48.dp)
+                            .size(24.dp)
                             .clip(CircleShape)
                             .clickable(role = Role.Button) {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -1199,9 +1199,9 @@ private fun StandbyAuditCard(
                             .semantics {
                                 contentDescription = "Informasi audit drain dan deep sleep"
                             },
-                        contentAlignment = Alignment.TopStart
+                        contentAlignment = Alignment.Center
                     ) {
-                        InfoGlyphBadge(modifier = Modifier.padding(start = 4.dp, top = 7.dp))
+                        InfoGlyphBadge()
                     }
                 }
                 IconButton(
