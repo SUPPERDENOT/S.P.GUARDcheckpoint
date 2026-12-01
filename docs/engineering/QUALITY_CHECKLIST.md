@@ -1,3 +1,22 @@
+## 2026-12-01 — PR #20 Retroactive Standby Checkpoint & Best/Worst Drain Summary
+
+- [x] Confirmed PR #18 and PR #19 are merged; verified `main` is identical to pinned base `2fd2068c739b2f0d07364defd5d3c52b8cfa9be0`.
+- [x] Created `feat/retroactive-standby-checkpoint` from the exact pinned base SHA.
+- [x] Read project agent instructions, Development Standards, Android Engineering Guide/Skills Index, ChatGPT Workflow, Anti-Slop Policy, `DESIGN.md`, Quality Checklist, and `scripts/ui-audit.sh`; read task-matched Android/DataStore/Compose/testing and Anti-Slop skills.
+- [x] Traced Analisis routing and verified Room history fields: timestamp, level/current values and availability, charging status and availability. Room does not persist charge-counter or per-sample uptime values.
+- [x] Added pure Kotlin immutable checkpoint/snapshot/summary models and deterministic anchor-and-roll evaluation with reboot, charging-overlap, monotonic, duration, and sensor-validity guards.
+- [x] Added validated charge-counter precision and Level % fallback; no Room schema or sensor-sampling changes.
+- [x] Added atomic Preferences DataStore read/write for checkpoint and summary in one edit transaction.
+- [x] Added foreground-only ViewModel evaluation using a sticky battery intent, BatteryManager charge counter, elapsed realtime/uptime, and read-only Room charging-session history.
+- [x] Updated Analisis > Siklus Harian card with tracking progress, drain precision/duration, window and boot-relative Deep Sleep, best/worst drain, and guarded autonomy.
+- [x] Added deterministic unit tests for checkpoint lifecycle, charge-counter precision/fallback, reboot/NTP guard, charging invalidation, Deep Sleep bounds, summary ranking, 24-hour cap, and autonomy guard.
+- [x] Protected-boundary review during implementation: no protected P0 service, calculator, Room schema/entity/migration, recovery-hold, or background sampling path was edited.
+- [ ] Final branch diff review — PENDING.
+- [ ] GitHub Actions `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PENDING.
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
 ## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep
 
 - [x] Re-read `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.
