@@ -9,11 +9,11 @@
 - Added 13 deterministic unit tests for empty/charging-only history, descending input, separated segments, short windows, upward jumps, normal drain/current integration, invalid intervals, and Deep Sleep ratio boundaries.
 
 ### Verification
-- Source/diff review: PASS — compare from base `8b16828445cad4919852414594e73422a72ca081` contains exactly seven intended paths; no protected P0 path is modified.
-- GitHub Actions Runs #1044 and #1045 on source commit `dee25e8e4a3d054075f19e9f21fd5bfe3d3f84e1`: `testDebugUnitTest` and `assembleDebug` — PASS; 530 tests / 78 suites / 0 failures / 0 errors / 0 skipped.
-- GitHub Actions Run #1044 Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PASS.
-- Debug APK and unit-test report artifacts uploaded (IDs `15405886860` and `15405012844`).
-- Final PR head contains only documentation updates after the tested source commit; no runtime source changed afterward.
+- Source/diff review: PASS — final PR #19 diff contains exactly eight intended paths, including the test-only notification icon race-condition stabilization; no protected P0 path is modified.
+- GitHub Actions Run #1049 on final PR HEAD `ddca7f034730d5a84f6456d1021c454cf9f5238b`: `testDebugUnitTest` — PASS; 530 tests / 78 suites / 0 failures / 0 errors / 0 skipped. The previously flaky `NotificationVisualRendererTest.persistentNotificationUsesDynamicMetricIconOnlyWhenIndicatorToggleIsEnabled` also passed after the test-only DataStore synchronization fix.
+- GitHub Actions Run #1049 `assembleDebug` — PASS (`BUILD SUCCESSFUL`); Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PASS. Both Run #1049 jobs and all post-steps completed successfully.
+- Debug APK and unit-test report artifacts uploaded successfully by Run #1049.
+- Run #1049 tested the exact final PR HEAD; the test stabilization is confined to `NotificationVisualRendererTest.kt` and changes no production code.
 - Local Android project build/unit-test suite: NOT RUN (no repository checkout/Gradle project is available in this session).
 - Physical-device / 360dp visual QA: NOT RUN.
 
