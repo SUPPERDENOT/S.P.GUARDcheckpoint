@@ -530,4 +530,21 @@ class StandbyAuditCalculatorTest {
         assertEquals(39.5, result.estimatedRemainingStandbyHours!!, 0.0001)
     }
 
+
+    @Test
+    fun activeWindowDeepSleepUsesElapsedMinusUptimeDelta() {
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(
+                level = 80,
+                counter = 5_000_000L,
+                elapsedDeltaMs = 30L * 60_000L,
+                uptimeDeltaMs = 15L * 60_000L
+            ),
+            checkpoint = anchor(),
+            historySummary = StandbyDrainSummary()
+        )
+
+        assertEquals(50.0, result.activeWindowDeepSleepPercent!!, 0.0001)
+    }
+
 }
