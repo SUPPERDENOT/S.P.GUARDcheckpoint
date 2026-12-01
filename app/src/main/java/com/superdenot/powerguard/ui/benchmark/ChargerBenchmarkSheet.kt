@@ -287,44 +287,46 @@ fun ChargerBenchmarkSheet(
         ) {
             Column(Modifier.fillMaxWidth().heightIn(max = 760.dp)) {
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, end = 8.dp, bottom = 8.dp)) {
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Top
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.weight(1f, fill = false),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 "Benchmark Charger & Kabel",
+                                modifier = Modifier.weight(1f, fill = false),
                                 style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp),
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Text(
-                                "Pengukuran daya dan arus pada sisi baterai",
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            Spacer(Modifier.width(4.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .clip(CircleShape)
+                                    .clickable(role = Role.Button) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        showInfo = true
+                                    }
+                                    .semantics {
+                                        contentDescription = "Informasi benchmark"
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                InfoGlyphBadge()
+                            }
                         }
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .clickable(role = Role.Button) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    showInfo = true
-                                }
-                                .semantics {
-                                    contentDescription = "Informasi benchmark"
-                                },
-                            contentAlignment = Alignment.TopStart
-                        ) {
-                            InfoGlyphBadge(modifier = Modifier.padding(start = 4.dp, top = 4.dp))
-                        }
+                        Text(
+                            "Pengukuran daya dan arus pada sisi baterai",
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
