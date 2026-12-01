@@ -475,4 +475,59 @@ class StandbyAuditCalculatorTest {
         assertEquals(80, result.nextCheckpoint?.levelPercent)
     }
 
+
+    @Test
+    fun chargingResumeAfterValidWindowRecordsAndClearsAnchor() {
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(level = 79, counter = 4_950_000L, charging = true),
+            checkpoint = anchor(),
+            historySummary = StandbyDrainSummary()
+        )
+
+        assertTrue(result.checkpointAction is StandbyCheckpointAction.RollAndRecordWindow)
+        assertNull(result.nextCheckpoint)
+        assertEquals(1, result.summary.completedWindowCount)
+    }
+
+    @Test
+    fun twentyFourHourCapRollsAnchorEvenWhenLevelHasNotChanged() {
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(
+                level = 80,
+                counter = 5_000_000L,
+                elapsedDeltaMs = StandbyAuditCalculator.MAXIMUM_WINDOW_DURATION_MS,
+                uptimeDeltaMs = StandbyAuditCalculator.MAXIMUM_WINDOW_DURATION_MS
+            ),
+            checkpoint = anchor(),
+            historySummary = StandbyDrainSummary()
+        )
+
+        assertTrue(result.checkpointAction is StandbyCheckpointAction.RollAndRecordWindow)
+        assertNotNull(result.nextCheckpoint)
+        assertEquals(1, result.summary.completedWindowCount)
+    }
+
+    @Test
+    fun uncalibratedCounterFallsBackToIntegerLevelDelta() {
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(level = 79, counter = 0L, calibratedFullUah = null),
+            checkpoint = anchor(counter = null),
+            historySummary = StandbyDrainSummary()
+        )
+
+        assertEquals(2.0, result.latestWindow!!.drainPercentPerHour, 0.0001)
+        assertEquals(StandbyDrainPrecision.BATTERY_LEVEL, result.latestWindow!!.precision)
+    }
+
+    @Test
+    fun autonomyEstimateIsAvailableOnlyAboveMinimumDrainThreshold() {
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(level = 79, counter = 4_950_000L),
+            checkpoint = anchor(),
+            historySummary = StandbyDrainSummary()
+        )
+
+        assertEquals(39.5, result.estimatedRemainingStandbyHours!!, 0.0001)
+    }
+
 }
