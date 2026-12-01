@@ -4,7 +4,7 @@
 - [x] Reworked the header to a single-line title and live summary with separate clipped 48dp info and chevron controls; uses core `KeyboardArrowDown` with animated rotation.
 - [x] Kept passive text non-clickable and confined info interaction to its 48dp circular target.
 - [x] Moved manual refresh into expanded content; added refresh timestamp and `TextHandleMove` haptic feedback.
-- [x] Added a foreground-only 60-second delay-first ticker in `CyclesAndRollupTab`; disposal on subtab exit cancels it.
+- [x] Added a lifecycle-aware foreground-only 60-second delay-first ticker in `CyclesAndRollupTab`; `repeatOnLifecycle(STARTED)` pauses it while backgrounded and disposal on subtab exit cancels it.
 - [x] Condensed expanded metrics and the info dialog; removed duplicate tracking copy and internal API jargon.
 - [x] Added optional defaulted `lastAuditCheckedAtMs` to `StandbyAuditHistoryState`; existing call sites remain compatible.
 - [x] Protected-boundary review: no P0 service/calculator, Room schema/entities/migrations, `RECOVERY_HOLD`, or background sampling worker/interval paths changed.

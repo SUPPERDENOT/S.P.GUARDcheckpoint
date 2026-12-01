@@ -4,7 +4,7 @@
 - Made the Audit Drain & Deep Sleep card collapsible, collapsed by default, with saveable expansion state hoisted to `AnalyticsScreen` so it survives Analisis subtab switches.
 - Reworked the compact header into a one-line live summary plus clipped 48dp info and expand/collapse controls. Replaced the extended expand icon with the built-in `KeyboardArrowDown` icon and animated rotation.
 - Moved refresh into the expanded body, added a `Diperbarui HH:mm` timestamp, and added `TextHandleMove` haptic feedback for manual refresh.
-- Added a one-minute ticker owned by the visible Siklus Harian composable. The first delay occurs before refresh; leaving the subtab cancels the effect and no background worker or sampling loop is introduced.
+- Added a lifecycle-aware one-minute ticker owned by the visible Siklus Harian composable. The first delay occurs before refresh; it runs only while the Activity is STARTED and is cancelled on backgrounding or subtab disposal. No background worker or sampling loop is introduced.
 - Simplified the expanded metrics, removed duplicate tracking copy, clarified the active-window Deep Sleep subtitle, and condensed the explanation into three bulleted sections.
 - Added optional `lastAuditCheckedAtMs` to `StandbyAuditHistoryState`; existing constructor call sites remain source-compatible.
 

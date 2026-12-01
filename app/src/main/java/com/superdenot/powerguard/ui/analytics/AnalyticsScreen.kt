@@ -95,6 +95,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
 import com.superdenot.powerguard.domain.analytics.HistorySessionFilter
@@ -998,10 +1001,13 @@ private fun CyclesAndRollupTab(
     auditExpanded: Boolean,
     onAuditExpandedChange: (Boolean) -> Unit
 ) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(Unit) {
-        while (true) {
-            delay(60_000L)
-            viewModel.refreshStandbyAuditHistory()
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(60_000L)
+                viewModel.refreshStandbyAuditHistory()
+            }
         }
     }
     val rollups by viewModel.dailyRollups.collectAsState()
@@ -1113,8 +1119,6 @@ private fun StandbyAuditCard(
     val summary = evaluation?.summary
     val latestWindow = evaluation?.latestWindow
     val isTracking = evaluation?.nextCheckpoint != null
-    val isBelowMinimum = isTracking &&
-        (evaluation?.activeElapsedMinutes ?: 0L) < StandbyAuditCalculator.MINIMUM_WINDOW_DURATION_MS / 60_000L
     val trackingMinutes = (evaluation?.activeElapsedMinutes ?: 0L).coerceAtLeast(0L)
     val bootDeepSleep = history.deepSleepSinceBoot
     val activeDeepSleepPercent =
@@ -1123,7 +1127,7 @@ private fun StandbyAuditCard(
         String.format(Locale.US, "%.1f%%", it)
     } ?: "—"
     val liveSummary = when {
-        isBelowMinimum -> "${trackingMinutes.coerceAtMost(30L)}/30 mnt · Deep Sleep $deepSleepLabel"
+        isTracking -> "${trackingMinutes.coerceAtMost(30L)}/30 mnt · Deep Sleep $deepSleepLabel"
         latestWindow != null ->
             "${String.format(Locale.US, "%.2f", latestWindow.drainPercentPerHour)}%/jam · Deep Sleep $deepSleepLabel"
         else -> "Drain — · Deep Sleep $deepSleepLabel"
@@ -1253,14 +1257,14 @@ private fun StandbyAuditCard(
                     ) {
                         StandbyAuditMetric(
                             label = "Drain standby",
-                            value = if (isBelowMinimum) {
+                            value = if (isTracking) {
                                 "${trackingMinutes.coerceAtMost(30L)} / 30 mnt"
                             } else {
                                 latestWindow?.drainPercentPerHour?.let {
                                     String.format(Locale.US, "%.2f%%/jam", it)
                                 } ?: "—"
                             },
-                            subValue = if (isBelowMinimum) {
+                            subValue = if (isTracking) {
                                 "Pelacakan aktif"
                             } else {
                                 latestWindow?.let {
@@ -1300,7 +1304,7 @@ private fun StandbyAuditCard(
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
-                        evaluation != null && !isBelowMinimum && latestWindow == null -> {
+                        evaluation != null && !isTracking && latestWindow == null -> {
                             Text(
                                 evaluation.statusMessage,
                                 style = MaterialTheme.typography.labelSmall,
