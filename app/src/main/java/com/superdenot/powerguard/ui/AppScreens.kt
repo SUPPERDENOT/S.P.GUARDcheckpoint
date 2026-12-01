@@ -525,7 +525,7 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                                 )
                                 Box(
                                     modifier = Modifier
-                                        .size(48.dp)
+                                        .size(24.dp)
                                         .clip(CircleShape)
                                         .clickable(role = Role.Button) {
                                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -534,9 +534,9 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                                         .semantics {
                                             contentDescription = "Penjelasan kemampuan sumber pengisian"
                                         },
-                                    contentAlignment = Alignment.CenterStart
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    InfoGlyphBadge(modifier = Modifier.padding(start = 4.dp))
+                                    InfoGlyphBadge()
                                 }
                             }
                             Text(
@@ -578,7 +578,7 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                     )
                     Box(
                         modifier = Modifier
-                            .size(48.dp)
+                            .size(24.dp)
                             .clip(CircleShape)
                             .clickable(role = Role.Button) {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -587,9 +587,9 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                             .semantics {
                                 contentDescription = "Informasi pengukuran daya baterai"
                             },
-                        contentAlignment = Alignment.CenterStart
+                        contentAlignment = Alignment.Center
                     ) {
-                        InfoGlyphBadge(modifier = Modifier.padding(start = 4.dp))
+                        InfoGlyphBadge()
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
