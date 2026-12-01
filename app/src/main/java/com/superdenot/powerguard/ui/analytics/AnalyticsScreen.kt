@@ -1199,9 +1199,9 @@ private fun StandbyAuditCard(
                             .semantics {
                                 contentDescription = "Informasi audit drain dan deep sleep"
                             },
-                        contentAlignment = Alignment.CenterStart
+                        contentAlignment = Alignment.TopStart
                     ) {
-                        InfoGlyphBadge(modifier = Modifier.padding(start = 4.dp))
+                        InfoGlyphBadge(modifier = Modifier.padding(start = 4.dp, top = 7.dp))
                     }
                 }
                 IconButton(
