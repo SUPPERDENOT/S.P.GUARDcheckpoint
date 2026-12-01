@@ -1174,7 +1174,13 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
                     value = latestWindow?.averageCurrentMa?.let {
                         String.format(Locale.US, "%.0f mA", it)
                     } ?: "—",
-                    subValue = "Dari jendela terakhir",
+                    subValue = when (latestWindow?.precision) {
+                        com.superdenot.powerguard.domain.analytics.StandbyDrainPrecision.CHARGE_COUNTER ->
+                            "Dari charge counter"
+                        com.superdenot.powerguard.domain.analytics.StandbyDrainPrecision.BATTERY_LEVEL ->
+                            "Estimasi dari kapasitas"
+                        null -> "Belum ada jendela valid"
+                    },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -1212,27 +1218,44 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    "Deep Sleep · Jendela aktif",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    evaluation?.activeWindowDeepSleepPercent?.let {
-                        String.format(Locale.US, "%.1f%%", it)
-                    } ?: latestWindow?.deepSleepPercent?.let {
-                        String.format(Locale.US, "%.1f%%", it)
-                    } ?: "—",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    "Deep Sleep vs Awake · dihitung dari delta elapsedRealtime dan uptimeMillis",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            val activeDeepSleepPercent =
+                evaluation?.activeWindowDeepSleepPercent ?: latestWindow?.deepSleepPercent
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "Deep Sleep · Jendela aktif",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        activeDeepSleepPercent?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "Awake",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        activeDeepSleepPercent?.let {
+                            String.format(Locale.US, "%.1f%%", (100.0 - it).coerceIn(0.0, 100.0))
+                        } ?: "—",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
+            Text(
+                "Rasio jendela dari delta elapsedRealtime dan uptimeMillis",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
