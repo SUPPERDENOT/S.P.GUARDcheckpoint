@@ -1,3 +1,26 @@
+## 2026-12-01 — PR #20 Retroactive Standby Checkpoint & Best/Worst Drain Summary (CI pending)
+
+### Changed
+- Extended pure Kotlin `StandbyAuditCalculator` with an immutable anchor-and-roll evaluation contract, explicit checkpoint actions, a 30-minute minimum window, and a 24-hour maximum window.
+- Added reboot detection using monotonic elapsed time and a 5-second boot-epoch drift tolerance. Mid-window level increases, sane charge-counter increases, and overlapping recorded charging sessions invalidate the window without recording a drain result.
+- Added validated `BATTERY_PROPERTY_CHARGE_COUNTER` precision (`µAh`) with a calibrated full-charge reference and automatic fallback to integer battery-level delta when the counter/reference is invalid.
+- Added active-window Deep Sleep ratio from elapsed/uptime deltas, retained the boot-relative ratio, and accumulated best/worst drain plus a guarded standby-autonomy estimate.
+- Persisted checkpoint and completed-window summary atomically in one Preferences DataStore `edit` transaction. The ViewModel evaluates a fresh sticky battery snapshot on Analisis view/refresh and reads existing Room session metadata only.
+- Updated the compact Analisis > Siklus Harian audit card for tracking progress, window duration/precision, active-window and boot-relative Deep Sleep, best/worst drain, and standby autonomy.
+
+### Verification
+- Implementation and documentation are on `feat/retroactive-standby-checkpoint`, based on merged `main` commit `2fd2068c739b2f0d07364defd5d3c52b8cfa9be0`.
+- Unit tests added for anchor creation/preservation, valid window completion, counter precision/fallback, reboot/NTP tolerance, charging invalidation, deep-sleep bounds, best/worst updates, 24-hour roll, and autonomy threshold.
+- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate: PENDING.
+- Physical-device / 360dp QA: NOT RUN.
+
+### Protected boundaries
+- No edits to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling intervals/workers.
+- No background standby sampling was added; checkpoints advance only on Analisis screen open/refresh.
+- No dependency, SDK, package, app version, or build-number changes.
+
+---
+
 ## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep (CI PASS; device QA pending)
 
 ### Changed
