@@ -287,11 +287,13 @@ fun ChargerBenchmarkSheet(
         ) {
             Column(Modifier.fillMaxWidth().heightIn(max = 760.dp)) {
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, end = 8.dp, bottom = 8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Top
+                    ) {
                         Column(
-                            modifier = Modifier.weight(1f)
-                                .defaultMinSize(minHeight = 48.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
+                            modifier = Modifier.weight(1f, fill = false),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
                                 "Benchmark Charger & Kabel",
@@ -319,9 +321,9 @@ fun ChargerBenchmarkSheet(
                                 .semantics {
                                     contentDescription = "Informasi benchmark"
                                 },
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.TopStart
                         ) {
-                            InfoGlyphBadge()
+                            InfoGlyphBadge(modifier = Modifier.padding(start = 4.dp, top = 4.dp))
                         }
                     }
                 }
