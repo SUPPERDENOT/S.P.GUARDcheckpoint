@@ -633,7 +633,9 @@ class NotificationVisualRendererTest {
         val controller = Robolectric.buildService(BatteryMonitorService::class.java).create()
         val service = controller.get()
         try {
-            awaitMonitorSmallIconType(service, state, android.graphics.drawable.Icon.TYPE_RESOURCE)
+            runBlocking {
+                awaitMonitorSmallIconType(service, state, android.graphics.drawable.Icon.TYPE_RESOURCE)
+            }
             val staticNotification = service.buildMonitorNotificationForTesting("Monitoring", state)
 
             runBlocking {
