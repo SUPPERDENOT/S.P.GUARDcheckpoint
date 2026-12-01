@@ -1,6 +1,9 @@
 package com.superdenot.powerguard.ui.viewmodel
 
 import android.app.Application
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.content.Context
 import android.os.PowerManager
 import android.os.SystemClock
@@ -15,8 +18,9 @@ import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
 import com.superdenot.powerguard.data.local.entity.DailyRollupEntity
 import com.superdenot.powerguard.data.repository.BatteryRepository
 import com.superdenot.powerguard.domain.analytics.StandbyAuditCalculator
-import com.superdenot.powerguard.domain.analytics.StandbyAuditSample
-import com.superdenot.powerguard.domain.analytics.StandbyDrainResult
+import com.superdenot.powerguard.domain.analytics.StandbyAuditSnapshot
+import com.superdenot.powerguard.domain.analytics.StandbyAuditEvaluation
+import com.superdenot.powerguard.domain.analytics.DeepSleepRatioResult
 import com.superdenot.powerguard.data.ThemePreferences
 import com.superdenot.powerguard.ui.theme.ThemePackConfig
 import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkCalculator
@@ -71,7 +75,8 @@ internal suspend fun <T> executeSuspendFailClosed(
 data class StandbyAuditHistoryState(
     val isLoading: Boolean = true,
     val sampleCount: Int = 0,
-    val drainResult: StandbyDrainResult? = null,
+    val evaluation: StandbyAuditEvaluation? = null,
+    val deepSleepSinceBoot: DeepSleepRatioResult? = null,
     val errorMessage: String? = null
 )
 
@@ -167,6 +172,10 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
     private val _standbyAuditHistory = MutableStateFlow(StandbyAuditHistoryState())
     val standbyAuditHistory: StateFlow<StandbyAuditHistoryState> = _standbyAuditHistory.asStateFlow()
 
+    /**
+     * Foreground-only checkpoint evaluation. It reads one sticky battery snapshot and existing
+     * Room session metadata; it never starts a service, worker, or additional sensor poller.
+     */
     fun refreshStandbyAuditHistory() {
         standbyAuditRefreshJob?.cancel()
         standbyAuditRefreshJob = viewModelScope.launch(Dispatchers.IO) {
@@ -175,32 +184,81 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
                 errorMessage = null
             )
             try {
-                val samples = repository.getStandbyAuditSamples()
-                val drainResult = withContext(Dispatchers.Default) {
-                    StandbyAuditCalculator.calculateDrain(
-                        samples.map { sample ->
-                            StandbyAuditSample(
-                                timestampMs = sample.timestamp,
-                                batteryLevelPercent = sample.batteryLevel.takeIf { sample.isLevelAvailable },
-                                currentMa = sample.currentMa.takeIf { sample.isCurrentAvailable },
-                                isChargingStatusAvailable = sample.isChargingStatusAvailable,
-                                isCharging = sample.isCharging
-                            )
-                        }
+                val app = getApplication<Application>()
+                val batteryIntent = app.registerReceiver(
+                    null,
+                    IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+                ) ?: throw IllegalStateException("Snapshot baterai Android tidak tersedia.")
+                val level = batteryIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+                    .takeIf { it in 0..100 }
+                    ?: throw IllegalStateException("Level baterai tidak tersedia.")
+                val status = batteryIntent.getIntExtra(
+                    BatteryManager.EXTRA_STATUS,
+                    BatteryManager.BATTERY_STATUS_UNKNOWN
+                )
+                val plugged = batteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+                val chargingStatusAvailable =
+                    batteryIntent.hasExtra(BatteryManager.EXTRA_STATUS) ||
+                        batteryIntent.hasExtra(BatteryManager.EXTRA_PLUGGED)
+                if (!chargingStatusAvailable) {
+                    throw IllegalStateException("Status charging tidak diekspos perangkat.")
+                }
+                val isCharging = plugged || status == BatteryManager.BATTERY_STATUS_CHARGING
+                val batteryManager = app.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+                val rawChargeCounter = batteryManager.getIntProperty(
+                    BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER
+                )
+                val chargeCounterUah = rawChargeCounter.toLong().takeIf {
+                    rawChargeCounter != Int.MIN_VALUE
+                }
+                val timestampMs = System.currentTimeMillis()
+                val elapsedRealtimeMs = SystemClock.elapsedRealtime()
+                val uptimeMs = SystemClock.uptimeMillis()
+                val snapshot = StandbyAuditSnapshot(
+                    timestampMs = timestampMs,
+                    elapsedRealtimeMs = elapsedRealtimeMs,
+                    bootEpochMs = timestampMs - elapsedRealtimeMs,
+                    uptimeMs = uptimeMs,
+                    levelNow = level,
+                    isCharging = isCharging,
+                    isChargingStatusAvailable = true,
+                    chargeCounterNowUah = chargeCounterUah,
+                    calibratedFullChargeCounterUah =
+                        repository.getStandbyAuditFullChargeCounterUah(),
+                    chargingSessions = repository.getStandbyAuditChargingSessions()
+                )
+                val stored = repository.getStandbyAuditStoredState()
+                val evaluation = withContext(Dispatchers.Default) {
+                    StandbyAuditCalculator.evaluate(
+                        snapshot = snapshot,
+                        checkpoint = stored.checkpoint,
+                        historySummary = stored.summary
+                    )
+                }
+                repository.saveStandbyAuditState(
+                    checkpoint = evaluation.nextCheckpoint,
+                    summary = evaluation.summary
+                )
+                val bootDeepSleep = withContext(Dispatchers.Default) {
+                    StandbyAuditCalculator.calculateDeepSleepRatio(
+                        elapsedRealtimeMs = elapsedRealtimeMs,
+                        uptimeMs = uptimeMs
                     )
                 }
                 _standbyAuditHistory.value = StandbyAuditHistoryState(
                     isLoading = false,
-                    sampleCount = samples.size,
-                    drainResult = drainResult
+                    sampleCount = snapshot.chargingSessions.size,
+                    evaluation = evaluation,
+                    deepSleepSinceBoot = bootDeepSleep
                 )
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                Log.e("PowerGuard", "Gagal membaca sampel historis untuk audit standby", error)
+                Log.e("PowerGuard", "Gagal mengevaluasi checkpoint standby", error)
                 _standbyAuditHistory.value = StandbyAuditHistoryState(
                     isLoading = false,
-                    errorMessage = "Riwayat sampel tidak dapat dibaca."
+                    errorMessage = error.message?.takeIf { it.isNotBlank() }
+                        ?: "Audit standby tidak dapat diperbarui."
                 )
             }
         }
