@@ -19,20 +19,24 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,7 +58,6 @@ import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkSample
 import com.superdenot.powerguard.domain.benchmark.ChargerBenchmarkResult
 import com.superdenot.powerguard.domain.model.LiveBatteryState
 import com.superdenot.powerguard.ui.components.infoLongPress
-import com.superdenot.powerguard.ui.components.ThemeInfoIconButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -76,7 +79,9 @@ fun ChargerBenchmarkEntryCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(
                     modifier = Modifier.weight(1f)
-                        .defaultMinSize(minHeight = 48.dp),
+                        .defaultMinSize(minHeight = 48.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .infoLongPress(onLongPress = onInfo),
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
@@ -84,8 +89,7 @@ fun ChargerBenchmarkEntryCard(
                         style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
+                        softWrap = false
                     )
                     Text(
                         "Bandingkan hasil pengisian dari sisi baterai",
@@ -95,11 +99,7 @@ fun ChargerBenchmarkEntryCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                ThemeInfoIconButton(
-                    contentDescription = "Informasi benchmark charger dan kabel",
-                    onClick = onInfo
-                )
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(10.dp))
                 val interactionSource = remember { MutableInteractionSource() }
                 val isPressed by interactionSource.collectIsPressedAsState()
                 val pressScale by animateFloatAsState(
@@ -305,13 +305,20 @@ fun ChargerBenchmarkSheet(
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        IconButton(onClick = { showInfo = true }, modifier = Modifier.size(48.dp)) {
-                            Icon(
-                                Icons.Outlined.Info,
-                                contentDescription = "Informasi benchmark",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .infoLongPress(
+                                    onLongPress = { showInfo = true },
+                                    onClick = { showInfo = true }
+                                )
+                                .semantics {
+                                    contentDescription = "Informasi benchmark"
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            InfoGlyphBadge()
                         }
                     }
                 }
@@ -574,5 +581,27 @@ private fun ProfileRow(profile: ChargerProfile, rank: Int, onDelete: () -> Unit)
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+@Composable
+private fun InfoGlyphBadge() {
+    val primary = MaterialTheme.colorScheme.primary
+    Box(
+        modifier = Modifier
+            .size(18.dp)
+            .background(primary.copy(alpha = 0.10f), CircleShape)
+            .border(1.25.dp, primary.copy(alpha = 0.72f), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "i",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = primary,
+            style = LocalTextStyle.current.copy(
+                platformStyle = PlatformTextStyle(includeFontPadding = false)
+            )
+        )
     }
 }

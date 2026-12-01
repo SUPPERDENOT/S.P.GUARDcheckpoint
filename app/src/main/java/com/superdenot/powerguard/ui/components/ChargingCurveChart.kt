@@ -50,7 +50,6 @@ import com.superdenot.powerguard.ui.theme.CyanFastCharge
 import com.superdenot.powerguard.ui.theme.CrimsonAnomaly
 import com.superdenot.powerguard.ui.theme.EmeraldCharge
 import com.superdenot.powerguard.ui.components.infoLongPress
-import com.superdenot.powerguard.ui.components.ThemeInfoIconButton
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -375,30 +374,20 @@ internal fun ChargingThermalSummaryPanel(
     summary: ChargingThermalSummary,
     onLongPressInfo: (() -> Unit)? = null
 ) {
+    val infoModifier = onLongPressInfo?.let { Modifier.infoLongPress(onLongPress = it) } ?: Modifier
     Surface(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).then(infoModifier),
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(10.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = formatThermalDistributionSummary(summary),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false
-            )
-            onLongPressInfo?.let { info ->
-                ThemeInfoIconButton(
-                    contentDescription = "Informasi distribusi suhu sesi",
-                    onClick = info
-                )
-            }
-        }
+        Text(
+            text = formatThermalDistributionSummary(summary),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }
 

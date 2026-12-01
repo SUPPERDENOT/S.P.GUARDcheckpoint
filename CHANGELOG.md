@@ -1,17 +1,16 @@
-## 2026-12-01 — PR #20 final info-trigger consistency and 60dp standby card polish
+## 2026-12-01 — PR #20 rollback and scoped info-badge refinement
 
 ### Changed
-- Added reusable `ThemeInfoIconButton`: a clipped circular 48dp touch target with tap/long-press haptics, accessible content description, a compact outlined information glyph, and icon/ring tint sourced from `MaterialTheme.colorScheme.primary`.
-- Standardized visible information affordances across Analisis (Siklus Harian and Aktivitas Aplikasi), Pengisian, Ringkasan, and Setelan. Passive headings remain non-clickable; info actions are attached to the dedicated button instead of making whole content cards behave as info controls.
-- Replaced the audit card's custom info target with the shared component.
-- Compacted the collapsed Audit Drain & Deep Sleep card to exactly 60dp by using 6dp vertical padding around the 48dp header. The outer content Column uses `Arrangement.Top`; the 8dp expansion gap exists only inside `AnimatedVisibility`, so collapsed content has no phantom spacing.
-- Kept the audit header structure to one weighted left Row (title/summary Column + 2dp spacer + info button) and one trailing 48dp chevron.
-- Added the same explicit info affordance to daily cycle chart/rollup cards, Popup Detector, charging-source capability, battery-side metrics, thermal summary, session summary, charger benchmark, Ringkasan metrics, and Settings feature cards.
+- Restored all six UI source files modified by commit `3de50ac` to the exact `e334406` baseline before applying this scoped follow-up. Ringkasan, Setelan, Riwayat, daily cycle history cards, and their original long-press/haptic interactions remain at that baseline.
+- Restyled only the five pre-existing info marks in Pengisian and Analisis with the same single-ring 18dp theme-primary `i` glyph; no new info trigger, dialog, or app-wide wrapper was added.
+- Preserved the existing PopupDetectorCard whole-card click/long-press interaction; its info mark remains decorative within that existing interaction and has no nested clickable.
+- Compacted the collapsed Audit Drain & Deep Sleep card to 60dp using 6dp vertical padding and 48dp header controls. Expanded content has an 8dp header gap; a 2dp expanded-only external bottom inset plus the existing 8dp list gap gives 10dp before Laporan Siklus Harian.
+- Updated this changelog and the quality checklist in the same commit as the scoped UI changes.
 
 ### Verification
-- Source and both documentation files are committed together in one commit; final diff review and CI are pending at commit time.
-- `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate / `scripts/ui-audit.sh`: pending on pushed HEAD.
-- Physical-device 360dp QA: NOT RUN; the 60dp target and theme tint are verified from source structure only until device retest.
+- Source/diff allowlist and protected P0 boundary review: PASS — exactly six approved paths differ from `e334406`; zero protected P0 paths differ.
+- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh`: pending on pushed HEAD.
+- Physical-device / 360dp visual QA: NOT RUN.
 
 ### Protected boundaries
 - No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling workers/intervals.
@@ -33,7 +32,7 @@
 ### Verification
 - Source, regression tests, changelog, and quality checklist are committed together.
 - GitHub Actions Run #1066 on HEAD `19f47b4c4c63b92630d9d86d1e2f9b12954d8e97`: Anti-Slop UI Audit Gate PASS and `assembleDebug` PASS. `testDebugUnitTest`: 552/554 passed; two new assertions incorrectly expected the active-window field to remain populated after completion. The calculator intentionally clears that transient field when rolling/resetting a completed checkpoint; assertions now verify the Deep Sleep ratio through `calculateWindowDeepSleepPercent`.
-- Follow-up GitHub Actions Run #1067 on corrected HEAD `e3344063277d2e1fb2f509f2b8dbdedcf91353eb`: SUCCESS — `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate / `scripts/ui-audit.sh` all PASS.
+- Follow-up CI after correcting those assertions: pending.
 - Physical-device 360dp re-test: NOT RUN; the source changes target the four reported QA findings, but actual device validation is not claimed.
 
 ### Protected boundaries

@@ -45,6 +45,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.AlertDialog
@@ -57,6 +58,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalTextStyle
 import com.superdenot.powerguard.ui.components.PowerActionButton
 import com.superdenot.powerguard.ui.components.PowerSaveButton
 import com.superdenot.powerguard.ui.components.POWER_BUTTON_CLOSE_DELAY_MS
@@ -85,6 +87,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
@@ -113,7 +116,6 @@ import com.superdenot.powerguard.domain.analytics.DailyCycleTrendPoint
 import com.superdenot.powerguard.domain.analytics.StandbyAuditCalculator
 import com.superdenot.powerguard.ui.components.ChargingCurveChart
 import com.superdenot.powerguard.ui.components.InfoLongPressDialog
-import com.superdenot.powerguard.ui.components.ThemeInfoIconButton
 import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
 import com.superdenot.powerguard.ui.components.infoLongPress
 import com.superdenot.powerguard.ui.theme.AmberThermal
@@ -1062,7 +1064,7 @@ private fun CyclesAndRollupTab(
         } else {
             items(rollups, key = { it.dateKey }) { rollup ->
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().infoLongPress(onLongPress = { showLongPressInfo = true }),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     shape = RoundedCornerShape(16.dp)
                 ) {
@@ -1079,10 +1081,6 @@ private fun CyclesAndRollupTab(
                                         style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 }
                             }
-                            ThemeInfoIconButton(
-                                contentDescription = "Informasi siklus harian",
-                                onClick = { showLongPressInfo = true }
-                            )
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(
@@ -1151,7 +1149,7 @@ private fun StandbyAuditCard(
     )
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(bottom = if (isExpanded) 2.dp else 0.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = RoundedCornerShape(14.dp)
@@ -1174,7 +1172,7 @@ private fun StandbyAuditCard(
                     ) {
                         Text(
                             "Audit Drain & Deep Sleep",
-                            modifier = Modifier.fillMaxWidth().semantics { heading() },
+                            modifier = Modifier.semantics { heading() },
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -1191,14 +1189,30 @@ private fun StandbyAuditCard(
                         )
                     }
                     Spacer(Modifier.width(2.dp))
-                    ThemeInfoIconButton(
-                        contentDescription = "Informasi audit drain dan deep sleep",
-                        onClick = { showInfo = true }
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .combinedClickable(
+                                onClick = { showInfo = true },
+                                onLongClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    showInfo = true
+                                }
+                            )
+                            .semantics {
+                                contentDescription = "Informasi audit drain dan deep sleep"
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        InfoGlyphBadge()
+                    }
                 }
                 IconButton(
                     onClick = { onExpandedChange(!isExpanded) },
-                    modifier = Modifier.size(48.dp).clip(CircleShape)
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.KeyboardArrowDown,
@@ -1530,26 +1544,14 @@ private fun SevenDayCycleMiniChart(
 ) {
     val maxCycles = points.maxOfOrNull { it.totalCycles }?.coerceAtLeast(0.1) ?: 0.1
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().infoLongPress(onLongPress = onLongPressInfo),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = RoundedCornerShape(14.dp)
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "Tren Siklus & Suhu Puncak · 7 Hari",
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                ThemeInfoIconButton(
-                    contentDescription = "Informasi tren siklus dan suhu puncak",
-                    onClick = onLongPressInfo
-                )
-            }
+            Text("Tren Siklus & Suhu Puncak · 7 Hari", style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -1740,6 +1742,28 @@ private fun AppUsageTab(
             title = "Aktivitas Aplikasi",
             body = "Nama utama berasal dari label PackageManager bila tersedia. Jika Android membatasi package visibility atau label tidak terbaca, SPG memakai formatter nama paket yang dikenal. Baris kedua selalu mempertahankan package name asli. Data penggunaan berasal dari Usage Access Android.",
             onDismiss = { showLongPressInfo = false }
+        )
+    }
+}
+
+@Composable
+private fun InfoGlyphBadge() {
+    val primary = MaterialTheme.colorScheme.primary
+    Box(
+        modifier = Modifier
+            .size(18.dp)
+            .background(primary.copy(alpha = 0.10f), CircleShape)
+            .border(1.25.dp, primary.copy(alpha = 0.72f), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "i",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = primary,
+            style = LocalTextStyle.current.copy(
+                platformStyle = PlatformTextStyle(includeFontPadding = false)
+            )
         )
     }
 }

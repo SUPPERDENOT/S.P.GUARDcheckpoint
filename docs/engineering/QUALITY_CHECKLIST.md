@@ -1,15 +1,14 @@
-## 2026-12-01 — PR #20 final info-trigger consistency and 60dp standby card polish
+## 2026-12-01 — PR #20 rollback and scoped UI refinement
 
-- [x] Added shared `ThemeInfoIconButton` with 48dp circular clipped ripple target, accessible description, tap/long-press haptics, and Material 3 primary-bound icon/ring tint.
-- [x] Replaced visible information affordances in Analisis (Siklus Harian and Aktivitas Aplikasi), Pengisian, Ringkasan, and Setelan with the shared component.
-- [x] Kept passive headings non-clickable and moved information actions from broad card/title click surfaces onto dedicated icon controls; independent navigation, switch, benchmark-start, and refresh actions remain separate.
-- [x] Collapsed Audit Drain & Deep Sleep card header is 48dp plus 6dp top/bottom padding = 60dp; outer Column uses `Arrangement.Top`; the 8dp gap is only inside expanded content.
-- [x] Header layout uses a single weighted left Row with title/summary Column, 2dp spacer, shared info target, and only the 48dp chevron on the right.
-- [x] Source review confirms all shared info controls use the active `MaterialTheme.colorScheme.primary` and 48dp clipped circular touch target.
-- [x] Protected-boundary review: no BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, or background sensor sampling worker/interval files changed.
-- [x] Changelog and quality checklist updated in the same commit as all UI source changes.
-- [ ] Final diff review and GitHub Actions `testDebugUnitTest`, `assembleDebug`, Anti-Slop UI Audit Gate / `scripts/ui-audit.sh` — pending on pushed HEAD.
-- [ ] Physical-device 360dp QA — NOT RUN; source-level layout and theme checks only.
+- [x] Restored all six source files touched by `3de50ac` to the exact `e334406` baseline first; only four approved UI source files contain refinements.
+- [x] Replaced only the five pre-existing Pengisian/Analisis info marks with the same 18dp single-ring theme-primary `i` glyph; no additional trigger or dialog was introduced.
+- [x] Kept PopupDetectorCard's existing whole-card click/long-press/haptic behavior; its badge is non-clickable and creates no nested interaction.
+- [x] Preserved baseline Ringkasan, Setelan, Riwayat, and daily cycle history cards without source changes.
+- [x] Audit Drain & Deep Sleep collapsed card uses 6dp top/bottom padding, 48dp header controls, and Arrangement.Top for a 60dp collapsed height.
+- [x] Expanded-only 8dp header spacer prevents phantom collapsed spacing; 2dp external expanded bottom inset plus existing 8dp LazyColumn spacing gives 10dp before Laporan Siklus Harian.
+- [x] Diff allowlist and protected P0 path review — PASS; exactly six approved files differ from `e334406`, with zero protected P0 paths.
+- [ ] GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` — pending on pushed HEAD.
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---
 
@@ -27,7 +26,7 @@
 - [x] Changelog and checklist updated in the same commit as source/tests.
 - [x] Run #1066 `assembleDebug` — PASS; Anti-Slop UI Audit Gate / `scripts/ui-audit.sh` — PASS.
 - [ ] Run #1066 `testDebugUnitTest` — FAIL: 552/554 tests passed; two newly added assertions expected `activeWindowDeepSleepPercent` to remain populated after a completed window, but that transient value is intentionally cleared on completion. Assertions corrected to verify the ratio via `calculateWindowDeepSleepPercent`.
-- [x] Follow-up Run #1067 on corrected HEAD `e3344063277d2e1fb2f509f2b8dbdedcf91353eb`: `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate / `scripts/ui-audit.sh` — PASS.
+- [ ] Follow-up `testDebugUnitTest` on corrected HEAD — pending.
 - [ ] Physical-device 360dp re-test — NOT RUN; source-level remediation only.
 
 ---

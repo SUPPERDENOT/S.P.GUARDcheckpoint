@@ -2,6 +2,7 @@ package com.superdenot.powerguard.ui.analytics
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -32,6 +33,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import android.content.pm.PackageManager
@@ -66,7 +69,6 @@ import com.superdenot.powerguard.domain.security.PopupIncident
 import com.superdenot.powerguard.domain.security.PopupRiskStatus
 import com.superdenot.powerguard.domain.security.PopupSignalReason
 import com.superdenot.powerguard.ui.components.infoLongPress
-import com.superdenot.powerguard.ui.components.ThemeInfoIconButton
 import com.superdenot.powerguard.ui.viewmodel.PopupDetectorUiState
 import com.superdenot.powerguard.ui.viewmodel.TimelineRiskFilter
 import java.text.SimpleDateFormat
@@ -93,7 +95,10 @@ internal fun PopupDetectorCard(
         else -> suspects.size.toString() + " indikasi perlu diperiksa"
     }
     Card(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).infoLongPress(
+            onLongPress = onInfo,
+            onClick = onInfo
+        ),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = MaterialTheme.shapes.large
@@ -116,10 +121,14 @@ internal fun PopupDetectorCard(
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
-                        ThemeInfoIconButton(
-                            contentDescription = "Informasi heuristik detektor pop-up",
-                            onClick = onInfo
-                        )
+                        Box(
+                            modifier = Modifier.semantics {
+                                contentDescription = "Ketuk untuk penjelasan heuristik detektor pop-up"
+                            },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            InfoGlyphBadge()
+                        }
                     }
                     Text(
                         statusText,
@@ -920,3 +929,25 @@ private fun reasonDisplayLabel(reason: PopupSignalReason): String = when (reason
 
 private fun formatPopupTime(timestampMs: Long): String =
     SimpleDateFormat("HH:mm", Locale("id", "ID")).format(Date(timestampMs))
+
+@Composable
+private fun InfoGlyphBadge() {
+    val primary = MaterialTheme.colorScheme.primary
+    Box(
+        modifier = Modifier
+            .size(18.dp)
+            .background(primary.copy(alpha = 0.10f), CircleShape)
+            .border(1.25.dp, primary.copy(alpha = 0.72f), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "i",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = primary,
+            style = LocalTextStyle.current.copy(
+                platformStyle = PlatformTextStyle(includeFontPadding = false)
+            )
+        )
+    }
+}
