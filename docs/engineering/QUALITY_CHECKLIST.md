@@ -1,3 +1,126 @@
+## 2026-12-01 — PR #20 pixel-aligned inline info hit-box refinement
+
+- [x] Benchmark modal title and inline info trigger occupy a dedicated centered first row; the wider subtitle is placed on a separate full-width row below, so it cannot push the badge away from “Kabel” or clip its circle.
+- [x] All five approved inline info triggers use a centered 24dp circular clickable box around the 13.5dp Canvas glyph, with no internal inset padding: Benchmark modal, Audit Drain & Deep Sleep, Detektor Pop-up, Pengisian source capability, and battery-side power heading.
+- [x] All five triggers remain single-tap-only, preserve their existing haptic feedback and accessible content descriptions, and introduce no long-press behavior.
+- [x] Audit Drain & Deep Sleep header's content row is top-aligned; its outer 48dp header row, 12dp horizontal / 6dp vertical card padding, 60dp collapsed height, trailing 48dp chevron, and expanded 10dp bottom separation remain unchanged.
+- [x] Inspected `scripts/ui-audit.sh`: it does not enforce a blanket 48dp minimum on all clickable containers, so no script change was necessary. The 24dp inline-info target is a narrowly scoped, explicitly requested exception; standard action buttons and chevrons retain their established targets.
+- [x] Passive header text remains non-clickable; only the five dedicated info glyphs open their respective explanations.
+- [x] Protected P0 paths and excluded screens remain untouched: BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/migrations, RECOVERY_HOLD, background sensor sampling, Ringkasan, Setelan, and Riwayat.
+- [ ] Final seven-file diff review and GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` — pending on final pushed HEAD.
+- [ ] Physical-device / emulator pixel and hit-box QA (including 360dp width and taps adjacent to each glyph) — NOT RUN.
+
+---
+
+## 2026-12-01 — PR #20 inline info-badge alignment correction
+
+- [x] Benchmark modal header uses a full-width top-aligned Row; title/subtitle Column uses `weight(1f, fill = false)` so the info target follows the title block rather than being pushed to the far edge.
+- [x] Benchmark modal info control remains a clipped circular 48dp single-tap target with subtle haptic feedback; 13.5dp Canvas badge uses top-start alignment and 4dp start / 4dp top inset.
+- [x] Audit Drain & Deep Sleep info control remains a clipped circular 48dp single-tap target with subtle haptic feedback; 13.5dp Canvas badge uses top-start alignment and 4dp start / 7dp top inset.
+- [x] Audit Drain & Deep Sleep header retains horizontal 12dp / vertical 6dp padding, 48dp header row, and 60dp collapsed height; trailing expansion chevron remains unchanged.
+- [x] Header title and subtitle remain non-clickable; only the dedicated info target opens the explanation.
+- [x] No `TODO` comments introduced in either changed Kotlin file; no files outside the four-file allowlist were edited by this patch.
+- [x] Protected P0 paths (BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/migrations, RECOVERY_HOLD, and background sensor sampling) were not edited.
+- [ ] Final four-file diff review and GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` — pending on final pushed HEAD.
+- [ ] Physical-device / emulator visual QA — NOT RUN.
+
+---
+
+## 2026-12-01 — PR #20 interaction and compact info-badge refinement
+
+- [x] Diff scope limited to the four approved UI source files plus CHANGELOG.md and this checklist.
+- [x] Benchmark entry subtitle uses concise single-line copy; modal title/header body is non-interactive; modal info target is clipped circular 48dp and single-tap-only with subtle haptic.
+- [x] PopupDetectorCard body is passive; only its dedicated clipped circular 48dp info target opens the explanation on single tap with subtle haptic.
+- [x] Audit Drain & Deep Sleep info target is single-tap-only; 48dp target and 4dp inline glyph inset preserved; collapsed header remains 60dp and expanded bottom separation remains 10dp.
+- [x] Both Pengisian info targets are single-tap-only, clipped circular 48dp targets with subtle haptic; their 13.5dp Canvas glyphs sit 4dp from the labels.
+- [x] All five approved info glyphs use the same 13.5dp theme-primary Canvas drawing and proportions; modal header glyph remains centered.
+- [x] Kesehatan Baterai and Kesiapan Sistem now open information only through long-press + LongPress haptic; misleading trailing chevrons removed.
+- [x] Overview Metrics tiles, PopupIncidentCard, daily cycle history cards, and Setelan behavior remain untouched.
+- [x] No TODO comments found in the four scoped UI source files.
+- [x] P0 protected paths excluded from the six-path allowlist.
+- [ ] Final diff/import review and GitHub Actions on pushed HEAD: pending until commit and push; actual result will be reported with the Actions run.
+- [ ] Physical-device / emulator 360dp screenshot QA — NOT RUN.
+
+---
+
+## 2026-12-01 — PR #20 compile correction
+
+- [x] Added the missing `androidx.compose.ui.unit.sp` import for the 11sp badge glyph; no other source or behavior changed in this follow-up.
+- [x] Recorded Run #1069 accurately: UI audit PASS; Kotlin compile FAIL due to unresolved `sp` in PopupDetectorSheet; unit tests and APK assembly did not complete.
+- [x] Run #1070 on corrected HEAD: `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` — PASS.
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
+## 2026-12-01 — PR #20 rollback and scoped UI refinement
+
+- [x] Restored all six source files touched by `3de50ac` to the exact `e334406` baseline first; only four approved UI source files contain refinements.
+- [x] Replaced only the five pre-existing Pengisian/Analisis info marks with the same 18dp single-ring theme-primary `i` glyph; no additional trigger or dialog was introduced.
+- [x] Kept PopupDetectorCard's existing whole-card click/long-press/haptic behavior; its badge is non-clickable and creates no nested interaction.
+- [x] Preserved baseline Ringkasan, Setelan, Riwayat, and daily cycle history cards without source changes.
+- [x] Audit Drain & Deep Sleep collapsed card uses 6dp top/bottom padding, 48dp header controls, and Arrangement.Top for a 60dp collapsed height.
+- [x] Expanded-only 8dp header spacer prevents phantom collapsed spacing; 2dp external expanded bottom inset plus existing 8dp LazyColumn spacing gives 10dp before Laporan Siklus Harian.
+- [x] Diff allowlist and protected P0 path review — PASS; exactly six approved files differ from `e334406`, with zero protected P0 paths.
+- [x] Run #1069: `scripts/ui-audit.sh` PASS; `compileDebugKotlin` FAIL due to missing `sp` import in `PopupDetectorSheet.kt` (unit tests and APK assembly did not run).
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
+## 2026-12-01 — PR #20 physical QA follow-up: compact header and standby eligibility
+
+- [x] Rebuilt the header with one weighted left column, title-adjacent clipped 48dp info target, and only the 48dp chevron at the outer row's trailing edge; title and summary remain single-line.
+- [x] Header live summary uses boot-relative Deep Sleep while tracking and the accepted completed-window ratio afterward.
+- [x] Refresh strip uses a 28dp tonal pill inside a clickable 48dp minimum wrapper, with 2dp divider-to-strip and 4dp strip-to-grid spacing.
+- [x] Localized footer labels to Drain terbaik and Drain terburuk.
+- [x] Enforced completed-window eligibility: duration >=30 minutes, Deep Sleep >=50.0%, and drain <=8.0%/jam.
+- [x] Rejected windows do not update best/worst drain, count, last-window benchmark, or Sisa standby.
+- [x] Polluted persisted summary (>8.0%/jam aggregate or ineligible last window) is cleared on evaluation; aggregate-only history cannot be safely partially reconstructed.
+- [x] Added regression tests for <50% Deep Sleep, >8.0%/jam, preservation of existing valid benchmarks, and stale summary cleanup; updated valid standby fixtures to >=50% Deep Sleep.
+- [x] Protected-boundary diff review: BatteryMonitorService, AccessoryBenchmarkCalculator, Room schema/entities/DAOs/migrations, RECOVERY_HOLD, and background sensor sampling workers/intervals remain untouched.
+- [x] Changelog and checklist updated in the same commit as source/tests.
+- [x] Run #1066 `assembleDebug` — PASS; Anti-Slop UI Audit Gate / `scripts/ui-audit.sh` — PASS.
+- [ ] Run #1066 `testDebugUnitTest` — FAIL: 552/554 tests passed; two newly added assertions expected `activeWindowDeepSleepPercent` to remain populated after a completed window, but that transient value is intentionally cleared on completion. Assertions corrected to verify the ratio via `calculateWindowDeepSleepPercent`.
+- [ ] Follow-up `testDebugUnitTest` on corrected HEAD — pending.
+- [ ] Physical-device 360dp re-test — NOT RUN; source-level remediation only.
+
+---
+
+## 2026-12-01 — PR #20 follow-up: collapsible audit card and refresh responsiveness
+
+- [x] Hoisted `rememberSaveable { mutableStateOf(false) }` expansion state to `AnalyticsScreen` so it persists across Analisis subtab switches; collapsed by default.
+- [x] Reworked the header to a single-line title and live summary with separate clipped 48dp info and chevron controls; uses core `KeyboardArrowDown` with animated rotation.
+- [x] Kept passive text non-clickable and confined info interaction to its 48dp circular target.
+- [x] Moved manual refresh into expanded content; added refresh timestamp and `TextHandleMove` haptic feedback.
+- [x] Added a lifecycle-aware foreground-only 60-second delay-first ticker in `CyclesAndRollupTab`; `repeatOnLifecycle(STARTED)` pauses it while backgrounded and disposal on subtab exit cancels it.
+- [x] Condensed expanded metrics and the info dialog; removed duplicate tracking copy and internal API jargon.
+- [x] Corrected a Compose compile issue found by the first follow-up CI run: removed the unsupported explicit semantics role assignment; the info control remains an accessible combined-click target.
+- [x] Added optional defaulted `lastAuditCheckedAtMs` to `StandbyAuditHistoryState`; existing call sites remain compatible.
+- [x] Protected-boundary review: no P0 service/calculator, Room schema/entities/migrations, `RECOVERY_HOLD`, or background sampling worker/interval paths changed.
+- [x] Changelog and quality checklist updated in the same commit as source changes.
+- [ ] Final diff review and GitHub Actions `testDebugUnitTest`, `assembleDebug`, Anti-Slop UI Audit Gate / `scripts/ui-audit.sh` — pending on pushed HEAD.
+- [ ] Physical-device 360dp re-test — NOT RUN; source-level layout changes only.
+
+---
+
+## 2026-12-01 — PR #20 Retroactive Standby Checkpoint & Best/Worst Drain Summary
+
+- [x] Confirmed PR #18 and PR #19 are merged; verified `main` is identical to pinned base `2fd2068c739b2f0d07364defd5d3c52b8cfa9be0`.
+- [x] Created `feat/retroactive-standby-checkpoint` from the exact pinned base SHA.
+- [x] Read project agent instructions, Development Standards, Android Engineering Guide/Skills Index, ChatGPT Workflow, Anti-Slop Policy, `DESIGN.md`, Quality Checklist, and `scripts/ui-audit.sh`; read task-matched Android/DataStore/Compose/testing and Anti-Slop skills.
+- [x] Traced Analisis routing and verified Room history fields: timestamp, level/current values and availability, charging status and availability. Room does not persist charge-counter or per-sample uptime values.
+- [x] Added pure Kotlin immutable checkpoint/snapshot/summary models and deterministic anchor-and-roll evaluation with reboot, charging-overlap, monotonic, duration, and sensor-validity guards.
+- [x] Added validated charge-counter precision and Level % fallback; no Room schema or sensor-sampling changes.
+- [x] Added atomic Preferences DataStore read/write for checkpoint and summary in one edit transaction.
+- [x] Added foreground-only ViewModel evaluation using a sticky battery intent, BatteryManager charge counter, elapsed realtime/uptime, and read-only Room charging-session history.
+- [x] Updated Analisis > Siklus Harian card with tracking progress, drain precision/duration, window and boot-relative Deep Sleep, best/worst drain, and guarded autonomy.
+- [x] Added deterministic unit tests for checkpoint lifecycle, charge-counter precision/fallback, reboot/NTP guard, charging invalidation, Deep Sleep bounds, summary ranking, 24-hour cap, and autonomy guard.
+- [x] Protected-boundary review during implementation: no protected P0 service, calculator, Room schema/entity/migration, recovery-hold, or background sampling path was edited.
+- [x] Final branch diff review — PASS; exactly seven intended paths changed, with no protected P0 file in the diff.
+- [x] GitHub Actions Run #1060 on final source HEAD `c9610ef10287ac39a81136532a5d9c98bbcf4da1`: `testDebugUnitTest` PASS, `assembleDebug` PASS, and Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` PASS; APK and test-report artifacts uploaded.
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
 ## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep
 
 - [x] Re-read `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.

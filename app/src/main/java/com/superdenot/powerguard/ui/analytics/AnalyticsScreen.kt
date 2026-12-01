@@ -9,16 +9,18 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,7 +44,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -52,6 +54,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,11 +80,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import android.os.SystemClock
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,6 +98,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
 import com.superdenot.powerguard.domain.analytics.HistorySessionFilter
@@ -106,15 +114,13 @@ import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkRanker
 import com.superdenot.powerguard.domain.analytics.DailyCycleTrend
 import com.superdenot.powerguard.domain.analytics.DailyCycleTrendPoint
 import com.superdenot.powerguard.domain.analytics.StandbyAuditCalculator
-import com.superdenot.powerguard.domain.analytics.StandbyAuditClock
-import com.superdenot.powerguard.domain.analytics.DeepSleepRatioResult
-import com.superdenot.powerguard.domain.analytics.StandbyDrainResult
 import com.superdenot.powerguard.ui.components.ChargingCurveChart
 import com.superdenot.powerguard.ui.components.InfoLongPressDialog
 import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
 import com.superdenot.powerguard.ui.components.infoLongPress
 import com.superdenot.powerguard.ui.theme.AmberThermal
 import com.superdenot.powerguard.ui.theme.CrimsonAnomaly
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.superdenot.powerguard.ui.theme.CyanFastCharge
 import com.superdenot.powerguard.ui.theme.EmeraldCharge
@@ -129,11 +135,6 @@ import kotlin.math.roundToLong
 import java.time.LocalDate
 
 private enum class HistoryDeletionAction { SHORT_SESSIONS, ALL_COMPLETED }
-
-private object AndroidStandbyAuditClock : StandbyAuditClock {
-    override fun elapsedRealtimeMillis(): Long = SystemClock.elapsedRealtime()
-    override fun uptimeMillis(): Long = SystemClock.uptimeMillis()
-}
 
 internal fun formatSessionLevelRange(startLevel: Int, endLevel: Int?): String =
     if (endLevel == null) "$startLevel% \u2192 —" else "$startLevel% \u2192 $endLevel%"
@@ -157,6 +158,7 @@ internal fun AnalyticsScreen(
 ) {
     val availableTabs = visibleSubTabs.filter { it in 0..2 }.ifEmpty { listOf(0) }
     // Initial-only: acknowledging the tile request must not reinitialize the chosen sub-tab.
+    var standbyAuditExpanded by rememberSaveable { mutableStateOf(false) }
     var selectedSubTab by remember(availableTabs) {
         mutableIntStateOf(
             resolveInitialAnalyticsSubTab(availableTabs, initialSubTab, popupDetectorOpenRequest)
@@ -235,7 +237,12 @@ internal fun AnalyticsScreen(
 
         when (selectedSubTab) {
             0 -> SessionsAndCurveTab(viewModel, bottomScrollPadding)
-            1 -> CyclesAndRollupTab(viewModel, bottomScrollPadding)
+            1 -> CyclesAndRollupTab(
+                viewModel = viewModel,
+                bottomScrollPadding = bottomScrollPadding,
+                auditExpanded = standbyAuditExpanded,
+                onAuditExpandedChange = { standbyAuditExpanded = it }
+            )
             2 -> AppUsageTab(
                 viewModel = viewModel,
                 bottomScrollPadding = bottomScrollPadding,
@@ -976,7 +983,7 @@ private fun formatStandbyAuditDuration(durationMs: Long): String {
     val totalMinutes = durationMs.coerceAtLeast(0L) / 60_000L
     val hours = totalMinutes / 60L
     val minutes = totalMinutes % 60L
-    return if (hours > 0L) "${hours}j ${minutes}m" else "${totalMinutes} menit"
+    return if (hours > 0L) "${hours}j ${minutes}m" else "${minutes}m"
 }
 
 internal fun formatDurationIndo(totalSeconds: Long): String {
@@ -991,7 +998,21 @@ internal fun formatDurationIndo(totalSeconds: Long): String {
 }
 
 @Composable
-private fun CyclesAndRollupTab(viewModel: PowerGuardViewModel, bottomScrollPadding: PaddingValues) {
+private fun CyclesAndRollupTab(
+    viewModel: PowerGuardViewModel,
+    bottomScrollPadding: PaddingValues,
+    auditExpanded: Boolean,
+    onAuditExpandedChange: (Boolean) -> Unit
+) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(Unit) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(60_000L)
+                viewModel.refreshStandbyAuditHistory()
+            }
+        }
+    }
     val rollups by viewModel.dailyRollups.collectAsState()
     val today = LocalDate.now()
     val trend = remember(rollups, today) { DailyCycleTrend.aggregate(rollups, today) }
@@ -1004,7 +1025,11 @@ private fun CyclesAndRollupTab(viewModel: PowerGuardViewModel, bottomScrollPaddi
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            StandbyAuditCard(viewModel = viewModel)
+            StandbyAuditCard(
+                viewModel = viewModel,
+                isExpanded = auditExpanded,
+                onExpandedChange = onAuditExpandedChange
+            )
         }
         item {
             Row(
@@ -1080,184 +1105,395 @@ private fun CyclesAndRollupTab(viewModel: PowerGuardViewModel, bottomScrollPaddi
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
+private fun StandbyAuditCard(
+    viewModel: PowerGuardViewModel,
+    isExpanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit
+) {
     val history by viewModel.standbyAuditHistory.collectAsState()
-    var deepSleep by remember {
-        mutableStateOf(DeepSleepRatioResult(null, null, 0L, 0L))
-    }
     var showInfo by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
 
-    fun refreshAudit() {
-        viewModel.refreshStandbyAuditHistory()
-        deepSleep = StandbyAuditCalculator.calculateDeepSleepRatio(AndroidStandbyAuditClock)
-    }
-
     LaunchedEffect(viewModel) {
-        refreshAudit()
+        viewModel.refreshStandbyAuditHistory()
     }
 
-    val drain = history.drainResult ?: StandbyDrainResult(false, null, null, 0L, 0L, 0)
+    val evaluation = history.evaluation
+    val summary = evaluation?.summary
+    val latestWindow = evaluation?.latestWindow
+    val isTracking = evaluation?.nextCheckpoint != null
+    val trackingMinutes = (evaluation?.activeElapsedMinutes ?: 0L).coerceAtLeast(0L)
+    val bootDeepSleep = history.deepSleepSinceBoot
+    val activeDeepSleepPercent =
+        evaluation?.activeWindowDeepSleepPercent ?: latestWindow?.deepSleepPercent
+    val deepSleepLabel = activeDeepSleepPercent?.let {
+        String.format(Locale.US, "%.1f%%", it)
+    } ?: "—"
+    val liveSummaryDeepSleep = (
+        if (isTracking) bootDeepSleep?.deepSleepPercent else latestWindow?.deepSleepPercent
+    )?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—"
+    val liveSummary = when {
+        isTracking -> "${trackingMinutes.coerceAtMost(30L)}/30 mnt · Deep Sleep $liveSummaryDeepSleep"
+        latestWindow != null ->
+            "${String.format(Locale.US, "%.2f", latestWindow.drainPercentPerHour)}%/jam · Deep Sleep $liveSummaryDeepSleep"
+        else -> "Drain — · Deep Sleep $liveSummaryDeepSleep"
+    }
+    val checkedAtLabel = history.lastAuditCheckedAtMs?.let { checkedAt ->
+        "Diperbarui " + Instant.ofEpochMilli(checkedAt)
+            .atZone(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern("HH:mm", Locale("id", "ID")))
+    }
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        label = "standbyAuditChevronRotation"
+    )
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(bottom = if (isExpanded) 2.dp else 0.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = RoundedCornerShape(14.dp)
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.Top
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    "Audit Drain & Deep Sleep",
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
-                )
-                TextButton(
-                    onClick = ::refreshAudit,
-                    enabled = !history.isLoading,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp)
-                ) {
-                    Text("Perbarui", maxLines = 1, softWrap = false)
-                }
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .combinedClickable(
-                            onClick = { showInfo = true },
-                            onLongClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                showInfo = true
-                            }
-                        )
-                        .semantics {
-                            contentDescription = "Informasi audit drain dan deep sleep"
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                StandbyAuditMetric(
-                    label = "Drain standby",
-                    value = drain.drainPercentPerHour?.let {
-                        String.format(Locale.US, "%.1f %%/jam", it)
-                    } ?: "—",
-                    modifier = Modifier.weight(1f)
-                )
-                StandbyAuditMetric(
-                    label = "Arus keluar rata-rata",
-                    value = drain.averageCurrentMa?.let {
-                        String.format(Locale.US, "%.0f mA", it)
-                    } ?: "—",
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            when {
-                history.isLoading && history.sampleCount == 0 -> {
-                    Text(
-                        "Memuat riwayat sampel…",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                history.errorMessage != null -> {
-                    Text(
-                        history.errorMessage.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-                drain.hasSufficientData -> {
-                    Text(
-                        "Durasi dianalisis: ${formatStandbyAuditDuration(drain.analyzedDurationMs)} • ${drain.contributingSegmentCount} segmen",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (drain.averageCurrentMa == null) {
-                        Text(
-                            "Sampel arus valid belum mencapai 30 menit.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                else -> {
-                    Text(
-                        "Data standby belum cukup: ${formatStandbyAuditDuration(drain.analyzedDurationMs)} dari 30 menit.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        "Diperlukan sampel non-charging berstatus valid; sampel saat mengisi tidak dihitung.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Deep Sleep", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f, fill = false),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            "Audit Drain & Deep Sleep",
+                            modifier = Modifier.semantics { heading() },
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            liveSummary,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                showInfo = true
+                            }
+                            .semantics {
+                                contentDescription = "Informasi audit drain dan deep sleep"
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        InfoGlyphBadge()
+                    }
+                }
+                IconButton(
+                    onClick = { onExpandedChange(!isExpanded) },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = if (isExpanded) "Tutup detail audit" else "Buka detail audit",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.rotate(chevronRotation)
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = isExpanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Spacer(Modifier.height(8.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(Modifier.height(2.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            checkedAtLabel ?: "Audit standby",
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Box(
+                            modifier = Modifier
+                                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                .clip(CircleShape)
+                                .clickable(enabled = !history.isLoading, role = Role.Button) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    viewModel.refreshStandbyAuditHistory()
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Surface(
+                                modifier = Modifier.height(28.dp),
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            ) {
+                                Box(
+                                    modifier = Modifier.padding(horizontal = 12.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("Perbarui", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        StandbyAuditMetric(
+                            label = "Drain standby",
+                            value = if (isTracking) {
+                                "${trackingMinutes.coerceAtMost(30L)} / 30 mnt"
+                            } else {
+                                latestWindow?.drainPercentPerHour?.let {
+                                    String.format(Locale.US, "%.2f%%/jam", it)
+                                } ?: "—"
+                            },
+                            subValue = if (isTracking) {
+                                "Pelacakan aktif"
+                            } else {
+                                latestWindow?.let {
+                                    "Jendela ${formatStandbyAuditDuration(it.durationMs)} · ${it.precision.displayLabel}"
+                                } ?: "Belum ada jendela valid"
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        StandbyAuditMetric(
+                            label = "Arus keluar rata-rata",
+                            value = latestWindow?.averageCurrentMa?.let {
+                                String.format(Locale.US, "%.0f mA", it)
+                            } ?: "—",
+                            subValue = when (latestWindow?.precision) {
+                                com.superdenot.powerguard.domain.analytics.StandbyDrainPrecision.CHARGE_COUNTER ->
+                                    "Dari charge counter"
+                                com.superdenot.powerguard.domain.analytics.StandbyDrainPrecision.BATTERY_LEVEL ->
+                                    "Estimasi dari kapasitas"
+                                null -> "Belum ada jendela valid"
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    when {
+                        history.isLoading && evaluation == null -> {
+                            Text(
+                                "Membaca status baterai dan checkpoint…",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        history.errorMessage != null -> {
+                            Text(
+                                history.errorMessage.orEmpty(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        evaluation != null && !isTracking && latestWindow == null -> {
+                            Text(
+                                evaluation.statusMessage,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(Modifier.height(8.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                "Deep Sleep · Jendela aktif",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                deepSleepLabel,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Column(
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                "Awake",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                activeDeepSleepPercent?.let {
+                                    String.format(Locale.US, "%.1f%%", (100.0 - it).coerceIn(0.0, 100.0))
+                                } ?: "—",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                     Text(
-                        "Sejak boot terakhir",
+                        "Selama jendela standby aktif",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                "Sejak boot terakhir",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                "Rasio Deep Sleep / Awake",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Column(
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                bootDeepSleep?.deepSleepPercent?.let {
+                                    String.format(Locale.US, "%.1f%%", it)
+                                } ?: "—",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "Awake ${bootDeepSleep?.awakePercent?.let {
+                                    String.format(Locale.US, "%.1f%%", it)
+                                } ?: "—"}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    val bestDrain = summary?.bestDrainPctPerHour
+                    val worstDrain = summary?.worstDrainPctPerHour
+                    val remainingHours = evaluation?.estimatedRemainingStandbyHours
+                    if (bestDrain != null || worstDrain != null || remainingHours != null) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            StandbyAuditMetric(
+                                label = "Drain terbaik",
+                                value = bestDrain?.let { String.format(Locale.US, "%.2f%%/j", it) } ?: "—",
+                                modifier = Modifier.weight(1f)
+                            )
+                            StandbyAuditMetric(
+                                label = "Drain terburuk",
+                                value = worstDrain?.let { String.format(Locale.US, "%.2f%%/j", it) } ?: "—",
+                                modifier = Modifier.weight(1f)
+                            )
+                            StandbyAuditMetric(
+                                label = "Sisa standby",
+                                value = remainingHours?.let { String.format(Locale.US, "%.1f jam", it) } ?: "—",
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
                 }
-                Text(
-                    deepSleep.deepSleepPercent?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Awake", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
-                    deepSleep.awakePercent?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }
 
     if (showInfo) {
-        InfoLongPressDialog(
-            title = "Audit Drain & Deep Sleep",
-            body = "Drain dihitung hanya dari pasangan sampel historis dengan status non-charging yang tersedia. Segmen dipisahkan oleh status charging/tidak tersedia dan jeda sampel lebih dari lima menit. Kenaikan level saat non-charging diabaikan. Hasil drain memerlukan total durasi valid minimal 30 menit; arus keluar rata-rata ditampilkan sebagai magnitudo bila cakupan sampel arus juga mencapai 30 menit. Riwayat sampel terkait sesi pemantauan; fitur ini tidak menambah sampling saat standby.\n\nDeep Sleep dihitung sejak boot terakhir: selisih elapsedRealtime (termasuk waktu deep sleep) dan uptimeMillis (waktu awake). Nilai ini bukan durasi antar-sampel Room.",
-            onDismiss = { showInfo = false }
+        AlertDialog(
+            onDismissRequest = { showInfo = false },
+            title = { Text("Audit Drain & Deep Sleep") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("•", color = MaterialTheme.colorScheme.primary)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Standby Drain", fontWeight = FontWeight.Bold)
+                            Text(
+                                "Drain dihitung dari jendela unplugged minimal 30 menit dan maksimal 24 jam. Reboot, kenaikan level/counter, atau sesi charging membatalkan jendela.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("•", color = MaterialTheme.colorScheme.primary)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Presisi Sub-1% vs Level %", fontWeight = FontWeight.Bold)
+                            Text(
+                                "Sub-1% memakai CHARGE_COUNTER µAh yang valid. Jika tidak tersedia atau tidak terkalibrasi, perhitungan memakai perubahan Level %. Nilai mA pada fallback adalah estimasi.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("•", color = MaterialTheme.colorScheme.primary)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Deep Sleep", fontWeight = FontWeight.Bold)
+                            Text(
+                                "Rasio jendela aktif memakai delta elapsed dan uptime; rasio sejak boot adalah agregat sejak boot, bukan bukti deep sleep pada setiap interval. Audit berjalan hanya saat Siklus Harian terlihat, tanpa sampling latar belakang.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showInfo = false }) { Text("Tutup") }
+            }
         )
     }
 }
@@ -1266,6 +1502,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
 private fun StandbyAuditMetric(
     label: String,
     value: String,
+    subValue: String? = null,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1281,6 +1518,16 @@ private fun StandbyAuditMetric(
             maxLines = 1,
             softWrap = false
         )
+        subValue?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -1491,6 +1738,31 @@ private fun AppUsageTab(
             title = "Aktivitas Aplikasi",
             body = "Nama utama berasal dari label PackageManager bila tersedia. Jika Android membatasi package visibility atau label tidak terbaca, SPG memakai formatter nama paket yang dikenal. Baris kedua selalu mempertahankan package name asli. Data penggunaan berasal dari Usage Access Android.",
             onDismiss = { showLongPressInfo = false }
+        )
+    }
+}
+
+@Composable
+private fun InfoGlyphBadge(modifier: Modifier = Modifier) {
+    val primary = MaterialTheme.colorScheme.primary
+    Canvas(modifier = modifier.size(13.5.dp)) {
+        drawCircle(color = primary.copy(alpha = 0.08f))
+        drawCircle(
+            color = primary.copy(alpha = 0.80f),
+            radius = (size.minDimension - 1.dp.toPx()) / 2f,
+            style = Stroke(width = 1.dp.toPx())
+        )
+        drawCircle(
+            color = primary,
+            radius = 0.9.dp.toPx(),
+            center = Offset(size.width / 2f, size.height * 0.31f)
+        )
+        drawLine(
+            color = primary,
+            start = Offset(size.width / 2f, size.height * 0.47f),
+            end = Offset(size.width / 2f, size.height * 0.72f),
+            strokeWidth = 1.35.dp.toPx(),
+            cap = StrokeCap.Round
         )
     }
 }

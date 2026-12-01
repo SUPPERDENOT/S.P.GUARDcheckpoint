@@ -8,6 +8,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,18 +20,25 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,7 +96,7 @@ fun ChargerBenchmarkEntryCard(
                         softWrap = false
                     )
                     Text(
-                        "Bandingkan hasil pengisian dari sisi baterai",
+                        "Uji & bandingkan performa charger",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -166,6 +174,7 @@ fun ChargerBenchmarkSheet(
 ) {
     if (!visible) return
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val profiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
@@ -278,37 +287,46 @@ fun ChargerBenchmarkSheet(
         ) {
             Column(Modifier.fillMaxWidth().heightIn(max = 760.dp)) {
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, end = 8.dp, bottom = 8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(
-                            modifier = Modifier.weight(1f)
-                                .defaultMinSize(minHeight = 48.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .infoLongPress(onLongPress = { showInfo = true }),
-                            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 "Benchmark Charger & Kabel",
+                                modifier = Modifier.weight(1f, fill = false),
                                 style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp),
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Text(
-                                "Pengukuran daya dan arus pada sisi baterai",
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            Spacer(Modifier.width(4.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .clip(CircleShape)
+                                    .clickable(role = Role.Button) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        showInfo = true
+                                    }
+                                    .semantics {
+                                        contentDescription = "Informasi benchmark"
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                InfoGlyphBadge()
+                            }
                         }
-                        IconButton(onClick = { showInfo = true }, modifier = Modifier.size(48.dp)) {
-                            Icon(
-                                Icons.Outlined.Info,
-                                contentDescription = "Informasi benchmark",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
+                        Text(
+                            "Pengukuran daya dan arus pada sisi baterai",
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -570,5 +588,30 @@ private fun ProfileRow(profile: ChargerProfile, rank: Int, onDelete: () -> Unit)
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+@Composable
+private fun InfoGlyphBadge(modifier: Modifier = Modifier) {
+    val primary = MaterialTheme.colorScheme.primary
+    Canvas(modifier = modifier.size(13.5.dp)) {
+        drawCircle(color = primary.copy(alpha = 0.08f))
+        drawCircle(
+            color = primary.copy(alpha = 0.80f),
+            radius = (size.minDimension - 1.dp.toPx()) / 2f,
+            style = Stroke(width = 1.dp.toPx())
+        )
+        drawCircle(
+            color = primary,
+            radius = 0.9.dp.toPx(),
+            center = Offset(size.width / 2f, size.height * 0.31f)
+        )
+        drawLine(
+            color = primary,
+            start = Offset(size.width / 2f, size.height * 0.47f),
+            end = Offset(size.width / 2f, size.height * 0.72f),
+            strokeWidth = 1.35.dp.toPx(),
+            cap = StrokeCap.Round
+        )
     }
 }

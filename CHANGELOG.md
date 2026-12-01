@@ -1,3 +1,151 @@
+## 2026-12-01 — PR #20 inline info badge hit-box precision
+
+### Changed
+- Rebuilt the Benchmark Charger & Kabel modal header as a two-row layout: the title and info trigger share a centered first row, while the longer battery-side measurement subtitle spans the full width below. This prevents the subtitle width from squeezing or clipping the info badge.
+- Reduced all five inline 13.5dp Canvas info triggers to centered 24dp circular single-tap hit boxes: Benchmark modal, Audit Drain & Deep Sleep, Detektor Pop-up, Pengisian source capability, and battery-side power heading.
+- Kept subtle haptic feedback and existing accessible content descriptions. No long-press interaction was added to these info triggers.
+- Audit Drain & Deep Sleep keeps its 12dp horizontal / 6dp vertical card padding, 48dp header row (chevron remains 48dp), 60dp collapsed height, and existing 10dp expanded bottom separation.
+- `scripts/ui-audit.sh` was inspected and does not enforce a blanket 48dp minimum on every clickable container; it was left unchanged. The 24dp size is an explicit, scoped exception for the five compact inline info glyphs only; standard action controls and the expansion chevron retain their existing touch targets.
+- No BatteryMonitorService, AccessoryBenchmarkCalculator, Room schema/entities/migrations, RECOVERY_HOLD, background sensor sampling, Ringkasan, Setelan, or Riwayat behavior was changed.
+
+### Verification
+- Source edits pushed to `feat/retroactive-standby-checkpoint` as sequential per-file commits, as approved.
+- Final diff review, automated UI audit, unit tests, and debug APK assembly: pending on final pushed HEAD.
+- Physical-device / emulator visual and hit-box QA: NOT RUN.
+
+---
+
+## 2026-12-01 — PR #20 inline info-badge alignment correction
+
+### Changed
+- Aligned the Benchmark Charger & Kabel modal's 13.5dp Canvas info badge immediately beside the title row, using a 48dp circular single-tap target and a 4dp start/top inset. The title/subtitle column no longer consumes the full header width.
+- Aligned the Audit Drain & Deep Sleep card's 13.5dp Canvas info badge with the title row using a 48dp circular target and 4dp start / 7dp top insets; the trailing expansion chevron and 60dp collapsed header geometry are preserved.
+- No monitoring service, charging calculator, Room schema/entity/migration, RECOVERY_HOLD, sensor sampling, or unrelated UI paths changed.
+
+### Verification
+- Source edits pushed as separate commits to `feat/retroactive-standby-checkpoint` per approved fallback; final four-file diff review and GitHub Actions verification pending.
+- Physical-device / emulator visual QA: NOT RUN.
+
+---
+
+## 2026-12-01 — PR #20 interaction and compact info-badge refinement
+
+### Changed
+- Changed the Benchmark Charger & Kabel entry subtitle to "Uji & bandingkan performa charger" for a compact single-line label on narrow screens.
+- Removed information-opening gestures from the Benchmark modal title/header body and Popup Detector card body. Their dedicated 48dp circular info controls now open explanations only on single tap with subtle haptic feedback.
+- Converted all five approved info marks to the same theme-primary 13.5dp Canvas glyph: 0.08 alpha fill, 0.80 alpha single ring, centered dot, and rounded stem. Four inline triggers place the glyph 4dp from the label inside clipped 48dp circular targets; the modal header badge remains centered.
+- Changed Kesehatan Baterai and Kesiapan Sistem to long-press-only information with haptic feedback and removed their trailing chevrons.
+- Preserved the 60dp collapsed Audit Drain & Deep Sleep header and the existing 10dp expanded bottom separation.
+- Left Overview Metrics tiles, PopupIncidentCard, daily cycle history cards, Setelan behavior, and all P0 service/calculation/persistence/recovery/sampling paths untouched.
+
+### Verification
+- Source diff allowlist and P0 protected-boundary review: pending final diff inspection before push.
+- Import and static source checks: PASS in candidate source review; no TODO comments found in the four scoped UI files.
+- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate / `scripts/ui-audit.sh`: pending on the pushed PR HEAD.
+- Physical-device / emulator 360dp screenshot QA: NOT RUN; subtitle fit remains unverified by rendered screenshot.
+
+---
+
+## 2026-12-01 — PR #20 compile correction
+
+### Fixed
+- Added the missing `androidx.compose.ui.unit.sp` import used by the 11sp glyph in `PopupDetectorSheet.kt`. No UI behavior, layout, badge styling, or interaction logic changed.
+
+### Verification
+- Run #1069 identified the unresolved `sp` reference at `PopupDetectorSheet.kt:945`; the UI audit job passed, while the build/unit-test job stopped at Kotlin compilation. `testDebugUnitTest` and `assembleDebug` did not execute to completion.
+- GitHub Actions Run #1070 on corrected HEAD `0919e01d25976ce7496ee6c1d8ed4104c59f97ab`: SUCCESS — `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate completed successfully.
+- Physical-device / 360dp visual QA: NOT RUN.
+
+---
+
+## 2026-12-01 — PR #20 rollback and scoped info-badge refinement
+
+### Changed
+- Restored all six UI source files modified by commit `3de50ac` to the exact `e334406` baseline before applying this scoped follow-up. Ringkasan, Setelan, Riwayat, daily cycle history cards, and their original long-press/haptic interactions remain at that baseline.
+- Restyled only the five pre-existing info marks in Pengisian and Analisis with the same single-ring 18dp theme-primary `i` glyph; no new info trigger, dialog, or app-wide wrapper was added.
+- Preserved the existing PopupDetectorCard whole-card click/long-press interaction; its info mark remains decorative within that existing interaction and has no nested clickable.
+- Compacted the collapsed Audit Drain & Deep Sleep card to 60dp using 6dp vertical padding and 48dp header controls. Expanded content has an 8dp header gap; a 2dp expanded-only external bottom inset plus the existing 8dp list gap gives 10dp before Laporan Siklus Harian.
+- Updated this changelog and the quality checklist in the same commit as the scoped UI changes.
+
+### Verification
+- Source/diff allowlist and protected P0 boundary review: PASS — exactly six approved paths differ from `e334406`; zero protected P0 paths differ.
+- GitHub Actions Run #1069: Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` PASS; Build and Unit Tests FAILED during `compileDebugKotlin` because `PopupDetectorSheet.kt` was missing the `sp` import used by the new glyph. The minimal import correction is in the follow-up commit; CI rerun is pending.
+- Physical-device / 360dp visual QA: NOT RUN.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling workers/intervals.
+- No dependency, SDK, package, app version, or build-number changes.
+
+---
+
+## 2026-12-01 — PR #20 physical QA follow-up: compact header and standby eligibility
+
+### Changed
+- Rebuilt the Audit Drain & Deep Sleep header so the title and adjacent 48dp info control share the left weighted column; the outer header row now reserves only the trailing 48dp chevron. The single-line live summary sits directly below with 2dp spacing.
+- While tracking, the header's Deep Sleep percentage now uses the boot-relative ratio; after a trusted completed window, it uses that window's Deep Sleep ratio.
+- Added a compact 28dp tonal Perbarui pill centered inside a clickable 48dp minimum touch wrapper. The refresh strip sits 2dp below its divider and 4dp above the metrics grid, without inherited 8dp vertical gaps.
+- Localized footer metrics to Drain terbaik and Drain terburuk.
+- A completed standby window is now recorded only when duration is at least 30 minutes, window Deep Sleep is at least 50.0%, and drain is no more than 8.0%/jam. Rejected windows do not update best/worst drain, completed-window count, last-window rate, or Sisa standby.
+- Persisted summaries containing an out-of-range drain aggregate or an ineligible last window are cleared on evaluation. Since the summary stores aggregates rather than individual records, the full summary is reset instead of retaining an unverifiable count/ranking.
+- Updated standby fixtures to model at least 50% Deep Sleep and added regression coverage for screen-on drain, the 8.0%/jam ceiling, preserved trusted benchmarks, and stale polluted summary cleanup.
+
+### Verification
+- Source, regression tests, changelog, and quality checklist are committed together.
+- GitHub Actions Run #1066 on HEAD `19f47b4c4c63b92630d9d86d1e2f9b12954d8e97`: Anti-Slop UI Audit Gate PASS and `assembleDebug` PASS. `testDebugUnitTest`: 552/554 passed; two new assertions incorrectly expected the active-window field to remain populated after completion. The calculator intentionally clears that transient field when rolling/resetting a completed checkpoint; assertions now verify the Deep Sleep ratio through `calculateWindowDeepSleepPercent`.
+- Follow-up CI after correcting those assertions: pending.
+- Physical-device 360dp re-test: NOT RUN; the source changes target the four reported QA findings, but actual device validation is not claimed.
+
+### Protected boundaries
+- No changes to BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, or background sensor sampling workers/intervals.
+- No dependency, SDK, package, app version, or build-number changes.
+
+---
+
+## 2026-12-01 — PR #20 follow-up: collapsible Audit Drain & Deep Sleep panel
+
+### Changed
+- Made the Audit Drain & Deep Sleep card collapsible, collapsed by default, with saveable expansion state hoisted to `AnalyticsScreen` so it survives Analisis subtab switches.
+- Reworked the compact header into a one-line live summary plus clipped 48dp info and expand/collapse controls. Replaced the extended expand icon with the built-in `KeyboardArrowDown` icon and animated rotation.
+- Moved refresh into the expanded body, added a `Diperbarui HH:mm` timestamp, and added `TextHandleMove` haptic feedback for manual refresh.
+- Added a lifecycle-aware one-minute ticker owned by the visible Siklus Harian composable. The first delay occurs before refresh; it runs only while the Activity is STARTED and is cancelled on backgrounding or subtab disposal. No background worker or sampling loop is introduced.
+- Simplified the expanded metrics, removed duplicate tracking copy, clarified the active-window Deep Sleep subtitle, and condensed the explanation into three bulleted sections.
+- Added optional `lastAuditCheckedAtMs` to `StandbyAuditHistoryState`; existing constructor call sites remain source-compatible.
+- CI follow-up: removed a redundant semantics role assignment rejected by the project's Compose API; the `combinedClickable` info target retains its accessible content description and native click semantics.
+
+### Verification
+- Source changes and documentation are committed together. GitHub Actions verification on the resulting HEAD: pending at commit time; final run result is reported in the PR task report.
+- Physical-device re-test at 360dp: pending; the supplied layout findings are addressed in source but device validation is not claimed.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling workers/intervals.
+- No dependencies, SDK, package, app version, or build-number changes.
+
+---
+
+## 2026-12-01 — PR #20 Retroactive Standby Checkpoint & Best/Worst Drain Summary (CI PASS; device QA pending)
+
+### Changed
+- Extended pure Kotlin `StandbyAuditCalculator` with an immutable anchor-and-roll evaluation contract, explicit checkpoint actions, a 30-minute minimum window, and a 24-hour maximum window.
+- Added reboot detection using monotonic elapsed time and a 5-second boot-epoch drift tolerance. Mid-window level increases, sane charge-counter increases, and overlapping recorded charging sessions invalidate the window without recording a drain result.
+- Added validated `BATTERY_PROPERTY_CHARGE_COUNTER` precision (`µAh`) with a calibrated full-charge reference and automatic fallback to integer battery-level delta when the counter/reference is invalid.
+- Added active-window Deep Sleep ratio from elapsed/uptime deltas, retained the boot-relative ratio, and accumulated best/worst drain plus a guarded standby-autonomy estimate.
+- Persisted checkpoint and completed-window summary atomically in one Preferences DataStore `edit` transaction. The ViewModel evaluates a fresh sticky battery snapshot on Analisis view/refresh and reads existing Room session metadata only.
+- Updated the compact Analisis > Siklus Harian audit card for tracking progress, window duration/precision, active-window and boot-relative Deep Sleep, best/worst drain, and standby autonomy.
+
+### Verification
+- Implementation and documentation are on `feat/retroactive-standby-checkpoint`, based on merged `main` commit `2fd2068c739b2f0d07364defd5d3c52b8cfa9be0`.
+- Unit tests added for anchor creation/preservation, valid window completion, counter precision/fallback, reboot/NTP tolerance, charging invalidation, deep-sleep bounds, best/worst updates, 24-hour roll, and autonomy threshold.
+- GitHub Actions Run #1060 on HEAD `c9610ef10287ac39a81136532a5d9c98bbcf4da1`: SUCCESS — `testDebugUnitTest` PASS, `assembleDebug` PASS (`BUILD SUCCESSFUL`), and Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` PASS.
+- Debug APK and unit-test report artifacts uploaded successfully by Run #1060.
+- Physical-device / 360dp QA: NOT RUN.
+
+### Protected boundaries
+- No edits to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, or background sensor sampling intervals/workers.
+- No background standby sampling was added; checkpoints advance only on Analisis screen open/refresh.
+- No dependency, SDK, package, app version, or build-number changes.
+
+---
+
 ## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep (CI PASS; device QA pending)
 
 ### Changed

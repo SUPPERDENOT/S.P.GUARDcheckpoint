@@ -28,11 +28,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -46,12 +46,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,8 +95,6 @@ import com.superdenot.powerguard.ui.components.InfoDialogSurface
 import com.superdenot.powerguard.ui.components.InfoLongPressDialog
 import com.superdenot.powerguard.ui.components.InfoLongPressContentFactory
 import com.superdenot.powerguard.ui.components.infoLongPress
-import com.superdenot.powerguard.ui.components.InfoBadge
-import com.superdenot.powerguard.ui.components.INFO_BADGE_GAP_DP
 import com.superdenot.powerguard.ui.dashboard.ReadMoreInfoDialog
 import com.superdenot.powerguard.ui.dashboard.selectDashboardLiveState
 import com.superdenot.powerguard.ui.dashboard.OverviewMetricsFormatter
@@ -390,7 +392,7 @@ private fun OverviewSummaryBar(title: String, value: String, onInfo: () -> Unit)
         modifier = Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp))
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
-            .infoLongPress(onLongPress = onInfo, onClick = onInfo)
+            .infoLongPress(onLongPress = onInfo)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -399,8 +401,6 @@ private fun OverviewSummaryBar(title: String, value: String, onInfo: () -> Unit)
             color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium, maxLines = 1)
         Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        Icon(Icons.Rounded.ChevronRight, contentDescription = "Lihat rincian " + title,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -426,6 +426,7 @@ private fun HeroMetric(
 @Composable
 fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val benchmarkProfiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
     var showChargerBenchmark by remember { mutableStateOf(false) }
     val service by vm.liveState.collectAsState()
@@ -522,27 +523,20 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                                     maxLines = 1,
                                     softWrap = false
                                 )
-                                Spacer(Modifier.width(6.dp))
                                 Box(
                                     modifier = Modifier
-                                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                                        .clickable(role = Role.Button, onClick = { showProtocolInfo = true }),
-                                    contentAlignment = Alignment.CenterStart
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .clickable(role = Role.Button) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            showProtocolInfo = true
+                                        }
+                                        .semantics {
+                                            contentDescription = "Penjelasan kemampuan sumber pengisian"
+                                        },
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(16.dp)
-                                            .clip(CircleShape)
-                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.Info,
-                                            contentDescription = "Penjelasan kemampuan sumber pengisian",
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(11.dp)
-                                        )
-                                    }
+                                    InfoGlyphBadge()
                                 }
                             }
                             Text(
@@ -571,7 +565,7 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                     modifier = Modifier.fillMaxWidth()
                         .defaultMinSize(minHeight = 48.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(INFO_BADGE_GAP_DP.dp)
+                    horizontalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     Text(
                         "PEMBACAAN BATERAI • SISI BATERAI",
@@ -582,10 +576,21 @@ fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
                     )
-                    InfoBadge(
-                        contentDescription = "Informasi pengukuran daya baterai",
-                        onClick = { showPowerInfo = true }
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                showPowerInfo = true
+                            }
+                            .semantics {
+                                contentDescription = "Informasi pengukuran daya baterai"
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        InfoGlyphBadge()
+                    }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MiniMetric("Arus", if (state.isCurrentAvailable) "${state.currentMa} mA" else "Tidak tersedia",
@@ -1771,3 +1776,28 @@ private fun StatusPill(label: String, isCharging: Boolean) {
 }
 
 private fun Set<String>.toggle(value: String): Set<String> = if (value in this) this - value else this + value
+
+@Composable
+private fun InfoGlyphBadge(modifier: Modifier = Modifier) {
+    val primary = MaterialTheme.colorScheme.primary
+    Canvas(modifier = modifier.size(13.5.dp)) {
+        drawCircle(color = primary.copy(alpha = 0.08f))
+        drawCircle(
+            color = primary.copy(alpha = 0.80f),
+            radius = (size.minDimension - 1.dp.toPx()) / 2f,
+            style = Stroke(width = 1.dp.toPx())
+        )
+        drawCircle(
+            color = primary,
+            radius = 0.9.dp.toPx(),
+            center = Offset(size.width / 2f, size.height * 0.31f)
+        )
+        drawLine(
+            color = primary,
+            start = Offset(size.width / 2f, size.height * 0.47f),
+            end = Offset(size.width / 2f, size.height * 0.72f),
+            strokeWidth = 1.35.dp.toPx(),
+            cap = StrokeCap.Round
+        )
+    }
+}
