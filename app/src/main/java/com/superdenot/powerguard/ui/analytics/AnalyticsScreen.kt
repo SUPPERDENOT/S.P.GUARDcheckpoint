@@ -1087,7 +1087,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
     val latestWindow = evaluation?.latestWindow
     val isTracking = evaluation?.nextCheckpoint != null
     val isBelowMinimum = isTracking &&
-        evaluation.activeElapsedMinutes < StandbyAuditCalculator.MINIMUM_WINDOW_DURATION_MS / 60_000L
+        (evaluation?.activeElapsedMinutes ?: 0L) < StandbyAuditCalculator.MINIMUM_WINDOW_DURATION_MS / 60_000L
     val bootDeepSleep = history.deepSleepSinceBoot
 
     Card(
@@ -1259,7 +1259,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
                 }
             }
 
-            if (summary?.completedWindowCount ?: 0 > 0) {
+            if ((summary?.completedWindowCount ?: 0) > 0) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1304,6 +1304,7 @@ private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
 private fun StandbyAuditMetric(
     label: String,
     value: String,
+    subValue: String? = null,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1319,6 +1320,16 @@ private fun StandbyAuditMetric(
             maxLines = 1,
             softWrap = false
         )
+        subValue?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
