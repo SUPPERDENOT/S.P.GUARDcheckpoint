@@ -1,4 +1,4 @@
-## 2026-12-01 — PR #20 Retroactive Standby Checkpoint & Best/Worst Drain Summary (CI pending)
+## 2026-12-01 — PR #20 Retroactive Standby Checkpoint & Best/Worst Drain Summary (CI PASS; device QA pending)
 
 ### Changed
 - Extended pure Kotlin `StandbyAuditCalculator` with an immutable anchor-and-roll evaluation contract, explicit checkpoint actions, a 30-minute minimum window, and a 24-hour maximum window.
@@ -11,7 +11,8 @@
 ### Verification
 - Implementation and documentation are on `feat/retroactive-standby-checkpoint`, based on merged `main` commit `2fd2068c739b2f0d07364defd5d3c52b8cfa9be0`.
 - Unit tests added for anchor creation/preservation, valid window completion, counter precision/fallback, reboot/NTP tolerance, charging invalidation, deep-sleep bounds, best/worst updates, 24-hour roll, and autonomy threshold.
-- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate: PENDING.
+- GitHub Actions Run #1060 on HEAD `c9610ef10287ac39a81136532a5d9c98bbcf4da1`: SUCCESS — `testDebugUnitTest` PASS, `assembleDebug` PASS (`BUILD SUCCESSFUL`), and Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` PASS.
+- Debug APK and unit-test report artifacts uploaded successfully by Run #1060.
 - Physical-device / 360dp QA: NOT RUN.
 
 ### Protected boundaries
