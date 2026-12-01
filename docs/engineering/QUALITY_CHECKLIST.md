@@ -6,6 +6,7 @@
 - [x] Moved manual refresh into expanded content; added refresh timestamp and `TextHandleMove` haptic feedback.
 - [x] Added a lifecycle-aware foreground-only 60-second delay-first ticker in `CyclesAndRollupTab`; `repeatOnLifecycle(STARTED)` pauses it while backgrounded and disposal on subtab exit cancels it.
 - [x] Condensed expanded metrics and the info dialog; removed duplicate tracking copy and internal API jargon.
+- [x] Corrected a Compose compile issue found by the first follow-up CI run: removed the unsupported explicit semantics role assignment; the info control remains an accessible combined-click target.
 - [x] Added optional defaulted `lastAuditCheckedAtMs` to `StandbyAuditHistoryState`; existing call sites remain compatible.
 - [x] Protected-boundary review: no P0 service/calculator, Room schema/entities/migrations, `RECOVERY_HOLD`, or background sampling worker/interval paths changed.
 - [x] Changelog and quality checklist updated in the same commit as source changes.

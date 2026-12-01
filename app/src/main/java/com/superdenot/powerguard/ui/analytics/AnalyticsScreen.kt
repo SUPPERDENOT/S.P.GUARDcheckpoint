@@ -1192,7 +1192,6 @@ private fun StandbyAuditCard(
                         )
                         .semantics {
                             contentDescription = "Informasi audit drain dan deep sleep"
-                            role = Role.Button
                         },
                     contentAlignment = Alignment.Center
                 ) {

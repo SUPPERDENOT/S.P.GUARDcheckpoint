@@ -7,6 +7,7 @@
 - Added a lifecycle-aware one-minute ticker owned by the visible Siklus Harian composable. The first delay occurs before refresh; it runs only while the Activity is STARTED and is cancelled on backgrounding or subtab disposal. No background worker or sampling loop is introduced.
 - Simplified the expanded metrics, removed duplicate tracking copy, clarified the active-window Deep Sleep subtitle, and condensed the explanation into three bulleted sections.
 - Added optional `lastAuditCheckedAtMs` to `StandbyAuditHistoryState`; existing constructor call sites remain source-compatible.
+- CI follow-up: removed a redundant semantics role assignment rejected by the project's Compose API; the `combinedClickable` info target retains its accessible content description and native click semantics.
 
 ### Verification
 - Source changes and documentation are committed together. GitHub Actions verification on the resulting HEAD: pending at commit time; final run result is reported in the PR task report.
