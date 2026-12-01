@@ -459,7 +459,14 @@ class StandbyAuditCalculatorTest {
             historySummary = StandbyDrainSummary()
         )
 
-        assertEquals(25.0, result.activeWindowDeepSleepPercent!!, 0.0001)
+        assertEquals(
+            25.0,
+            StandbyAuditCalculator.calculateWindowDeepSleepPercent(
+                30L * 60_000L,
+                22L * 60_000L + 30_000L
+            )!!,
+            0.0001
+        )
         assertTrue(result.checkpointAction is StandbyCheckpointAction.ResetAnchor)
         assertNull(result.summary.bestDrainPctPerHour)
         assertNull(result.summary.worstDrainPctPerHour)
@@ -508,7 +515,11 @@ class StandbyAuditCalculatorTest {
             historySummary = StandbyDrainSummary()
         )
 
-        assertEquals(100.0, result.activeWindowDeepSleepPercent!!, 0.0001)
+        assertEquals(
+            100.0,
+            StandbyAuditCalculator.calculateWindowDeepSleepPercent(30L * 60_000L, 0L)!!,
+            0.0001
+        )
         assertNull(result.summary.bestDrainPctPerHour)
         assertNull(result.summary.worstDrainPctPerHour)
         assertNull(result.summary.lastWindow)

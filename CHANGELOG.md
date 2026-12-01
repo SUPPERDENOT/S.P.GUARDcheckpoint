@@ -10,7 +10,9 @@
 - Updated standby fixtures to model at least 50% Deep Sleep and added regression coverage for screen-on drain, the 8.0%/jam ceiling, preserved trusted benchmarks, and stale polluted summary cleanup.
 
 ### Verification
-- Source, regression tests, changelog, and quality checklist are committed together. GitHub Actions on the pushed HEAD: pending.
+- Source, regression tests, changelog, and quality checklist are committed together.
+- GitHub Actions Run #1066 on HEAD `19f47b4c4c63b92630d9d86d1e2f9b12954d8e97`: Anti-Slop UI Audit Gate PASS and `assembleDebug` PASS. `testDebugUnitTest`: 552/554 passed; two new assertions incorrectly expected the active-window field to remain populated after completion. The calculator intentionally clears that transient field when rolling/resetting a completed checkpoint; assertions now verify the Deep Sleep ratio through `calculateWindowDeepSleepPercent`.
+- Follow-up CI after correcting those assertions: pending.
 - Physical-device 360dp re-test: NOT RUN; the source changes target the four reported QA findings, but actual device validation is not claimed.
 
 ### Protected boundaries

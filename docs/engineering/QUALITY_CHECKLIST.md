@@ -10,7 +10,9 @@
 - [x] Added regression tests for <50% Deep Sleep, >8.0%/jam, preservation of existing valid benchmarks, and stale summary cleanup; updated valid standby fixtures to >=50% Deep Sleep.
 - [x] Protected-boundary diff review: BatteryMonitorService, AccessoryBenchmarkCalculator, Room schema/entities/DAOs/migrations, RECOVERY_HOLD, and background sensor sampling workers/intervals remain untouched.
 - [x] Changelog and checklist updated in the same commit as source/tests.
-- [ ] GitHub Actions on pushed HEAD: testDebugUnitTest, assembleDebug, and Anti-Slop UI Audit Gate / scripts/ui-audit.sh — pending.
+- [x] Run #1066 `assembleDebug` — PASS; Anti-Slop UI Audit Gate / `scripts/ui-audit.sh` — PASS.
+- [ ] Run #1066 `testDebugUnitTest` — FAIL: 552/554 tests passed; two newly added assertions expected `activeWindowDeepSleepPercent` to remain populated after a completed window, but that transient value is intentionally cleared on completion. Assertions corrected to verify the ratio via `calculateWindowDeepSleepPercent`.
+- [ ] Follow-up `testDebugUnitTest` on corrected HEAD — pending.
 - [ ] Physical-device 360dp re-test — NOT RUN; source-level remediation only.
 
 ---
