@@ -8,6 +8,11 @@ import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
 import com.superdenot.powerguard.data.local.entity.DailyRollupEntity
 import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkSample
 import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkSession
+import com.superdenot.powerguard.domain.analytics.StandbyCheckpoint
+import com.superdenot.powerguard.domain.analytics.StandbyDrainSummary
+import com.superdenot.powerguard.domain.analytics.StandbyCompletedWindow
+import com.superdenot.powerguard.domain.analytics.StandbyDrainPrecision
+import com.superdenot.powerguard.domain.analytics.StandbyChargingSession
 import com.superdenot.powerguard.domain.engine.AnomalyDetector
 import com.superdenot.powerguard.domain.engine.BatteryHealthEstimator
 import com.superdenot.powerguard.domain.engine.BatteryMonitorEngine
@@ -21,6 +26,27 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.util.concurrent.TimeUnit
+
+
+private val KEY_STANDBY_ANCHOR_TIMESTAMP = longPreferencesKey("standby_anchor_timestamp_ms")
+private val KEY_STANDBY_ANCHOR_ELAPSED = longPreferencesKey("standby_anchor_elapsed_ms")
+private val KEY_STANDBY_ANCHOR_BOOT_EPOCH = longPreferencesKey("standby_anchor_boot_epoch_ms")
+private val KEY_STANDBY_ANCHOR_UPTIME = longPreferencesKey("standby_anchor_uptime_ms")
+private val KEY_STANDBY_ANCHOR_LEVEL = intPreferencesKey("standby_anchor_level_percent")
+private val KEY_STANDBY_ANCHOR_COUNTER = longPreferencesKey("standby_anchor_charge_counter_uah")
+private val KEY_STANDBY_BEST_DRAIN = doublePreferencesKey("standby_best_drain_pct_per_hour")
+private val KEY_STANDBY_WORST_DRAIN = doublePreferencesKey("standby_worst_drain_pct_per_hour")
+private val KEY_STANDBY_WINDOW_COUNT = intPreferencesKey("standby_completed_window_count")
+private val KEY_STANDBY_LAST_DRAIN = doublePreferencesKey("standby_last_drain_pct_per_hour")
+private val KEY_STANDBY_LAST_CURRENT = doublePreferencesKey("standby_last_average_current_ma")
+private val KEY_STANDBY_LAST_DURATION = longPreferencesKey("standby_last_window_duration_ms")
+private val KEY_STANDBY_LAST_DEEP_SLEEP = doublePreferencesKey("standby_last_deep_sleep_percent")
+private val KEY_STANDBY_LAST_PRECISION = intPreferencesKey("standby_last_precision")
+
+data class StandbyAuditStoredState(
+    val checkpoint: StandbyCheckpoint?,
+    val summary: StandbyDrainSummary
+)
 
 class BatteryRepository(private val context: Context) {
 
@@ -155,6 +181,117 @@ class BatteryRepository(private val context: Context) {
         return sessionIds.flatMap { sessionId ->
             dao.getSamplesForSessionList(sessionId)
         }.sortedBy { it.timestamp }
+    }
+
+
+    /**
+     * Reads the standby checkpoint and completed-window summary as one logical snapshot.
+     * The individual preference keys are written atomically by [saveStandbyAuditState].
+     */
+    suspend fun getStandbyAuditStoredState(): StandbyAuditStoredState {
+        val prefs = context.powerGuardDataStore.data.first()
+        val checkpoint = if (
+            KEY_STANDBY_ANCHOR_TIMESTAMP in prefs &&
+            KEY_STANDBY_ANCHOR_ELAPSED in prefs &&
+            KEY_STANDBY_ANCHOR_BOOT_EPOCH in prefs &&
+            KEY_STANDBY_ANCHOR_UPTIME in prefs &&
+            KEY_STANDBY_ANCHOR_LEVEL in prefs
+        ) {
+            StandbyCheckpoint(
+                timestampMs = prefs[KEY_STANDBY_ANCHOR_TIMESTAMP]!!,
+                elapsedRealtimeMs = prefs[KEY_STANDBY_ANCHOR_ELAPSED]!!,
+                bootEpochMs = prefs[KEY_STANDBY_ANCHOR_BOOT_EPOCH]!!,
+                uptimeMs = prefs[KEY_STANDBY_ANCHOR_UPTIME]!!,
+                levelPercent = prefs[KEY_STANDBY_ANCHOR_LEVEL]!!,
+                chargeCounterUah = prefs[KEY_STANDBY_ANCHOR_COUNTER]
+            )
+        } else null
+        val precision = when (prefs[KEY_STANDBY_LAST_PRECISION]) {
+            0 -> StandbyDrainPrecision.CHARGE_COUNTER
+            1 -> StandbyDrainPrecision.BATTERY_LEVEL
+            else -> null
+        }
+        val lastWindow = prefs[KEY_STANDBY_LAST_DRAIN]?.let { drain ->
+            StandbyCompletedWindow(
+                drainPercentPerHour = drain,
+                averageCurrentMa = prefs[KEY_STANDBY_LAST_CURRENT],
+                durationMs = prefs[KEY_STANDBY_LAST_DURATION] ?: 0L,
+                deepSleepPercent = prefs[KEY_STANDBY_LAST_DEEP_SLEEP],
+                precision = precision ?: StandbyDrainPrecision.BATTERY_LEVEL
+            )
+        }
+        return StandbyAuditStoredState(
+            checkpoint = checkpoint,
+            summary = StandbyDrainSummary(
+                bestDrainPctPerHour = prefs[KEY_STANDBY_BEST_DRAIN],
+                worstDrainPctPerHour = prefs[KEY_STANDBY_WORST_DRAIN],
+                completedWindowCount = (prefs[KEY_STANDBY_WINDOW_COUNT] ?: 0).coerceAtLeast(0),
+                lastWindow = lastWindow
+            )
+        )
+    }
+
+    /**
+     * Persists the active anchor and its aggregate summary in a single DataStore edit transaction.
+     * Clearing an anchor and recording a completed window therefore cannot be partially applied.
+     */
+    suspend fun saveStandbyAuditState(
+        checkpoint: StandbyCheckpoint?,
+        summary: StandbyDrainSummary
+    ) {
+        context.powerGuardDataStore.edit { prefs ->
+            if (checkpoint == null) {
+                prefs.remove(KEY_STANDBY_ANCHOR_TIMESTAMP)
+                prefs.remove(KEY_STANDBY_ANCHOR_ELAPSED)
+                prefs.remove(KEY_STANDBY_ANCHOR_BOOT_EPOCH)
+                prefs.remove(KEY_STANDBY_ANCHOR_UPTIME)
+                prefs.remove(KEY_STANDBY_ANCHOR_LEVEL)
+                prefs.remove(KEY_STANDBY_ANCHOR_COUNTER)
+            } else {
+                prefs[KEY_STANDBY_ANCHOR_TIMESTAMP] = checkpoint.timestampMs
+                prefs[KEY_STANDBY_ANCHOR_ELAPSED] = checkpoint.elapsedRealtimeMs
+                prefs[KEY_STANDBY_ANCHOR_BOOT_EPOCH] = checkpoint.bootEpochMs
+                prefs[KEY_STANDBY_ANCHOR_UPTIME] = checkpoint.uptimeMs
+                prefs[KEY_STANDBY_ANCHOR_LEVEL] = checkpoint.levelPercent
+                checkpoint.chargeCounterUah?.let { prefs[KEY_STANDBY_ANCHOR_COUNTER] = it }
+                    ?: prefs.remove(KEY_STANDBY_ANCHOR_COUNTER)
+            }
+            summary.bestDrainPctPerHour?.let { prefs[KEY_STANDBY_BEST_DRAIN] = it }
+                ?: prefs.remove(KEY_STANDBY_BEST_DRAIN)
+            summary.worstDrainPctPerHour?.let { prefs[KEY_STANDBY_WORST_DRAIN] = it }
+                ?: prefs.remove(KEY_STANDBY_WORST_DRAIN)
+            prefs[KEY_STANDBY_WINDOW_COUNT] = summary.completedWindowCount.coerceAtLeast(0)
+            val last = summary.lastWindow
+            if (last == null) {
+                prefs.remove(KEY_STANDBY_LAST_DRAIN)
+                prefs.remove(KEY_STANDBY_LAST_CURRENT)
+                prefs.remove(KEY_STANDBY_LAST_DURATION)
+                prefs.remove(KEY_STANDBY_LAST_DEEP_SLEEP)
+                prefs.remove(KEY_STANDBY_LAST_PRECISION)
+            } else {
+                prefs[KEY_STANDBY_LAST_DRAIN] = last.drainPercentPerHour
+                last.averageCurrentMa?.let { prefs[KEY_STANDBY_LAST_CURRENT] = it }
+                    ?: prefs.remove(KEY_STANDBY_LAST_CURRENT)
+                prefs[KEY_STANDBY_LAST_DURATION] = last.durationMs
+                last.deepSleepPercent?.let { prefs[KEY_STANDBY_LAST_DEEP_SLEEP] = it }
+                    ?: prefs.remove(KEY_STANDBY_LAST_DEEP_SLEEP)
+                prefs[KEY_STANDBY_LAST_PRECISION] = when (last.precision) {
+                    StandbyDrainPrecision.CHARGE_COUNTER -> 0
+                    StandbyDrainPrecision.BATTERY_LEVEL -> 1
+                }
+            }
+        }
+    }
+
+    suspend fun getStandbyAuditChargingSessions(): List<StandbyChargingSession> =
+        dao.getAllSessionsFlow().first().map { session ->
+            StandbyChargingSession(startTimeMs = session.startTime, endTimeMs = session.endTime)
+        }
+
+    suspend fun getStandbyAuditFullChargeCounterUah(): Long? {
+        val capacityMah = DesignCapacitySettings.resolve(context, engine.designCapacityMah)
+        return capacityMah.takeIf { it in 100..20_000 }?.toLong()?.times(1_000L)
+            ?.takeIf { it in 100_000L..20_000_000L }
     }
 
     suspend fun setAccessoryLabel(sessionId: Long, label: String?): Boolean {
