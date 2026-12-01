@@ -1,3 +1,17 @@
+## 2026-12-01 — PR #20 inline info-badge alignment correction
+
+- [x] Benchmark modal header uses a full-width top-aligned Row; title/subtitle Column uses `weight(1f, fill = false)` so the info target follows the title block rather than being pushed to the far edge.
+- [x] Benchmark modal info control remains a clipped circular 48dp single-tap target with subtle haptic feedback; 13.5dp Canvas badge uses top-start alignment and 4dp start / 4dp top inset.
+- [x] Audit Drain & Deep Sleep info control remains a clipped circular 48dp single-tap target with subtle haptic feedback; 13.5dp Canvas badge uses top-start alignment and 4dp start / 7dp top inset.
+- [x] Audit Drain & Deep Sleep header retains horizontal 12dp / vertical 6dp padding, 48dp header row, and 60dp collapsed height; trailing expansion chevron remains unchanged.
+- [x] Header title and subtitle remain non-clickable; only the dedicated info target opens the explanation.
+- [x] No `TODO` comments introduced in either changed Kotlin file; no files outside the four-file allowlist were edited by this patch.
+- [x] Protected P0 paths (BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/migrations, RECOVERY_HOLD, and background sensor sampling) were not edited.
+- [ ] Final four-file diff review and GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` — pending on final pushed HEAD.
+- [ ] Physical-device / emulator visual QA — NOT RUN.
+
+---
+
 ## 2026-12-01 — PR #20 interaction and compact info-badge refinement
 
 - [x] Diff scope limited to the four approved UI source files plus CHANGELOG.md and this checklist.
