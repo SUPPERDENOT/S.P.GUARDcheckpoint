@@ -13,6 +13,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.AlertDialog
@@ -77,10 +79,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import android.os.SystemClock
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -99,6 +105,10 @@ import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkResult
 import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkRanker
 import com.superdenot.powerguard.domain.analytics.DailyCycleTrend
 import com.superdenot.powerguard.domain.analytics.DailyCycleTrendPoint
+import com.superdenot.powerguard.domain.analytics.StandbyAuditCalculator
+import com.superdenot.powerguard.domain.analytics.StandbyAuditClock
+import com.superdenot.powerguard.domain.analytics.DeepSleepRatioResult
+import com.superdenot.powerguard.domain.analytics.StandbyDrainResult
 import com.superdenot.powerguard.ui.components.ChargingCurveChart
 import com.superdenot.powerguard.ui.components.InfoLongPressDialog
 import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
@@ -119,6 +129,11 @@ import kotlin.math.roundToLong
 import java.time.LocalDate
 
 private enum class HistoryDeletionAction { SHORT_SESSIONS, ALL_COMPLETED }
+
+private object AndroidStandbyAuditClock : StandbyAuditClock {
+    override fun elapsedRealtimeMillis(): Long = SystemClock.elapsedRealtime()
+    override fun uptimeMillis(): Long = SystemClock.uptimeMillis()
+}
 
 internal fun formatSessionLevelRange(startLevel: Int, endLevel: Int?): String =
     if (endLevel == null) "$startLevel% \u2192 —" else "$startLevel% \u2192 $endLevel%"
@@ -957,6 +972,13 @@ private fun SessionDetailMiniBox(
     }
 }
 
+private fun formatStandbyAuditDuration(durationMs: Long): String {
+    val totalMinutes = durationMs.coerceAtLeast(0L) / 60_000L
+    val hours = totalMinutes / 60L
+    val minutes = totalMinutes % 60L
+    return if (hours > 0L) "${hours}j ${minutes}m" else "${totalMinutes} menit"
+}
+
 internal fun formatDurationIndo(totalSeconds: Long): String {
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
@@ -981,6 +1003,9 @@ private fun CyclesAndRollupTab(viewModel: PowerGuardViewModel, bottomScrollPaddi
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
+        item {
+            StandbyAuditCard(viewModel = viewModel)
+        }
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1049,6 +1074,212 @@ private fun CyclesAndRollupTab(viewModel: PowerGuardViewModel, bottomScrollPaddi
             title = "Siklus harian",
             body = "Grafik merangkum siklus dan suhu puncak selama tujuh hari. Titik merah menandai suhu puncak minimal 40°C. Memilih batang akan menyorot kartu tanggal yang sama di daftar bawah.",
             onDismiss = { showLongPressInfo = false }
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun StandbyAuditCard(viewModel: PowerGuardViewModel) {
+    val history by viewModel.standbyAuditHistory.collectAsState()
+    var deepSleep by remember {
+        mutableStateOf(DeepSleepRatioResult(null, null, 0L, 0L))
+    }
+    var showInfo by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+
+    fun refreshAudit() {
+        viewModel.refreshStandbyAuditHistory()
+        deepSleep = StandbyAuditCalculator.calculateDeepSleepRatio(AndroidStandbyAuditClock)
+    }
+
+    LaunchedEffect(viewModel) {
+        refreshAudit()
+    }
+
+    val drain = history.drainResult ?: StandbyDrainResult(false, null, null, 0L, 0L, 0)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(14.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    "Audit Drain & Deep Sleep",
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+                TextButton(
+                    onClick = ::refreshAudit,
+                    enabled = !history.isLoading,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp)
+                ) {
+                    Text("Perbarui", maxLines = 1, softWrap = false)
+                }
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .combinedClickable(
+                            onClick = { showInfo = true },
+                            onLongClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                showInfo = true
+                            }
+                        )
+                        .semantics {
+                            contentDescription = "Informasi audit drain dan deep sleep"
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StandbyAuditMetric(
+                    label = "Drain standby",
+                    value = drain.drainPercentPerHour?.let {
+                        String.format(Locale.US, "%.1f %%/jam", it)
+                    } ?: "—",
+                    modifier = Modifier.weight(1f)
+                )
+                StandbyAuditMetric(
+                    label = "Arus keluar rata-rata",
+                    value = drain.averageCurrentMa?.let {
+                        String.format(Locale.US, "%.0f mA", it)
+                    } ?: "—",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            when {
+                history.isLoading && history.sampleCount == 0 -> {
+                    Text(
+                        "Memuat riwayat sampel…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                history.errorMessage != null -> {
+                    Text(
+                        history.errorMessage.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                drain.hasSufficientData -> {
+                    Text(
+                        "Durasi dianalisis: ${formatStandbyAuditDuration(drain.analyzedDurationMs)} • ${drain.contributingSegmentCount} segmen",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (drain.averageCurrentMa == null) {
+                        Text(
+                            "Sampel arus valid belum mencapai 30 menit.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                else -> {
+                    Text(
+                        "Data standby belum cukup: ${formatStandbyAuditDuration(drain.analyzedDurationMs)} dari 30 menit.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        "Diperlukan sampel non-charging berstatus valid; sampel saat mengisi tidak dihitung.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Deep Sleep", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Sejak boot terakhir",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    deepSleep.deepSleepPercent?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Awake", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    deepSleep.awakePercent?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+
+    if (showInfo) {
+        InfoLongPressDialog(
+            title = "Audit Drain & Deep Sleep",
+            body = "Drain dihitung hanya dari pasangan sampel historis dengan status non-charging yang tersedia. Segmen dipisahkan oleh status charging/tidak tersedia dan jeda sampel lebih dari lima menit. Kenaikan level saat non-charging diabaikan. Hasil drain memerlukan total durasi valid minimal 30 menit; arus keluar rata-rata ditampilkan sebagai magnitudo bila cakupan sampel arus juga mencapai 30 menit. Riwayat sampel terkait sesi pemantauan; fitur ini tidak menambah sampling saat standby.\n\nDeep Sleep dihitung sejak boot terakhir: selisih elapsedRealtime (termasuk waktu deep sleep) dan uptimeMillis (waktu awake). Nilai ini bukan durasi antar-sampel Room.",
+            onDismiss = { showInfo = false }
+        )
+    }
+}
+
+@Composable
+private fun StandbyAuditMetric(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }

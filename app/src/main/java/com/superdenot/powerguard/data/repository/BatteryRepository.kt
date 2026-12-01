@@ -146,6 +146,17 @@ class BatteryRepository(private val context: Context) {
         return dao.getSamplesForSessionFlow(sessionId)
     }
 
+    /**
+     * Reads persisted samples for the Analisis standby audit without changing Room schema
+     * or the monitor's write/sampling path. The calculator performs its own chronological sort.
+     */
+    suspend fun getStandbyAuditSamples(): List<BatterySampleEntity> {
+        val sessionIds = dao.getAllSessionsFlow().first().map { it.id }
+        return sessionIds.flatMap { sessionId ->
+            dao.getSamplesForSessionList(sessionId)
+        }.sortedBy { it.timestamp }
+    }
+
     suspend fun setAccessoryLabel(sessionId: Long, label: String?): Boolean {
         val normalizedLabel = label?.trim()?.takeIf { it.isNotEmpty() }
         return dao.updateAccessoryLabel(sessionId, normalizedLabel) == 1

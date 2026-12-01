@@ -7,11 +7,18 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
+import androidx.datastore.preferences.core.edit
 import androidx.test.core.app.ApplicationProvider
 import com.superdenot.powerguard.PowerGuardTestApplication
 import com.superdenot.powerguard.R
+import com.superdenot.powerguard.data.repository.StatusBarIndicatorSettings
+import com.superdenot.powerguard.data.repository.powerGuardDataStore
 import com.superdenot.powerguard.domain.model.LiveBatteryState
 import com.superdenot.powerguard.domain.model.StatusBarParameter
+import com.superdenot.powerguard.domain.model.StatusBarDisplayMode
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -609,25 +616,32 @@ class NotificationVisualRendererTest {
 
     @Test
     fun persistentNotificationUsesDynamicMetricIconOnlyWhenIndicatorToggleIsEnabled() {
+        val state = LiveBatteryState(
+            currentMa = 2450,
+            isCurrentAvailable = true,
+            isCharging = true,
+            isChargingStatusAvailable = true
+        )
+        // Drive the same DataStore observed by the service. Mutating the service's test field
+        // directly races its asynchronous settings collector, which can overwrite that value.
+        runBlocking {
+            StatusBarIndicatorSettings.setParameter(context, StatusBarParameter.CURRENT)
+            StatusBarIndicatorSettings.setDisplayMode(context, StatusBarDisplayMode.SINGLE_METRIC)
+            StatusBarIndicatorSettings.setEnabled(context, false)
+        }
+
         val controller = Robolectric.buildService(BatteryMonitorService::class.java).create()
         val service = controller.get()
         try {
-            val state = LiveBatteryState(
-                currentMa = 2450,
-                isCurrentAvailable = true,
-                isCharging = true,
-                isChargingStatusAvailable = true
-            )
-            service.setStatusBarIndicatorSettingForTesting(
-                com.superdenot.powerguard.data.repository.StatusBarIndicatorSetting(enabled = false)
-            )
+            runBlocking {
+                awaitMonitorSmallIconType(service, state, android.graphics.drawable.Icon.TYPE_RESOURCE)
+            }
             val staticNotification = service.buildMonitorNotificationForTesting("Monitoring", state)
-            service.setStatusBarIndicatorSettingForTesting(
-                com.superdenot.powerguard.data.repository.StatusBarIndicatorSetting(
-                    enabled = true,
-                    parameter = com.superdenot.powerguard.domain.model.StatusBarParameter.CURRENT
-                )
-            )
+
+            runBlocking {
+                StatusBarIndicatorSettings.setEnabled(context, true)
+                awaitMonitorSmallIconType(service, state, android.graphics.drawable.Icon.TYPE_BITMAP)
+            }
             val dynamicNotification = service.buildMonitorNotificationForTesting("Monitoring", state)
 
             assertNotNull(staticNotification.smallIcon)
@@ -636,6 +650,19 @@ class NotificationVisualRendererTest {
             assertEquals(android.graphics.drawable.Icon.TYPE_BITMAP, dynamicNotification.smallIcon.type)
         } finally {
             controller.destroy()
+            runBlocking { context.powerGuardDataStore.edit { it.clear() } }
+        }
+    }
+
+    private suspend fun awaitMonitorSmallIconType(
+        service: BatteryMonitorService,
+        state: LiveBatteryState,
+        expectedType: Int
+    ) {
+        withTimeout(5_000L) {
+            while (service.buildMonitorNotificationForTesting("Monitoring", state).smallIcon?.type != expectedType) {
+                delay(10L)
+            }
         }
     }
 

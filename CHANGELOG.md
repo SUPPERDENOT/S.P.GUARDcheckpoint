@@ -1,3 +1,28 @@
+## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep (CI PASS; device QA pending)
+
+### Changed
+- Added pure Kotlin `StandbyAuditCalculator` for chronological non-charging window segmentation, charging/unknown-status boundaries, a five-minute maximum contiguous sample gap, upward-level-jump rejection, finite-value guards, and a minimum 30-minute aggregate analysis window.
+- Standby drain is calculated from valid battery-level decreases as `%/jam`. Time-weighted average current magnitude is shown only when valid current coverage also reaches 30 minutes; otherwise it remains unavailable.
+- Added a read-only history path that gathers existing Room samples through the current per-session DAO query. No Room entity, schema, migration, or sample-writing path was changed.
+- Added the compact audit card at the top of Analisis > Siklus Harian. The info interaction is isolated to a clipped 48dp icon target; passive title text is not clickable. The card includes compact loading, insufficient-data, and error states.
+- Deep Sleep and Awake ratios are sampled when the Analisis subtab is viewed or refreshed, using `SystemClock.elapsedRealtime()` and `SystemClock.uptimeMillis()`, and are explicitly labeled `Sejak boot terakhir`.
+- Added 13 deterministic unit tests for empty/charging-only history, descending input, separated segments, short windows, upward jumps, normal drain/current integration, invalid intervals, and Deep Sleep ratio boundaries.
+
+### Verification
+- Source/diff review: PASS — final PR #19 diff contains exactly eight intended paths, including the test-only notification icon race-condition stabilization; no protected P0 path is modified.
+- GitHub Actions Run #1049 on final PR HEAD `ddca7f034730d5a84f6456d1021c454cf9f5238b`: `testDebugUnitTest` — PASS; 530 tests / 78 suites / 0 failures / 0 errors / 0 skipped. The previously flaky `NotificationVisualRendererTest.persistentNotificationUsesDynamicMetricIconOnlyWhenIndicatorToggleIsEnabled` also passed after the test-only DataStore synchronization fix.
+- GitHub Actions Run #1049 `assembleDebug` — PASS (`BUILD SUCCESSFUL`); Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PASS. Both Run #1049 jobs and all post-steps completed successfully.
+- Debug APK and unit-test report artifacts uploaded successfully by Run #1049.
+- Run #1049 tested the exact final PR HEAD; the test stabilization is confined to `NotificationVisualRendererTest.kt` and changes no production code.
+- Local Android project build/unit-test suite: NOT RUN (no repository checkout/Gradle project is available in this session).
+- Physical-device / 360dp visual QA: NOT RUN.
+
+### Protected boundaries
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/migrations, `RECOVERY_HOLD`, background sensor sampling intervals/workers, dependencies, SDK, package, app version, or build number.
+- The audit can report insufficient standby history because existing persisted samples are tied to monitoring sessions; this change deliberately does not introduce new unplugged/background sampling.
+
+---
+
 ## 2026-11-30 — PR #18 battery-reading header text micro-spacing
 
 ### Changed

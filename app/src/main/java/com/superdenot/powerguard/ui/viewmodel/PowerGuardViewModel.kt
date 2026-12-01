@@ -14,6 +14,9 @@ import com.superdenot.powerguard.data.local.entity.BatterySampleEntity
 import com.superdenot.powerguard.data.local.entity.ChargingSessionEntity
 import com.superdenot.powerguard.data.local.entity.DailyRollupEntity
 import com.superdenot.powerguard.data.repository.BatteryRepository
+import com.superdenot.powerguard.domain.analytics.StandbyAuditCalculator
+import com.superdenot.powerguard.domain.analytics.StandbyAuditSample
+import com.superdenot.powerguard.domain.analytics.StandbyDrainResult
 import com.superdenot.powerguard.data.ThemePreferences
 import com.superdenot.powerguard.ui.theme.ThemePackConfig
 import com.superdenot.powerguard.domain.benchmark.AccessoryBenchmarkCalculator
@@ -64,6 +67,13 @@ internal suspend fun <T> executeSuspendFailClosed(
         onFailure(error)
     }
 }
+
+data class StandbyAuditHistoryState(
+    val isLoading: Boolean = true,
+    val sampleCount: Int = 0,
+    val drainResult: StandbyDrainResult? = null,
+    val errorMessage: String? = null
+)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PowerGuardViewModel(application: Application) : AndroidViewModel(application) {
@@ -152,6 +162,49 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
             if (id == null) flowOf(emptyList()) else repository.getSamplesForSession(id)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private var standbyAuditRefreshJob: Job? = null
+    private val _standbyAuditHistory = MutableStateFlow(StandbyAuditHistoryState())
+    val standbyAuditHistory: StateFlow<StandbyAuditHistoryState> = _standbyAuditHistory.asStateFlow()
+
+    fun refreshStandbyAuditHistory() {
+        standbyAuditRefreshJob?.cancel()
+        standbyAuditRefreshJob = viewModelScope.launch(Dispatchers.IO) {
+            _standbyAuditHistory.value = _standbyAuditHistory.value.copy(
+                isLoading = true,
+                errorMessage = null
+            )
+            try {
+                val samples = repository.getStandbyAuditSamples()
+                val drainResult = withContext(Dispatchers.Default) {
+                    StandbyAuditCalculator.calculateDrain(
+                        samples.map { sample ->
+                            StandbyAuditSample(
+                                timestampMs = sample.timestamp,
+                                batteryLevelPercent = sample.batteryLevel.takeIf { sample.isLevelAvailable },
+                                currentMa = sample.currentMa.takeIf { sample.isCurrentAvailable },
+                                isChargingStatusAvailable = sample.isChargingStatusAvailable,
+                                isCharging = sample.isCharging
+                            )
+                        }
+                    )
+                }
+                _standbyAuditHistory.value = StandbyAuditHistoryState(
+                    isLoading = false,
+                    sampleCount = samples.size,
+                    drainResult = drainResult
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.e("PowerGuard", "Gagal membaca sampel historis untuk audit standby", error)
+                _standbyAuditHistory.value = StandbyAuditHistoryState(
+                    isLoading = false,
+                    errorMessage = "Riwayat sampel tidak dapat dibaca."
+                )
+            }
+        }
+    }
 
     private val _appUsageList = MutableStateFlow<List<AppUsageSummary>>(emptyList())
     val appUsageList: StateFlow<List<AppUsageSummary>> = _appUsageList.asStateFlow()
