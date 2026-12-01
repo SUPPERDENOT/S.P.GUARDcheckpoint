@@ -11,8 +11,8 @@
 - [x] Updated Analisis > Siklus Harian card with tracking progress, drain precision/duration, window and boot-relative Deep Sleep, best/worst drain, and guarded autonomy.
 - [x] Added deterministic unit tests for checkpoint lifecycle, charge-counter precision/fallback, reboot/NTP guard, charging invalidation, Deep Sleep bounds, summary ranking, 24-hour cap, and autonomy guard.
 - [x] Protected-boundary review during implementation: no protected P0 service, calculator, Room schema/entity/migration, recovery-hold, or background sampling path was edited.
-- [ ] Final branch diff review — PENDING.
-- [ ] GitHub Actions `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` — PENDING.
+- [x] Final branch diff review — PASS; exactly seven intended paths changed, with no protected P0 file in the diff.
+- [x] GitHub Actions Run #1060 on final source HEAD `c9610ef10287ac39a81136532a5d9c98bbcf4da1`: `testDebugUnitTest` PASS, `assembleDebug` PASS, and Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` PASS; APK and test-report artifacts uploaded.
 - [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---
