@@ -139,7 +139,7 @@ object StandbyAuditCalculator {
             } else {
                 evaluation(
                     StandbyCheckpointAction.SetNewAnchor(freshAnchor), freshAnchor,
-                    historySummary, 0L, 0L, null, safeLevel,
+                    historySummary, 0L, null, null, safeLevel,
                     "Checkpoint standby baru dibuat."
                 )
             }
@@ -198,7 +198,7 @@ object StandbyAuditCalculator {
         if (!shouldComplete) {
             return evaluation(
                 StandbyCheckpointAction.KeepAnchor, checkpoint, historySummary,
-                elapsedMinutes, elapsedDelta, activeDeepSleep, null, safeLevel,
+                elapsedDelta, activeDeepSleep, null, safeLevel,
                 if (reachesMinimum) "Jendela valid; menunggu perubahan drain atau batas 24 jam."
                 else "Pelacakan aktif: $elapsedMinutes / 30 mnt."
             )
@@ -224,7 +224,7 @@ object StandbyAuditCalculator {
             StandbyCheckpointAction.ResetAnchor(freshAnchor)
         }
         return evaluation(
-            action, nextAnchor, updatedSummary, 0L, 0L, null, completed, safeLevel,
+            action, nextAnchor, updatedSummary, 0L, null, completed, safeLevel,
             when {
                 snapshot.isCharging -> "Jendela standby selesai; checkpoint dibersihkan saat charger terhubung."
                 reachedCap -> "Batas 24 jam tercapai; jendela dicatat dan checkpoint digulirkan."
