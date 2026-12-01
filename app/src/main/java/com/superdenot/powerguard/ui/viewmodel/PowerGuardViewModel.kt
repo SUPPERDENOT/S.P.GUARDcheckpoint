@@ -198,7 +198,7 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
                 )
                 val plugged = batteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
                 val chargingStatusAvailable =
-                    batteryIntent.hasExtra(BatteryManager.EXTRA_STATUS) ||
+                    status != BatteryManager.BATTERY_STATUS_UNKNOWN ||
                         batteryIntent.hasExtra(BatteryManager.EXTRA_PLUGGED)
                 if (!chargingStatusAvailable) {
                     throw IllegalStateException("Status charging tidak diekspos perangkat.")
