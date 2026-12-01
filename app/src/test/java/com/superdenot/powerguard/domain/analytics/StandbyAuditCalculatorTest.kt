@@ -547,4 +547,29 @@ class StandbyAuditCalculatorTest {
         assertEquals(50.0, result.activeWindowDeepSleepPercent!!, 0.0001)
     }
 
+
+    @Test
+    fun autonomyEstimateRemainsUnavailableBelowPointZeroFivePercentPerHour() {
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(level = 80, counter = 4_999_000L),
+            checkpoint = anchor(),
+            historySummary = StandbyDrainSummary()
+        )
+
+        assertEquals(0.04, result.latestWindow!!.drainPercentPerHour, 0.0001)
+        assertNull(result.estimatedRemainingStandbyHours)
+    }
+
+    @Test
+    fun autonomyEstimateUsesCurrentLevelWhenDrainMeetsPointZeroFiveThreshold() {
+        val result = StandbyAuditCalculator.evaluate(
+            snapshot(level = 80, counter = 4_998_750L),
+            checkpoint = anchor(),
+            historySummary = StandbyDrainSummary()
+        )
+
+        assertEquals(0.05, result.latestWindow!!.drainPercentPerHour, 0.0001)
+        assertEquals(1_600.0, result.estimatedRemainingStandbyHours!!, 0.0001)
+    }
+
 }
