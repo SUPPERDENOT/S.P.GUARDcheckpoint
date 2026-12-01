@@ -1,3 +1,15 @@
+## 2026-12-01 — PR #20 compile correction
+
+### Fixed
+- Added the missing `androidx.compose.ui.unit.sp` import used by the 11sp glyph in `PopupDetectorSheet.kt`. No UI behavior, layout, badge styling, or interaction logic changed.
+
+### Verification
+- Run #1069 identified the unresolved `sp` reference at `PopupDetectorSheet.kt:945`; the UI audit job passed, while the build/unit-test job stopped at Kotlin compilation. `testDebugUnitTest` and `assembleDebug` did not execute to completion.
+- Follow-up GitHub Actions verification on this commit: pending.
+- Physical-device / 360dp visual QA: NOT RUN.
+
+---
+
 ## 2026-12-01 — PR #20 rollback and scoped info-badge refinement
 
 ### Changed
@@ -9,7 +21,7 @@
 
 ### Verification
 - Source/diff allowlist and protected P0 boundary review: PASS — exactly six approved paths differ from `e334406`; zero protected P0 paths differ.
-- GitHub Actions `testDebugUnitTest`, `assembleDebug`, and Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh`: pending on pushed HEAD.
+- GitHub Actions Run #1069: Anti-Slop UI Audit Gate / `bash scripts/ui-audit.sh` PASS; Build and Unit Tests FAILED during `compileDebugKotlin` because `PopupDetectorSheet.kt` was missing the `sp` import used by the new glyph. The minimal import correction is in the follow-up commit; CI rerun is pending.
 - Physical-device / 360dp visual QA: NOT RUN.
 
 ### Protected boundaries

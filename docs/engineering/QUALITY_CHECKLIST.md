@@ -1,3 +1,12 @@
+## 2026-12-01 — PR #20 compile correction
+
+- [x] Added the missing `androidx.compose.ui.unit.sp` import for the 11sp badge glyph; no other source or behavior changed in this follow-up.
+- [x] Recorded Run #1069 accurately: UI audit PASS; Kotlin compile FAIL due to unresolved `sp` in PopupDetectorSheet; unit tests and APK assembly did not complete.
+- [ ] Follow-up `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` on the corrected HEAD — pending.
+- [ ] Physical-device / 360dp visual QA — NOT RUN.
+
+---
+
 ## 2026-12-01 — PR #20 rollback and scoped UI refinement
 
 - [x] Restored all six source files touched by `3de50ac` to the exact `e334406` baseline first; only four approved UI source files contain refinements.
@@ -7,7 +16,7 @@
 - [x] Audit Drain & Deep Sleep collapsed card uses 6dp top/bottom padding, 48dp header controls, and Arrangement.Top for a 60dp collapsed height.
 - [x] Expanded-only 8dp header spacer prevents phantom collapsed spacing; 2dp external expanded bottom inset plus existing 8dp LazyColumn spacing gives 10dp before Laporan Siklus Harian.
 - [x] Diff allowlist and protected P0 path review — PASS; exactly six approved files differ from `e334406`, with zero protected P0 paths.
-- [ ] GitHub Actions `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` — pending on pushed HEAD.
+- [x] Run #1069: `scripts/ui-audit.sh` PASS; `compileDebugKotlin` FAIL due to missing `sp` import in `PopupDetectorSheet.kt` (unit tests and APK assembly did not run).
 - [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---
