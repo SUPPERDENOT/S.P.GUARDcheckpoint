@@ -1,3 +1,17 @@
+## 2026-12-02 — Home-Screen Instrument Widgets visual/telemetry follow-up (PR #21)
+
+- [x] Root cause confirmed: snapshot capture in MainActivity already uses WidgetTelemetrySnapshot.from; the snapshot factory and formatter were filtering signed negative wattage, while the BatteryCurrentNormalizer source confirms current/power are signed on the battery side.
+- [x] Preserve signed raw power and derive current × voltage only when raw power is zero/unavailable and both source measurements are valid; no service, sensor acquisition, or calculation source was changed.
+- [x] Tactical HUD uses compact signed telemetry with tabular condensed 10sp text, a narrower 124dp action dock, and reduced horizontal padding.
+- [x] Bento switches to Tactical HUD RemoteViews below 115dp minimum height, both on options-changed callbacks and later provider refreshes.
+- [x] Added vector previewImage resources and previewLayout metadata for all three widgets.
+- [x] Precision SOH arc uses fitCenter.
+- [x] Added regression coverage for signed discharge wattage, zero-power fallback, compact 4×1 formatting, Bento 114dp/115dp behavior, preview resources, and SOH fitCenter.
+- [ ] Protected P0 path diff review — pending final compare.
+- [ ] `scripts/ui-audit.sh` / Anti-Slop UI Audit Gate, `testDebugUnitTest`, and `assembleDebug` on final HEAD — pending GitHub Actions.
+- [ ] Physical-device retest of 360dp truncation, OEM widget previews, Bento short-height resize, and SOH horizontal resize — NOT RUN in this session.
+- [ ] PR #21 remains open and unmerged — verify after final push.
+
 ## 2026-12-02 — Home-Screen Instrument Widgets Part 2
 
 - [x] Three distinct AppWidgetProvider classes added for 2×2, 4×1, and 4×2 widget footprints.
