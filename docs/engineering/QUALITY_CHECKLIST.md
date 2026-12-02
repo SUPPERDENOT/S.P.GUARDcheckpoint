@@ -2,7 +2,7 @@
 
 - [x] Root cause confirmed: snapshot capture in MainActivity already uses WidgetTelemetrySnapshot.from; the snapshot factory and formatter were filtering signed negative wattage, while the BatteryCurrentNormalizer source confirms current/power are signed on the battery side.
 - [x] Preserve signed raw power and derive current × voltage only when raw power is zero/unavailable and both source measurements are valid; no service, sensor acquisition, or calculation source was changed.
-- [x] Tactical HUD uses compact signed telemetry with tabular condensed 10sp text, a narrower 124dp action dock, and reduced horizontal padding.
+- [x] Tactical HUD uses compact signed telemetry with tabular condensed 10sp text, a narrower 132dp action dock, and reduced horizontal padding.
 - [x] Bento switches to Tactical HUD RemoteViews below 115dp minimum height, both on options-changed callbacks and later provider refreshes.
 - [x] Added vector previewImage resources and previewLayout metadata for all three widgets.
 - [x] Precision SOH arc uses fitCenter.
