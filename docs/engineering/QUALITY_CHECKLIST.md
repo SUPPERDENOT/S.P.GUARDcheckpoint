@@ -12,7 +12,7 @@
 - [x] Added Robolectric tests for provider metadata, RemoteViews binding, fallback values, silent telemetry containers, button action routing, immutable PendingIntents, event refresh broadcasts, and aggregate bitmap payload.
 - [x] Bento benchmark secondary metric uses the actual stabilityPercent field; no unsupported efficiency metric is fabricated.
 - [x] Updated DESIGN.md with widget-specific layout, click-surface, touch-target, and passive-refresh rules.
-- [ ] Final diff review against Part 1 HEAD and P0 allowlist — pending.
+- [x] Final diff review against Part 1 HEAD completed: 25 changed paths; no protected P0 service, calculator, Room, recovery, or background-worker path is present.
 - [ ] bash scripts/ui-audit.sh, testDebugUnitTest, and assembleDebug on final HEAD — pending.
 - [ ] GitHub Actions final PR HEAD: pending; both Anti-Slop UI Audit Gate and Build and Unit Tests must conclude SUCCESS.
 - [ ] Physical-device launcher placement / resize / visual / touch QA — NOT RUN.
