@@ -40,7 +40,7 @@ class WidgetSnapshotAndFormatterTest {
                 powerWatt = 0f,
                 isCurrentAvailable = true,
                 isVoltageAvailable = true,
-                isPowerAvailable = false
+                isPowerAvailable = true
             ),
             sohPercent = null
         )
