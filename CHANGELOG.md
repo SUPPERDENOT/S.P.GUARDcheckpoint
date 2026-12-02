@@ -7,7 +7,8 @@
 
 ### Verification
 - Added regression assertions that each provider has `previewLayout == 0` and that `previewImage` decodes to the expected raster dimensions: 320×320, 640×180, and 640×340.
-- Source/diff review and protected P0 path review: completed before commit; final CI verification pending on the resulting branch HEAD.
+- GitHub Actions PR workflow #1226 on source/test HEAD `55964fdf5e1423f4955fcbb5ed5c827085174ad4`: **SUCCESS** — Anti-Slop UI Audit Gate and Build and Unit Tests; `testDebugUnitTest` and `assembleDebug` completed successfully. Debug APK artifact `15596499580` and unit-test report artifact `15597008783` uploaded.
+- Documentation-only closeout commit is revalidated by the final-head PR workflow; see the required CI run for the resulting HEAD.
 - Physical itel/HiOS Widget Picker retest: NOT RUN yet; requires installation of the final build on the device.
 - PR #21 remains OPEN and UNMERGED.
 

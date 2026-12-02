@@ -6,7 +6,9 @@
 - [x] Reviewed the manifest/provider metadata relationship and confirmed no receiver registration changes are needed.
 - [x] Protected P0 scope remains excluded: BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, and background workers are not part of this change.
 - [x] Changelog updated; prior history preserved and the earlier previewLayout-retained statement explicitly superseded.
-- [ ] `scripts/ui-audit.sh`, `testDebugUnitTest`, and `assembleDebug`: pending final-HEAD GitHub Actions verification.
+- [x] GitHub Actions PR workflow #1226 on source/test HEAD `55964fdf5e1423f4955fcbb5ed5c827085174ad4`: **SUCCESS** — Anti-Slop UI Audit Gate and Build and Unit Tests; `testDebugUnitTest` and `assembleDebug` completed successfully.
+- [x] Debug APK and unit-test report artifacts uploaded (IDs `15596499580` and `15597008783`).
+- [ ] Documentation-only closeout commit: final-HEAD CI revalidation pending.
 - [ ] Physical itel/HiOS Widget Picker retest: NOT RUN; install the final CI APK and verify all three picker previews.
 - [x] PR #21 remains OPEN and UNMERGED; no merge performed.
 
