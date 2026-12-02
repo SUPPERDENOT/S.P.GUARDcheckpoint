@@ -1,3 +1,22 @@
+## 2026-12-03 — PR #21 HiOS vector-free picker preview fallback
+
+### Fixed
+- Replaced the preview-only vector artwork in Precision Telemetry, Tactical HUD, and Bento Diagnostic Deck with TextView content and simple XML shape backgrounds. Static previews no longer inflate ImageViews or reference vector drawable pathData for the SOH ring, telemetry sparkline, HUD signal, or segmented progress.
+- Reused the existing rounded instrument/card/pill shape resources and added a simple oval SOH ring plus rectangular filled/empty segment shapes. Explicit hex text colors remain local to these static preview layouts.
+- Preserved each provider's previewLayout, raster previewImage PNG, runtime initialLayout, widget footprint, and provider metadata. Runtime RemoteViews and live telemetry rendering are outside this preview-only change.
+
+### Regression coverage
+- Updated WidgetProviderRemoteViewsTest.kt so every static preview must inflate through both LayoutInflater and RemoteViews.apply using only FrameLayout, LinearLayout, TextView, and ColorDrawable/GradientDrawable backgrounds.
+- The preview-tree assertion rejects ImageView/vector-art dependencies and TextView compound drawables; the existing PNG decoding test continues to verify all three raster previewImage assets and their dimensions.
+
+### Verification and safeguards
+- scripts/ui-audit.sh, testDebugUnitTest, and assembleDebug: pending final-HEAD GitHub Actions verification; no pass is claimed before the run completes.
+- Physical itel P55 / HiOS Widget Picker retest after this fix: NOT RUN; the earlier physical reproduction established the fallback root cause, but does not verify this new APK.
+- P0 protected service, calculator, Room persistence, recovery, and background-worker paths are excluded from this change.
+- PR #21 remains OPEN and UNMERGED.
+
+---
+
 ## 2026-12-03 — PR #21 HiOS preview root sizing correction
 
 ### Changed
