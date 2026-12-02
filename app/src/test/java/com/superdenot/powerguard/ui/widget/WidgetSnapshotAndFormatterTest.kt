@@ -79,6 +79,6 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("Siaga Benchmark", WidgetTelemetryFormatter.chargerRank(empty))
         assertEquals("Uji 30d", WidgetTelemetryFormatter.benchmarkActionLabel(empty))
         assertNull(empty.topChargerName)
-        assertTrue(WidgetTelemetryFormatter.chargerRank(WidgetBenchmarkSnapshot("Profile 1")) == "Profile 1")
+        assertEquals("#1 Profile 1", WidgetTelemetryFormatter.chargerRank(WidgetBenchmarkSnapshot("Profile 1")))
     }
 }
