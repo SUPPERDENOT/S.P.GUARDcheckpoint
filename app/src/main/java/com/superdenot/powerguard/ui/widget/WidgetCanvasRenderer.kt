@@ -106,5 +106,5 @@ internal object WidgetCanvasRenderer {
         return bitmap
     }
 
-    private fun safeDimension(value: Int): Int = value.coerceIn(1, MAX_DIMENSION_PX)
+    private fun safeDimension(value: Int): Int = value.coerceIn(10, MAX_DIMENSION_PX)
 }
