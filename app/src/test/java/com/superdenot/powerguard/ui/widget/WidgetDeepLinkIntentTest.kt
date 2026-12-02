@@ -1,0 +1,59 @@
+package com.superdenot.powerguard.ui.widget
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class WidgetDeepLinkIntentTest {
+    @Test
+    fun popupActionIsExplicitAndTargetsPopupDetectorRoute() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val intent = WidgetDeepLinkContract.createIntent(context, WidgetDeepLinkContract.Action.POPUP_DETECTOR)
+
+        assertEquals("com.superdenot.powerguard.MainActivity", intent.component?.className)
+        assertEquals(
+            WidgetDeepLinkContract.ACTION_POPUP_DETECTOR,
+            intent.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
+        )
+        assertTrue(intent.flags and android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP != 0)
+        assertEquals(WidgetDeepLinkContract.Action.POPUP_DETECTOR, WidgetDeepLinkContract.consumeAction(intent))
+        assertEquals(null, WidgetDeepLinkContract.consumeAction(intent))
+    }
+
+    @Test
+    fun benchmarkActionsRemainDistinctAndCreateImmutablePendingIntents() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val thirtyDayIntent = WidgetDeepLinkContract.createIntent(
+            context,
+            WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D
+        )
+        val chargerIntent = WidgetDeepLinkContract.createIntent(
+            context,
+            WidgetDeepLinkContract.Action.CHARGER_BENCHMARK
+        )
+        assertEquals(
+            WidgetDeepLinkContract.ACTION_CHARGER_BENCHMARK_30D,
+            thirtyDayIntent.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
+        )
+        assertEquals(
+            WidgetDeepLinkContract.ACTION_CHARGER_BENCHMARK,
+            chargerIntent.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
+        )
+
+        val pendingIntent = WidgetDeepLinkContract.createPendingIntent(
+            context,
+            WidgetDeepLinkContract.Action.CHARGER_BENCHMARK,
+            requestCode = 401
+        )
+        assertNotNull(pendingIntent)
+        assertTrue(pendingIntent.isImmutable)
+    }
+}
