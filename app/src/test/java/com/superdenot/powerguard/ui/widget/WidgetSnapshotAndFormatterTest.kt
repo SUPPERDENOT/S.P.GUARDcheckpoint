@@ -50,7 +50,7 @@ class WidgetSnapshotAndFormatterTest {
         source.value = LiveBatteryState(isCharging = true, currentMa = 100)
         runCurrent()
         assertEquals(1, events.size)
-        assertTrue(events.last().forceImmediate)
+        assertTrue(!events.last().forceImmediate)
         assertEquals(100, events.last().state.currentMa)
 
         source.value = LiveBatteryState(isCharging = true, currentMa = 200)

@@ -35,7 +35,7 @@ internal fun Flow<LiveBatteryState>.widgetTelemetryEvents(
     return distinctUntilChangedBy { it.isCharging }.flatMapLatest { transition ->
         if (!transition.isCharging) emptyFlow()
         else merge(
-            flowOf(WidgetTelemetryEvent(transition, forceImmediate = true)),
+            flowOf(WidgetTelemetryEvent(transition, forceImmediate = false)),
             source.filter { it.isCharging }
                 .sample(sampleIntervalMs)
                 .map { WidgetTelemetryEvent(it, forceImmediate = false) }
