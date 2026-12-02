@@ -12,10 +12,16 @@ object WidgetDeepLinkContract {
     const val ACTION_CHARGER_BENCHMARK_30D = "charger_benchmark_30d"
     const val ACTION_CHARGER_BENCHMARK = "charger_benchmark"
 
-    enum class Action(val value: String) {
-        POPUP_DETECTOR(ACTION_POPUP_DETECTOR),
-        CHARGER_BENCHMARK_30D(ACTION_CHARGER_BENCHMARK_30D),
-        CHARGER_BENCHMARK(ACTION_CHARGER_BENCHMARK)
+    enum class Action(val value: String, val destinationTab: Int) {
+        POPUP_DETECTOR(ACTION_POPUP_DETECTOR, destinationTab = 2),
+        CHARGER_BENCHMARK_30D(ACTION_CHARGER_BENCHMARK_30D, destinationTab = 1),
+        CHARGER_BENCHMARK(ACTION_CHARGER_BENCHMARK, destinationTab = 1);
+
+        val opensPopupDetector: Boolean
+            get() = this == POPUP_DETECTOR
+
+        val opensChargerBenchmark: Boolean
+            get() = this == CHARGER_BENCHMARK_30D || this == CHARGER_BENCHMARK
     }
 
     fun createIntent(context: Context, action: Action): Intent =
