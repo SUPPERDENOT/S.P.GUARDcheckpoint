@@ -114,17 +114,24 @@ class WidgetProviderRemoteViewsTest {
         val app = context.applicationContext as Application
         val store = WidgetSnapshotStore(context)
 
+        store.updateTelemetry(WidgetTelemetrySnapshot(currentMa = 1800))
+        store.updateBenchmark(WidgetBenchmarkSnapshot("Charger X", 12.4, 94))
         store.updateStandbyAudit(88.0)
+        store.updateTheme(WidgetPalette.fallback())
 
         val broadcasts = shadowOf(app).broadcastIntents
-        assertEquals(3, broadcasts.size)
+        assertEquals(12, broadcasts.size)
         assertTrue(broadcasts.all { it.action == android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE })
-        assertEquals(
-            WidgetRefreshDispatcher.providerClasses.toSet(),
-            broadcasts.mapNotNull { it.component?.className?.let { name ->
-                WidgetRefreshDispatcher.providerClasses.firstOrNull { type -> type.name == name }
-            } }.toSet()
-        )
-        assertTrue(broadcasts.all { it.extras?.containsKey(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS) == true })
+        broadcasts.chunked(3).forEach { group ->
+            assertEquals(
+                WidgetRefreshDispatcher.providerClasses.toSet(),
+                group.mapNotNull { it.component?.className?.let { name ->
+                    WidgetRefreshDispatcher.providerClasses.firstOrNull { type -> type.name == name }
+                } }.toSet()
+            )
+            assertTrue(group.all {
+                it.extras?.containsKey(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS) == true
+            })
+        }
     }
 }
