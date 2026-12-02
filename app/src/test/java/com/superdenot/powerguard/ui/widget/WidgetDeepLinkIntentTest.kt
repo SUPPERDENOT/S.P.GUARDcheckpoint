@@ -24,6 +24,8 @@ class WidgetDeepLinkIntentTest {
             intent.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
         )
         assertTrue(intent.flags and android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP != 0)
+        assertEquals(2, WidgetDeepLinkContract.Action.POPUP_DETECTOR.destinationTab)
+        assertTrue(WidgetDeepLinkContract.Action.POPUP_DETECTOR.opensPopupDetector)
         assertEquals(WidgetDeepLinkContract.Action.POPUP_DETECTOR, WidgetDeepLinkContract.consumeAction(intent))
         assertEquals(null, WidgetDeepLinkContract.consumeAction(intent))
     }
@@ -47,6 +49,10 @@ class WidgetDeepLinkIntentTest {
             WidgetDeepLinkContract.ACTION_CHARGER_BENCHMARK,
             chargerIntent.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
         )
+        assertEquals(1, WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D.destinationTab)
+        assertEquals(1, WidgetDeepLinkContract.Action.CHARGER_BENCHMARK.destinationTab)
+        assertTrue(WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D.opensChargerBenchmark)
+        assertTrue(WidgetDeepLinkContract.Action.CHARGER_BENCHMARK.opensChargerBenchmark)
 
         val pendingIntent = WidgetDeepLinkContract.createPendingIntent(
             context,
