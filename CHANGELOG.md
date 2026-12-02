@@ -1,16 +1,20 @@
-## 2026-12-02 — Home-Screen Instrument Widgets: Part 1 core contracts
+## 2026-12-02 — Home-Screen Instrument Widgets: Part 1 core engine and routing
 
 ### Changed
-- Expanded `DESIGN.md` scope to include the 2×2, 4×1, and 4×2 Home-Screen Instrument Widgets, with theme-synced palettes, passive telemetry, explicit action-only interaction, and zero background wakeups.
-- Added the `MINIMAL_PRECISION` skin descriptor, immutable telemetry/benchmark snapshots, bounded sparkline buffer, ThemePack-derived palette, passive SharedPreferences snapshot store, and bounded LRU bitmap primitives.
-- Added an explicit immutable widget deep-link contract and wired MainActivity routing to the existing Popup Detector trigger and ChargingScreen benchmark sheet.
+- Expanded `DESIGN.md` scope to include the 2×2, 4×1, and 4×2 Home-Screen Instrument Widgets, with ThemePreferences/ThemePack palette sync, passive telemetry, explicit action-only interaction, and zero background wakeups.
+- Added the extensible `MINIMAL_PRECISION` skin/grid descriptors, truthful telemetry formatting, bounded sparkline buffer, and a passive SharedPreferences snapshot store.
+- Added ThemePack-derived widget colors for Basic Light, Basic System, shipped dark packs, Nordic Frost, and Monochrome variants.
+- Added a bounded LRU Canvas renderer for SOH arc, current sparkline, and segmented progress. Each primitive is capped at 256×256 px; the three maximum-size bitmaps together remain below 1 MiB.
+- Added explicit immutable PendingIntent contracts and routed Popup Detector to Analisis and both benchmark actions to the existing ChargerBenchmarkSheet in Pengisian.
+- Connected snapshot writes to UI-observed telemetry, charger leaderboard, standby audit, and active theme changes only. No periodic worker, receiver, AlarmManager, service, or wake lock was added.
+- Enabled the existing Android CI workflow for `feat/instrument-home-widget`; no duplicate workflow or UI-audit script was introduced.
 
 ### Verification
-- Source implementation and the three requested unit-test files are added. Unit-test/build verification: NOT RUN in this session; no local repository checkout/Gradle execution environment is available.
-- Physical-device launcher-widget QA: NOT RUN.
-- No BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, or background worker files are in the approved Part 1 scope.
-
----
+- Added `WidgetSnapshotAndFormatterTest.kt`, `WidgetPaletteThemeSyncTest.kt`, and `WidgetDeepLinkIntentTest.kt`, covering formatters, unavailable readings, bounded sparkline/store, theme mapping, grid sizes, bitmap limits, immutable PendingIntents, and destination routing.
+- Local Gradle execution: NOT RUN; this session has no local repository checkout or Gradle runtime.
+- GitHub Actions on the final documentation-updated HEAD: pending; record the exact run and result in the delivery report.
+- Physical-device launcher placement, visual QA, and interaction QA: NOT RUN.
+- Protected P0 paths excluded from the branch diff: `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, and background workers.
 
 ## 2026-12-01 — PR #20 inline info badge hit-box precision
 
