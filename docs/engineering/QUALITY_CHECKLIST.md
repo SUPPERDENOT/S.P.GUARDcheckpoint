@@ -1,3 +1,23 @@
+## 2026-12-02 — Home-Screen Instrument Widgets Part 2
+
+- [x] Three distinct AppWidgetProvider classes added for 2×2, 4×1, and 4×2 widget footprints.
+- [x] Three res/xml provider metadata files registered in AndroidManifest.xml; each supports horizontal/vertical resize, declares updatePeriodMillis=0, and omits a configuration activity.
+- [x] Precision Telemetry layout binds SOH arc, current, sparkline, power/temperature, and centered Popup Detector action.
+- [x] Tactical HUD layout binds two-line telemetry / Sleep fallback and side-by-side Popup Detector / 30-day benchmark actions.
+- [x] Bento deck layout binds four diagnostic tiles, leaderboard rank/stability, SOH/Sleep, segmented progress, and two stacked actions.
+- [x] Only the explicit action containers receive PendingIntents; widget roots, telemetry views, tile backgrounds, and chart images remain non-clickable.
+- [x] All widget actions use explicit MainActivity PendingIntents with FLAG_IMMUTABLE; Popup Detector routes to Analisis, benchmark actions to Pengisian.
+- [x] Each telemetry, benchmark, standby audit, and theme snapshot write sends explicit ACTION_APPWIDGET_UPDATE broadcasts to all three provider components.
+- [x] No widget service, periodic worker, AlarmManager, wake lock, or background polling was introduced; provider metadata periodic update interval is zero.
+- [x] Added Robolectric tests for provider metadata, RemoteViews binding, fallback values, silent telemetry containers, button action routing, immutable PendingIntents, event refresh broadcasts, and aggregate bitmap payload.
+- [x] Bento benchmark secondary metric uses the actual stabilityPercent field; no unsupported efficiency metric is fabricated.
+- [x] Updated DESIGN.md with widget-specific layout, click-surface, touch-target, and passive-refresh rules.
+- [ ] Final diff review against Part 1 HEAD and P0 allowlist — pending.
+- [ ] bash scripts/ui-audit.sh, testDebugUnitTest, and assembleDebug on final HEAD — pending.
+- [ ] GitHub Actions final PR HEAD: pending; both Anti-Slop UI Audit Gate and Build and Unit Tests must conclude SUCCESS.
+- [ ] Physical-device launcher placement / resize / visual / touch QA — NOT RUN.
+- [ ] PR #21 targeting main — pending after final HEAD CI success; do not merge.
+
 ## 2026-12-02 — Home-Screen Instrument Widgets Part 1
 
 - [x] Branch `feat/instrument-home-widget` confirmed at pinned base `46bff97f323d6cf400229bc5bf05996b9b7e5dcc` before implementation.
