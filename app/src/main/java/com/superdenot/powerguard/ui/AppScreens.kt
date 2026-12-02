@@ -62,6 +62,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.superdenot.powerguard.domain.engine.ChargingEtaEstimator
 import com.superdenot.powerguard.data.repository.StatusBarIndicatorSetting
+import com.superdenot.powerguard.ui.widget.WidgetBenchmarkSnapshot
+import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
 import com.superdenot.powerguard.domain.analytics.ChargingThermalPhaseAnalyzer
 import com.superdenot.powerguard.domain.analytics.ChargingThermalSample
 import com.superdenot.powerguard.domain.analytics.BatteryHealthSummaryMapper
@@ -432,6 +434,16 @@ fun ChargingScreen(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val benchmarkProfiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
+    val widgetSnapshotStore = remember(context) { WidgetSnapshotStore(context) }
+    LaunchedEffect(benchmarkProfiles) {
+        val topProfile = benchmarkProfiles.firstOrNull()
+        widgetSnapshotStore.updateBenchmark(
+            WidgetBenchmarkSnapshot(
+                topChargerName = topProfile?.name,
+                topSustainedPowerW = topProfile?.sustainedPowerW
+            )
+        )
+    }
     var showChargerBenchmark by remember { mutableStateOf(false) }
     LaunchedEffect(openChargerBenchmarkRequest) {
         if (openChargerBenchmarkRequest > 0) showChargerBenchmark = true
