@@ -1,3 +1,19 @@
+## 2026-12-02 — Home-Screen Instrument Widgets: visual and telemetry follow-up
+
+### Fixed
+- Preserve signed battery-side wattage in widget snapshots for both charging and discharging. If the raw power reading is unavailable or zero while current and voltage are valid, derive signed power from the existing battery-side current × voltage measurements; unavailable inputs remain unavailable.
+- Format Tactical HUD telemetry as a compact single line without spaces inside units, use tabular condensed numerals at 10sp, reduce the action dock width and label padding, and reclaim horizontal space for 360dp launcher layouts.
+- Make Bento Diagnostic Deck responsive below 115dp minimum height: switch to the existing single-row Tactical HUD RemoteViews on resize and retain that selection on subsequent provider refreshes while the widget remains short.
+- Add three Industrial Instrument vector picker previews and reference both previewImage and previewLayout in provider metadata.
+- Set the Precision Telemetry SOH arc ImageView to fitCenter to preserve its circular geometry during horizontal resizing.
+
+### Verification
+- Added regression tests for negative discharge wattage, zero/unavailable raw-power fallback, compact Tactical HUD formatting, responsive Bento height selection, picker preview resources, and SOH arc scale type.
+- Protected P0 path comparison, Anti-Slop UI Audit Gate, unit tests, debug APK build, and final-HEAD CI: PENDING.
+- Physical-device retest after the fixes (360dp launcher, HiOS/itel widget picker, Bento resize, SOH horizontal resize): NOT RUN in this session.
+
+---
+
 ## 2026-12-02 — Home-Screen Instrument Widgets: Part 2 launcher providers
 
 ### Changed
