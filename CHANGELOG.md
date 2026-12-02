@@ -1,3 +1,20 @@
+## 2026-12-03 — PR #21 HiOS preview root sizing correction
+
+### Changed
+- Inspected the exact public reference provider and layout from [r2ality/tinybattery](https://github.com/r2ality/tinybattery): its appwidget-provider metadata declares minWidth, minHeight, targetCellWidth, targetCellHeight, previewImage, previewLayout, initialLayout, resizeMode, and widgetCategory; its preview root is a FrameLayout with match_parent dimensions, explicit root minWidth / minHeight, a full-size ImageView surface using android:src, and an overlay LinearLayout.
+- Confirmed SPG's provider metadata already declared all required sizing/grid attributes and its static previews already used the same RemoteViews-safe root/surface/content hierarchy. The concrete mismatch was that all three SPG preview roots omitted their own android:minWidth and android:minHeight, although the corresponding provider metadata and runtime initial layouts declared them.
+- Added root minimum dimensions to the static previews, matching the provider/runtime layout dimensions: Precision Telemetry 180×140dp, Tactical HUD 280×72dp, and Bento Diagnostic Deck 280×164dp. Kept the existing distinct static preview layouts, previewImage PNGs, and runtime initialLayout resources.
+- Re-audited the existing event-driven charging path: WidgetPowerEventReceiver already performs immediate one-shot refresh on plug/unplug, while WidgetTelemetryObserver observes existing service StateFlows only with pinned widgets and active charging, throttles updates to 2.5 seconds, and cancels the sampling flow when unplugged. No additional service, AlarmManager, worker, wake lock, or unplugged polling was introduced.
+- Extended regression coverage so preview root minimum dimensions must match provider metadata after both LayoutInflater and RemoteViews.apply inflation. Strengthened the charging-flow test to ensure sensor-state changes while unplugged do not emit widget telemetry events.
+
+### Verification
+- The existing Anti-Slop UI Audit Gate runs bash scripts/ui-audit.sh; final-HEAD CI results are reported separately.
+- Unit tests and APK build are not claimed until the final GitHub Actions run concludes.
+- Physical itel P55 / HiOS Widget Picker and live charging retest: NOT RUN in this session.
+- P0 service, calculator, Room persistence, recovery, and background-worker files remain untouched.
+- PR #21 remains OPEN and UNMERGED.
+
+---
 ## 2026-12-03 — PR #21 HiOS preview structure and event-driven charging telemetry
 
 ### Changed

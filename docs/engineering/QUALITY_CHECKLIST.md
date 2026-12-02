@@ -1,13 +1,13 @@
 ## 2026-12-03 — PR #21 HiOS preview structure and live telemetry
 
 - [x] Inspected the exact public reference files: [tinybattery provider metadata](https://github.com/r2ality/tinybattery/blob/main/app/src/main/res/xml/battery_widget_info.xml) and [tinybattery widget layout](https://github.com/r2ality/tinybattery/blob/main/app/src/main/res/layout/widget_battery.xml).
-- [x] Aligned all three static preview layouts to the reference root pattern: match-parent FrameLayout, full-size ImageView surface using android:src, and overlay match-parent LinearLayout content.
+- [x] Aligned all three static preview layouts to the reference root pattern: match-parent FrameLayout with explicit root android:minWidth / android:minHeight matching provider metadata, full-size ImageView surface using android:src, and overlay match-parent LinearLayout content.
 - [x] Moved preview shape surfaces to ImageView android:src; removed direct android:background usage from the static preview layout trees.
 - [x] Preserved each SPG widget footprint and metadata contract, including min/resize dimensions, target cell dimensions, previewImage PNG, separate static previewLayout, runtime initialLayout, home_screen category, and updatePeriodMillis=0.
 - [x] Added a widget-only one-shot receiver for ACTION_POWER_CONNECTED / ACTION_POWER_DISCONNECTED; sensor reads occur only on those events and only when at least one SPG widget is pinned.
 - [x] Added a passive observer of the existing BatteryMonitorService live StateFlow while widgets are pinned and the service publishes fresh charging samples. No service start, sensor polling, periodic worker, AlarmManager, or wake lock is added.
 - [x] Added a 2.5-second charging refresh throttle and immediate plug/unplug refresh; unplug cancels the active sample flow.
-- [x] Added regression coverage for preview metadata/structure, charging throttle, snapshot charging-state persistence, and no sample/timer emissions while unplugged.
+- [x] Added regression coverage for preview metadata/structure, including root minWidth/minHeight equality with provider metadata after LayoutInflater and RemoteViews inflation; charging throttle; snapshot charging-state persistence; and no sample/timer emissions or widget telemetry events while unplugged.
 - [x] P0 protected files remain untouched.
 - [x] Existing Anti-Slop UI Audit Gate and Android build/unit-test workflow are the verification mechanism; exact final-HEAD result is recorded in the delivery report.
 - [ ] Physical itel P55 / HiOS Widget Picker retest: NOT RUN; verify all three previews and live charging updates with the final APK.
