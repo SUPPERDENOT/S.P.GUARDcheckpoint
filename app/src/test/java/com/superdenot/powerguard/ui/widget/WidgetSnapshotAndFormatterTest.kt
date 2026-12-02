@@ -119,6 +119,24 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
+    fun combinedBentoRemoteViewsBitmapPayloadStaysBelowBinderBudget() {
+        WidgetCanvasRenderer.clearCache()
+        val palette = WidgetPalette.fallback()
+        val bitmaps = listOf(
+            WidgetCanvasRenderer.renderWidgetSurface(palette),
+            WidgetCanvasRenderer.renderTileSurface(palette, wide = true),
+            WidgetCanvasRenderer.renderTileSurface(palette, wide = true),
+            WidgetCanvasRenderer.renderTileSurface(palette, wide = false),
+            WidgetCanvasRenderer.renderTileSurface(palette, wide = false),
+            WidgetCanvasRenderer.renderPillBackground(palette),
+            WidgetCanvasRenderer.renderPillBackground(palette),
+            WidgetCanvasRenderer.renderSegmentedProgress(96f, 220, 20, palette)
+        )
+        assertTrue(bitmaps.sumOf { it.byteCount } < 1024 * 1024)
+        assertTrue(WidgetCanvasRenderer.cacheSizeBytes() <= WidgetCanvasRenderer.MAX_CACHE_BYTES)
+    }
+
+    @Test
     fun benchmarkFallbackUsesStandbyLabelAndThirtyDayAction() {
         val empty = WidgetBenchmarkSnapshot()
         assertEquals("Siaga Benchmark", WidgetTelemetryFormatter.chargerRank(empty))
