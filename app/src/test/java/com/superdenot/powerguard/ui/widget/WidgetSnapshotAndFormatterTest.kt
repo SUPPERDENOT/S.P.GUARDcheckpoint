@@ -5,6 +5,9 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.superdenot.powerguard.domain.model.LiveBatteryState
+import com.superdenot.powerguard.ui.theme.BasicAppearanceMode
+import com.superdenot.powerguard.ui.theme.ThemePackConfig
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -28,6 +31,39 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
+    fun unavailableSensorsRemainNullInsteadOfBecomingZero() {
+        val snapshot = WidgetTelemetrySnapshot.from(
+            LiveBatteryState(
+                level = 0,
+                currentMa = 0,
+                voltageMv = 0,
+                powerWatt = 0f,
+                tempCelsius = 0f,
+                isLevelAvailable = false,
+                isCurrentAvailable = false,
+                isVoltageAvailable = false,
+                isPowerAvailable = false,
+                isTemperatureAvailable = false
+            ),
+            sohPercent = null
+        )
+        assertNull(snapshot.batteryPercent)
+        assertNull(snapshot.currentMa)
+        assertNull(snapshot.voltageMv)
+        assertNull(snapshot.powerWatt)
+        assertNull(snapshot.temperatureCelsius)
+        assertNull(snapshot.sohPercent)
+    }
+
+    @Test
+    fun minimalPrecisionSkinSupportsAllRequestedGridSizes() {
+        assertEquals(
+            setOf(WidgetGridSize.TWO_BY_TWO, WidgetGridSize.FOUR_BY_ONE, WidgetGridSize.FOUR_BY_TWO),
+            WidgetSkin.MINIMAL_PRECISION.supportedSizes
+        )
+    }
+
+    @Test
     fun sparklineRingBufferIsBoundedAndIgnoresNonFiniteSamples() {
         val buffer = WidgetSparklineBuffer(capacity = 3, initialValues = listOf(1f, 2f))
         assertEquals(listOf(1f, 2f, 3f), buffer.append(3f))
@@ -48,6 +84,11 @@ class WidgetSnapshotAndFormatterTest {
         }
         store.updateBenchmark(WidgetBenchmarkSnapshot("Charger A", 12.5))
         store.updateStandbyAudit(67.0)
+        val palette = WidgetPalette.fromTheme(
+            ThemePackConfig.Basic(appearanceMode = BasicAppearanceMode.LIGHT),
+            systemDark = true
+        )
+        store.updateTheme(palette)
 
         val snapshot = store.readSnapshot()
         assertEquals(WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES, snapshot.telemetry.currentSparklineMa.size)
@@ -57,6 +98,7 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("Charger A", snapshot.benchmark.topChargerName)
         assertEquals(12.5, snapshot.benchmark.topSustainedPowerW!!, 0.0)
         assertEquals(67f, snapshot.telemetry.sleepPercent!!, 0.0f)
+        assertEquals(palette, snapshot.palette)
     }
 
     @Test
