@@ -6,8 +6,9 @@
 - Added a Robolectric regression test that reads each provider's `previewImage` resource ID, decodes it with `BitmapFactory.decodeResource(...)`, and verifies the expected bitmap dimensions.
 
 ### Verification
-- `scripts/ui-audit.sh`: pending final branch verification.
-- GitHub Actions Anti-Slop UI Audit Gate and Build debug APK and run unit tests: pending on final pushed HEAD.
+- `scripts/ui-audit.sh`: PASS — executed by the Anti-Slop UI Audit Gate.
+- GitHub Actions PR run #1220 on source/test HEAD `3cca58f2d6b121f5f7f69052dea6d10b18d0c02e`: **SUCCESS** — Anti-Slop UI Audit Gate and Build and Unit Tests; `testDebugUnitTest` and `assembleDebug` completed successfully. Debug APK artifact `15584940288` and unit-test report artifact `15582384642` uploaded.
+- Documentation status-recording commit is revalidated by the PR workflow on its resulting HEAD.
 - P0 protected files (BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, and background workers): excluded from this follow-up change.
 - Physical itel/HiOS widget-picker verification: NOT RUN; requires a physical-device check.
 - PR #21 remains OPEN and UNMERGED.

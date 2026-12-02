@@ -4,7 +4,9 @@
 - [x] Confirmed all three provider metadata files retain `android:previewImage` references to the matching `@drawable/widget_preview_*` resources; `previewLayout` remains available as a separate layout fallback.
 - [x] Removed the three same-named vector XML preview resources from `drawable/`, leaving PNG as the only resource definition for each preview name.
 - [x] Added `BitmapFactory.decodeResource(...)` regression coverage for all three provider preview IDs, including expected bitmap dimensions.
-- [ ] `scripts/ui-audit.sh`, Anti-Slop UI Audit Gate, Build debug APK and run unit tests: pending on final pushed HEAD.
+- [x] `scripts/ui-audit.sh`: PASS — executed by Anti-Slop UI Audit Gate.
+- [x] GitHub Actions PR run #1220 on source/test HEAD `3cca58f2d6b121f5f7f69052dea6d10b18d0c02e`: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS; `testDebugUnitTest` and `assembleDebug` completed successfully. APK artifact `15584940288`; unit-test report artifact `15582384642`.
+- [ ] Documentation-only status-recording commit: final PR CI revalidation pending.
 - [x] P0 service/calculator/Room/recovery/background-worker paths excluded from this asset/test/documentation-only follow-up.
 - [ ] Physical itel/HiOS widget-picker verification: NOT RUN.
 - [x] PR #21 remains OPEN and UNMERGED; no merge performed.
