@@ -111,7 +111,6 @@ import com.superdenot.powerguard.ui.viewmodel.PowerGuardViewModel
 import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
 import com.superdenot.powerguard.ui.benchmark.ChargerBenchmarkEntryCard
 import com.superdenot.powerguard.ui.benchmark.ChargerBenchmarkSheet
-import com.superdenot.powerguard.data.repository.ChargerProfileStore
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import java.util.Locale
