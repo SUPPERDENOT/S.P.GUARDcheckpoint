@@ -109,9 +109,10 @@ class WidgetProviderRemoteViewsTest {
             assertTrue("previewImage must resolve for ${providerClass.simpleName}", previewImageId != 0)
             val bitmap = BitmapFactory.decodeResource(context.resources, previewImageId)
             assertNotNull("previewImage must decode as PNG bitmap for ${providerClass.simpleName}", bitmap)
-            assertEquals(expectedSize.first, bitmap!!.width)
-            assertEquals(expectedSize.second, bitmap.height)
-            bitmap.recycle()
+            val decodedBitmap = requireNotNull(bitmap)
+            assertEquals(expectedSize.first, decodedBitmap.width)
+            assertEquals(expectedSize.second, decodedBitmap.height)
+            decodedBitmap.recycle()
             parser.close()
         }
     }
