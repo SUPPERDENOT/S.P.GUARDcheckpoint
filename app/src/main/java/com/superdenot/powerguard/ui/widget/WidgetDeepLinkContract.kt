@@ -1,0 +1,40 @@
+package com.superdenot.powerguard.ui.widget
+
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import com.superdenot.powerguard.MainActivity
+
+/** Explicit, immutable launcher-widget actions. No implicit broadcasts are used. */
+object WidgetDeepLinkContract {
+    const val EXTRA_WIDGET_ACTION = "com.superdenot.powerguard.widget.ACTION"
+    const val ACTION_POPUP_DETECTOR = "popup_detector"
+    const val ACTION_CHARGER_BENCHMARK_30D = "charger_benchmark_30d"
+    const val ACTION_CHARGER_BENCHMARK = "charger_benchmark"
+
+    enum class Action(val value: String) {
+        POPUP_DETECTOR(ACTION_POPUP_DETECTOR),
+        CHARGER_BENCHMARK_30D(ACTION_CHARGER_BENCHMARK_30D),
+        CHARGER_BENCHMARK(ACTION_CHARGER_BENCHMARK)
+    }
+
+    fun createIntent(context: Context, action: Action): Intent =
+        Intent(context, MainActivity::class.java).apply {
+            putExtra(EXTRA_WIDGET_ACTION, action.value)
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+
+    fun createPendingIntent(context: Context, action: Action, requestCode: Int): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            requestCode,
+            createIntent(context, action),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+    fun consumeAction(intent: Intent?): Action? {
+        val raw = intent?.getStringExtra(EXTRA_WIDGET_ACTION) ?: return null
+        intent.removeExtra(EXTRA_WIDGET_ACTION)
+        return Action.values().firstOrNull { it.value == raw }
+    }
+}
