@@ -112,6 +112,7 @@ class MainActivity : ComponentActivity() {
                 val context = LocalContext.current
                 val systemDark = isSystemInDarkTheme()
                 val widgetSnapshotStore = remember(context) { WidgetSnapshotStore(context) }
+                var widgetUiActive by remember { mutableStateOf(false) }
                 val latestHealth by vm.latestHealth.collectAsState()
                 val standbyAudit by vm.standbyAuditHistory.collectAsState()
                 val chargerProfiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
@@ -151,9 +152,11 @@ class MainActivity : ComponentActivity() {
                     vm.startMonitorIfCharging()
                 }
                 LifecycleEventEffect(Lifecycle.Event.ON_START) {
+                    widgetUiActive = true
                     vm.setAppForeground(true)
                 }
                 LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+                    widgetUiActive = false
                     vm.setAppForeground(false)
                 }
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -175,12 +178,14 @@ class MainActivity : ComponentActivity() {
                     headerServiceRunning, headerServiceState, headerFallbackState,
                     headerServiceAt, headerFallbackAt, SystemClock.elapsedRealtime()
                 )
-                LaunchedEffect(headerBatteryState, latestHealth) {
+                LaunchedEffect(widgetUiActive, headerBatteryState, latestHealth) {
+                    if (!widgetUiActive) return@LaunchedEffect
                     widgetSnapshotStore.updateTelemetry(
                         WidgetTelemetrySnapshot.from(headerBatteryState, latestHealth?.healthPercentage)
                     )
                 }
-                LaunchedEffect(chargerProfiles) {
+                LaunchedEffect(widgetUiActive, chargerProfiles) {
+                    if (!widgetUiActive) return@LaunchedEffect
                     val topProfile = chargerProfiles.firstOrNull()
                     widgetSnapshotStore.updateBenchmark(
                         WidgetBenchmarkSnapshot(
@@ -190,13 +195,15 @@ class MainActivity : ComponentActivity() {
                         )
                     )
                 }
-                LaunchedEffect(standbyAudit) {
+                LaunchedEffect(widgetUiActive, standbyAudit) {
+                    if (!widgetUiActive) return@LaunchedEffect
                     val sleepPercent = standbyAudit.deepSleepSinceBoot?.deepSleepPercent
                         ?: standbyAudit.evaluation?.activeWindowDeepSleepPercent
                         ?: standbyAudit.evaluation?.summary?.lastWindow?.deepSleepPercent
                     widgetSnapshotStore.updateStandbyAudit(sleepPercent)
                 }
-                LaunchedEffect(themePackConfig, systemDark) {
+                LaunchedEffect(widgetUiActive, themePackConfig, systemDark) {
+                    if (!widgetUiActive) return@LaunchedEffect
                     widgetSnapshotStore.updateTheme(WidgetPalette.fromTheme(themePackConfig, systemDark))
                 }
                 val headerLabel = when {
