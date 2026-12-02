@@ -48,7 +48,7 @@ class WidgetProviderRemoteViewsTest {
     fun precisionTelemetryBindsSohCurrentSparklinePowerAndPopupAction() {
         val view = inflate(PrecisionTelemetryWidgetProvider(), populatedSnapshot)
 
-        assertEquals("96.0%", (view.findViewById<TextView>(R.id.soh_value)).text.toString())
+        assertEquals("96%", (view.findViewById<TextView>(R.id.soh_value)).text.toString())
         assertEquals("+1850 mA", view.findViewById<TextView>(R.id.current_value).text.toString())
         assertEquals("7.4 W · 34.2°C", view.findViewById<TextView>(R.id.power_temperature).text.toString())
         assertNotNull(view.findViewById<View>(R.id.current_sparkline))
@@ -82,7 +82,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("7.4 W · 4.12 V", view.findViewById<TextView>(R.id.bento_power_voltage).text.toString())
         assertEquals("#1 Charger X", view.findViewById<TextView>(R.id.bento_charger_rank).text.toString())
         assertEquals("94% Stabilitas", view.findViewById<TextView>(R.id.bento_charger_stability).text.toString())
-        assertEquals("SOH 96.0% · Sleep 88%", view.findViewById<TextView>(R.id.bento_health_sleep).text.toString())
+        assertEquals("SOH 96% · 88%", view.findViewById<TextView>(R.id.bento_health_sleep).text.toString())
         assertNotNull(view.findViewById<View>(R.id.bento_segmented_progress))
         assertTrue(view.findViewById<View>(R.id.action_popup_button).hasOnClickListeners())
         assertTrue(view.findViewById<View>(R.id.action_charger_button).hasOnClickListeners())
@@ -112,7 +112,6 @@ class WidgetProviderRemoteViewsTest {
     @Test
     fun eachSnapshotWriteBroadcastsUpdateToAllThreeProvidersWithoutSchedulingWork() {
         val app = context.applicationContext as Application
-        shadowOf(app).clearBroadcastIntents()
         val store = WidgetSnapshotStore(context)
 
         store.updateStandbyAudit(88.0)
