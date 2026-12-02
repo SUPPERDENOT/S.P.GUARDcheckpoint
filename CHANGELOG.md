@@ -3,10 +3,10 @@
 ### Changed
 - Expanded `DESIGN.md` scope to include the 2×2, 4×1, and 4×2 Home-Screen Instrument Widgets, with theme-synced palettes, passive telemetry, explicit action-only interaction, and zero background wakeups.
 - Added the `MINIMAL_PRECISION` skin descriptor, immutable telemetry/benchmark snapshots, bounded sparkline buffer, ThemePack-derived palette, passive SharedPreferences snapshot store, and bounded LRU bitmap primitives.
-- Added an explicit immutable widget deep-link contract for Popup Detector and Charger Benchmark entry points; app routing integration and tests are recorded separately below as this Part 1 implementation proceeds.
+- Added an explicit immutable widget deep-link contract and wired MainActivity routing to the existing Popup Detector trigger and ChargingScreen benchmark sheet.
 
 ### Verification
-- Source implementation and unit-test/build verification: IN PROGRESS; do not treat this entry as a passing test or build result.
+- Source implementation and the three requested unit-test files are added. Unit-test/build verification: NOT RUN in this session; no local repository checkout/Gradle execution environment is available.
 - Physical-device launcher-widget QA: NOT RUN.
 - No BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, or background worker files are in the approved Part 1 scope.
 
