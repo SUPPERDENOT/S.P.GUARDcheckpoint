@@ -1,3 +1,17 @@
+## 2026-12-02 — Home-Screen Instrument Widgets: Part 1 core contracts
+
+### Changed
+- Expanded `DESIGN.md` scope to include the 2×2, 4×1, and 4×2 Home-Screen Instrument Widgets, with theme-synced palettes, passive telemetry, explicit action-only interaction, and zero background wakeups.
+- Added the `MINIMAL_PRECISION` skin descriptor, immutable telemetry/benchmark snapshots, bounded sparkline buffer, ThemePack-derived palette, passive SharedPreferences snapshot store, and bounded LRU bitmap primitives.
+- Added an explicit immutable widget deep-link contract for Popup Detector and Charger Benchmark entry points; app routing integration and tests are recorded separately below as this Part 1 implementation proceeds.
+
+### Verification
+- Source implementation and unit-test/build verification: IN PROGRESS; do not treat this entry as a passing test or build result.
+- Physical-device launcher-widget QA: NOT RUN.
+- No BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, or background worker files are in the approved Part 1 scope.
+
+---
+
 ## 2026-12-01 — PR #20 inline info badge hit-box precision
 
 ### Changed
