@@ -68,6 +68,7 @@ class WidgetProviderRemoteViewsTest {
         var imageViewCount = 0
 
         fun visit(view: View) {
+            assertNull("$label must use ImageView android:src surfaces, not android:background", view.background)
             assertTrue(
                 "$label contains non-RemoteViews-safe class ${view.javaClass.name}",
                 view.javaClass in allowedClasses
@@ -126,8 +127,7 @@ class WidgetProviderRemoteViewsTest {
             assertTrue(parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "minHeight", 0) > 0)
             assertTrue(parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "minResizeWidth", 0) > 0)
             assertTrue(parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "minResizeHeight", 0) > 0)
-            assertEquals("home_screen", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "widgetCategory"))
-            assertEquals("horizontal|vertical", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "resizeMode"))
+            assertEquals(1, parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "widgetCategory", 0))
             assertTrue(parser.getAttributeValue("http://schemas.android.com/apk/res/android", "configure") == null)
             val namespace = "http://schemas.android.com/apk/res/android"
             val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)

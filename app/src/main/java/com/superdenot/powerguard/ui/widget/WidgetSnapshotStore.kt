@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 
 /**
  * Passive app-private snapshot cache. It owns no scheduler, receiver, service, worker,
- * alarm, wake lock, or polling loop. Callers write only when an observed UI-owned source changes.
+ * alarm, wake lock, or polling loop. Callers write only after an observed event or service sample changes.
  */
 class WidgetSnapshotStore(context: Context) {
     private val appContext = context.applicationContext

@@ -57,6 +57,7 @@ class WidgetSnapshotAndFormatterTest {
         advanceTimeBy(2_499L)
         assertEquals(1, events.size)
         advanceTimeBy(1L)
+        runCurrent()
         assertEquals(2, events.size)
         assertTrue(!events.last().forceImmediate)
         assertEquals(200, events.last().state.currentMa)
