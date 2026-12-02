@@ -1,0 +1,131 @@
+package com.superdenot.powerguard.ui.widget
+
+import android.app.Application
+import android.content.Context
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.test.core.app.ApplicationProvider
+import com.superdenot.powerguard.PowerGuardTestApplication
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
+class WidgetProviderRemoteViewsTest {
+    private val context: Context
+        get() = ApplicationProvider.getApplicationContext()
+
+    private val populatedSnapshot = StoredWidgetSnapshot(
+        telemetry = WidgetTelemetrySnapshot(
+            currentMa = 1850,
+            voltageMv = 4120,
+            powerWatt = 7.4f,
+            temperatureCelsius = 34.2f,
+            sohPercent = 96f,
+            sleepPercent = 88f,
+            currentSparklineMa = listOf(1600f, 1720f, 1850f)
+        ),
+        benchmark = WidgetBenchmarkSnapshot(
+            topChargerName = "Charger X",
+            topSustainedPowerW = 12.4,
+            stabilityPercent = 94
+        ),
+        palette = WidgetPalette.fallback()
+    )
+
+    private fun inflate(provider: InstrumentWidgetProvider, snapshot: StoredWidgetSnapshot): View =
+        provider.createRemoteViews(context, snapshot).apply(context, FrameLayout(context))
+
+    @Test
+    fun precisionTelemetryBindsSohCurrentSparklinePowerAndPopupAction() {
+        val view = inflate(PrecisionTelemetryWidgetProvider(), populatedSnapshot)
+
+        assertEquals("96.0%", (view.findViewById<TextView>(R.id.soh_value)).text.toString())
+        assertEquals("+1850 mA", view.findViewById<TextView>(R.id.current_value).text.toString())
+        assertEquals("7.4 W · 34.2°C", view.findViewById<TextView>(R.id.power_temperature).text.toString())
+        assertNotNull(view.findViewById<View>(R.id.current_sparkline))
+        assertTrue(view.findViewById<View>(R.id.action_popup_button).hasOnClickListeners())
+        assertFalse(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertFalse(view.findViewById<View>(R.id.current_value).hasOnClickListeners())
+        assertFalse(view.findViewById<View>(R.id.soh_arc).hasOnClickListeners())
+    }
+
+    @Test
+    fun tacticalHudBindsSleepAndOnlyItsTwoActionButtonsAreClickable() {
+        val view = inflate(TacticalHudWidgetProvider(), populatedSnapshot)
+
+        assertEquals(
+            "+1850 mA · 7.4 W · 34.2°C",
+            view.findViewById<TextView>(R.id.telemetry_line_one).text.toString()
+        )
+        assertEquals("Sleep 88%", view.findViewById<TextView>(R.id.telemetry_line_two).text.toString())
+        assertTrue(view.findViewById<View>(R.id.action_popup_button).hasOnClickListeners())
+        assertTrue(view.findViewById<View>(R.id.action_benchmark_button).hasOnClickListeners())
+        assertFalse(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertFalse(view.findViewById<View>(R.id.telemetry_line_one).hasOnClickListeners())
+        assertFalse(view.findViewById<View>(R.id.telemetry_line_two).hasOnClickListeners())
+    }
+
+    @Test
+    fun bentoDeckBindsLeaderboardStabilityHealthAndTwoExplicitActions() {
+        val view = inflate(BentoDeckWidgetProvider(), populatedSnapshot)
+
+        assertEquals("+1850 mA", view.findViewById<TextView>(R.id.bento_current).text.toString())
+        assertEquals("7.4 W · 4.12 V", view.findViewById<TextView>(R.id.bento_power_voltage).text.toString())
+        assertEquals("#1 Charger X", view.findViewById<TextView>(R.id.bento_charger_rank).text.toString())
+        assertEquals("94% Stabilitas", view.findViewById<TextView>(R.id.bento_charger_stability).text.toString())
+        assertEquals("SOH 96.0% · Sleep 88%", view.findViewById<TextView>(R.id.bento_health_sleep).text.toString())
+        assertNotNull(view.findViewById<View>(R.id.bento_segmented_progress))
+        assertTrue(view.findViewById<View>(R.id.action_popup_button).hasOnClickListeners())
+        assertTrue(view.findViewById<View>(R.id.action_charger_button).hasOnClickListeners())
+        assertFalse(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertFalse(view.findViewById<View>(R.id.bento_current).hasOnClickListeners())
+        assertFalse(view.findViewById<View>(R.id.tile_top_left_background).hasOnClickListeners())
+    }
+
+    @Test
+    fun allProvidersRenderHonestEmptyFallbacks() {
+        val empty = StoredWidgetSnapshot(
+            telemetry = WidgetTelemetrySnapshot(),
+            benchmark = WidgetBenchmarkSnapshot(),
+            palette = WidgetPalette.fallback()
+        )
+        val precision = inflate(PrecisionTelemetryWidgetProvider(), empty)
+        val tactical = inflate(TacticalHudWidgetProvider(), empty)
+        val bento = inflate(BentoDeckWidgetProvider(), empty)
+
+        assertEquals("--%", precision.findViewById<TextView>(R.id.soh_value).text.toString())
+        assertEquals("— mA", precision.findViewById<TextView>(R.id.current_value).text.toString())
+        assertEquals("Sleep --", tactical.findViewById<TextView>(R.id.telemetry_line_two).text.toString())
+        assertEquals("Siaga Benchmark", bento.findViewById<TextView>(R.id.bento_charger_rank).text.toString())
+        assertEquals("Uji 30d", bento.findViewById<TextView>(R.id.bento_charger_stability).text.toString())
+    }
+
+    @Test
+    fun eachSnapshotWriteBroadcastsUpdateToAllThreeProvidersWithoutSchedulingWork() {
+        val app = context.applicationContext as Application
+        shadowOf(app).clearBroadcastIntents()
+        val store = WidgetSnapshotStore(context)
+
+        store.updateStandbyAudit(88.0)
+
+        val broadcasts = shadowOf(app).broadcastIntents
+        assertEquals(3, broadcasts.size)
+        assertTrue(broadcasts.all { it.action == android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE })
+        assertEquals(
+            WidgetRefreshDispatcher.providerClasses.toSet(),
+            broadcasts.mapNotNull { it.component?.className?.let { name ->
+                WidgetRefreshDispatcher.providerClasses.firstOrNull { type -> type.name == name }
+            } }.toSet()
+        )
+        assertTrue(broadcasts.all { it.extras?.containsKey(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS) == true })
+    }
+}
