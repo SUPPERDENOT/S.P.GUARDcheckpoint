@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.superdenot.powerguard.PowerGuardTestApplication
+import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -102,6 +103,11 @@ class WidgetProviderRemoteViewsTest {
         )
 
         val tactical = inflate(TacticalHudWidgetProvider(), populatedSnapshot)
+        tactical.findViewById<View>(R.id.action_popup_button).performClick()
+        assertEquals(
+            WidgetDeepLinkContract.ACTION_POPUP_DETECTOR,
+            shadowOf(app).nextStartedActivity.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
+        )
         tactical.findViewById<View>(R.id.action_benchmark_button).performClick()
         assertEquals(
             WidgetDeepLinkContract.ACTION_CHARGER_BENCHMARK_30D,
@@ -109,6 +115,11 @@ class WidgetProviderRemoteViewsTest {
         )
 
         val bento = inflate(BentoDeckWidgetProvider(), populatedSnapshot)
+        bento.findViewById<View>(R.id.action_popup_button).performClick()
+        assertEquals(
+            WidgetDeepLinkContract.ACTION_POPUP_DETECTOR,
+            shadowOf(app).nextStartedActivity.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
+        )
         bento.findViewById<View>(R.id.action_charger_button).performClick()
         assertEquals(
             WidgetDeepLinkContract.ACTION_CHARGER_BENCHMARK,
