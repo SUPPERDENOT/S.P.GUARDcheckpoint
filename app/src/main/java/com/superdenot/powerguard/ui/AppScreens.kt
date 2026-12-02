@@ -424,11 +424,18 @@ private fun HeroMetric(
 }
 
 @Composable
-fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
+fun ChargingScreen(
+    vm: PowerGuardViewModel,
+    padding: PaddingValues,
+    openChargerBenchmarkRequest: Int = 0
+) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val benchmarkProfiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
     var showChargerBenchmark by remember { mutableStateOf(false) }
+    LaunchedEffect(openChargerBenchmarkRequest) {
+        if (openChargerBenchmarkRequest > 0) showChargerBenchmark = true
+    }
     val service by vm.liveState.collectAsState()
     val fallback by vm.fallbackState.collectAsState()
     val running by vm.isServiceRunning.collectAsState()
