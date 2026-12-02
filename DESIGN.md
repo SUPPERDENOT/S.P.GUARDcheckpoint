@@ -2,7 +2,7 @@
 
 Version: 1.0
 Direction: Industrial Instrument
-Scope: Android app screens only. Notification visuals and future widgets are out of scope.
+Scope: Android app screens and Home-Screen Instrument Widgets (2×2, 4×1, 4×2). Notification visuals and the Status Bar Indicator renderer remain separate surfaces.
 
 ## Product character
 A precise, calm battery diagnostic instrument. The interface should feel engineered and trustworthy, not like a generic fintech dashboard or a decorative gaming HUD. Show measured facts first; label estimates and unavailable values honestly.
@@ -27,6 +27,17 @@ A precise, calm battery diagnostic instrument. The interface should feel enginee
 5. Prefer flat paper surfaces, thin neutral dividers, and selective borders over nested cards.
 6. Avoid horizontal layouts that force small labels or clipped values on narrow phones.
 7. Touch targets must be at least 48dp; body copy should remain comfortably readable.
+
+## Home-Screen Instrument Widgets
+
+Home-screen widgets are supported surfaces within the Industrial Instrument design system. The first supported skin is `MINIMAL_PRECISION`, with three launcher footprints: `2×2`, `4×1`, and `4×2`.
+
+- Resolve widget colors from the active `ThemePreferences` / `ThemePack` configuration. Follow all shipped dark ThemePack variants and the Basic Light appearance; Basic System follows the current system appearance. Reuse semantic theme colors rather than hard-coded widget palettes.
+- Telemetry readouts are silent, passive, and non-clickable. Values must preserve sensor availability and provenance; unavailable values remain unavailable and must never be rendered as zero or inferred.
+- Only explicit action buttons are interactive: `Cek Pop-Up`, `Uji 30d`, and `Uji Charger`. Each button must have a real destination and an immutable explicit PendingIntent. Do not make metric labels, charts, tiles, or decorative regions clickable.
+- Widget snapshots are passive cached state. Refresh only when foreground UI telemetry, benchmark leaderboard, standby audit, or active theme state changes. Do not introduce a widget polling service, periodic worker, AlarmManager schedule, receiver-driven polling, or wake lock.
+- Bitmap drawing and caching must be bounded; each cached bitmap must remain below 1 MiB so widget updates stay within Binder transaction limits. Keep the cache LRU-bounded and avoid rendering work when its key is unchanged.
+- Widgets are compact instrument readouts, not miniature app screens. Preserve clear numeric hierarchy, restrained surfaces, readable units, and the same semantic status colors as the active app theme.
 
 ## Typography
 - Use Material typography roles consistently.
