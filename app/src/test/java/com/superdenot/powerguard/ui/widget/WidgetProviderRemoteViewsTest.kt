@@ -6,9 +6,13 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.content.Context
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.superdenot.powerguard.PowerGuardTestApplication
@@ -52,6 +56,42 @@ class WidgetProviderRemoteViewsTest {
     private fun inflate(provider: InstrumentWidgetProvider, snapshot: StoredWidgetSnapshot): View =
         provider.createRemoteViews(context, snapshot).apply(context, FrameLayout(context))
 
+
+    private fun assertRemoteViewsSafePreviewTree(root: View, label: String) {
+        val allowedClasses = setOf(
+            FrameLayout::class.java,
+            LinearLayout::class.java,
+            TextView::class.java,
+            ImageView::class.java
+        )
+        var textViewCount = 0
+        var imageViewCount = 0
+
+        fun visit(view: View) {
+            assertTrue(
+                "$label contains non-RemoteViews-safe class ${view.javaClass.name}",
+                view.javaClass in allowedClasses
+            )
+            when (view) {
+                is TextView -> {
+                    assertTrue("$label contains an empty TextView", view.text.toString().isNotBlank())
+                    textViewCount++
+                }
+                is ImageView -> {
+                    assertNotNull("$label contains an ImageView without android:src", view.drawable)
+                    imageViewCount++
+                }
+            }
+            if (view is ViewGroup) {
+                for (index in 0 until view.childCount) visit(view.getChildAt(index))
+            }
+        }
+
+        visit(root)
+        assertTrue("$label must contain static text", textViewCount > 0)
+        assertTrue("$label must contain populated vector images", imageViewCount > 0)
+    }
+
     @Test
     fun manifestRegistersThreeResizableImmediateWidgetsWithoutConfigurationActivity() {
         val providers = listOf(
@@ -79,9 +119,42 @@ class WidgetProviderRemoteViewsTest {
             val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)
             val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
             assertTrue(previewImageId != 0)
-            assertEquals("previewLayout must be omitted for launcher picker compatibility", 0, previewLayoutId)
+            assertTrue("previewLayout must resolve for launcher picker compatibility", previewLayoutId != 0)
             assertNotNull(context.getDrawable(previewImageId))
             parser.close()
+        }
+    }
+
+    @Test
+    fun allStaticPreviewLayoutsInflateWithRemoteViewsSafeClassesAndPopulatedAssets() {
+        val providers = listOf(
+            PrecisionTelemetryWidgetProvider::class.java,
+            TacticalHudWidgetProvider::class.java,
+            BentoDeckWidgetProvider::class.java
+        )
+        providers.forEach { providerClass ->
+            val receiver = context.packageManager.getReceiverInfo(
+                ComponentName(context, providerClass),
+                PackageManager.GET_META_DATA
+            )
+            val metadataId = receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER)
+            val parser = context.resources.getXml(metadataId)
+            while (parser.eventType != XmlPullParser.START_TAG) parser.next()
+            val previewLayoutId = parser.getAttributeResourceValue(
+                "http://schemas.android.com/apk/res/android",
+                "previewLayout",
+                0
+            )
+            parser.close()
+            assertTrue("previewLayout must resolve for ${providerClass.simpleName}", previewLayoutId != 0)
+
+            val layoutInflated = LayoutInflater.from(context)
+                .inflate(previewLayoutId, FrameLayout(context), false)
+            assertRemoteViewsSafePreviewTree(layoutInflated, "${providerClass.simpleName} LayoutInflater")
+
+            val remoteViewsInflated = RemoteViews(context.packageName, previewLayoutId)
+                .apply(context, FrameLayout(context))
+            assertRemoteViewsSafePreviewTree(remoteViewsInflated, "${providerClass.simpleName} RemoteViews")
         }
     }
 
@@ -103,10 +176,9 @@ class WidgetProviderRemoteViewsTest {
             val namespace = "http://schemas.android.com/apk/res/android"
             val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)
             val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
-            assertEquals(
-                "previewLayout must be omitted for ${providerClass.simpleName}",
-                0,
-                previewLayoutId
+            assertTrue(
+                "previewLayout must resolve for ${providerClass.simpleName}",
+                previewLayoutId != 0
             )
             assertTrue("previewImage must resolve for ${providerClass.simpleName}", previewImageId != 0)
             val bitmap = BitmapFactory.decodeResource(context.resources, previewImageId)
