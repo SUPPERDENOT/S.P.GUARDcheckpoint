@@ -172,7 +172,7 @@
                     android:gravity="center"
                     android:orientation="vertical"
                     android:paddingHorizontal="5dp"
-                    android:paddingVertical="2dp">
+                    android:paddingVertical="0dp">
 
                     <FrameLayout
                         android:id="@+id/action_popup_button"
