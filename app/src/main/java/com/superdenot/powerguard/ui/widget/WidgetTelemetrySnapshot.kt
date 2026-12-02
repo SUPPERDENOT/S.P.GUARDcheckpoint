@@ -18,12 +18,32 @@ data class WidgetTelemetrySnapshot(
     companion object {
         const val MAX_SPARKLINE_SAMPLES = 24
 
+        /**
+         * Keeps battery-side power signed: positive while charging, negative while discharging.
+         * The engine normally supplies signed power; current × voltage is a fallback when that
+         * reading is unavailable or zero but both source measurements are valid.
+         */
+        private fun resolvedPowerWatt(state: LiveBatteryState): Float? {
+            val rawPower = state.powerWatt.takeIf {
+                state.isPowerAvailable && it.isFinite() && it != 0f
+            }
+            if (rawPower != null) return rawPower
+
+            if (!state.isCurrentAvailable || !state.isVoltageAvailable ||
+                state.currentMa == 0 || state.voltageMv <= 0
+            ) return null
+
+            return (state.currentMa.toDouble() * state.voltageMv.toDouble() / 1_000_000.0)
+                .toFloat()
+                .takeIf { it.isFinite() && it != 0f }
+        }
+
         fun from(state: LiveBatteryState, sohPercent: Float?): WidgetTelemetrySnapshot =
             WidgetTelemetrySnapshot(
                 batteryPercent = state.level.takeIf { state.isLevelAvailable && it in 0..100 },
                 currentMa = state.currentMa.takeIf { state.isCurrentAvailable },
                 voltageMv = state.voltageMv.takeIf { state.isVoltageAvailable },
-                powerWatt = state.powerWatt.takeIf { state.isPowerAvailable && it.isFinite() && it >= 0f },
+                powerWatt = resolvedPowerWatt(state),
                 temperatureCelsius = state.tempCelsius.takeIf { state.isTemperatureAvailable && it.isFinite() },
                 sohPercent = sohPercent?.takeIf { it.isFinite() && it in 0f..200f }
             )
@@ -38,8 +58,18 @@ data class WidgetBenchmarkSnapshot(
 
 object WidgetTelemetryFormatter {
     fun current(valueMa: Int?): String = valueMa?.let { String.format(Locale.US, "%+d mA", it) } ?: "— mA"
-    fun power(valueWatt: Float?): String = valueWatt?.takeIf { it.isFinite() && it >= 0f }
-        ?.let { String.format(Locale.US, "%.1f W", it) } ?: "— W"
+    fun power(valueWatt: Float?): String = valueWatt?.takeIf { it.isFinite() }
+        ?.let { String.format(Locale.US, "%+.1f W", it) } ?: "— W"
+
+    /** Single-line telemetry tuned for narrow launcher cells; no optional spaces inside units. */
+    fun compactTelemetryLine(currentMa: Int?, powerWatt: Float?, temperatureCelsius: Float?): String {
+        val current = currentMa?.let { (if (it >= 0) "+" else "") + it + "mA" } ?: "—mA"
+        val power = powerWatt?.takeIf { it.isFinite() }
+            ?.let { String.format(Locale.US, "%+.1fW", it) } ?: "—W"
+        val temperature = temperatureCelsius?.takeIf { it.isFinite() }
+            ?.let { String.format(Locale.US, "%.1f°C", it) } ?: "—°C"
+        return "$current · $power · $temperature"
+    }
     fun voltage(valueMv: Int?): String = valueMv?.takeIf { it > 0 }
         ?.let { String.format(Locale.US, "%.2f V", it / 1000f) } ?: "— V"
     fun temperature(valueCelsius: Float?): String = valueCelsius?.takeIf { it.isFinite() }
