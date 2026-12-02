@@ -16,7 +16,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     ) {
         val snapshot = WidgetSnapshotStore(context).readSnapshot()
         appWidgetIds.forEach { id ->
-            appWidgetManager.updateAppWidget(id, createRemoteViews(context, snapshot))
+            appWidgetManager.updateAppWidget(id, createRemoteViews(context, snapshot, id))
         }
     }
 
@@ -24,6 +24,13 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         context: Context,
         snapshot: StoredWidgetSnapshot
     ): RemoteViews
+
+    /** Allows a provider to select a responsive RemoteViews layout for a specific widget ID. */
+    internal open fun createRemoteViews(
+        context: Context,
+        snapshot: StoredWidgetSnapshot,
+        appWidgetId: Int
+    ): RemoteViews = createRemoteViews(context, snapshot)
 
     protected fun baseViews(
         context: Context,
