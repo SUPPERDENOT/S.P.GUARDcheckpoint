@@ -92,6 +92,31 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun eachExplicitButtonLaunchesOnlyItsContractedDestination() {
+        val app = context.applicationContext as Application
+        val precision = inflate(PrecisionTelemetryWidgetProvider(), populatedSnapshot)
+        precision.findViewById<View>(R.id.action_popup_button).performClick()
+        assertEquals(
+            WidgetDeepLinkContract.ACTION_POPUP_DETECTOR,
+            shadowOf(app).nextStartedActivity.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
+        )
+
+        val tactical = inflate(TacticalHudWidgetProvider(), populatedSnapshot)
+        tactical.findViewById<View>(R.id.action_benchmark_button).performClick()
+        assertEquals(
+            WidgetDeepLinkContract.ACTION_CHARGER_BENCHMARK_30D,
+            shadowOf(app).nextStartedActivity.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
+        )
+
+        val bento = inflate(BentoDeckWidgetProvider(), populatedSnapshot)
+        bento.findViewById<View>(R.id.action_charger_button).performClick()
+        assertEquals(
+            WidgetDeepLinkContract.ACTION_CHARGER_BENCHMARK,
+            shadowOf(app).nextStartedActivity.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
+        )
+    }
+
+    @Test
     fun allProvidersRenderHonestEmptyFallbacks() {
         val empty = StoredWidgetSnapshot(
             telemetry = WidgetTelemetrySnapshot(),
