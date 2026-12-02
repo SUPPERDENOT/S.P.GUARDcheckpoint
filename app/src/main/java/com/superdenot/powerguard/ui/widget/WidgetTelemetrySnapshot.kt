@@ -13,7 +13,8 @@ data class WidgetTelemetrySnapshot(
     val temperatureCelsius: Float? = null,
     val sohPercent: Float? = null,
     val sleepPercent: Float? = null,
-    val currentSparklineMa: List<Float> = emptyList()
+    val currentSparklineMa: List<Float> = emptyList(),
+    val isCharging: Boolean = false
 ) {
     companion object {
         const val MAX_SPARKLINE_SAMPLES = 24
@@ -45,7 +46,8 @@ data class WidgetTelemetrySnapshot(
                 voltageMv = state.voltageMv.takeIf { state.isVoltageAvailable },
                 powerWatt = resolvedPowerWatt(state),
                 temperatureCelsius = state.tempCelsius.takeIf { state.isTemperatureAvailable && it.isFinite() },
-                sohPercent = sohPercent?.takeIf { it.isFinite() && it in 0f..200f }
+                sohPercent = sohPercent?.takeIf { it.isFinite() && it in 0f..200f },
+                isCharging = state.isCharging
             )
     }
 }

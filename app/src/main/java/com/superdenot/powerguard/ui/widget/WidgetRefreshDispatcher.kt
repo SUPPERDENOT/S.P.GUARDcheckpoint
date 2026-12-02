@@ -4,28 +4,60 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 
-/**
- * Requests an immediate refresh only after an observed foreground-UI snapshot write.
- * The explicit broadcasts carry installed IDs and never schedule future work.
- */
+/** Monotonic gate: charging updates are broadcast at most once per 2.5 seconds. */
+internal class WidgetRefreshThrottle(
+    private val minimumChargingIntervalMs: Long = 2_500L
+) {
+    private var lastChargingRefreshElapsedRealtime: Long? = null
+
+    init { require(minimumChargingIntervalMs > 0L) }
+
+    @Synchronized
+    fun shouldDispatch(nowElapsedRealtime: Long, isCharging: Boolean, forceImmediate: Boolean = false): Boolean {
+        if (!isCharging) {
+            lastChargingRefreshElapsedRealtime = null
+            return true
+        }
+        if (forceImmediate) {
+            lastChargingRefreshElapsedRealtime = nowElapsedRealtime
+            return true
+        }
+        val previous = lastChargingRefreshElapsedRealtime
+        if (previous == null || nowElapsedRealtime - previous >= minimumChargingIntervalMs) {
+            lastChargingRefreshElapsedRealtime = nowElapsedRealtime
+            return true
+        }
+        return false
+    }
+}
+
 internal object WidgetRefreshDispatcher {
     internal val providerClasses = listOf(
         PrecisionTelemetryWidgetProvider::class.java,
         TacticalHudWidgetProvider::class.java,
         BentoDeckWidgetProvider::class.java
     )
+    private val throttle = WidgetRefreshThrottle()
 
-    fun requestRefresh(context: Context) {
-        val appContext = context.applicationContext
-        val manager = AppWidgetManager.getInstance(appContext)
+    fun hasPinnedWidgets(context: Context): Boolean {
+        val app = context.applicationContext
+        val manager = AppWidgetManager.getInstance(app)
+        return providerClasses.any { manager.getAppWidgetIds(ComponentName(app, it)).isNotEmpty() }
+    }
+
+    fun requestRefresh(context: Context, isCharging: Boolean, forceImmediate: Boolean = false) {
+        if (!throttle.shouldDispatch(SystemClock.elapsedRealtime(), isCharging, forceImmediate)) return
+        val app = context.applicationContext
+        val manager = AppWidgetManager.getInstance(app)
         providerClasses.forEach { provider ->
-            val component = ComponentName(appContext, provider)
+            val component = ComponentName(app, provider)
             val ids = manager.getAppWidgetIds(component)
             val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
                 .setComponent(component)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
-            appContext.sendBroadcast(intent)
+            app.sendBroadcast(intent)
         }
     }
 }

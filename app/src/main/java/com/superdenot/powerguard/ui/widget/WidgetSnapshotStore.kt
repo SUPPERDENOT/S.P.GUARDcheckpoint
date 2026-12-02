@@ -15,7 +15,7 @@ class WidgetSnapshotStore(context: Context) {
     )
 
     @Synchronized
-    fun updateTelemetry(snapshot: WidgetTelemetrySnapshot) {
+    fun updateTelemetry(snapshot: WidgetTelemetrySnapshot, forceImmediate: Boolean = false) {
         val editor = preferences.edit()
             .putNullableInt(KEY_BATTERY_PERCENT, snapshot.batteryPercent)
             .putNullableInt(KEY_CURRENT_MA, snapshot.currentMa)
@@ -23,13 +23,14 @@ class WidgetSnapshotStore(context: Context) {
             .putNullableFloat(KEY_POWER_WATT, snapshot.powerWatt)
             .putNullableFloat(KEY_TEMPERATURE_C, snapshot.temperatureCelsius)
             .putNullableFloat(KEY_SOH_PERCENT, snapshot.sohPercent)
+            .putBoolean(KEY_IS_CHARGING, snapshot.isCharging)
         val existing = readSparkline()
         val next = WidgetSparklineBuffer(initialValues = existing).let { buffer ->
             snapshot.currentMa?.toFloat()?.let(buffer::append) ?: buffer.snapshot()
         }
         editor.putString(KEY_SPARKLINE, next.joinToString(","))
         editor.apply()
-        WidgetRefreshDispatcher.requestRefresh(appContext)
+        WidgetRefreshDispatcher.requestRefresh(appContext, snapshot.isCharging, forceImmediate)
     }
 
     @Synchronized
@@ -39,14 +40,14 @@ class WidgetSnapshotStore(context: Context) {
             .putNullableDouble(KEY_TOP_CHARGER_POWER_W, snapshot.topSustainedPowerW)
             .putNullableInt(KEY_TOP_CHARGER_STABILITY, snapshot.stabilityPercent?.takeIf { it in 0..100 })
             .apply()
-        WidgetRefreshDispatcher.requestRefresh(appContext)
+        WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging)
     }
 
     @Synchronized
     fun updateStandbyAudit(sleepPercent: Double?) {
         val safe = sleepPercent?.takeIf { it.isFinite() && it in 0.0..100.0 }?.toFloat()
         preferences.edit().putNullableFloat(KEY_SLEEP_PERCENT, safe).apply()
-        WidgetRefreshDispatcher.requestRefresh(appContext)
+        WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging)
     }
 
     @Synchronized
@@ -64,7 +65,7 @@ class WidgetSnapshotStore(context: Context) {
             .putInt(KEY_PALETTE_OUTLINE, palette.outline)
             .putBoolean(KEY_PALETTE_DARK, palette.isDark)
             .apply()
-        WidgetRefreshDispatcher.requestRefresh(appContext)
+        WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging)
     }
 
     @Synchronized
@@ -78,6 +79,7 @@ class WidgetSnapshotStore(context: Context) {
                 powerWatt = preferences.getFloatOrNull(KEY_POWER_WATT),
                 temperatureCelsius = preferences.getFloatOrNull(KEY_TEMPERATURE_C),
                 sohPercent = preferences.getFloatOrNull(KEY_SOH_PERCENT),
+                isCharging = preferences.getBoolean(KEY_IS_CHARGING, false),
                 sleepPercent = preferences.getFloatOrNull(KEY_SLEEP_PERCENT),
                 currentSparklineMa = readSparkline()
             ),
@@ -134,6 +136,7 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_POWER_WATT = "power_watt"
         private const val KEY_TEMPERATURE_C = "temperature_c"
         private const val KEY_SOH_PERCENT = "soh_percent"
+        private const val KEY_IS_CHARGING = "is_charging"
         private const val KEY_SLEEP_PERCENT = "sleep_percent"
         private const val KEY_SPARKLINE = "current_sparkline"
         private const val KEY_TOP_CHARGER_NAME = "top_charger_name"

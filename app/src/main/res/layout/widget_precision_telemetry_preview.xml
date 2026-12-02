@@ -2,17 +2,20 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_preview_precision_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:minWidth="180dp"
-    android:minHeight="140dp"
-    android:padding="10dp"
-    android:background="@drawable/widget_preview_precision_surface">
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_preview_precision_surface" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center_vertical"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="10dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -91,16 +94,27 @@
             </LinearLayout>
         </LinearLayout>
 
-        <TextView
+        <FrameLayout
             android:layout_width="118dp"
             android:layout_height="34dp"
-            android:layout_gravity="center_horizontal"
-            android:background="@drawable/widget_preview_pill_outline"
-            android:gravity="center"
-            android:maxLines="1"
-            android:text="Cek Pop-Up"
-            android:textColor="#D9F5F7"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:layout_gravity="center_horizontal">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="fitXY"
+                android:src="@drawable/widget_preview_pill_outline" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="Cek Pop-Up"
+                android:textColor="#D9F5F7"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>

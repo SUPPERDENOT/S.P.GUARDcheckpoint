@@ -14,10 +14,21 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
+        WidgetTelemetryObserver.ensureStarted(context)
         val snapshot = WidgetSnapshotStore(context).readSnapshot()
         appWidgetIds.forEach { id ->
             appWidgetManager.updateAppWidget(id, createRemoteViews(context, snapshot, id))
         }
+    }
+
+    final override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        WidgetTelemetryObserver.stopIfNoWidgets(context)
+    }
+
+    final override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        WidgetTelemetryObserver.stopIfNoWidgets(context)
     }
 
     internal abstract fun createRemoteViews(

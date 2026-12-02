@@ -7,6 +7,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import com.superdenot.powerguard.domain.model.LiveBatteryState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import com.superdenot.powerguard.ui.theme.BasicAppearanceMode
 import com.superdenot.powerguard.ui.theme.ThemePackConfig
 import org.junit.Test
@@ -17,6 +23,77 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
 class WidgetSnapshotAndFormatterTest {
+    @Test
+    fun chargingWidgetRefreshThrottleLimitsBroadcastsAndResetsOnUnplug() {
+        val throttle = WidgetRefreshThrottle(minimumChargingIntervalMs = 2_500L)
+        assertTrue(throttle.shouldDispatch(1_000L, isCharging = true))
+        assertTrue(!throttle.shouldDispatch(2_499L, isCharging = true))
+        assertTrue(throttle.shouldDispatch(3_500L, isCharging = true))
+        assertTrue(throttle.shouldDispatch(3_600L, isCharging = false))
+        assertTrue(throttle.shouldDispatch(3_700L, isCharging = true))
+        assertTrue(throttle.shouldDispatch(3_800L, isCharging = true, forceImmediate = true))
+        assertTrue(!throttle.shouldDispatch(4_000L, isCharging = true))
+    }
+
+    @Test
+    fun widgetTelemetryFlowSamplesOnlyWhileChargingAndStopsWithoutPollingWhenUnplugged() = runTest {
+        val source = MutableStateFlow(LiveBatteryState(isCharging = false))
+        val events = mutableListOf<WidgetTelemetryEvent>()
+        val job = backgroundScope.launch {
+            source.widgetTelemetryEvents(sampleIntervalMs = 2_500L).collect(events::add)
+        }
+        runCurrent()
+        assertTrue(events.isEmpty())
+        advanceTimeBy(10_000L)
+        assertTrue("Unplugged state must not schedule sample ticks", events.isEmpty())
+
+        source.value = LiveBatteryState(isCharging = true, currentMa = 100)
+        runCurrent()
+        assertEquals(1, events.size)
+        assertTrue(events.last().forceImmediate)
+        assertEquals(100, events.last().state.currentMa)
+
+        source.value = LiveBatteryState(isCharging = true, currentMa = 200)
+        advanceTimeBy(2_499L)
+        assertEquals(1, events.size)
+        advanceTimeBy(1L)
+        assertEquals(2, events.size)
+        assertTrue(!events.last().forceImmediate)
+        assertEquals(200, events.last().state.currentMa)
+
+        source.value = LiveBatteryState(isCharging = false)
+        runCurrent()
+        advanceTimeBy(10_000L)
+        assertEquals("Sampling must stop after unplug", 2, events.size)
+        job.cancel()
+    }
+
+    @Test
+    fun widgetSnapshotStorePersistsChargingStateWithoutInventingSensorValues() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences(WidgetSnapshotStore.PREFERENCES_NAME, Context.MODE_PRIVATE)
+            .edit().clear().commit()
+        val store = WidgetSnapshotStore(context)
+        store.updateTelemetry(
+            WidgetTelemetrySnapshot(batteryPercent = 74, currentMa = 1_250, isCharging = true),
+            forceImmediate = true
+        )
+        val charging = store.readSnapshot().telemetry
+        assertTrue(charging.isCharging)
+        assertEquals(74, charging.batteryPercent)
+        assertEquals(1_250, charging.currentMa)
+        assertNull(charging.voltageMv)
+
+        store.updateTelemetry(
+            WidgetTelemetrySnapshot(batteryPercent = 74, isCharging = false),
+            forceImmediate = true
+        )
+        val unplugged = store.readSnapshot().telemetry
+        assertTrue(!unplugged.isCharging)
+        assertNull(unplugged.currentMa)
+        assertNull(unplugged.voltageMv)
+    }
+
     @Test
     fun formatsElectricalAndBatteryMetricsWithoutInventingUnavailableValues() {
         assertEquals("+1850 mA", WidgetTelemetryFormatter.current(1850))

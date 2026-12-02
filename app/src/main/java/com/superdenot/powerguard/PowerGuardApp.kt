@@ -25,6 +25,7 @@ class PowerGuardApp : Application() {
         super.onCreate()
         scheduleDailyRollup()
         registerChargingEvents()
+        com.superdenot.powerguard.ui.widget.WidgetTelemetryObserver.ensureStarted(this)
         scheduleChargingRecovery()
     }
 

@@ -1,0 +1,42 @@
+package com.superdenot.powerguard.receiver
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import com.superdenot.powerguard.domain.engine.BatteryMonitorEngine
+import com.superdenot.powerguard.ui.widget.WidgetRefreshDispatcher
+import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
+import com.superdenot.powerguard.ui.widget.WidgetTelemetryObserver
+import com.superdenot.powerguard.ui.widget.WidgetTelemetrySnapshot
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+/** One-shot charger-transition refresh; never starts monitoring or schedules follow-up work. */
+class WidgetPowerEventReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_POWER_CONNECTED &&
+            intent.action != Intent.ACTION_POWER_DISCONNECTED
+        ) return
+        val app = context.applicationContext
+        if (!WidgetRefreshDispatcher.hasPinnedWidgets(app)) return
+
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                val state = BatteryMonitorEngine(app).readCurrentState(includeProtocolDetection = false)
+                val store = WidgetSnapshotStore(app)
+                val soh = store.readSnapshot().telemetry.sohPercent
+                store.updateTelemetry(WidgetTelemetrySnapshot.from(state, soh), forceImmediate = true)
+                WidgetTelemetryObserver.ensureStarted(app)
+            } catch (error: Exception) {
+                Log.w("PowerGuard", "Widget refresh on charger transition failed", error)
+                WidgetRefreshDispatcher.requestRefresh(app, isCharging = false, forceImmediate = true)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}

@@ -88,8 +88,16 @@ class WidgetProviderRemoteViewsTest {
         }
 
         visit(root)
+        val frameRoot = root as? FrameLayout
+        assertNotNull("$label root must be a FrameLayout", frameRoot)
+        val rootFrame = requireNotNull(frameRoot)
+        assertTrue("$label root must use an ImageView surface, not android:background", rootFrame.background == null)
+        assertTrue("$label root must contain surface and content children", rootFrame.childCount >= 2)
+        assertTrue("$label first child must be the surface ImageView", rootFrame.getChildAt(0) is ImageView)
+        assertTrue("$label second child must be the content LinearLayout", rootFrame.getChildAt(1) is LinearLayout)
+        assertEquals(ImageView.ScaleType.FIT_XY, (rootFrame.getChildAt(0) as ImageView).scaleType)
         assertTrue("$label must contain static text", textViewCount > 0)
-        assertTrue("$label must contain populated vector images", imageViewCount > 0)
+        assertTrue("$label must contain populated vector/shape ImageViews", imageViewCount > 0)
     }
 
     @Test
@@ -114,12 +122,21 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(3, parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "resizeMode", 0))
             assertEquals(size.first.toString(), parser.getAttributeValue("http://schemas.android.com/apk/res/android", "targetCellWidth"))
             assertEquals(size.second.toString(), parser.getAttributeValue("http://schemas.android.com/apk/res/android", "targetCellHeight"))
+            assertTrue(parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "minWidth", 0) > 0)
+            assertTrue(parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "minHeight", 0) > 0)
+            assertTrue(parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "minResizeWidth", 0) > 0)
+            assertTrue(parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "minResizeHeight", 0) > 0)
+            assertEquals("home_screen", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "widgetCategory"))
+            assertEquals("horizontal|vertical", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "resizeMode"))
             assertTrue(parser.getAttributeValue("http://schemas.android.com/apk/res/android", "configure") == null)
             val namespace = "http://schemas.android.com/apk/res/android"
             val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)
             val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
             assertTrue(previewImageId != 0)
             assertTrue("previewLayout must resolve for launcher picker compatibility", previewLayoutId != 0)
+            val initialLayoutId = parser.getAttributeResourceValue(namespace, "initialLayout", 0)
+            assertTrue("initialLayout must resolve", initialLayoutId != 0)
+            assertTrue("Static preview must be independent from runtime layout", previewLayoutId != initialLayoutId)
             assertNotNull(context.getDrawable(previewImageId))
             parser.close()
         }
