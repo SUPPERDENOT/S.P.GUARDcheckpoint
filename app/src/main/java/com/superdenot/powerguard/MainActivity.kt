@@ -124,18 +124,16 @@ class MainActivity : ComponentActivity() {
                     mutableIntStateOf(
                         when {
                             popupDetectorRoute != null -> popupDetectorRoute.bottomNavigationTab
-                            activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D ||
-                                activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK -> 1
+                            activeWidgetAction?.opensChargerBenchmark == true -> activeWidgetAction.destinationTab
                             else -> 0
                         }
                     )
                 }
                 LaunchedEffect(popupDetectorRequest, activeWidgetActionRequest) {
                     when {
-                        activeWidgetAction == WidgetDeepLinkContract.Action.POPUP_DETECTOR ->
+                        activeWidgetAction?.opensPopupDetector == true ->
                             popupDetectorLaunchRoute(popupDetectorRequest)?.let { currentTab = it.bottomNavigationTab }
-                        activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D ||
-                            activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK -> currentTab = 1
+                        activeWidgetAction?.opensChargerBenchmark == true -> currentTab = activeWidgetAction.destinationTab
                         else -> popupDetectorLaunchRoute(popupDetectorRequest)?.let { currentTab = it.bottomNavigationTab }
                     }
                 }
@@ -327,8 +325,7 @@ class MainActivity : ComponentActivity() {
                             vm,
                             padding,
                             openChargerBenchmarkRequest = activeWidgetActionRequest.takeIf {
-                                activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D ||
-                                    activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK
+                                activeWidgetAction?.opensChargerBenchmark == true
                             } ?: 0
                         )
                         2 -> InsightsScreen(
