@@ -10,8 +10,8 @@ import kotlin.math.max
 
 /** Small bitmap primitives shared by the widget RemoteViews layer. */
 internal object WidgetCanvasRenderer {
-    const val MAX_CACHE_BYTES = 900 * 1024 // 900 KiB, below the 1 MiB Binder budget.
-    private const val MAX_DIMENSION_PX = 480
+    const val MAX_CACHE_BYTES = 768 * 1024 // Three 256 KiB primitives fit below the 1 MiB Binder budget.
+    private const val MAX_DIMENSION_PX = 256
     private val cache = object : LruCache<String, Bitmap>(MAX_CACHE_BYTES) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
     }
