@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.superdenot.powerguard.PowerGuardTestApplication
@@ -14,6 +15,7 @@ import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,6 +74,13 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(size.first.toString(), parser.getAttributeValue("http://schemas.android.com/apk/res/android", "targetCellWidth"))
             assertEquals(size.second.toString(), parser.getAttributeValue("http://schemas.android.com/apk/res/android", "targetCellHeight"))
             assertTrue(parser.getAttributeValue("http://schemas.android.com/apk/res/android", "configure") == null)
+            val namespace = "http://schemas.android.com/apk/res/android"
+            val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)
+            val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
+            assertTrue(previewImageId != 0)
+            assertTrue(previewLayoutId != 0)
+            assertNotNull(context.getDrawable(previewImageId))
+            context.resources.getLayout(previewLayoutId).close()
             parser.close()
         }
     }
@@ -82,8 +91,9 @@ class WidgetProviderRemoteViewsTest {
 
         assertEquals("96%", (view.findViewById<TextView>(R.id.soh_value)).text.toString())
         assertEquals("+1850 mA", view.findViewById<TextView>(R.id.current_value).text.toString())
-        assertEquals("7.4 W · 34.2°C", view.findViewById<TextView>(R.id.power_temperature).text.toString())
+        assertEquals("+7.4 W · 34.2°C", view.findViewById<TextView>(R.id.power_temperature).text.toString())
         assertNotNull(view.findViewById<View>(R.id.current_sparkline))
+        assertEquals(ImageView.ScaleType.FIT_CENTER, view.findViewById<ImageView>(R.id.soh_arc).scaleType)
         assertTrue(view.findViewById<View>(R.id.action_popup_button).hasOnClickListeners())
         assertFalse(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         assertFalse(view.findViewById<View>(R.id.current_value).hasOnClickListeners())
@@ -95,7 +105,7 @@ class WidgetProviderRemoteViewsTest {
         val view = inflate(TacticalHudWidgetProvider(), populatedSnapshot)
 
         assertEquals(
-            "+1850 mA · 7.4 W · 34.2°C",
+            "+1850mA · +7.4W · 34.2°C",
             view.findViewById<TextView>(R.id.telemetry_line_one).text.toString()
         )
         assertEquals("Sleep 88%", view.findViewById<TextView>(R.id.telemetry_line_two).text.toString())
@@ -111,7 +121,7 @@ class WidgetProviderRemoteViewsTest {
         val view = inflate(BentoDeckWidgetProvider(), populatedSnapshot)
 
         assertEquals("+1850 mA", view.findViewById<TextView>(R.id.bento_current).text.toString())
-        assertEquals("7.4 W · 4.12 V", view.findViewById<TextView>(R.id.bento_power_voltage).text.toString())
+        assertEquals("+7.4 W · 4.12 V", view.findViewById<TextView>(R.id.bento_power_voltage).text.toString())
         assertEquals("#1 Charger X", view.findViewById<TextView>(R.id.bento_charger_rank).text.toString())
         assertEquals("94% Stabilitas", view.findViewById<TextView>(R.id.bento_charger_stability).text.toString())
         assertEquals("SOH 96% · Sleep 88%", view.findViewById<TextView>(R.id.bento_health_sleep).text.toString())
@@ -121,6 +131,23 @@ class WidgetProviderRemoteViewsTest {
         assertFalse(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         assertFalse(view.findViewById<View>(R.id.bento_current).hasOnClickListeners())
         assertFalse(view.findViewById<View>(R.id.tile_top_left_background).hasOnClickListeners())
+    }
+
+    @Test
+    fun bentoDeckFallsBackToTacticalHudBelow115DpAndKeepsBentoAtThreshold() {
+        val provider = BentoDeckWidgetProvider()
+
+        val compact = provider.createRemoteViewsForHeight(context, populatedSnapshot, 114)
+            .apply(context, FrameLayout(context))
+        assertNotNull(compact.findViewById<View>(R.id.telemetry_line_one))
+        assertNull(compact.findViewById<View>(R.id.bento_current))
+        assertNotNull(compact.findViewById<View>(R.id.action_popup_button))
+        assertNotNull(compact.findViewById<View>(R.id.action_benchmark_button))
+
+        val full = provider.createRemoteViewsForHeight(context, populatedSnapshot, 115)
+            .apply(context, FrameLayout(context))
+        assertNotNull(full.findViewById<View>(R.id.bento_current))
+        assertNull(full.findViewById<View>(R.id.telemetry_line_one))
     }
 
     @Test
