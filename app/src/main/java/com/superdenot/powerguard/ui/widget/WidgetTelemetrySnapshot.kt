@@ -32,7 +32,8 @@ data class WidgetTelemetrySnapshot(
 
 data class WidgetBenchmarkSnapshot(
     val topChargerName: String? = null,
-    val topSustainedPowerW: Double? = null
+    val topSustainedPowerW: Double? = null,
+    val stabilityPercent: Int? = null
 )
 
 object WidgetTelemetryFormatter {
@@ -54,6 +55,9 @@ object WidgetTelemetryFormatter {
 
     fun chargerRank(snapshot: WidgetBenchmarkSnapshot): String =
         snapshot.topChargerName?.takeIf { it.isNotBlank() }?.let { "#1 $it" } ?: "Siaga Benchmark"
+
+    fun benchmarkStability(snapshot: WidgetBenchmarkSnapshot): String =
+        snapshot.stabilityPercent?.takeIf { it in 0..100 }?.let { "$it% Stabilitas" } ?: "Uji 30d"
 
     fun benchmarkActionLabel(snapshot: WidgetBenchmarkSnapshot): String =
         if (snapshot.topChargerName.isNullOrBlank()) "Uji 30d" else "Uji Charger"
