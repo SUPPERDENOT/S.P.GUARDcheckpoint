@@ -1,0 +1,149 @@
+package com.superdenot.powerguard.ui.widget
+
+import android.content.Context
+import android.content.SharedPreferences
+
+/**
+ * Passive app-private snapshot cache. It owns no scheduler, receiver, service, worker,
+ * alarm, wake lock, or polling loop. Callers write only when an observed UI-owned source changes.
+ */
+class WidgetSnapshotStore(context: Context) {
+    private val preferences: SharedPreferences = context.applicationContext.getSharedPreferences(
+        PREFERENCES_NAME,
+        Context.MODE_PRIVATE
+    )
+
+    @Synchronized
+    fun updateTelemetry(snapshot: WidgetTelemetrySnapshot) {
+        val editor = preferences.edit()
+            .putNullableInt(KEY_BATTERY_PERCENT, snapshot.batteryPercent)
+            .putNullableInt(KEY_CURRENT_MA, snapshot.currentMa)
+            .putNullableInt(KEY_VOLTAGE_MV, snapshot.voltageMv)
+            .putNullableFloat(KEY_POWER_WATT, snapshot.powerWatt)
+            .putNullableFloat(KEY_TEMPERATURE_C, snapshot.temperatureCelsius)
+            .putNullableFloat(KEY_SOH_PERCENT, snapshot.sohPercent)
+        val existing = readSparkline()
+        val next = WidgetSparklineBuffer(initialValues = existing).let { buffer ->
+            snapshot.currentMa?.toFloat()?.let(buffer::append) ?: buffer.snapshot()
+        }
+        editor.putString(KEY_SPARKLINE, next.joinToString(","))
+        editor.apply()
+    }
+
+    @Synchronized
+    fun updateBenchmark(snapshot: WidgetBenchmarkSnapshot) {
+        preferences.edit()
+            .putString(KEY_TOP_CHARGER_NAME, snapshot.topChargerName.orEmpty())
+            .putNullableDouble(KEY_TOP_CHARGER_POWER_W, snapshot.topSustainedPowerW)
+            .apply()
+    }
+
+    @Synchronized
+    fun updateStandbyAudit(sleepPercent: Double?) {
+        val safe = sleepPercent?.takeIf { it.isFinite() && it in 0.0..100.0 }?.toFloat()
+        preferences.edit().putNullableFloat(KEY_SLEEP_PERCENT, safe).apply()
+    }
+
+    @Synchronized
+    fun updateTheme(palette: WidgetPalette) {
+        preferences.edit()
+            .putInt(KEY_PALETTE_BACKGROUND, palette.background)
+            .putInt(KEY_PALETTE_SURFACE, palette.surface)
+            .putInt(KEY_PALETTE_FOREGROUND, palette.foreground)
+            .putInt(KEY_PALETTE_SECONDARY, palette.secondary)
+            .putInt(KEY_PALETTE_ACCENT, palette.accent)
+            .putInt(KEY_PALETTE_POSITIVE, palette.positive)
+            .putInt(KEY_PALETTE_CAUTION, palette.caution)
+            .putInt(KEY_PALETTE_ANOMALY, palette.anomaly)
+            .putInt(KEY_PALETTE_OUTLINE, palette.outline)
+            .putBoolean(KEY_PALETTE_DARK, palette.isDark)
+            .apply()
+    }
+
+    @Synchronized
+    fun readSnapshot(): StoredWidgetSnapshot {
+        val fallback = WidgetPalette.fallback()
+        return StoredWidgetSnapshot(
+            telemetry = WidgetTelemetrySnapshot(
+                batteryPercent = preferences.getIntOrNull(KEY_BATTERY_PERCENT),
+                currentMa = preferences.getIntOrNull(KEY_CURRENT_MA),
+                voltageMv = preferences.getIntOrNull(KEY_VOLTAGE_MV),
+                powerWatt = preferences.getFloatOrNull(KEY_POWER_WATT),
+                temperatureCelsius = preferences.getFloatOrNull(KEY_TEMPERATURE_C),
+                sohPercent = preferences.getFloatOrNull(KEY_SOH_PERCENT),
+                sleepPercent = preferences.getFloatOrNull(KEY_SLEEP_PERCENT),
+                currentSparklineMa = readSparkline()
+            ),
+            benchmark = WidgetBenchmarkSnapshot(
+                topChargerName = preferences.getString(KEY_TOP_CHARGER_NAME, null)?.takeIf { it.isNotBlank() },
+                topSustainedPowerW = preferences.getDoubleOrNull(KEY_TOP_CHARGER_POWER_W)
+            ),
+            palette = WidgetPalette(
+                background = preferences.getInt(KEY_PALETTE_BACKGROUND, fallback.background),
+                surface = preferences.getInt(KEY_PALETTE_SURFACE, fallback.surface),
+                foreground = preferences.getInt(KEY_PALETTE_FOREGROUND, fallback.foreground),
+                secondary = preferences.getInt(KEY_PALETTE_SECONDARY, fallback.secondary),
+                accent = preferences.getInt(KEY_PALETTE_ACCENT, fallback.accent),
+                positive = preferences.getInt(KEY_PALETTE_POSITIVE, fallback.positive),
+                caution = preferences.getInt(KEY_PALETTE_CAUTION, fallback.caution),
+                anomaly = preferences.getInt(KEY_PALETTE_ANOMALY, fallback.anomaly),
+                outline = preferences.getInt(KEY_PALETTE_OUTLINE, fallback.outline),
+                isDark = preferences.getBoolean(KEY_PALETTE_DARK, fallback.isDark)
+            )
+        )
+    }
+
+    private fun readSparkline(): List<Float> = preferences.getString(KEY_SPARKLINE, null)
+        ?.split(',')
+        ?.mapNotNull { it.toFloatOrNull()?.takeIf(Float::isFinite) }
+        ?.takeLast(WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES)
+        ?: emptyList()
+
+    private fun SharedPreferences.Editor.putNullableInt(key: String, value: Int?) =
+        if (value == null) remove(key) else putInt(key, value)
+
+    private fun SharedPreferences.Editor.putNullableFloat(key: String, value: Float?) =
+        if (value == null) remove(key) else putFloat(key, value)
+
+    private fun SharedPreferences.Editor.putNullableDouble(key: String, value: Double?) =
+        if (value == null || !value.isFinite()) remove(key) else putString(key, value.toString())
+
+    private fun SharedPreferences.getIntOrNull(key: String): Int? =
+        if (contains(key)) getInt(key, 0) else null
+
+    private fun SharedPreferences.getFloatOrNull(key: String): Float? =
+        if (contains(key)) getFloat(key, 0f) else null
+
+    private fun SharedPreferences.getDoubleOrNull(key: String): Double? =
+        getString(key, null)?.toDoubleOrNull()?.takeIf(Double::isFinite)
+
+    companion object {
+        const val PREFERENCES_NAME = "spg_widget_snapshot"
+        private const val KEY_BATTERY_PERCENT = "battery_percent"
+        private const val KEY_CURRENT_MA = "current_ma"
+        private const val KEY_VOLTAGE_MV = "voltage_mv"
+        private const val KEY_POWER_WATT = "power_watt"
+        private const val KEY_TEMPERATURE_C = "temperature_c"
+        private const val KEY_SOH_PERCENT = "soh_percent"
+        private const val KEY_SLEEP_PERCENT = "sleep_percent"
+        private const val KEY_SPARKLINE = "current_sparkline"
+        private const val KEY_TOP_CHARGER_NAME = "top_charger_name"
+        private const val KEY_TOP_CHARGER_POWER_W = "top_charger_power_w"
+        private const val KEY_PALETTE_BACKGROUND = "palette_background"
+        private const val KEY_PALETTE_SURFACE = "palette_surface"
+        private const val KEY_PALETTE_FOREGROUND = "palette_foreground"
+        private const val KEY_PALETTE_SECONDARY = "palette_secondary"
+        private const val KEY_PALETTE_ACCENT = "palette_accent"
+        private const val KEY_PALETTE_POSITIVE = "palette_positive"
+        private const val KEY_PALETTE_CAUTION = "palette_caution"
+        private const val KEY_PALETTE_ANOMALY = "palette_anomaly"
+        private const val KEY_PALETTE_OUTLINE = "palette_outline"
+        private const val KEY_PALETTE_DARK = "palette_dark"
+    }
+}
+
+data class StoredWidgetSnapshot(
+    val telemetry: WidgetTelemetrySnapshot,
+    val benchmark: WidgetBenchmarkSnapshot,
+    val palette: WidgetPalette
+)
