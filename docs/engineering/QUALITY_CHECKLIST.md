@@ -7,10 +7,13 @@
 - [x] Added vector previewImage resources and previewLayout metadata for all three widgets.
 - [x] Precision SOH arc uses fitCenter.
 - [x] Added regression coverage for signed discharge wattage, zero-power fallback, compact 4×1 formatting, Bento 114dp/115dp behavior, preview resources, and SOH fitCenter.
-- [ ] Protected P0 path diff review — pending final compare.
-- [ ] `scripts/ui-audit.sh` / Anti-Slop UI Audit Gate, `testDebugUnitTest`, and `assembleDebug` on final HEAD — pending GitHub Actions.
+- [x] Full PR diff compared with base `46bff97f323d6cf400229bc5bf05996b9b7e5dcc`: no BatteryMonitorService, AccessoryBenchmarkCalculator, Room entity/schema/DAO/migration, SessionRecoveryStore/RECOVERY_HOLD, or background-worker paths changed.
+- [x] Anti-Slop UI Audit Gate / `scripts/ui-audit.sh`: PASS — GitHub Actions PR workflow #1205 on code/test HEAD `1235ae78c752595522cb1001315a26f06123eb4b`.
+- [x] `testDebugUnitTest`: PASS — 578 tests across 82 suites; 0 failures, 0 errors, 0 skipped. Widget suites: WidgetSnapshotAndFormatterTest 10/10 and WidgetProviderRemoteViewsTest 8/8.
+- [x] `assembleDebug`: PASS — Debug APK artifact 15575084769 and test-report artifact 15576480657 uploaded.
+- [ ] Final documentation-only HEAD CI revalidation — pending after this checklist/changelog closeout commit.
 - [ ] Physical-device retest of 360dp truncation, OEM widget previews, Bento short-height resize, and SOH horizontal resize — NOT RUN in this session.
-- [ ] PR #21 remains open and unmerged — verify after final push.
+- [x] PR #21 remains OPEN and unmerged; no merge operation performed.
 
 ## 2026-12-02 — Home-Screen Instrument Widgets Part 2
 
