@@ -1,6 +1,9 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.app.Application
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
@@ -17,6 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.xmlpull.v1.XmlPullParser
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
@@ -44,6 +48,33 @@ class WidgetProviderRemoteViewsTest {
 
     private fun inflate(provider: InstrumentWidgetProvider, snapshot: StoredWidgetSnapshot): View =
         provider.createRemoteViews(context, snapshot).apply(context, FrameLayout(context))
+
+    @Test
+    fun manifestRegistersThreeResizableImmediateWidgetsWithoutConfigurationActivity() {
+        val providers = listOf(
+            PrecisionTelemetryWidgetProvider::class.java to (2 to 2),
+            TacticalHudWidgetProvider::class.java to (4 to 1),
+            BentoDeckWidgetProvider::class.java to (4 to 2)
+        )
+        providers.forEach { (providerClass, size) ->
+            val receiver = context.packageManager.getReceiverInfo(
+                ComponentName(context, providerClass),
+                PackageManager.GET_META_DATA
+            )
+            assertTrue(receiver.exported)
+            val metadataId = receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER)
+            assertTrue(metadataId != 0)
+            val parser = context.resources.getXml(metadataId)
+            while (parser.eventType != XmlPullParser.START_TAG) parser.next()
+            assertEquals("appwidget-provider", parser.name)
+            assertEquals("0", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "updatePeriodMillis"))
+            assertEquals("horizontal|vertical", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "resizeMode"))
+            assertEquals(size.first.toString(), parser.getAttributeValue("http://schemas.android.com/apk/res/android", "targetCellWidth"))
+            assertEquals(size.second.toString(), parser.getAttributeValue("http://schemas.android.com/apk/res/android", "targetCellHeight"))
+            assertEquals(null, parser.getAttributeValue("http://schemas.android.com/apk/res/android", "configure"))
+            parser.close()
+        }
+    }
 
     @Test
     fun precisionTelemetryBindsSohCurrentSparklinePowerAndPopupAction() {
