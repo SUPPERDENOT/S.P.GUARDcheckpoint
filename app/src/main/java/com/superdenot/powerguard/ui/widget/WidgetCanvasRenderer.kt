@@ -129,14 +129,15 @@ internal object WidgetCanvasRenderer {
         "tile:${palette.hashCode()}:$wide"
     ) {
         val width = 256
-        val height = if (wide) 64 else 128
+        val height = if (wide) 88 else 192
+        val radius = height * 0.16f
         Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
             val canvas = Canvas(bitmap)
             val bounds = RectF(1f, 1f, width - 1f, height - 1f)
-            canvas.drawRoundRect(bounds, 16f, 16f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            canvas.drawRoundRect(bounds, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.surface
             })
-            canvas.drawRoundRect(bounds, 16f, 16f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            canvas.drawRoundRect(bounds, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.outline
                 style = Paint.Style.STROKE
                 strokeWidth = 1.5f
