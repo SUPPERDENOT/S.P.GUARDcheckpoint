@@ -1,3 +1,19 @@
+## 2026-12-03 — PR #21 HiOS preview structure and event-driven charging telemetry
+
+### Changed
+- Reworked all three static picker previews to follow the tested `r2ality/tinybattery` structure: a `FrameLayout` root sized `match_parent`, a full-size first-child `ImageView` using `android:src` for the shape surface, and an overlay `LinearLayout` for content. Nested tile and pill surfaces use the same ImageView/shape pattern; preview layouts no longer depend on direct `android:background` attributes or root-level minimum dimensions.
+- Kept the three SPG launcher footprints and their existing `minWidth`, `minHeight`, `targetCellWidth`, `targetCellHeight`, `resizeMode`, `widgetCategory`, raster `previewImage`, and zero-periodic-update policy. The static `previewLayout` resources remain separate from runtime `initialLayout` resources.
+- Added a widget-only power-event receiver for one-shot charger connect/disconnect snapshots. It reads the existing sensor engine once per system event and does not start BatteryMonitorService.
+- Added a process-scoped observer of the existing BatteryMonitorService StateFlow only while at least one widget is pinned. It samples already-published charging telemetry at a 2.5-second maximum refresh cadence and cancels the sample timer when charging stops or the service is no longer publishing fresh samples.
+- Persisted the charging state in the widget snapshot so refresh throttling can distinguish active charging from unplugged transitions. Plug/unplug events force immediate refresh; no AlarmManager, new service, worker, wake lock, or unplugged sensor polling was introduced.
+- Kept P0 service, calculator, Room persistence, recovery, and background-worker implementation files outside the change.
+
+### Verification scope
+- Expanded widget regression tests for the TinyBattery-style preview root/surface structure, provider metadata, static asset inflation, charging refresh throttling, and the absence of sample emissions while unplugged.
+- GitHub Actions status and physical-device verification are reported separately in the delivery report. HiOS behavior is not considered physically verified until the final APK is tested on the itel P55.
+
+---
+
 ## 2026-12-02 — PR #21 RemoteViews-safe static widget picker previews
 
 ### Fixed
