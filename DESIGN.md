@@ -38,6 +38,12 @@ Home-screen widgets are supported surfaces within the Industrial Instrument desi
 - Widget snapshots are passive cached state. Refresh only when foreground UI telemetry, benchmark leaderboard, standby audit, or active theme state changes. Do not introduce a widget polling service, periodic worker, AlarmManager schedule, receiver-driven polling, or wake lock.
 - Bitmap drawing and caching must be bounded; each cached bitmap must remain below 1 MiB so widget updates stay within Binder transaction limits. Keep the cache LRU-bounded and avoid rendering work when its key is unchanged.
 - Widgets are compact instrument readouts, not miniature app screens. Preserve clear numeric hierarchy, restrained surfaces, readable units, and the same semantic status colors as the active app theme.
+- 2×2 Precision Telemetry: place the SOH arc at left, current / sparkline / power-temperature readouts at right, and a centered Cek Pop-Up action dock below.
+- 4×1 Tactical HUD: keep the two-line telemetry block at left and the Cek Pop-Up / Uji 30d action dock at right.
+- 4×2 Bento Diagnostic Deck: use four purpose-led tiles for live telemetry, the top charger benchmark, SOH / Sleep, and the two stacked Cek Pop-Up / Uji Charger actions.
+- Keep each widget action's full clickable container at least 48dp high. The widget root, tile surfaces, telemetry text, and chart images must have no click PendingIntent; attach immutable explicit PendingIntents only to the named action containers.
+- Launcher provider metadata must omit a configuration activity and set updatePeriodMillis=0. The app requests ACTION_APPWIDGET_UPDATE only after an observed foreground-UI snapshot write; providers must not poll or schedule their own refresh.
+- Charger leaderboard ranking is based on the existing sustained-power ordering. The current ChargerProfile model exposes stabilityPercent, not a measured efficiency field; label that value as stability and never rename it to efficiency without a verified source.
 
 ## Typography
 - Use Material typography roles consistently.
