@@ -52,7 +52,7 @@
         </LinearLayout>
 
         <LinearLayout
-            android:layout_width="124dp"
+            android:layout_width="132dp"
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal">
@@ -75,8 +75,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:paddingStart="1dp"
-                    android:paddingEnd="1dp"
+                    android:fontFamily="sans-serif-condensed"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
                     android:maxLines="1"
                     android:text="Cek Pop-Up"
                     android:textSize="10sp"
