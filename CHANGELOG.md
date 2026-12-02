@@ -2,7 +2,7 @@
 
 ### Fixed
 - Added dedicated static XML preview layouts for Precision Telemetry, Tactical HUD, and Bento Diagnostic Deck. Their view trees contain only RemoteViews-safe FrameLayout, LinearLayout, TextView, and ImageView classes.
-- Added non-empty static vector artwork for the SOH arc, current sparkline, and Bento segmented bar; all preview ImageViews have android:src resources and no runtime-populated placeholders.
+- Added non-empty static vector artwork for the SOH arc, current sparkline, Tactical HUD status glyph, and Bento segmented bar; all preview ImageViews have android:src resources and no runtime-populated placeholders.
 - Added shape backgrounds for graphite instrument surfaces, cyan outline borders, Bento tiles, and outlined action pills.
 - Restored both android:previewLayout and android:previewImage in all three AppWidgetProvider metadata files. The existing drawable-nodpi PNGs remain the raster fallback, and android:initialLayout remains the runtime widget layout.
 - This implementation supersedes the immediately preceding attempt to remove previewLayout. The confirmed OEM behavior requires a static RemoteViews-compatible preview layout rather than omission of the attribute.

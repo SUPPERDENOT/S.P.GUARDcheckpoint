@@ -1,7 +1,7 @@
 ## 2026-12-02 — PR #21 RemoteViews-safe static picker previews
 
 - [x] Added three self-contained static preview layouts: Precision Telemetry (2×2), Tactical HUD (4×1), and Bento Diagnostic Deck (4×2).
-- [x] Preview layout trees use only FrameLayout, LinearLayout, TextView, and ImageView; every ImageView has a static vector drawable and every TextView contains non-empty preview copy.
+- [x] Preview layout trees use only FrameLayout, LinearLayout, TextView, and ImageView; every ImageView has a static vector drawable (including the Tactical HUD Sleep-row glyph) and every TextView contains non-empty preview copy.
 - [x] Added XML shape surfaces for the dark instrument panels, Bento tiles, and outlined action pills; cyan borders are crisp strokes without glow effects.
 - [x] All three provider metadata files now set both android:previewLayout and android:previewImage, retaining the existing drawable-nodpi PNG assets and runtime initialLayout resources.
 - [x] Expanded WidgetProviderRemoteViewsTest.kt to verify LayoutInflater and RemoteViews.apply inflation, allowed View classes, populated text/drawables, and PNG bitmap decoding.
