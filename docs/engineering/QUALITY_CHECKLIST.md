@@ -1,3 +1,17 @@
+## 2026-12-03 — PR #21 HiOS vector-free picker preview fallback
+
+- [x] Replaced vector-backed preview ImageViews in all three static picker layouts with TextViews and simple XML shape backgrounds; no preview layout references vector drawable artwork or pathData.
+- [x] Retained the existing precision/HUD/Bento surface, tile, and pill shape resources; added a simple oval SOH ring and rectangular filled/empty segment shapes.
+- [x] Preserved all three previewLayout references, raster previewImage PNG resources, runtime initialLayout resources, provider sizing, and zero periodic updates.
+- [x] Updated WidgetProviderRemoteViewsTest.kt to reject ImageView/vector dependencies and non-shape backgrounds, and to verify both LayoutInflater and RemoteViews.apply inflation.
+- [x] Retained PNG bitmap decode and expected-dimension regression coverage for all three launcher previews.
+- [x] Change scope is limited to three preview layouts, three simple shape resources, the focused widget regression test, and this documentation; P0 protected implementation paths are untouched.
+- [ ] scripts/ui-audit.sh, testDebugUnitTest, and assembleDebug: NOT RUN at documentation update time; final-HEAD CI status is reported separately.
+- [ ] Physical itel P55 / HiOS Widget Picker retest with the resulting APK: NOT RUN.
+- [x] PR #21 remains OPEN and UNMERGED; no merge performed.
+
+---
+
 ## 2026-12-03 — PR #21 HiOS preview structure and live telemetry
 
 - [x] Inspected the exact public reference files: [tinybattery provider metadata](https://github.com/r2ality/tinybattery/blob/main/app/src/main/res/xml/battery_widget_info.xml) and [tinybattery widget layout](https://github.com/r2ality/tinybattery/blob/main/app/src/main/res/layout/widget_battery.xml).
