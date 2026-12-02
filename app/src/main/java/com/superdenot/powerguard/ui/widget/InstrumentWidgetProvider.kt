@@ -1,5 +1,7 @@
 package com.superdenot.powerguard.ui.widget
 
+import com.superdenot.powerguard.R
+
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
