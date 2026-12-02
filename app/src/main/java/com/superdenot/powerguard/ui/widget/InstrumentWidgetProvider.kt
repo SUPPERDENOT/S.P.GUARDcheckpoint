@@ -25,10 +25,17 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         snapshot: StoredWidgetSnapshot
     ): RemoteViews
 
-    protected fun baseViews(context: Context, layoutId: Int, snapshot: StoredWidgetSnapshot) =
-        RemoteViews(context.packageName, layoutId).apply {
-            setImageViewBitmap(R.id.widget_surface, WidgetCanvasRenderer.renderWidgetSurface(snapshot.palette))
-        }
+    protected fun baseViews(
+        context: Context,
+        layoutId: Int,
+        snapshot: StoredWidgetSnapshot,
+        aspectRatio: Float
+    ) = RemoteViews(context.packageName, layoutId).apply {
+        setImageViewBitmap(
+            R.id.widget_surface,
+            WidgetCanvasRenderer.renderWidgetSurface(snapshot.palette, aspectRatio)
+        )
+    }
 
     protected fun action(
         views: RemoteViews,
@@ -39,9 +46,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         label: String,
         action: WidgetDeepLinkContract.Action,
         requestCode: Int,
-        palette: WidgetPalette
+        palette: WidgetPalette,
+        pillAspectRatio: Float
     ) {
-        views.setImageViewBitmap(backgroundId, WidgetCanvasRenderer.renderPillBackground(palette))
+        views.setImageViewBitmap(backgroundId, WidgetCanvasRenderer.renderPillBackground(palette, pillAspectRatio))
         views.setTextViewText(labelId, label)
         views.setTextColor(labelId, palette.accentForeground)
         views.setContentDescription(containerId, label)
