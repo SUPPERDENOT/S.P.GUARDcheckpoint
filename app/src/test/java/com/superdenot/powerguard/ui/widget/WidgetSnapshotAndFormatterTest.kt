@@ -129,7 +129,7 @@ class WidgetSnapshotAndFormatterTest {
             WidgetCanvasRenderer.renderTileSurface(palette, wide = false),
             WidgetCanvasRenderer.renderTileSurface(palette, wide = false),
             WidgetCanvasRenderer.renderPillBackground(palette, aspectRatio = 120f / 48f),
-            WidgetCanvasRenderer.renderPillBackground(palette),
+            WidgetCanvasRenderer.renderPillBackground(palette, aspectRatio = 120f / 48f),
             WidgetCanvasRenderer.renderSegmentedProgress(96f, 220, 20, palette)
         )
         assertTrue(bitmaps.sumOf { it.byteCount } < 1024 * 1024)
