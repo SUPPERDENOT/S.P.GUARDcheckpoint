@@ -58,7 +58,8 @@ class WidgetProviderRemoteViewsTest {
 
 
     private fun dimensionDpToPx(value: String): Int {
-        val dp = value.removeSuffix("dp").toFloat()
+        // Compiled XmlResourceParser values may be normalized to "dip" rather than "dp".
+        val dp = value.removeSuffix("dip").removeSuffix("dp").toFloat()
         return (dp * context.resources.displayMetrics.density + 0.5f).toInt()
     }
 
