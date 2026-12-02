@@ -11,7 +11,7 @@
 - [x] Added the three requested widget unit-test files with formatter/store, theme, grid, bitmap-budget, PendingIntent, and destination-contract assertions.
 - [x] Added `feat/instrument-home-widget` to the existing Android CI push filter so the existing UI audit/build/unit-test jobs run on this branch.
 - [x] Branch diff contains no protected P0 paths: BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, or background workers.
-- [ ] GitHub Actions on final HEAD — pending; do not mark tests/build/UI audit PASS until run completion.
+- [x] GitHub Actions run #1101 on code HEAD `9ee35877cf558d0f50fb4065d3c4a28c0b3f0148`: Anti-Slop UI Audit Gate PASS; `testDebugUnitTest` PASS; `assembleDebug` PASS; APK and unit-test report artifacts uploaded. The final commit below is documentation-only.
 - [ ] Local Gradle tests/build — NOT RUN (no local repository checkout/Gradle runtime in this session).
 - [ ] Physical-device launcher placement, 2×2/4×1/4×2 rendering, theme changes, and action navigation — NOT RUN.
 - [ ] PR #21 — intentionally NOT OPENED in Part 1; do not merge.
