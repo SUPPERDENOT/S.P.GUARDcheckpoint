@@ -96,6 +96,67 @@ internal object WidgetCanvasRenderer {
         }
     }
 
+    fun renderWidgetSurface(palette: WidgetPalette): Bitmap = cached(
+        "surface:${palette.hashCode()}"
+    ) {
+        val size = 256
+        Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
+            val canvas = Canvas(bitmap)
+            val bounds = RectF(1f, 1f, size - 1f, size - 1f)
+            canvas.drawRoundRect(bounds, 30f, 30f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.background
+            })
+            canvas.drawRoundRect(bounds, 30f, 30f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.outline
+                style = Paint.Style.STROKE
+                strokeWidth = 2f
+            })
+            val dots = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.secondary
+                alpha = 30
+            }
+            for (x in 18..238 step 12) {
+                for (y in 18..238 step 12) {
+                    if ((x + y) % 3 == 0) canvas.drawCircle(x.toFloat(), y.toFloat(), 1.1f, dots)
+                }
+            }
+        }
+    }
+
+    fun renderTileSurface(palette: WidgetPalette): Bitmap = cached(
+        "tile:${palette.hashCode()}"
+    ) {
+        Bitmap.createBitmap(128, 96, Bitmap.Config.ARGB_8888).also { bitmap ->
+            val canvas = Canvas(bitmap)
+            val bounds = RectF(1f, 1f, 127f, 95f)
+            canvas.drawRoundRect(bounds, 16f, 16f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.surface
+            })
+            canvas.drawRoundRect(bounds, 16f, 16f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.outline
+                style = Paint.Style.STROKE
+                strokeWidth = 1.5f
+            })
+        }
+    }
+
+    fun renderPillBackground(palette: WidgetPalette): Bitmap = cached(
+        "pill:${palette.hashCode()}"
+    ) {
+        Bitmap.createBitmap(192, 64, Bitmap.Config.ARGB_8888).also { bitmap ->
+            val canvas = Canvas(bitmap)
+            val bounds = RectF(1f, 1f, 191f, 63f)
+            canvas.drawRoundRect(bounds, 31f, 31f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.accent
+            })
+            canvas.drawRoundRect(bounds, 31f, 31f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.outline
+                style = Paint.Style.STROKE
+                strokeWidth = 1.5f
+            })
+        }
+    }
+
     internal fun cacheSizeBytes(): Int = cache.size()
     internal fun clearCache() = cache.evictAll()
 
