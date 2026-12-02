@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import com.superdenot.powerguard.domain.model.LiveBatteryState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -22,6 +23,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
+@OptIn(ExperimentalCoroutinesApi::class)
 class WidgetSnapshotAndFormatterTest {
     @Test
     fun chargingWidgetRefreshThrottleLimitsBroadcastsAndResetsOnUnplug() {
