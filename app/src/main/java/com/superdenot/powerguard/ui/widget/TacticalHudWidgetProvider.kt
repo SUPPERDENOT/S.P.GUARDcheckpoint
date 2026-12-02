@@ -12,7 +12,9 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         return baseViews(context, R.layout.widget_tactical_hud, snapshot, aspectRatio = 280f / 72f).apply {
             setTextViewText(
                 R.id.telemetry_line_one,
-                "${WidgetTelemetryFormatter.current(telemetry.currentMa)} · ${WidgetTelemetryFormatter.power(telemetry.powerWatt)} · ${WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius)}"
+                WidgetTelemetryFormatter.compactTelemetryLine(
+                    telemetry.currentMa, telemetry.powerWatt, telemetry.temperatureCelsius
+                )
             )
             setTextViewText(R.id.telemetry_line_two, WidgetTelemetryFormatter.sleep(telemetry.sleepPercent))
             bindTextColors(this, palette, R.id.telemetry_line_one, R.id.telemetry_line_two)
