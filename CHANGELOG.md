@@ -1,3 +1,18 @@
+## 2026-12-02 — PR #21 HiOS widget-picker preview compatibility
+
+### Fixed
+- Removed `android:previewLayout` from all three AppWidgetProvider metadata XML files. The Widget Picker can now use the raster `android:previewImage` assets instead of inflating the initial RemoteViews layouts, whose ImageView placeholders are populated only after runtime rendering.
+- Kept `android:previewImage` mapped to the existing `drawable-nodpi` PNGs and preserved `android:initialLayout` for normal widget placement.
+- This entry supersedes the earlier PR #21 changelog note that retained `previewLayout` as a fallback; the confirmed HiOS behavior requires the attribute to be absent.
+
+### Verification
+- Added regression assertions that each provider has `previewLayout == 0` and that `previewImage` decodes to the expected raster dimensions: 320×320, 640×180, and 640×340.
+- Source/diff review and protected P0 path review: completed before commit; final CI verification pending on the resulting branch HEAD.
+- Physical itel/HiOS Widget Picker retest: NOT RUN yet; requires installation of the final build on the device.
+- PR #21 remains OPEN and UNMERGED.
+
+---
+
 ## 2026-12-02 — PR #21 OEM launcher preview raster compatibility
 
 ### Fixed

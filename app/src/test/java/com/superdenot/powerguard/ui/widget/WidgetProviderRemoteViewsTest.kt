@@ -79,9 +79,8 @@ class WidgetProviderRemoteViewsTest {
             val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)
             val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
             assertTrue(previewImageId != 0)
-            assertTrue(previewLayoutId != 0)
+            assertEquals("previewLayout must be omitted for launcher picker compatibility", 0, previewLayoutId)
             assertNotNull(context.getDrawable(previewImageId))
-            context.resources.getLayout(previewLayoutId).close()
             parser.close()
         }
     }
@@ -101,10 +100,13 @@ class WidgetProviderRemoteViewsTest {
             val metadataId = receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER)
             val parser = context.resources.getXml(metadataId)
             while (parser.eventType != XmlPullParser.START_TAG) parser.next()
-            val previewImageId = parser.getAttributeResourceValue(
-                "http://schemas.android.com/apk/res/android",
-                "previewImage",
-                0
+            val namespace = "http://schemas.android.com/apk/res/android"
+            val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)
+            val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
+            assertEquals(
+                "previewLayout must be omitted for ${providerClass.simpleName}",
+                0,
+                previewLayoutId
             )
             assertTrue("previewImage must resolve for ${providerClass.simpleName}", previewImageId != 0)
             val bitmap = BitmapFactory.decodeResource(context.resources, previewImageId)

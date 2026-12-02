@@ -1,3 +1,15 @@
+## 2026-12-02 — PR #21 HiOS widget-picker preview compatibility follow-up
+
+- [x] Confirmed the repository's actual metadata paths: `widget_precision_telemetry_info.xml`, `widget_tactical_hud_info.xml`, and `widget_bento_deck_info.xml` (the requested `*_widget_info.xml` names do not exist in this branch).
+- [x] Removed `android:previewLayout` from all three provider metadata files; retained each `android:previewImage` PNG reference and each `android:initialLayout` runtime layout.
+- [x] Updated `WidgetProviderRemoteViewsTest.kt` to assert `previewLayout == 0` for every provider and decode each preview PNG at 320×320, 640×180, and 640×340.
+- [x] Reviewed the manifest/provider metadata relationship and confirmed no receiver registration changes are needed.
+- [x] Protected P0 scope remains excluded: BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, and background workers are not part of this change.
+- [x] Changelog updated; prior history preserved and the earlier previewLayout-retained statement explicitly superseded.
+- [ ] `scripts/ui-audit.sh`, `testDebugUnitTest`, and `assembleDebug`: pending final-HEAD GitHub Actions verification.
+- [ ] Physical itel/HiOS Widget Picker retest: NOT RUN; install the final CI APK and verify all three picker previews.
+- [x] PR #21 remains OPEN and UNMERGED; no merge performed.
+
 ## 2026-12-02 — PR #21 OEM launcher preview raster compatibility
 
 - [x] Replaced Precision Telemetry, Tactical HUD, and Bento Diagnostic Deck picker previews with PNG assets under `app/src/main/res/drawable-nodpi/` at 320×320, 640×180, and 640×340 respectively.
