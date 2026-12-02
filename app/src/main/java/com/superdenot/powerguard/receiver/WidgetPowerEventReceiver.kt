@@ -9,6 +9,7 @@ import com.superdenot.powerguard.ui.widget.WidgetRefreshDispatcher
 import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
 import com.superdenot.powerguard.ui.widget.WidgetTelemetryObserver
 import com.superdenot.powerguard.ui.widget.WidgetTelemetrySnapshot
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,6 +32,8 @@ class WidgetPowerEventReceiver : BroadcastReceiver() {
                 val soh = store.readSnapshot().telemetry.sohPercent
                 store.updateTelemetry(WidgetTelemetrySnapshot.from(state, soh), forceImmediate = true)
                 WidgetTelemetryObserver.ensureStarted(app)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 Log.w("PowerGuard", "Widget refresh on charger transition failed", error)
                 WidgetRefreshDispatcher.requestRefresh(app, isCharging = false, forceImmediate = true)
