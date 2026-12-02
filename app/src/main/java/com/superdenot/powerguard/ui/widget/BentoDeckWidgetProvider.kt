@@ -2,10 +2,50 @@ package com.superdenot.powerguard.ui.widget
 
 import com.superdenot.powerguard.R
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.os.Bundle
 import android.widget.RemoteViews
 
 class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
+    override fun createRemoteViews(
+        context: Context,
+        snapshot: StoredWidgetSnapshot,
+        appWidgetId: Int
+    ): RemoteViews {
+        val minHeightDp = AppWidgetManager.getInstance(context)
+            .getAppWidgetOptions(appWidgetId)
+            .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, Int.MAX_VALUE)
+        return createRemoteViewsForHeight(context, snapshot, minHeightDp)
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        val minHeightDp = newOptions.getInt(
+            AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,
+            Int.MAX_VALUE
+        )
+        appWidgetManager.updateAppWidget(
+            appWidgetId,
+            createRemoteViewsForHeight(context, WidgetSnapshotStore(context).readSnapshot(), minHeightDp)
+        )
+    }
+
+    internal fun createRemoteViewsForHeight(
+        context: Context,
+        snapshot: StoredWidgetSnapshot,
+        minHeightDp: Int
+    ): RemoteViews = if (minHeightDp < COMPACT_HEIGHT_THRESHOLD_DP) {
+        TacticalHudWidgetProvider().createRemoteViews(context, snapshot)
+    } else {
+        createRemoteViews(context, snapshot)
+    }
+
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews {
         val telemetry = snapshot.telemetry
         val benchmark = snapshot.benchmark
@@ -45,5 +85,9 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 "Uji Charger", WidgetDeepLinkContract.Action.CHARGER_BENCHMARK, REQUEST_CHARGER_4X2, palette, pillAspectRatio = 120f / 48f
             )
         }
+    }
+
+    private companion object {
+        const val COMPACT_HEIGHT_THRESHOLD_DP = 115
     }
 }
