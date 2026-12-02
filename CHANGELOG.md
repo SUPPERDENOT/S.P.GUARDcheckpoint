@@ -9,11 +9,11 @@
 - Added provider/metadata, RemoteViews binding, empty fallback, silent-container, action-routing, immutable PendingIntent, event-refresh, and aggregate bitmap-budget tests. Aggregate Bento RemoteViews bitmap payload is bounded below 1 MiB; the renderer cache remains LRU-bounded at 768 KiB.
 
 ### Verification
-- scripts/ui-audit.sh: pending final HEAD CI.
-- testDebugUnitTest and assembleDebug: pending final HEAD CI.
+- scripts/ui-audit.sh / Anti-Slop UI Audit Gate: PASS on PR workflow #1169 (implementation HEAD cf1332a1ed034b90c6e702b7c08897909e3f36fa).
+- testDebugUnitTest and assembleDebug: PASS on PR workflow #1169; 575 tests, 0 failures, 0 errors, 0 skipped. Debug APK and unit-test report artifacts uploaded. A documentation-only checklist closeout follows and is revalidated by the final PR workflow.
 - Physical launcher placement, actual launcher resize behavior, pixel-level appearance, theme-switch refresh, and touch behavior: NOT RUN on a physical device.
 - Compared the complete Part 2 diff against Part 1 HEAD: 25 changed paths; no BatteryMonitorService, AccessoryBenchmarkCalculator, Room entity/schema/DAO/migration, SessionRecoveryStore, or background-worker path is changed.
-- PR #21: to be opened against main after final source/docs commit and final-HEAD CI success; merge is explicitly out of scope.
+- PR #21 opened against main: https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/pull/21. State OPEN, not merged; final documentation-only HEAD is revalidated by PR CI.
 
 ## 2026-12-02 — Home-Screen Instrument Widgets: Part 1 core engine and routing
 
