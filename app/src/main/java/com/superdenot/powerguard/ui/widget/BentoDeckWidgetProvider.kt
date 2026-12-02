@@ -25,7 +25,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.bento_charger_stability, WidgetTelemetryFormatter.benchmarkStability(benchmark))
             setTextViewText(
                 R.id.bento_health_sleep,
-                "SOH ${WidgetTelemetryFormatter.sohValue(telemetry.sohPercent)} · ${WidgetTelemetryFormatter.sleep(telemetry.sleepPercent).removePrefix("Sleep ")}"
+                "SOH ${WidgetTelemetryFormatter.sohValue(telemetry.sohPercent)} · ${WidgetTelemetryFormatter.sleep(telemetry.sleepPercent)}"
             )
             setImageViewBitmap(
                 R.id.bento_segmented_progress,
