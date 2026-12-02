@@ -99,7 +99,7 @@
                     android:maxLines="1"
                     android:text="— W · —°C"
                     android:textSize="10sp"
-                    android:textStyle="medium" />
+                    android:textStyle="normal" />
             </LinearLayout>
         </LinearLayout>
 
