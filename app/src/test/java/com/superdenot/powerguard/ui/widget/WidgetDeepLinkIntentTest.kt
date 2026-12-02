@@ -1,6 +1,7 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
+import com.superdenot.powerguard.PowerGuardTestApplication
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -11,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
 class WidgetDeepLinkIntentTest {
     @Test
     fun popupActionIsExplicitAndTargetsPopupDetectorRoute() {
