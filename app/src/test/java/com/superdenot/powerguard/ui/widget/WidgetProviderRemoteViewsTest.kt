@@ -57,6 +57,11 @@ class WidgetProviderRemoteViewsTest {
         provider.createRemoteViews(context, snapshot).apply(context, FrameLayout(context))
 
 
+    private fun dimensionDpToPx(value: String): Int {
+        val dp = value.removeSuffix("dp").toFloat()
+        return (dp * context.resources.displayMetrics.density + 0.5f).toInt()
+    }
+
     private fun assertRemoteViewsSafePreviewTree(root: View, label: String) {
         val allowedClasses = setOf(
             FrameLayout::class.java,
@@ -157,20 +162,27 @@ class WidgetProviderRemoteViewsTest {
             val metadataId = receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER)
             val parser = context.resources.getXml(metadataId)
             while (parser.eventType != XmlPullParser.START_TAG) parser.next()
-            val previewLayoutId = parser.getAttributeResourceValue(
-                "http://schemas.android.com/apk/res/android",
-                "previewLayout",
-                0
-            )
+            val namespace = "http://schemas.android.com/apk/res/android"
+            val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
+            val providerMinWidth = parser.getAttributeValue(namespace, "minWidth")
+            val providerMinHeight = parser.getAttributeValue(namespace, "minHeight")
             parser.close()
             assertTrue("previewLayout must resolve for ${providerClass.simpleName}", previewLayoutId != 0)
+            assertTrue("minWidth must be declared for ${providerClass.simpleName}", !providerMinWidth.isNullOrBlank())
+            assertTrue("minHeight must be declared for ${providerClass.simpleName}", !providerMinHeight.isNullOrBlank())
 
+            val expectedMinWidthPx = dimensionDpToPx(requireNotNull(providerMinWidth))
+            val expectedMinHeightPx = dimensionDpToPx(requireNotNull(providerMinHeight))
             val layoutInflated = LayoutInflater.from(context)
                 .inflate(previewLayoutId, FrameLayout(context), false)
+            assertEquals("${providerClass.simpleName} preview root minWidth must match provider metadata", expectedMinWidthPx, layoutInflated.minimumWidth)
+            assertEquals("${providerClass.simpleName} preview root minHeight must match provider metadata", expectedMinHeightPx, layoutInflated.minimumHeight)
             assertRemoteViewsSafePreviewTree(layoutInflated, "${providerClass.simpleName} LayoutInflater")
 
             val remoteViewsInflated = RemoteViews(context.packageName, previewLayoutId)
                 .apply(context, FrameLayout(context))
+            assertEquals("${providerClass.simpleName} RemoteViews root minWidth must match provider metadata", expectedMinWidthPx, remoteViewsInflated.minimumWidth)
+            assertEquals("${providerClass.simpleName} RemoteViews root minHeight must match provider metadata", expectedMinHeightPx, remoteViewsInflated.minimumHeight)
             assertRemoteViewsSafePreviewTree(remoteViewsInflated, "${providerClass.simpleName} RemoteViews")
         }
     }

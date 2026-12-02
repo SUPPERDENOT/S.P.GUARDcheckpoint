@@ -66,6 +66,9 @@ class WidgetSnapshotAndFormatterTest {
 
         source.value = LiveBatteryState(isCharging = false)
         runCurrent()
+        source.value = LiveBatteryState(isCharging = false, currentMa = 999, voltageMv = 4_200)
+        runCurrent()
+        assertEquals("Unplugged sensor changes must not enter the widget sample flow", 2, events.size)
         advanceTimeBy(10_000L)
         assertEquals("Sampling must stop after unplug", 2, events.size)
         job.cancel()
