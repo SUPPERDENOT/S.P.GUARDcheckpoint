@@ -98,6 +98,8 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals(28, snapshot.telemetry.currentMa)
         assertEquals("Charger A", snapshot.benchmark.topChargerName)
         assertEquals(12.5, snapshot.benchmark.topSustainedPowerW!!, 0.0)
+        assertEquals(94, snapshot.benchmark.stabilityPercent)
+        assertEquals("94% Stabilitas", WidgetTelemetryFormatter.benchmarkStability(snapshot.benchmark))
         assertEquals(67f, snapshot.telemetry.sleepPercent!!, 0.0f)
         assertEquals(palette, snapshot.palette)
     }
