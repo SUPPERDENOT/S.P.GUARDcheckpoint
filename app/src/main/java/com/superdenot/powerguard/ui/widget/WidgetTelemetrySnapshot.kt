@@ -53,7 +53,7 @@ object WidgetTelemetryFormatter {
         ?: "$prefix --"
 
     fun chargerRank(snapshot: WidgetBenchmarkSnapshot): String =
-        snapshot.topChargerName?.takeIf { it.isNotBlank() } ?: "Siaga Benchmark"
+        snapshot.topChargerName?.takeIf { it.isNotBlank() }?.let { "#1 $it" } ?: "Siaga Benchmark"
 
     fun benchmarkActionLabel(snapshot: WidgetBenchmarkSnapshot): String =
         if (snapshot.topChargerName.isNullOrBlank()) "Uji 30d" else "Uji Charger"
