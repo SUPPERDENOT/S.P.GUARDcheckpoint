@@ -8,7 +8,8 @@ import android.content.SharedPreferences
  * alarm, wake lock, or polling loop. Callers write only when an observed UI-owned source changes.
  */
 class WidgetSnapshotStore(context: Context) {
-    private val preferences: SharedPreferences = context.applicationContext.getSharedPreferences(
+    private val appContext = context.applicationContext
+    private val preferences: SharedPreferences = appContext.getSharedPreferences(
         PREFERENCES_NAME,
         Context.MODE_PRIVATE
     )
@@ -28,6 +29,7 @@ class WidgetSnapshotStore(context: Context) {
         }
         editor.putString(KEY_SPARKLINE, next.joinToString(","))
         editor.apply()
+        WidgetRefreshDispatcher.requestRefresh(appContext)
     }
 
     @Synchronized
@@ -35,13 +37,16 @@ class WidgetSnapshotStore(context: Context) {
         preferences.edit()
             .putString(KEY_TOP_CHARGER_NAME, snapshot.topChargerName.orEmpty())
             .putNullableDouble(KEY_TOP_CHARGER_POWER_W, snapshot.topSustainedPowerW)
+            .putNullableInt(KEY_TOP_CHARGER_STABILITY, snapshot.stabilityPercent?.takeIf { it in 0..100 })
             .apply()
+        WidgetRefreshDispatcher.requestRefresh(appContext)
     }
 
     @Synchronized
     fun updateStandbyAudit(sleepPercent: Double?) {
         val safe = sleepPercent?.takeIf { it.isFinite() && it in 0.0..100.0 }?.toFloat()
         preferences.edit().putNullableFloat(KEY_SLEEP_PERCENT, safe).apply()
+        WidgetRefreshDispatcher.requestRefresh(appContext)
     }
 
     @Synchronized
@@ -58,6 +63,7 @@ class WidgetSnapshotStore(context: Context) {
             .putInt(KEY_PALETTE_OUTLINE, palette.outline)
             .putBoolean(KEY_PALETTE_DARK, palette.isDark)
             .apply()
+        WidgetRefreshDispatcher.requestRefresh(appContext)
     }
 
     @Synchronized
@@ -76,7 +82,8 @@ class WidgetSnapshotStore(context: Context) {
             ),
             benchmark = WidgetBenchmarkSnapshot(
                 topChargerName = preferences.getString(KEY_TOP_CHARGER_NAME, null)?.takeIf { it.isNotBlank() },
-                topSustainedPowerW = preferences.getDoubleOrNull(KEY_TOP_CHARGER_POWER_W)
+                topSustainedPowerW = preferences.getDoubleOrNull(KEY_TOP_CHARGER_POWER_W),
+                stabilityPercent = preferences.getIntOrNull(KEY_TOP_CHARGER_STABILITY)
             ),
             palette = WidgetPalette(
                 background = preferences.getInt(KEY_PALETTE_BACKGROUND, fallback.background),
@@ -129,6 +136,7 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_SPARKLINE = "current_sparkline"
         private const val KEY_TOP_CHARGER_NAME = "top_charger_name"
         private const val KEY_TOP_CHARGER_POWER_W = "top_charger_power_w"
+        private const val KEY_TOP_CHARGER_STABILITY = "top_charger_stability"
         private const val KEY_PALETTE_BACKGROUND = "palette_background"
         private const val KEY_PALETTE_SURFACE = "palette_surface"
         private const val KEY_PALETTE_FOREGROUND = "palette_foreground"
