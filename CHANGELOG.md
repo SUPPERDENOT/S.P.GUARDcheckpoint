@@ -1,3 +1,20 @@
+## 2026-12-02 — Home-Screen Instrument Widgets: Part 2 launcher providers
+
+### Changed
+- Registered three separate launcher providers: Precision Telemetry (2×2), Tactical HUD (4×1), and Bento Diagnostic Deck (4×2), each with its own res/xml metadata, immediate initial layout, horizontal/vertical resize support, and updatePeriodMillis=0. No configuration activity is declared.
+- Added RemoteViews layouts and provider binding for live current, power, voltage, temperature, SOH arc, current sparkline, Sleep fallback, charger rank/stability, and segmented SOH progress.
+- Kept widget roots, tile backgrounds, telemetry text, and chart images passive. Only the explicit action containers receive immutable PendingIntents for Popup Detector, 30-day benchmark, and charger benchmark routes.
+- Connected all four passive snapshot update methods (telemetry, leaderboard, standby audit, active theme) to explicit ACTION_APPWIDGET_UPDATE broadcasts for all three provider components. No service, periodic worker, AlarmManager, wake lock, or polling loop was added.
+- Extended the benchmark snapshot with the existing ChargerProfile.stabilityPercent. The Bento deck labels this as Stabilitas, not “Eff”, because the current profile model does not expose an efficiency measurement.
+- Added provider/metadata, RemoteViews binding, empty fallback, silent-container, action-routing, immutable PendingIntent, event-refresh, and aggregate bitmap-budget tests. Aggregate Bento RemoteViews bitmap payload is bounded below 1 MiB; the renderer cache remains LRU-bounded at 768 KiB.
+
+### Verification
+- scripts/ui-audit.sh: pending final HEAD CI.
+- testDebugUnitTest and assembleDebug: pending final HEAD CI.
+- Physical launcher placement, actual launcher resize behavior, pixel-level appearance, theme-switch refresh, and touch behavior: NOT RUN on a physical device.
+- P0 protected files are excluded from the intended diff; final base comparison will be recorded after implementation review.
+- PR #21: to be opened against main after final source/docs commit and final-HEAD CI success; merge is explicitly out of scope.
+
 ## 2026-12-02 — Home-Screen Instrument Widgets: Part 1 core engine and routing
 
 ### Changed
