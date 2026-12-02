@@ -1,3 +1,16 @@
+## 2026-12-02 — PR #21 RemoteViews-safe static picker previews
+
+- [x] Added three self-contained static preview layouts: Precision Telemetry (2×2), Tactical HUD (4×1), and Bento Diagnostic Deck (4×2).
+- [x] Preview layout trees use only FrameLayout, LinearLayout, TextView, and ImageView; every ImageView has a static vector drawable and every TextView contains non-empty preview copy.
+- [x] Added XML shape surfaces for the dark instrument panels, Bento tiles, and outlined action pills; cyan borders are crisp strokes without glow effects.
+- [x] All three provider metadata files now set both android:previewLayout and android:previewImage, retaining the existing drawable-nodpi PNG assets and runtime initialLayout resources.
+- [x] Expanded WidgetProviderRemoteViewsTest.kt to verify LayoutInflater and RemoteViews.apply inflation, allowed View classes, populated text/drawables, and PNG bitmap decoding.
+- [x] P0 protected service, calculator, Room schema/entities/DAOs/migrations, RECOVERY_HOLD, and background-worker paths remain outside the change.
+- [x] The earlier “HiOS widget-picker preview compatibility follow-up” entry below, which removed previewLayout, is superseded by this static-layout implementation; its historical record is retained.
+- [x] Final-HEAD CI status is tracked and reported separately in the delivery report; no local Gradle or physical-device result is inferred.
+- [ ] Physical itel/HiOS Widget Picker retest: NOT RUN; install the final CI APK and verify all three previews.
+- [x] PR #21 remains OPEN and UNMERGED; no merge performed.
+
 ## 2026-12-02 — PR #21 HiOS widget-picker preview compatibility follow-up
 
 - [x] Confirmed the repository's actual metadata paths: `widget_precision_telemetry_info.xml`, `widget_tactical_hud_info.xml`, and `widget_bento_deck_info.xml` (the requested `*_widget_info.xml` names do not exist in this branch).

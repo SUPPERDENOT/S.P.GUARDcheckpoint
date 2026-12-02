@@ -1,3 +1,19 @@
+## 2026-12-02 — PR #21 RemoteViews-safe static widget picker previews
+
+### Fixed
+- Added dedicated static XML preview layouts for Precision Telemetry, Tactical HUD, and Bento Diagnostic Deck. Their view trees contain only RemoteViews-safe FrameLayout, LinearLayout, TextView, and ImageView classes.
+- Added non-empty static vector artwork for the SOH arc, current sparkline, and Bento segmented bar; all preview ImageViews have android:src resources and no runtime-populated placeholders.
+- Added shape backgrounds for graphite instrument surfaces, cyan outline borders, Bento tiles, and outlined action pills.
+- Restored both android:previewLayout and android:previewImage in all three AppWidgetProvider metadata files. The existing drawable-nodpi PNGs remain the raster fallback, and android:initialLayout remains the runtime widget layout.
+- This implementation supersedes the immediately preceding attempt to remove previewLayout. The confirmed OEM behavior requires a static RemoteViews-compatible preview layout rather than omission of the attribute.
+
+### Verification
+- Regression coverage now exercises each preview with both LayoutInflater and RemoteViews.apply, enforces the allowed View-class set, checks non-empty TextViews and non-null ImageView drawables, and continues to decode all three PNG assets at their expected dimensions.
+- P0 service, calculation, Room persistence, recovery, and background-worker code remains untouched.
+- Final-HEAD GitHub Actions status and physical-device QA are reported separately in the delivery report; CI is not treated as device validation.
+
+---
+
 ## 2026-12-02 — PR #21 HiOS widget-picker preview compatibility
 
 ### Fixed
