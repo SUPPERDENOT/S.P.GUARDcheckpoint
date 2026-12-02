@@ -14,7 +14,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
                 R.id.soh_arc,
                 WidgetCanvasRenderer.renderSohArc(telemetry.sohPercent, 72, palette)
             )
-            setTextViewText(R.id.soh_value, WidgetTelemetryFormatter.soh(telemetry.sohPercent).removePrefix("SOH "))
+            setTextViewText(R.id.soh_value, WidgetTelemetryFormatter.sohValue(telemetry.sohPercent))
             setTextViewText(R.id.soh_label, "SOH")
             setTextViewText(R.id.current_value, WidgetTelemetryFormatter.current(telemetry.currentMa))
             setImageViewBitmap(
