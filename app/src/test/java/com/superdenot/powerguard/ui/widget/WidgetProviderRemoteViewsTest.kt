@@ -68,7 +68,7 @@ class WidgetProviderRemoteViewsTest {
             while (parser.eventType != XmlPullParser.START_TAG) parser.next()
             assertEquals("appwidget-provider", parser.name)
             assertEquals("0", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "updatePeriodMillis"))
-            assertEquals("horizontal|vertical", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "resizeMode"))
+            assertEquals(3, parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "resizeMode", 0))
             assertEquals(size.first.toString(), parser.getAttributeValue("http://schemas.android.com/apk/res/android", "targetCellWidth"))
             assertEquals(size.second.toString(), parser.getAttributeValue("http://schemas.android.com/apk/res/android", "targetCellHeight"))
             assertTrue(parser.getAttributeValue("http://schemas.android.com/apk/res/android", "configure") == null)
