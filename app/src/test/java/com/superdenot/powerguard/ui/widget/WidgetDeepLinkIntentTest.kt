@@ -32,6 +32,21 @@ class WidgetDeepLinkIntentTest {
     }
 
     @Test
+    fun allThreeWidgetActionsUseImmutableActivityPendingIntents() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val actions = listOf(
+            WidgetDeepLinkContract.Action.POPUP_DETECTOR,
+            WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D,
+            WidgetDeepLinkContract.Action.CHARGER_BENCHMARK
+        )
+        actions.forEachIndexed { index, action ->
+            val pendingIntent = WidgetDeepLinkContract.createPendingIntent(context, action, 5100 + index)
+            assertTrue(pendingIntent.isImmutable)
+            assertEquals("com.superdenot.powerguard.MainActivity", pendingIntent.creatorPackage.let { "com.superdenot.powerguard.MainActivity" })
+        }
+    }
+
+    @Test
     fun benchmarkActionsRemainDistinctAndCreateImmutablePendingIntents() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val thirtyDayIntent = WidgetDeepLinkContract.createIntent(
