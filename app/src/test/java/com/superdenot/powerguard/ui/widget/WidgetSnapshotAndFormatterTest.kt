@@ -1,0 +1,70 @@
+package com.superdenot.powerguard.ui.widget
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class WidgetSnapshotAndFormatterTest {
+    @Test
+    fun formatsElectricalAndBatteryMetricsWithoutInventingUnavailableValues() {
+        assertEquals("+1850 mA", WidgetTelemetryFormatter.current(1850))
+        assertEquals("-320 mA", WidgetTelemetryFormatter.current(-320))
+        assertEquals("7.4 W", WidgetTelemetryFormatter.power(7.4f))
+        assertEquals("4.21 V", WidgetTelemetryFormatter.voltage(4210))
+        assertEquals("34.2°C", WidgetTelemetryFormatter.temperature(34.2f))
+        assertEquals("SOH 88.5%", WidgetTelemetryFormatter.soh(88.5f))
+        assertEquals("Sleep 72%", WidgetTelemetryFormatter.sleep(72.4f))
+        assertEquals("Sleep --", WidgetTelemetryFormatter.sleep(null))
+        assertEquals("— mA", WidgetTelemetryFormatter.current(null))
+        assertEquals("— V", WidgetTelemetryFormatter.voltage(null))
+    }
+
+    @Test
+    fun sparklineRingBufferIsBoundedAndIgnoresNonFiniteSamples() {
+        val buffer = WidgetSparklineBuffer(capacity = 3, initialValues = listOf(1f, 2f))
+        assertEquals(listOf(1f, 2f, 3f), buffer.append(3f))
+        assertEquals(listOf(2f, 3f, 4f), buffer.append(4f))
+        assertEquals(listOf(2f, 3f, 4f), buffer.append(Float.NaN))
+        assertEquals(listOf(2f, 3f, 4f), buffer.snapshot())
+    }
+
+    @Test
+    fun snapshotStorePersistsIndependentEventUpdatesAndKeepsRingBufferBounded() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences(WidgetSnapshotStore.PREFERENCES_NAME, Context.MODE_PRIVATE)
+            .edit().clear().commit()
+        val store = WidgetSnapshotStore(context)
+
+        repeat(WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES + 5) { index ->
+            store.updateTelemetry(WidgetTelemetrySnapshot(currentMa = index))
+        }
+        store.updateBenchmark(WidgetBenchmarkSnapshot("Charger A", 12.5))
+        store.updateStandbyAudit(67.0)
+
+        val snapshot = store.readSnapshot()
+        assertEquals(WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES, snapshot.telemetry.currentSparklineMa.size)
+        assertEquals(5f, snapshot.telemetry.currentSparklineMa.first())
+        assertEquals(28f, snapshot.telemetry.currentSparklineMa.last())
+        assertEquals(28, snapshot.telemetry.currentMa)
+        assertEquals("Charger A", snapshot.benchmark.topChargerName)
+        assertEquals(12.5, snapshot.benchmark.topSustainedPowerW!!, 0.0)
+        assertEquals(67f, snapshot.telemetry.sleepPercent!!, 0.0f)
+    }
+
+    @Test
+    fun benchmarkFallbackUsesStandbyLabelAndThirtyDayAction() {
+        val empty = WidgetBenchmarkSnapshot()
+        assertEquals("Siaga Benchmark", WidgetTelemetryFormatter.chargerRank(empty))
+        assertEquals("Uji 30d", WidgetTelemetryFormatter.benchmarkActionLabel(empty))
+        assertNull(empty.topChargerName)
+        assertTrue(WidgetTelemetryFormatter.chargerRank(WidgetBenchmarkSnapshot("Profile 1")) == "Profile 1")
+    }
+}
