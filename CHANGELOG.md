@@ -1,3 +1,19 @@
+## 2026-12-02 — PR #21 OEM launcher preview raster compatibility
+
+### Fixed
+- Replaced all three vector picker previews with dark Industrial Instrument PNG assets in `drawable-nodpi`: Precision Telemetry (320×320), Tactical HUD (640×180), and Bento Diagnostic Deck (640×340). The preview artwork uses the specified cyan telemetry, SOH, Sleep, charger-rank, and action-pill treatments.
+- Removed the three same-named vector drawable XML resources so each provider's existing `android:previewImage` resolves only to its raster PNG. Existing `previewLayout` entries remain intact for launchers that support them.
+- Added a Robolectric regression test that reads each provider's `previewImage` resource ID, decodes it with `BitmapFactory.decodeResource(...)`, and verifies the expected bitmap dimensions.
+
+### Verification
+- `scripts/ui-audit.sh`: pending final branch verification.
+- GitHub Actions Anti-Slop UI Audit Gate and Build debug APK and run unit tests: pending on final pushed HEAD.
+- P0 protected files (BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, and background workers): excluded from this follow-up change.
+- Physical itel/HiOS widget-picker verification: NOT RUN; requires a physical-device check.
+- PR #21 remains OPEN and UNMERGED.
+
+---
+
 ## 2026-12-02 — Home-Screen Instrument Widgets: visual and telemetry follow-up
 
 ### Fixed

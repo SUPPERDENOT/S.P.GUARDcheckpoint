@@ -1,3 +1,14 @@
+## 2026-12-02 — PR #21 OEM launcher preview raster compatibility
+
+- [x] Replaced Precision Telemetry, Tactical HUD, and Bento Diagnostic Deck picker previews with PNG assets under `app/src/main/res/drawable-nodpi/` at 320×320, 640×180, and 640×340 respectively.
+- [x] Confirmed all three provider metadata files retain `android:previewImage` references to the matching `@drawable/widget_preview_*` resources; `previewLayout` remains available as a separate layout fallback.
+- [x] Removed the three same-named vector XML preview resources from `drawable/`, leaving PNG as the only resource definition for each preview name.
+- [x] Added `BitmapFactory.decodeResource(...)` regression coverage for all three provider preview IDs, including expected bitmap dimensions.
+- [ ] `scripts/ui-audit.sh`, Anti-Slop UI Audit Gate, Build debug APK and run unit tests: pending on final pushed HEAD.
+- [x] P0 service/calculator/Room/recovery/background-worker paths excluded from this asset/test/documentation-only follow-up.
+- [ ] Physical itel/HiOS widget-picker verification: NOT RUN.
+- [x] PR #21 remains OPEN and UNMERGED; no merge performed.
+
 ## 2026-12-02 — Home-Screen Instrument Widgets visual/telemetry follow-up (PR #21)
 
 - [x] Root cause confirmed: snapshot capture in MainActivity already uses WidgetTelemetrySnapshot.from; the snapshot factory and formatter were filtering signed negative wattage, while the BatteryCurrentNormalizer source confirms current/power are signed on the battery side.

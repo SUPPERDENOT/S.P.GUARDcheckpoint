@@ -4,6 +4,7 @@ import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
@@ -81,6 +82,36 @@ class WidgetProviderRemoteViewsTest {
             assertTrue(previewLayoutId != 0)
             assertNotNull(context.getDrawable(previewImageId))
             context.resources.getLayout(previewLayoutId).close()
+            parser.close()
+        }
+    }
+
+    @Test
+    fun allLauncherPreviewImagesDecodeAsRasterBitmaps() {
+        val previews = listOf(
+            PrecisionTelemetryWidgetProvider::class.java to (320 to 320),
+            TacticalHudWidgetProvider::class.java to (640 to 180),
+            BentoDeckWidgetProvider::class.java to (640 to 340)
+        )
+        previews.forEach { (providerClass, expectedSize) ->
+            val receiver = context.packageManager.getReceiverInfo(
+                ComponentName(context, providerClass),
+                PackageManager.GET_META_DATA
+            )
+            val metadataId = receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER)
+            val parser = context.resources.getXml(metadataId)
+            while (parser.eventType != XmlPullParser.START_TAG) parser.next()
+            val previewImageId = parser.getAttributeResourceValue(
+                "http://schemas.android.com/apk/res/android",
+                "previewImage",
+                0
+            )
+            assertTrue("previewImage must resolve for ${providerClass.simpleName}", previewImageId != 0)
+            val bitmap = BitmapFactory.decodeResource(context.resources, previewImageId)
+            assertNotNull("previewImage must decode as PNG bitmap for ${providerClass.simpleName}", bitmap)
+            assertEquals(expectedSize.first, bitmap!!.width)
+            assertEquals(expectedSize.second, bitmap.height)
+            bitmap.recycle()
             parser.close()
         }
     }
