@@ -55,12 +55,10 @@ import com.superdenot.powerguard.ui.theme.EmeraldCharge
 import com.superdenot.powerguard.ui.theme.StatusReadyGreen
 import com.superdenot.powerguard.ui.theme.StatusErrorRed
 import com.superdenot.powerguard.ui.viewmodel.PowerGuardViewModel
-import com.superdenot.powerguard.data.repository.ChargerProfileStore
 import com.superdenot.powerguard.ui.widget.WidgetDeepLinkContract
 import com.superdenot.powerguard.ui.widget.WidgetPalette
 import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
 import com.superdenot.powerguard.ui.widget.WidgetTelemetrySnapshot
-import com.superdenot.powerguard.ui.widget.WidgetBenchmarkSnapshot
 
 class MainActivity : ComponentActivity() {
     private val popupDetectorOpenTrigger = mutableStateOf(PopupDetectorOpenTrigger())
@@ -114,7 +112,6 @@ class MainActivity : ComponentActivity() {
                 val widgetSnapshotStore = remember(context) { WidgetSnapshotStore(context) }
                 val latestHealth by vm.latestHealth.collectAsState()
                 val standbyAudit by vm.standbyAuditHistory.collectAsState()
-                val chargerProfiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
                 val popupDetectorRequest = popupDetectorOpenTrigger.value.pendingRequestId
                 val popupDetectorRoute = popupDetectorLaunchRoute(popupDetectorRequest)
                 // Initial-only: select Analisis before the first frame on a tile cold start.
@@ -178,15 +175,6 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(headerBatteryState, latestHealth) {
                     widgetSnapshotStore.updateTelemetry(
                         WidgetTelemetrySnapshot.from(headerBatteryState, latestHealth?.healthPercentage)
-                    )
-                }
-                LaunchedEffect(chargerProfiles) {
-                    val topProfile = chargerProfiles.firstOrNull()
-                    widgetSnapshotStore.updateBenchmark(
-                        WidgetBenchmarkSnapshot(
-                            topChargerName = topProfile?.name,
-                            topSustainedPowerW = topProfile?.sustainedPowerW
-                        )
                     )
                 }
                 LaunchedEffect(standbyAudit) {
