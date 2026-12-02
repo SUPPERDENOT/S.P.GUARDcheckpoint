@@ -326,7 +326,7 @@ class MainActivity : ComponentActivity() {
                             padding,
                             openChargerBenchmarkRequest = activeWidgetActionRequest.takeIf {
                                 activeWidgetAction?.opensChargerBenchmark == true
-                            } ?: 0
+                            } ?: 0,
                             benchmarkProfiles = chargerProfiles
                         )
                         2 -> InsightsScreen(
