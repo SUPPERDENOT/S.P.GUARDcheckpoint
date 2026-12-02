@@ -74,6 +74,6 @@ A UI change is not ready unless all are true:
 
 ## Out of scope
 - Notification/status-bar icon renderer and notification layout.
-- Home-screen widgets.
+- Future widget skins beyond the initial Home-Screen Instrument Widget contract.
 - Charger cutoff / charge limiting.
 - Battery monitoring engine, service lifecycle, sensor polling, repository, and database behavior.
