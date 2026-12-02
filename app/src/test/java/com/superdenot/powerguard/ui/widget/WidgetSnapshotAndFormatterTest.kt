@@ -60,6 +60,20 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
+    fun canvasPrimitivesAndLruCacheStayBelowBinderBudget() {
+        WidgetCanvasRenderer.clearCache()
+        val palette = WidgetPalette.fallback()
+        val arc = WidgetCanvasRenderer.renderSohArc(88f, 480, palette)
+        val sparkline = WidgetCanvasRenderer.renderCurrentSparkline(listOf(1f, 4f, 2f), 480, 180, palette)
+        val segments = WidgetCanvasRenderer.renderSegmentedProgress(72f, 480, 24, palette)
+
+        assertTrue(arc.byteCount < 1024 * 1024)
+        assertTrue(sparkline.byteCount < 1024 * 1024)
+        assertTrue(segments.byteCount < 1024 * 1024)
+        assertTrue(WidgetCanvasRenderer.cacheSizeBytes() <= WidgetCanvasRenderer.MAX_CACHE_BYTES)
+    }
+
+    @Test
     fun benchmarkFallbackUsesStandbyLabelAndThirtyDayAction() {
         val empty = WidgetBenchmarkSnapshot()
         assertEquals("Siaga Benchmark", WidgetTelemetryFormatter.chargerRank(empty))
