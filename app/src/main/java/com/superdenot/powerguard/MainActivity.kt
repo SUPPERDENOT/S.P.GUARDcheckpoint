@@ -185,7 +185,8 @@ class MainActivity : ComponentActivity() {
                     widgetSnapshotStore.updateBenchmark(
                         WidgetBenchmarkSnapshot(
                             topChargerName = topProfile?.name,
-                            topSustainedPowerW = topProfile?.sustainedPowerW
+                            topSustainedPowerW = topProfile?.sustainedPowerW,
+                            stabilityPercent = topProfile?.stabilityPercent
                         )
                     )
                 }
