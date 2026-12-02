@@ -13,6 +13,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -54,9 +55,17 @@ import com.superdenot.powerguard.ui.theme.EmeraldCharge
 import com.superdenot.powerguard.ui.theme.StatusReadyGreen
 import com.superdenot.powerguard.ui.theme.StatusErrorRed
 import com.superdenot.powerguard.ui.viewmodel.PowerGuardViewModel
+import com.superdenot.powerguard.data.repository.ChargerProfileStore
+import com.superdenot.powerguard.ui.widget.WidgetDeepLinkContract
+import com.superdenot.powerguard.ui.widget.WidgetPalette
+import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
+import com.superdenot.powerguard.ui.widget.WidgetTelemetrySnapshot
+import com.superdenot.powerguard.ui.widget.WidgetBenchmarkSnapshot
 
 class MainActivity : ComponentActivity() {
     private val popupDetectorOpenTrigger = mutableStateOf(PopupDetectorOpenTrigger())
+    private val widgetActionRequest = mutableStateOf(0)
+    private val lastWidgetAction = mutableStateOf<WidgetDeepLinkContract.Action?>(null)
 
     companion object {
         const val EXTRA_OPEN_POPUP_DETECTOR = "com.superdenot.powerguard.extra.OPEN_POPUP_DETECTOR"
@@ -68,33 +77,66 @@ class MainActivity : ComponentActivity() {
         return shouldOpen
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        if (consumePopupDetectorLaunchExtra(intent)) {
+    private fun dispatchWidgetAction(action: WidgetDeepLinkContract.Action) {
+        lastWidgetAction.value = action
+        widgetActionRequest.value += 1
+        if (action == WidgetDeepLinkContract.Action.POPUP_DETECTOR) {
             popupDetectorOpenTrigger.value = popupDetectorOpenTrigger.value.issue()
         }
     }
+
+    private fun consumeWidgetLaunchIntent(source: Intent?) {
+        val action = WidgetDeepLinkContract.consumeAction(source)
+        if (action != null) {
+            dispatchWidgetAction(action)
+        } else if (consumePopupDetectorLaunchExtra(source)) {
+            // Retain compatibility with the existing Quick Settings tile entry point.
+            dispatchWidgetAction(WidgetDeepLinkContract.Action.POPUP_DETECTOR)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        consumeWidgetLaunchIntent(intent)
+    }
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (consumePopupDetectorLaunchExtra(intent)) {
-            popupDetectorOpenTrigger.value = popupDetectorOpenTrigger.value.issue()
-        }
+        consumeWidgetLaunchIntent(intent)
         setContent {
             val vm: PowerGuardViewModel = viewModel()
             val themePackConfig by vm.themePackConfig.collectAsState()
             PowerGuardTheme(config = themePackConfig) {
                 val context = LocalContext.current
+                val systemDark = isSystemInDarkTheme()
+                val widgetSnapshotStore = remember(context) { WidgetSnapshotStore(context) }
+                val latestHealth by vm.latestHealth.collectAsState()
+                val standbyAudit by vm.standbyAuditHistory.collectAsState()
+                val chargerProfiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
                 val popupDetectorRequest = popupDetectorOpenTrigger.value.pendingRequestId
                 val popupDetectorRoute = popupDetectorLaunchRoute(popupDetectorRequest)
                 // Initial-only: select Analisis before the first frame on a tile cold start.
+                val activeWidgetAction = lastWidgetAction.value
+                val activeWidgetActionRequest = widgetActionRequest.value
                 var currentTab by remember {
-                    mutableIntStateOf(popupDetectorRoute?.bottomNavigationTab ?: 0)
+                    mutableIntStateOf(
+                        when {
+                            popupDetectorRoute != null -> popupDetectorRoute.bottomNavigationTab
+                            activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D ||
+                                activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK -> 1
+                            else -> 0
+                        }
+                    )
                 }
-                LaunchedEffect(popupDetectorRequest) {
-                    popupDetectorLaunchRoute(popupDetectorRequest)?.let { route ->
-                        currentTab = route.bottomNavigationTab
+                LaunchedEffect(popupDetectorRequest, activeWidgetActionRequest) {
+                    when {
+                        activeWidgetAction == WidgetDeepLinkContract.Action.POPUP_DETECTOR ->
+                            popupDetectorLaunchRoute(popupDetectorRequest)?.let { currentTab = it.bottomNavigationTab }
+                        activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D ||
+                            activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK -> currentTab = 1
+                        else -> popupDetectorLaunchRoute(popupDetectorRequest)?.let { currentTab = it.bottomNavigationTab }
                     }
                 }
                 var headerLongPressInfo by remember { mutableStateOf<InfoLongPressContent?>(null) }
@@ -135,6 +177,29 @@ class MainActivity : ComponentActivity() {
                     headerServiceRunning, headerServiceState, headerFallbackState,
                     headerServiceAt, headerFallbackAt, SystemClock.elapsedRealtime()
                 )
+                LaunchedEffect(headerBatteryState, latestHealth) {
+                    widgetSnapshotStore.updateTelemetry(
+                        WidgetTelemetrySnapshot.from(headerBatteryState, latestHealth?.healthPercentage)
+                    )
+                }
+                LaunchedEffect(chargerProfiles) {
+                    val topProfile = chargerProfiles.firstOrNull()
+                    widgetSnapshotStore.updateBenchmark(
+                        WidgetBenchmarkSnapshot(
+                            topChargerName = topProfile?.name,
+                            topSustainedPowerW = topProfile?.sustainedPowerW
+                        )
+                    )
+                }
+                LaunchedEffect(standbyAudit) {
+                    val sleepPercent = standbyAudit.deepSleepSinceBoot?.deepSleepPercent
+                        ?: standbyAudit.evaluation?.activeWindowDeepSleepPercent
+                        ?: standbyAudit.evaluation?.summary?.lastWindow?.deepSleepPercent
+                    widgetSnapshotStore.updateStandbyAudit(sleepPercent)
+                }
+                LaunchedEffect(themePackConfig, systemDark) {
+                    widgetSnapshotStore.updateTheme(WidgetPalette.fromTheme(themePackConfig, systemDark))
+                }
                 val headerLabel = when {
                     headerBatteryState.isChargingStatusAvailable && headerBatteryState.isCharging &&
                         headerBatteryState.isLevelAvailable && headerBatteryState.level >= 100 -> "Penuh"
@@ -258,7 +323,14 @@ class MainActivity : ComponentActivity() {
                 ) { padding ->
                     when (currentTab) {
                         0 -> SuperdDashboardScreen(vm, padding, isActive = !showPermissionSetup)
-                        1 -> ChargingScreen(vm, padding)
+                        1 -> ChargingScreen(
+                            vm,
+                            padding,
+                            openChargerBenchmarkRequest = activeWidgetActionRequest.takeIf {
+                                activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D ||
+                                    activeWidgetAction == WidgetDeepLinkContract.Action.CHARGER_BENCHMARK
+                            } ?: 0
+                        )
                         2 -> InsightsScreen(
                             vm,
                             padding,
