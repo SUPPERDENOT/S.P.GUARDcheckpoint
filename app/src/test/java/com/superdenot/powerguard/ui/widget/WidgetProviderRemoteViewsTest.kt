@@ -5,6 +5,8 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
@@ -67,27 +69,31 @@ class WidgetProviderRemoteViewsTest {
         val allowedClasses = setOf(
             FrameLayout::class.java,
             LinearLayout::class.java,
-            TextView::class.java,
-            ImageView::class.java
+            TextView::class.java
         )
         var textViewCount = 0
-        var imageViewCount = 0
+        var shapeBackgroundCount = 0
 
         fun visit(view: View) {
-            assertNull("$label must use ImageView android:src surfaces, not android:background", view.background)
             assertTrue(
                 "$label contains non-RemoteViews-safe class ${view.javaClass.name}",
                 view.javaClass in allowedClasses
             )
-            when (view) {
-                is TextView -> {
-                    assertTrue("$label contains an empty TextView", view.text.toString().isNotBlank())
-                    textViewCount++
-                }
-                is ImageView -> {
-                    assertNotNull("$label contains an ImageView without android:src", view.drawable)
-                    imageViewCount++
-                }
+            view.background?.let { drawable ->
+                assertTrue(
+                    "$label must use only ColorDrawable or XML shape backgrounds, found ${drawable.javaClass.name}",
+                    drawable is ColorDrawable || drawable is GradientDrawable
+                )
+                shapeBackgroundCount++
+            }
+            if (view is TextView) {
+                assertTrue("$label contains an empty TextView", view.text.toString().isNotBlank())
+                assertTrue(
+                    "$label TextViews must not depend on compound drawable artwork",
+                    view.compoundDrawables.all { it == null } &&
+                        view.compoundDrawablesRelative.all { it == null }
+                )
+                textViewCount++
             }
             if (view is ViewGroup) {
                 for (index in 0 until view.childCount) visit(view.getChildAt(index))
@@ -98,13 +104,14 @@ class WidgetProviderRemoteViewsTest {
         val frameRoot = root as? FrameLayout
         assertNotNull("$label root must be a FrameLayout", frameRoot)
         val rootFrame = requireNotNull(frameRoot)
-        assertTrue("$label root must use an ImageView surface, not android:background", rootFrame.background == null)
-        assertTrue("$label root must contain surface and content children", rootFrame.childCount >= 2)
-        assertTrue("$label first child must be the surface ImageView", rootFrame.getChildAt(0) is ImageView)
-        assertTrue("$label second child must be the content LinearLayout", rootFrame.getChildAt(1) is LinearLayout)
-        assertEquals(ImageView.ScaleType.FIT_XY, (rootFrame.getChildAt(0) as ImageView).scaleType)
+        assertTrue(
+            "$label root must use a simple XML shape background",
+            rootFrame.background is GradientDrawable || rootFrame.background is ColorDrawable
+        )
+        assertEquals("$label root must contain only its content LinearLayout", 1, rootFrame.childCount)
+        assertTrue("$label root content must be a LinearLayout", rootFrame.getChildAt(0) is LinearLayout)
         assertTrue("$label must contain static text", textViewCount > 0)
-        assertTrue("$label must contain populated vector/shape ImageViews", imageViewCount > 0)
+        assertTrue("$label must contain pure shape/color backgrounds", shapeBackgroundCount > 0)
     }
 
     @Test
