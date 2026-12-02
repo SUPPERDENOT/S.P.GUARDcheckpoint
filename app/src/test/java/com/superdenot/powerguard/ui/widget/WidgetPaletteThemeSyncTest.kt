@@ -21,6 +21,7 @@ class WidgetPaletteThemeSyncTest {
         assertEquals(scheme.background.toArgb(), palette.background)
         assertEquals(scheme.surface.toArgb(), palette.surface)
         assertEquals(scheme.primary.toArgb(), palette.accent)
+        assertEquals(scheme.onPrimary.toArgb(), palette.accentForeground)
     }
 
     @Test
