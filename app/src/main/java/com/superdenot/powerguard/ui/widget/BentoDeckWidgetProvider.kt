@@ -11,7 +11,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         val benchmark = snapshot.benchmark
         val palette = snapshot.palette
         return baseViews(context, R.layout.widget_bento_deck, snapshot).apply {
-            setImageViewBitmap(R.id.tile_top_left_background, WidgetCanvasRenderer.renderTileSurface(palette))
+            setImageViewBitmap(R.id.tile_top_left_background, WidgetCanvasRenderer.renderTileSurface(palette, wide = true))
             setImageViewBitmap(R.id.tile_top_right_background, WidgetCanvasRenderer.renderTileSurface(palette))
             setImageViewBitmap(R.id.tile_bottom_left_background, WidgetCanvasRenderer.renderTileSurface(palette))
             setImageViewBitmap(R.id.tile_bottom_right_background, WidgetCanvasRenderer.renderTileSurface(palette))
