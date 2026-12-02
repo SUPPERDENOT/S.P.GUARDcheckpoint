@@ -3,7 +3,10 @@
 - [x] Branch `feat/instrument-home-widget` confirmed at pinned base `46bff97f323d6cf400229bc5bf05996b9b7e5dcc` before implementation.
 - [x] Read `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and the task-matched Android/Anti-Slop skill sources.
 - [x] Updated `DESIGN.md` to include 2×2, 4×1, and 4×2 Home-Screen Instrument Widgets, theme sync, passive readouts, explicit actions, and zero background wakeups.
-- [ ] Core widget engine, UI snapshot event wiring, deep-link routing, and three required unit-test files — implementation/review pending.
+- [x] Added widget skin/grid descriptors, telemetry formatting and bounded sparkline, ThemePack-derived palette, passive SharedPreferences snapshots, bounded LRU Canvas primitives, and UI-only snapshot update wiring.
+- [x] Added immutable explicit PendingIntent contracts and routed Popup Detector to Analisis and both benchmark actions to the existing ChargerBenchmarkSheet in Pengisian.
+- [x] Added `WidgetSnapshotAndFormatterTest.kt`, `WidgetPaletteThemeSyncTest.kt`, and `WidgetDeepLinkIntentTest.kt`, including store, theme, deep-link, and bitmap-budget assertions.
+- [ ] Final full branch diff review and protected P0 path comparison — pending.
 - [ ] Local `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` — NOT RUN in this session; no local repository checkout/Gradle execution environment is available.
 - [ ] GitHub Actions verification — NOT RUN; inspect branch workflow filters before expecting a push-triggered run.
 - [ ] Physical-device launcher placement, 2×2/4×1/4×2 rendering, theme changes, and button navigation — NOT RUN.
