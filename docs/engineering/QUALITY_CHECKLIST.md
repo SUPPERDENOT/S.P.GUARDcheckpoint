@@ -1,18 +1,20 @@
 ## 2026-12-02 — Home-Screen Instrument Widgets Part 1
 
 - [x] Branch `feat/instrument-home-widget` confirmed at pinned base `46bff97f323d6cf400229bc5bf05996b9b7e5dcc` before implementation.
-- [x] Read `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and the task-matched Android/Anti-Slop skill sources.
-- [x] Updated `DESIGN.md` to include 2×2, 4×1, and 4×2 Home-Screen Instrument Widgets, theme sync, passive readouts, explicit actions, and zero background wakeups.
-- [x] Added widget skin/grid descriptors, telemetry formatting and bounded sparkline, ThemePack-derived palette, passive SharedPreferences snapshots, bounded LRU Canvas primitives, and UI-only snapshot update wiring.
-- [x] Added immutable explicit PendingIntent contracts and routed Popup Detector to Analisis and both benchmark actions to the existing ChargerBenchmarkSheet in Pengisian.
-- [x] Added `WidgetSnapshotAndFormatterTest.kt`, `WidgetPaletteThemeSyncTest.kt`, and `WidgetDeepLinkIntentTest.kt`, including store, theme, deep-link, and bitmap-budget assertions.
-- [ ] Final full branch diff review and protected P0 path comparison — pending.
-- [ ] Local `testDebugUnitTest`, `assembleDebug`, and `scripts/ui-audit.sh` — NOT RUN in this session; no local repository checkout/Gradle execution environment is available.
-- [ ] GitHub Actions verification — NOT RUN; inspect branch workflow filters before expecting a push-triggered run.
-- [ ] Physical-device launcher placement, 2×2/4×1/4×2 rendering, theme changes, and button navigation — NOT RUN.
-- [x] P0 protected files are excluded from the requested change allowlist; final branch diff check remains required before completion.
-
----
+- [x] Read `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and task-matched Android/Anti-Slop skill sources.
+- [x] Updated `DESIGN.md` to include 2×2, 4×1, and 4×2 Home-Screen Instrument Widgets, ThemePack palette sync, passive readouts, explicit action buttons, bounded bitmap rendering, and zero background wakeups.
+- [x] Added `MINIMAL_PRECISION` and the three grid models; added telemetry formatters, unavailable-value handling, bounded sparkline buffer, and charger-rank fallbacks.
+- [x] Added a passive SharedPreferences snapshot store; snapshot writes are event-driven from foreground UI telemetry, benchmark leaderboard, standby audit, and theme state only.
+- [x] Added ThemePack-derived palette resolution for Basic Light/System, shipped dark ThemePacks, Nordic Frost, and Monochrome variants.
+- [x] Added bounded LRU Canvas rendering; each primitive is capped at 256×256 ARGB_8888 and total cache capacity is 768 KiB.
+- [x] Added immutable explicit widget PendingIntents; Popup Detector routes to Analisis and both benchmark actions route to the existing ChargerBenchmarkSheet in Pengisian.
+- [x] Added the three requested widget unit-test files with formatter/store, theme, grid, bitmap-budget, PendingIntent, and destination-contract assertions.
+- [x] Added `feat/instrument-home-widget` to the existing Android CI push filter so the existing UI audit/build/unit-test jobs run on this branch.
+- [x] Branch diff contains no protected P0 paths: BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, or background workers.
+- [ ] GitHub Actions on final HEAD — pending; do not mark tests/build/UI audit PASS until run completion.
+- [ ] Local Gradle tests/build — NOT RUN (no local repository checkout/Gradle runtime in this session).
+- [ ] Physical-device launcher placement, 2×2/4×1/4×2 rendering, theme changes, and action navigation — NOT RUN.
+- [ ] PR #21 — intentionally NOT OPENED in Part 1; do not merge.
 
 ## 2026-12-01 — PR #20 pixel-aligned inline info hit-box refinement
 
