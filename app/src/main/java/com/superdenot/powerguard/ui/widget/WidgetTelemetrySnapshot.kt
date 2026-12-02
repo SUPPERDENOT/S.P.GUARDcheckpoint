@@ -45,6 +45,9 @@ object WidgetTelemetryFormatter {
     fun temperature(valueCelsius: Float?): String = valueCelsius?.takeIf { it.isFinite() }
         ?.let { String.format(Locale.US, "%.1f°C", it) } ?: "—°C"
     fun soh(valuePercent: Float?): String = percentage(valuePercent, "SOH")
+    fun sohValue(valuePercent: Float?): String = valuePercent
+        ?.takeIf { it.isFinite() && it in 0f..200f }
+        ?.let { "${it.roundToInt()}%" } ?: "--%"
     fun sleep(valuePercent: Float?): String = valuePercent?.takeIf { it.isFinite() && it in 0f..100f }
         ?.let { "Sleep ${it.roundToInt()}%" } ?: "Sleep --"
 
