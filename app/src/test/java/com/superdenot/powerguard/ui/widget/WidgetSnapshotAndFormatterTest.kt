@@ -21,7 +21,7 @@ class WidgetSnapshotAndFormatterTest {
     fun formatsElectricalAndBatteryMetricsWithoutInventingUnavailableValues() {
         assertEquals("+1850 mA", WidgetTelemetryFormatter.current(1850))
         assertEquals("-320 mA", WidgetTelemetryFormatter.current(-320))
-        assertEquals("7.4 W", WidgetTelemetryFormatter.power(7.4f))
+        assertEquals("+7.4 W", WidgetTelemetryFormatter.power(7.4f))
         assertEquals("4.21 V", WidgetTelemetryFormatter.voltage(4210))
         assertEquals("34.2°C", WidgetTelemetryFormatter.temperature(34.2f))
         assertEquals("SOH 88.5%", WidgetTelemetryFormatter.soh(88.5f))
@@ -29,6 +29,49 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("Sleep --", WidgetTelemetryFormatter.sleep(null))
         assertEquals("— mA", WidgetTelemetryFormatter.current(null))
         assertEquals("— V", WidgetTelemetryFormatter.voltage(null))
+    }
+
+    @Test
+    fun preservesNegativeDischargingPowerAndDerivesPowerWhenRawValueIsZero() {
+        val discharge = WidgetTelemetrySnapshot.from(
+            LiveBatteryState(
+                currentMa = -846,
+                voltageMv = 2100,
+                powerWatt = 0f,
+                isCurrentAvailable = true,
+                isVoltageAvailable = true,
+                isPowerAvailable = false
+            ),
+            sohPercent = null
+        )
+
+        assertEquals(-1.7766f, discharge.powerWatt!!, 0.0001f)
+        assertEquals("-1.8 W", WidgetTelemetryFormatter.power(discharge.powerWatt))
+
+        val rawSigned = WidgetTelemetrySnapshot.from(
+            LiveBatteryState(
+                currentMa = -846,
+                voltageMv = 2100,
+                powerWatt = -1.8f,
+                isCurrentAvailable = true,
+                isVoltageAvailable = true,
+                isPowerAvailable = true
+            ),
+            sohPercent = null
+        )
+        assertEquals(-1.8f, rawSigned.powerWatt!!, 0.0f)
+    }
+
+    @Test
+    fun compactTelemetryLineFitsSingleLineWithSignedCurrentAndPower() {
+        assertEquals(
+            "-846mA · -1.8W · 37.0°C",
+            WidgetTelemetryFormatter.compactTelemetryLine(-846, -1.8f, 37.0f)
+        )
+        assertEquals(
+            "+1850mA · +7.4W · 34.2°C",
+            WidgetTelemetryFormatter.compactTelemetryLine(1850, 7.4f, 34.2f)
+        )
     }
 
     @Test
