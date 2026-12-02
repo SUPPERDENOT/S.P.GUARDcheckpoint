@@ -57,6 +57,7 @@ class WidgetSnapshotStore(context: Context) {
             .putInt(KEY_PALETTE_FOREGROUND, palette.foreground)
             .putInt(KEY_PALETTE_SECONDARY, palette.secondary)
             .putInt(KEY_PALETTE_ACCENT, palette.accent)
+            .putInt(KEY_PALETTE_ACCENT_FOREGROUND, palette.accentForeground)
             .putInt(KEY_PALETTE_POSITIVE, palette.positive)
             .putInt(KEY_PALETTE_CAUTION, palette.caution)
             .putInt(KEY_PALETTE_ANOMALY, palette.anomaly)
@@ -91,6 +92,7 @@ class WidgetSnapshotStore(context: Context) {
                 foreground = preferences.getInt(KEY_PALETTE_FOREGROUND, fallback.foreground),
                 secondary = preferences.getInt(KEY_PALETTE_SECONDARY, fallback.secondary),
                 accent = preferences.getInt(KEY_PALETTE_ACCENT, fallback.accent),
+                accentForeground = preferences.getInt(KEY_PALETTE_ACCENT_FOREGROUND, fallback.accentForeground),
                 positive = preferences.getInt(KEY_PALETTE_POSITIVE, fallback.positive),
                 caution = preferences.getInt(KEY_PALETTE_CAUTION, fallback.caution),
                 anomaly = preferences.getInt(KEY_PALETTE_ANOMALY, fallback.anomaly),
@@ -142,6 +144,7 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_PALETTE_FOREGROUND = "palette_foreground"
         private const val KEY_PALETTE_SECONDARY = "palette_secondary"
         private const val KEY_PALETTE_ACCENT = "palette_accent"
+        private const val KEY_PALETTE_ACCENT_FOREGROUND = "palette_accent_foreground"
         private const val KEY_PALETTE_POSITIVE = "palette_positive"
         private const val KEY_PALETTE_CAUTION = "palette_caution"
         private const val KEY_PALETTE_ANOMALY = "palette_anomaly"
