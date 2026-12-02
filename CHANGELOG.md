@@ -12,7 +12,7 @@
 - scripts/ui-audit.sh: pending final HEAD CI.
 - testDebugUnitTest and assembleDebug: pending final HEAD CI.
 - Physical launcher placement, actual launcher resize behavior, pixel-level appearance, theme-switch refresh, and touch behavior: NOT RUN on a physical device.
-- P0 protected files are excluded from the intended diff; final base comparison will be recorded after implementation review.
+- Compared the complete Part 2 diff against Part 1 HEAD: 25 changed paths; no BatteryMonitorService, AccessoryBenchmarkCalculator, Room entity/schema/DAO/migration, SessionRecoveryStore, or background-worker path is changed.
 - PR #21: to be opened against main after final source/docs commit and final-HEAD CI success; merge is explicitly out of scope.
 
 ## 2026-12-02 — Home-Screen Instrument Widgets: Part 1 core engine and routing
