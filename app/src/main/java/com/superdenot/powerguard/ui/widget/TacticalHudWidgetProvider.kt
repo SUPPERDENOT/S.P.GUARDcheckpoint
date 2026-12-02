@@ -20,11 +20,11 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             bindTextColors(this, palette, R.id.telemetry_line_one, R.id.telemetry_line_two)
             action(
                 this, context, R.id.action_popup_button, R.id.action_popup_background, R.id.action_popup_label,
-                "Cek Pop-Up", WidgetDeepLinkContract.Action.POPUP_DETECTOR, REQUEST_POPUP_4X1, palette, pillAspectRatio = 67f / 48f
+                "Cek Pop-Up", WidgetDeepLinkContract.Action.POPUP_DETECTOR, REQUEST_POPUP_4X1, palette, pillAspectRatio = 64f / 48f
             )
             action(
                 this, context, R.id.action_benchmark_button, R.id.action_benchmark_background, R.id.action_benchmark_label,
-                "Uji 30d", WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D, REQUEST_BENCHMARK_4X1, palette, pillAspectRatio = 67f / 48f
+                "Uji 30d", WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D, REQUEST_BENCHMARK_4X1, palette, pillAspectRatio = 64f / 48f
             )
         }
     }
