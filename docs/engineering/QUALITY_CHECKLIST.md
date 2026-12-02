@@ -13,10 +13,10 @@
 - [x] Bento benchmark secondary metric uses the actual stabilityPercent field; no unsupported efficiency metric is fabricated.
 - [x] Updated DESIGN.md with widget-specific layout, click-surface, touch-target, and passive-refresh rules.
 - [x] Final diff review against Part 1 HEAD completed: 25 changed paths; no protected P0 service, calculator, Room, recovery, or background-worker path is present.
-- [ ] bash scripts/ui-audit.sh, testDebugUnitTest, and assembleDebug on final HEAD — pending.
-- [ ] GitHub Actions final PR HEAD: pending; both Anti-Slop UI Audit Gate and Build and Unit Tests must conclude SUCCESS.
+- [x] GitHub Actions PR run #1169 on implementation HEAD cf1332a1ed034b90c6e702b7c08897909e3f36fa: Anti-Slop UI Audit Gate PASS; testDebugUnitTest PASS (575 tests, 0 failures/errors/skips); assembleDebug PASS; APK and test report artifacts uploaded. Final documentation-only HEAD is rechecked by the PR workflow.
+- [x] GitHub Actions PR run #1169: both Anti-Slop UI Audit Gate and Build and Unit Tests concluded SUCCESS.
 - [ ] Physical-device launcher placement / resize / visual / touch QA — NOT RUN.
-- [ ] PR #21 targeting main — pending after final HEAD CI success; do not merge.
+- [x] PR #21 opened targeting main: https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/pull/21; state OPEN, not merged.
 
 ## 2026-12-02 — Home-Screen Instrument Widgets Part 1
 
