@@ -6,7 +6,7 @@
 - [x] Added `BitmapFactory.decodeResource(...)` regression coverage for all three provider preview IDs, including expected bitmap dimensions.
 - [x] `scripts/ui-audit.sh`: PASS — executed by Anti-Slop UI Audit Gate.
 - [x] GitHub Actions PR run #1220 on source/test HEAD `3cca58f2d6b121f5f7f69052dea6d10b18d0c02e`: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS; `testDebugUnitTest` and `assembleDebug` completed successfully. APK artifact `15584940288`; unit-test report artifact `15582384642`.
-- [ ] Documentation-only status-recording commit: final PR CI revalidation pending.
+- [x] Documentation-only status-recording commit `406fbe8cdc8d397d9e07c236a4a61e050be93e2c`: revalidated by PR workflow #1222 on that resulting HEAD; both required jobs SUCCESS.
 - [x] P0 service/calculator/Room/recovery/background-worker paths excluded from this asset/test/documentation-only follow-up.
 - [ ] Physical itel/HiOS widget-picker verification: NOT RUN.
 - [x] PR #21 remains OPEN and UNMERGED; no merge performed.
