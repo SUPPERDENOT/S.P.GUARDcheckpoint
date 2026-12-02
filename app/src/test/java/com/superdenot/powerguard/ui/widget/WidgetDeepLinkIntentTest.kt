@@ -2,7 +2,6 @@ package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
 import com.superdenot.powerguard.PowerGuardTestApplication
-import org.junit.Assert.assertNotNull
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
