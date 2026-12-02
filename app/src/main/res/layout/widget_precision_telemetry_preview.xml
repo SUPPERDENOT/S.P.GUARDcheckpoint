@@ -4,14 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:minWidth="180dp"
-    android:minHeight="140dp">
-
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@null"
-        android:scaleType="fitXY"
-        android:src="@drawable/widget_preview_precision_surface" />
+    android:minHeight="140dp"
+    android:background="@drawable/widget_preview_precision_surface">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -27,15 +21,9 @@
             android:orientation="horizontal">
 
             <FrameLayout
-                android:layout_width="78dp"
-                android:layout_height="78dp">
-
-                <ImageView
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:src="@drawable/widget_preview_soh_arc" />
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:background="@drawable/widget_preview_soh_ring">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -79,12 +67,15 @@
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
-                <ImageView
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="30dp"
-                    android:contentDescription="@null"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/widget_preview_sparkline" />
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:text="▂▃▄▆▇"
+                    android:textColor="#55C9D8"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -96,27 +87,16 @@
             </LinearLayout>
         </LinearLayout>
 
-        <FrameLayout
+        <TextView
             android:layout_width="118dp"
             android:layout_height="34dp"
-            android:layout_gravity="center_horizontal">
-
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:contentDescription="@null"
-                android:scaleType="fitXY"
-                android:src="@drawable/widget_preview_pill_outline" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:maxLines="1"
-                android:text="Cek Pop-Up"
-                android:textColor="#D9F5F7"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </FrameLayout>
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/widget_preview_pill_outline"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="Cek Pop-Up"
+            android:textColor="#D9F5F7"
+            android:textSize="11sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </FrameLayout>
