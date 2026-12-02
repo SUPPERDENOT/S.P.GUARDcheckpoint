@@ -123,12 +123,12 @@ class WidgetSnapshotAndFormatterTest {
         WidgetCanvasRenderer.clearCache()
         val palette = WidgetPalette.fallback()
         val bitmaps = listOf(
-            WidgetCanvasRenderer.renderWidgetSurface(palette),
+            WidgetCanvasRenderer.renderWidgetSurface(palette, aspectRatio = 280f / 164f),
             WidgetCanvasRenderer.renderTileSurface(palette, wide = true),
             WidgetCanvasRenderer.renderTileSurface(palette, wide = true),
             WidgetCanvasRenderer.renderTileSurface(palette, wide = false),
             WidgetCanvasRenderer.renderTileSurface(palette, wide = false),
-            WidgetCanvasRenderer.renderPillBackground(palette),
+            WidgetCanvasRenderer.renderPillBackground(palette, aspectRatio = 120f / 48f),
             WidgetCanvasRenderer.renderPillBackground(palette),
             WidgetCanvasRenderer.renderSegmentedProgress(96f, 220, 20, palette)
         )
