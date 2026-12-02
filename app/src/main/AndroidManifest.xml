@@ -57,6 +57,43 @@
             </intent-filter>
         </activity>
 
+        <!-- Launcher widgets: immediate placement, no configuration activity, no periodic updates. -->
+        <receiver
+            android:name=".ui.widget.PrecisionTelemetryWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_precision_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_precision_telemetry_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.TacticalHudWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_tactical_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tactical_hud_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.BentoDeckWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_bento_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_bento_deck_info" />
+        </receiver>
+
         <!-- Foreground Service dengan tipe specialUse (Wajib di Android 14+) -->
         <service
             android:name=".service.BatteryMonitorService"
