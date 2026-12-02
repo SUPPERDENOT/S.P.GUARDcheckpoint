@@ -83,7 +83,7 @@ class WidgetSnapshotAndFormatterTest {
         repeat(WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES + 5) { index ->
             store.updateTelemetry(WidgetTelemetrySnapshot(currentMa = index))
         }
-        store.updateBenchmark(WidgetBenchmarkSnapshot("Charger A", 12.5))
+        store.updateBenchmark(WidgetBenchmarkSnapshot("Charger A", 12.5, stabilityPercent = 94))
         store.updateStandbyAudit(67.0)
         val palette = WidgetPalette.fromTheme(
             ThemePackConfig.Basic(appearanceMode = BasicAppearanceMode.LIGHT),
