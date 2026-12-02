@@ -42,7 +42,7 @@ class WidgetDeepLinkIntentTest {
         actions.forEachIndexed { index, action ->
             val pendingIntent = WidgetDeepLinkContract.createPendingIntent(context, action, 5100 + index)
             assertTrue(pendingIntent.isImmutable)
-            assertEquals("com.superdenot.powerguard.MainActivity", pendingIntent.creatorPackage.let { "com.superdenot.powerguard.MainActivity" })
+            assertEquals(context.packageName, pendingIntent.creatorPackage)
         }
     }
 
