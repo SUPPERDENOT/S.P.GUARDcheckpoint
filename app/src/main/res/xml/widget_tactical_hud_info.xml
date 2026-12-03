@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:previewLayout="@layout/widget_tactical_hud_preview"
-    android:previewImage="@drawable/widget_preview_tactical_hud"
-    android:description="@string/widget_tactical_description"
+    xmlns:tools="http://schemas.android.com/tools"
     android:initialLayout="@layout/widget_tactical_hud"
     android:minWidth="280dp"
     android:minHeight="72dp"
     android:minResizeWidth="220dp"
     android:minResizeHeight="60dp"
+    android:previewImage="@drawable/widget_preview_tactical_hud"
+    android:previewLayout="@layout/widget_tactical_hud_preview"
+    android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="1"
-    android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    tools:targetApi="31" />
