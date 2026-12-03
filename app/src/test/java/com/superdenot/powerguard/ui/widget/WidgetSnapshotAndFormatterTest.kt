@@ -21,7 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
-import com.superdenot.powerguard.domain.model.LiveBatteryState
+import com.superdenot.powerguard.domain.analytics.BatteryHealthSummaryMapper\nimport com.superdenot.powerguard.domain.model.LiveBatteryState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
