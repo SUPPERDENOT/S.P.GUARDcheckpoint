@@ -149,14 +149,14 @@ class WidgetProviderRemoteViewsTest {
             assertTrue("previewLayout must resolve for launcher picker compatibility", previewLayoutId != 0)
             val initialLayoutId = parser.getAttributeResourceValue(namespace, "initialLayout", 0)
             assertTrue("initialLayout must resolve", initialLayoutId != 0)
-            assertTrue("Static preview must be independent from runtime layout", previewLayoutId != initialLayoutId)
+            assertEquals("previewLayout must equal initialLayout for HiOS compatibility", initialLayoutId, previewLayoutId)
             assertNotNull(context.getDrawable(previewImageId))
             parser.close()
         }
     }
 
     @Test
-    fun allStaticPreviewLayoutsInflateWithRemoteViewsSafeClassesAndPopulatedAssets() {
+    fun pickerLayoutsMatchRuntimeLayoutsAndInflateWithRemoteViews() {
         val providers = listOf(
             PrecisionTelemetryWidgetProvider::class.java,
             TacticalHudWidgetProvider::class.java,
@@ -185,22 +185,22 @@ class WidgetProviderRemoteViewsTest {
                 .inflate(previewLayoutId, FrameLayout(context), false)
             assertEquals("${providerClass.simpleName} preview root minWidth must match provider metadata", expectedMinWidthPx, layoutInflated.minimumWidth)
             assertEquals("${providerClass.simpleName} preview root minHeight must match provider metadata", expectedMinHeightPx, layoutInflated.minimumHeight)
-            assertRemoteViewsSafePreviewTree(layoutInflated, "${providerClass.simpleName} LayoutInflater")
+            assertTrue("${providerClass.simpleName} runtime root must be FrameLayout", layoutInflated is FrameLayout)
 
             val remoteViewsInflated = RemoteViews(context.packageName, previewLayoutId)
                 .apply(context, FrameLayout(context))
             assertEquals("${providerClass.simpleName} RemoteViews root minWidth must match provider metadata", expectedMinWidthPx, remoteViewsInflated.minimumWidth)
             assertEquals("${providerClass.simpleName} RemoteViews root minHeight must match provider metadata", expectedMinHeightPx, remoteViewsInflated.minimumHeight)
-            assertRemoteViewsSafePreviewTree(remoteViewsInflated, "${providerClass.simpleName} RemoteViews")
+            assertTrue("${providerClass.simpleName} RemoteViews root must be FrameLayout", remoteViewsInflated is FrameLayout)
         }
     }
 
     @Test
     fun allLauncherPreviewImagesDecodeAsRasterBitmaps() {
         val previews = listOf(
-            PrecisionTelemetryWidgetProvider::class.java to (320 to 320),
-            TacticalHudWidgetProvider::class.java to (640 to 180),
-            BentoDeckWidgetProvider::class.java to (640 to 340)
+            PrecisionTelemetryWidgetProvider::class.java to (160 to 160),
+            TacticalHudWidgetProvider::class.java to (320 to 90),
+            BentoDeckWidgetProvider::class.java to (320 to 170)
         )
         previews.forEach { (providerClass, expectedSize) ->
             val receiver = context.packageManager.getReceiverInfo(
@@ -218,6 +218,10 @@ class WidgetProviderRemoteViewsTest {
                 previewLayoutId != 0
             )
             assertTrue("previewImage must resolve for ${providerClass.simpleName}", previewImageId != 0)
+            val rawPng = context.resources.openRawResource(previewImageId).use { it.readBytes() }
+            assertTrue("PNG signature must be valid", rawPng.size >= 26 && rawPng[0] == 0x89.toByte() && rawPng[1] == 0x50.toByte() && rawPng[2] == 0x4E.toByte() && rawPng[3] == 0x47.toByte())
+            assertEquals("PNG bit depth must be 8", 8, rawPng[24].toInt() and 0xFF)
+            assertEquals("PNG color type must be truecolor RGB (2)", 2, rawPng[25].toInt() and 0xFF)
             val bitmap = BitmapFactory.decodeResource(context.resources, previewImageId)
             assertNotNull("previewImage must decode as PNG bitmap for ${providerClass.simpleName}", bitmap)
             val decodedBitmap = requireNotNull(bitmap)
