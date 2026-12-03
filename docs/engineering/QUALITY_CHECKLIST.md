@@ -9,11 +9,11 @@
 - [x] Preserved each provider's PNG `previewImage` in `drawable-nodpi`, distinct static `previewLayout`, and original runtime `initialLayout`.
 - [x] Updated `WidgetProviderRemoteViewsTest.kt` and `WidgetSnapshotAndFormatterTest.kt` to lock receiver declarations, provider metadata, preview class tree, shape backgrounds, and runtime-layout separation.
 - [x] Kept `InstrumentWidgetProvider`, `WidgetCanvasRenderer`, `setImageViewBitmap`, event-only charging telemetry, 48dp click targets, and theme synchronization out of the diff.
-- [x] `git diff main...HEAD` protected-path audit: pending final diff review.
-- [ ] Local `scripts/ui-audit.sh`: pending.
-- [ ] Final-HEAD GitHub Actions Anti-Slop UI Audit Gate and Build/Unit Tests: pending.
-- [ ] Debug APK artifact ID: pending.
-- [ ] Physical itel P55 / HiOS Picker confirmation with this trial APK: pending. PR #21 must remain OPEN / UNMERGED until confirmation.
+- [x] Reviewed the exact diff from the prior task HEAD and the full `main...HEAD` file list; the task delta is limited to the 11 listed widget preview/metadata/manifest/test/documentation files.
+- [x] Existing GitHub Actions Anti-Slop UI Audit Gate executed `bash scripts/ui-audit.sh` successfully on the current pre-final-doc HEAD; this is CI execution, not a separate local run.
+- [ ] Final-HEAD GitHub Actions Build/Unit Tests and Debug APK upload: pending.
+- [ ] Debug APK artifact ID: pending; upload step runs only after build and unit tests pass.
+- [ ] Physical itel P55 / HiOS Picker confirmation with this trial APK: pending. Clean uninstall + fresh install of CI #1298 was reported by the user to still show the gray cell grid, ruling out launcher cache. PR #21 must remain OPEN / UNMERGED until this new isolation APK is physically confirmed.
 
 **Metadata sizing decision:** Battery-Monitor's literal widget dp/cell dimensions do not map to SPG's three distinct 2×2 / 4×1 / 4×2 products. This isolation trial copies the provider XML structure and receiver semantics while retaining SPG dimensions to avoid changing launcher footprints or conflating a sizing change with the preview XML experiment.
 
