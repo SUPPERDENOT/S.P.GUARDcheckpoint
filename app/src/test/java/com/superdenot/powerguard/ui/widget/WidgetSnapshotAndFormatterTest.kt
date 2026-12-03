@@ -243,22 +243,23 @@ class WidgetSnapshotAndFormatterTest {
             source.widgetTelemetryEvents(sampleIntervalMs = 2_500L).collect(events::add)
         }
         runCurrent()
-        assertTrue(events.isEmpty())
+        assertEquals("Initial idle state emits one status snapshot", 1, events.size)
+        assertTrue(!events.last().state.isCharging)
         advanceTimeBy(10_000L)
-        assertTrue("Unplugged state must not schedule sample ticks", events.isEmpty())
+        assertEquals("Idle state must not schedule sample ticks", 1, events.size)
 
         source.value = LiveBatteryState(isCharging = true, currentMa = 100)
         runCurrent()
-        assertEquals(1, events.size)
+        assertEquals(2, events.size)
         assertTrue(!events.last().forceImmediate)
         assertEquals(100, events.last().state.currentMa)
 
         source.value = LiveBatteryState(isCharging = true, currentMa = 200)
         advanceTimeBy(2_499L)
-        assertEquals(1, events.size)
+        assertEquals(2, events.size)
         advanceTimeBy(1L)
         runCurrent()
-        assertEquals(2, events.size)
+        assertEquals(3, events.size)
         assertTrue(!events.last().forceImmediate)
         assertEquals(200, events.last().state.currentMa)
 
@@ -266,9 +267,9 @@ class WidgetSnapshotAndFormatterTest {
         runCurrent()
         source.value = LiveBatteryState(isCharging = false, currentMa = 999, voltageMv = 4_200)
         runCurrent()
-        assertEquals("Unplugged sensor changes must not enter the widget sample flow", 2, events.size)
+        assertEquals("Disconnect emits one final battery-status snapshot", 4, events.size)
         advanceTimeBy(10_000L)
-        assertEquals("Sampling must stop after unplug", 2, events.size)
+        assertEquals("Sampling must stop after unplug", 4, events.size)
         job.cancel()
     }
 
