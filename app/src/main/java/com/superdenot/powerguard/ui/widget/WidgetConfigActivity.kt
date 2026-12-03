@@ -148,12 +148,11 @@ private fun WidgetConfigScreen(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text("LIVE PREVIEW", color = Color(WidgetStyleResolver.ELECTRIC_CYAN), fontSize = 10.sp, fontWeight = FontWeight.Bold)
             if (style.requiresDualWallpaperPreview) {
                 WidgetPreviewCard(config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, "LIGHT WALLPAPER", provider, widgetId)
                 WidgetPreviewCard(config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP, "DARK WALLPAPER", provider, widgetId)
             } else {
-                WidgetPreviewCard(config, snapshot, style.palette.background, "SPG INSTRUMENT", provider, widgetId)
+                WidgetPreviewCard(config, snapshot, style.palette.background, "", provider, widgetId)
             }
         }
 
@@ -332,7 +331,7 @@ private fun WidgetPreviewCard(
         Modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(10.dp)).padding(7.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(caption, color = Color(WidgetStyleResolver.TEXT_SLATE), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        if (caption.isNotBlank()) Text(caption, color = Color(WidgetStyleResolver.TEXT_SLATE), fontSize = 9.sp, fontWeight = FontWeight.Bold)
         AndroidView(
             modifier = Modifier.fillMaxWidth().height(previewHeight),
             factory = { FrameLayout(context) },
