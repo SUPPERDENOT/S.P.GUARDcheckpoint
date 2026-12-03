@@ -106,7 +106,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="— W · —°C"
-                    android:textSize="11sp"
+                    android:textSize="10sp"
                     android:textStyle="normal" />
             </LinearLayout>
         </LinearLayout>
