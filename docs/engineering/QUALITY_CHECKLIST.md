@@ -1,3 +1,21 @@
+## 2026-12-03 — PR #21 consistent static widget previews and itel OS diagnostics
+
+- [x] Confirmed PR #21 remains OPEN / UNMERGED and `feat/instrument-home-widget` starts from the requested HEAD `1032a83008b94cd2c3190fc96e10eced00e0a1cd`.
+- [x] Read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, the relevant Android/Anti-Slop source skills, both widget test suites, all three provider XMLs, all three preview layouts, and `scripts/ui-audit.sh`.
+- [x] Recorded the user-reported `SPG Diag` evidence for ITEL A666LN / SDK 33 and bounded the conclusion to the tested AppWidgetManager, bitmap-preview, and RemoteViews inflation APIs.
+- [x] Updated all three provider metadata files so each declares both `previewImage` and `previewLayout`; retained each runtime `initialLayout` and `updatePeriodMillis=0`.
+- [x] Replaced the Tactical HUD naked cyan text with a static `#FF12161F` graphite card using static text and shape resources only.
+- [x] Updated both widget regression suites to require both preview attributes for every provider, preserve runtime-layout separation, and validate all three raster/static preview resources.
+- [x] Kept the requested P0/service/data/recovery/worker/runtime-renderer paths outside the intended change scope.
+- [ ] Focused widget tests and full `testDebugUnitTest`: pending final-HEAD CI.
+- [ ] `scripts/ui-audit.sh` via the existing Anti-Slop UI Audit Gate: pending final-HEAD CI.
+- [ ] `assembleDebug` and both required GitHub Actions jobs: pending final-HEAD CI.
+- [ ] Physical widget-picker rendering of the final APK: NOT RUN in this repository session; the earlier SPG Diag results are user-reported evidence, not a retest of this final APK.
+
+**Interpretation:** Android widget metadata lookup, tested preview bitmap loading, and RemoteViews inflation succeeded in the reported diagnostic. The remaining gray-grid symptom is treated as an itel launcher-specific picker-rendering behavior for debug/sideloaded packages, not as proof of a general Android AppWidget API failure. Final static-preview resource coverage and CI still need to pass before PR #21 is considered ready to squash-merge.
+
+---
+
 ## 2026-12-03 — PR #21 application theme scope isolation
 
 - [x] Confirmed `feat/instrument-home-widget` HEAD is `4bec604cbc8eead0fd7266d55854acba385ce63d`; PR #21 is OPEN and unmerged.

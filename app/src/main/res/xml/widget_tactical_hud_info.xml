@@ -6,6 +6,7 @@
     android:minHeight="72dp"
     android:minResizeWidth="220dp"
     android:minResizeHeight="60dp"
+    android:previewImage="@drawable/full_widget_preview"
     android:previewLayout="@layout/widget_tactical_hud_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"

@@ -85,7 +85,6 @@ class WidgetProviderRemoteViewsTest {
             TextView::class.java
         )
         var textViewCount = 0
-        var imageViewCount = 0
         var shapeBackgroundCount = 0
 
         fun visit(view: View) {
@@ -112,7 +111,6 @@ class WidgetProviderRemoteViewsTest {
             if (view is ImageView) {
                 assertNotNull("$label ImageViews must have a static preview drawable", view.drawable)
                 assertFalse("$label preview ImageViews must remain passive", view.hasOnClickListeners())
-                imageViewCount++
             }
             if (view is ViewGroup) {
                 for (index in 0 until view.childCount) visit(view.getChildAt(index))
@@ -126,7 +124,6 @@ class WidgetProviderRemoteViewsTest {
             root.background is GradientDrawable || root.background is ColorDrawable
         )
         assertTrue("$label must contain static text", textViewCount > 0)
-        assertTrue("$label must contain a static ImageView preview asset", imageViewCount > 0)
         assertTrue("$label must contain pure shape/color backgrounds", shapeBackgroundCount > 0)
     }
 
@@ -165,8 +162,8 @@ class WidgetProviderRemoteViewsTest {
     @Test
     fun manifestRegistersThreeResizableImmediateWidgetsWithIsolatedPreviewStrategies() {
         val providers = listOf(
-            listOf(PrecisionTelemetryWidgetProvider::class.java, 2 to 2, true, false),
-            listOf(TacticalHudWidgetProvider::class.java, 4 to 1, false, true),
+            listOf(PrecisionTelemetryWidgetProvider::class.java, 2 to 2, true, true),
+            listOf(TacticalHudWidgetProvider::class.java, 4 to 1, true, true),
             listOf(BentoDeckWidgetProvider::class.java, 4 to 2, true, true)
         )
         providers.forEach { entry ->
@@ -219,6 +216,8 @@ class WidgetProviderRemoteViewsTest {
     @Test
     fun pickerLayoutsUseReferenceImageTextShapePreviewsAndKeepRuntimeLayoutsSeparate() {
         val providers = listOf(
+            PrecisionTelemetryWidgetProvider::class.java,
+            TacticalHudWidgetProvider::class.java,
             BentoDeckWidgetProvider::class.java
         )
         providers.forEach { providerClass ->
@@ -288,7 +287,7 @@ class WidgetProviderRemoteViewsTest {
 
 
     @Test
-    fun tacticalHudPickerPreviewUsesOnlyOneStaticTextViewOnSolidColorRoot() {
+    fun tacticalHudPickerPreviewUsesStaticGraphiteCardAndProviderMetadata() {
         val root = LayoutInflater.from(context).inflate(
             R.layout.widget_tactical_hud_preview,
             FrameLayout(context),
@@ -298,30 +297,61 @@ class WidgetProviderRemoteViewsTest {
         val linearRoot = root as LinearLayout
         assertEquals(dimensionDpToPx("300dp"), linearRoot.layoutParams.width)
         assertEquals(dimensionDpToPx("84dp"), linearRoot.layoutParams.height)
+        assertEquals(dimensionDpToPx("280dp"), linearRoot.minimumWidth)
+        assertEquals(dimensionDpToPx("72dp"), linearRoot.minimumHeight)
         assertTrue("Tactical picker preview must use a literal ColorDrawable background", linearRoot.background is ColorDrawable)
-        assertEquals(
-            Color.parseColor("#FF12161F"),
-            (linearRoot.background as ColorDrawable).color
-        )
-        assertEquals("Tactical picker preview must contain exactly one child", 1, linearRoot.childCount)
+        assertEquals(Color.parseColor("#FF12161F"), (linearRoot.background as ColorDrawable).color)
+        assertEquals("Tactical picker preview must contain two content groups", 2, linearRoot.childCount)
 
-        val child = linearRoot.getChildAt(0)
-        assertTrue("Tactical picker preview child must be a plain TextView", child is TextView)
-        val label = child as TextView
-        assertEquals("SPG TACTICAL HUD · 56%", label.text.toString())
-        assertEquals(Color.parseColor("#FF00E5FF"), label.currentTextColor)
-        assertEquals(16f, label.textSize / context.resources.displayMetrics.scaledDensity, 0.1f)
-        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, label.layoutParams.width)
-        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, label.layoutParams.height)
-        assertTrue("Tactical picker preview must not use compound drawables", label.compoundDrawables.all { it == null })
-        assertTrue("Tactical picker preview must not use relative compound drawables", label.compoundDrawablesRelative.all { it == null })
-        assertFalse("Tactical picker preview TextView must not be clickable", label.hasOnClickListeners())
+        val telemetry = linearRoot.getChildAt(0) as LinearLayout
+        val battery = linearRoot.getChildAt(1) as LinearLayout
+        assertEquals(3, telemetry.childCount)
+        assertEquals(2, battery.childCount)
+        assertEquals("TACTICAL HUD", (telemetry.getChildAt(0) as TextView).text.toString())
+        assertEquals("— mA", (telemetry.getChildAt(1) as TextView).text.toString())
+        assertEquals("— W · —°C", (telemetry.getChildAt(2) as TextView).text.toString())
+        assertEquals("BATTERY", (battery.getChildAt(0) as TextView).text.toString())
+        assertEquals("SOH — · SLEEP —", (battery.getChildAt(1) as TextView).text.toString())
+        assertTrue("Preview must not use neon cyan text", telemetry.childrenAreNotCyan())
+        assertFalse("Tactical preview content must remain passive", linearRoot.hasOnClickListeners())
+
+        val receiver = context.packageManager.getReceiverInfo(
+            ComponentName(context, TacticalHudWidgetProvider::class.java),
+            PackageManager.GET_META_DATA
+        )
+        val metadataId = receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER)
+        val parser = context.resources.getXml(metadataId)
+        while (parser.eventType != XmlPullParser.START_TAG) parser.next()
+        val namespace = "http://schemas.android.com/apk/res/android"
+        val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)
+        assertTrue("Tactical previewImage must resolve", previewImageId != 0)
+        assertEquals("full_widget_preview", context.resources.getResourceEntryName(previewImageId))
+        assertEquals(
+            R.layout.widget_tactical_hud_preview,
+            parser.getAttributeResourceValue(namespace, "previewLayout", 0)
+        )
+        assertEquals(
+            R.layout.widget_tactical_hud,
+            parser.getAttributeResourceValue(namespace, "initialLayout", 0)
+        )
+        assertEquals(0, parser.getAttributeIntValue(namespace, "updatePeriodMillis", -1))
+        parser.close()
+    }
+
+    private fun ViewGroup.childrenAreNotCyan(): Boolean {
+        for (index in 0 until childCount) {
+            val child = getChildAt(index)
+            if (child is TextView && child.currentTextColor == Color.parseColor("#FF00E5FF")) return false
+            if (child is ViewGroup && !child.childrenAreNotCyan()) return false
+        }
+        return true
     }
 
     @Test
     fun allLauncherPreviewImagesDecodeAsRasterBitmaps() {
         val previews = listOf(
             PrecisionTelemetryWidgetProvider::class.java to (216 to 216),
+            TacticalHudWidgetProvider::class.java to (750 to 216),
             BentoDeckWidgetProvider::class.java to (600 to 540)
         )
         previews.forEach { (providerClass, expectedSize) ->

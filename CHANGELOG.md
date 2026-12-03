@@ -1,3 +1,26 @@
+## 2026-12-03 — PR #21 consistent static widget previews and itel OS diagnostics
+
+### Changed
+- Restored one consistent launcher metadata contract across Precision Telemetry, Tactical HUD, and Bento Diagnostic Deck: every provider declares both `android:previewImage` and `android:previewLayout`.
+- Precision Telemetry uses its existing `circle_widget_preview` image and `widget_precision_telemetry_preview` static layout; Tactical HUD uses the existing Battery-Monitor reference `full_widget_preview` image and its revised `widget_tactical_hud_preview`; Bento retains `widget_measurements_preview` and `widget_bento_deck_preview`.
+- Replaced the Tactical HUD single cyan text line with a passive dark-graphite card (`#FF12161F)) using static text and local shape drawables. No theme attributes or dynamic color resources are referenced.
+- Kept all three `initialLayout` attributes on their existing runtime widget layouts and retained `updatePeriodMillis="0"`.
+
+### On-device diagnostic conclusion (user-reported)
+- The user reports that `SPG Diag` on `ITEL A666LN` (SDK 33) successfully resolves `AppWidgetManager` provider metadata; `loadPreviewImage()` returns `BitmapDrawable` instances for the tested 216×216 and 600×540 preview images; and `RemoteViews.apply(pkgCtx)` returns a `LinearLayout` without errors. The same API-level result was observed with Battery-Monitor.
+- The gray grid fallback is observed in Peluncur OS itel 13.0.0.113 with debug/sideloaded APKs. The working conclusion is an OEM launcher picker-rendering quirk rather than a failure of the tested Android widget metadata, bitmap-loading, or RemoteViews inflation APIs.
+- Evidence boundary: this diagnostic is user-reported and was not independently reproduced in this repository session. The 750×216 Tactical HUD image is newly assigned in this change; its on-device rendering in the picker remains subject to a post-build device check.
+
+### Guardrails
+- No changes to `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, `WidgetCanvasRenderer`, live charging telemetry, or runtime widget refresh behavior.
+- No package, SDK, dependency, app version, build number, or runtime `initialLayout` change.
+
+### Verification status
+- Regression coverage now requires both preview attributes on all three providers, verifies the preview/runtime resource mapping, checks all three raster images, and inflates all three static layouts through the existing RemoteViews-safe assertions.
+- Focused widget tests, `scripts/ui-audit.sh`, Android build, and final-HEAD CI: pending.
+
+---
+
 ## 2026-12-03 — PR #21 application theme scope isolation
 
 ### Changed

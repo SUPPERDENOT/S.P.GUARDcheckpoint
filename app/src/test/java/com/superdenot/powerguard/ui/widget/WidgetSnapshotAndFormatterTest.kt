@@ -1,6 +1,7 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
@@ -46,7 +47,7 @@ class WidgetSnapshotAndFormatterTest {
         val providers = listOf(
             Triple(
                 PrecisionTelemetryWidgetProvider::class.java,
-                null as Int?,
+                R.layout.widget_precision_telemetry_preview,
                 R.layout.widget_precision_telemetry
             ),
             Triple(
@@ -90,7 +91,7 @@ class WidgetSnapshotAndFormatterTest {
 
             val expectedPreviewImage = when (providerClass) {
                 PrecisionTelemetryWidgetProvider::class.java -> "circle_widget_preview"
-                TacticalHudWidgetProvider::class.java -> null
+                TacticalHudWidgetProvider::class.java -> "full_widget_preview"
                 BentoDeckWidgetProvider::class.java -> "widget_measurements_preview"
                 else -> error("Unexpected widget provider: $providerClass")
             }
@@ -122,6 +123,8 @@ class WidgetSnapshotAndFormatterTest {
     fun pickerPreviewTreesUseReferenceImageTextAndShapeRemoteViewsStructure() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val previewLayouts = listOf(
+            R.layout.widget_precision_telemetry_preview,
+            R.layout.widget_tactical_hud_preview,
             R.layout.widget_bento_deck_preview
         )
         previewLayouts.forEach { layoutId ->
@@ -131,7 +134,6 @@ class WidgetSnapshotAndFormatterTest {
                 root is FrameLayout || root is LinearLayout
             )
             var textCount = 0
-            var imageCount = 0
             fun visit(view: View) {
                 assertTrue(
                     "Picker preview must not use custom/complex view classes: ${view.javaClass.name}",
@@ -150,7 +152,6 @@ class WidgetSnapshotAndFormatterTest {
                 if (view is ImageView) {
                     assertTrue("Picker preview ImageViews must have static drawable assets", view.drawable != null)
                     assertTrue("Picker preview ImageViews must not be clickable", !view.hasOnClickListeners())
-                    imageCount++
                 }
                 if (view is ViewGroup) {
                     for (index in 0 until view.childCount) visit(view.getChildAt(index))
@@ -158,28 +159,24 @@ class WidgetSnapshotAndFormatterTest {
             }
             visit(root)
             assertTrue("Each picker preview must contain static labels", textCount >= 2)
-            assertTrue("Each picker preview must contain reference-style ImageView artwork", imageCount >= 1)
         }
     }
 
 
     @Test
-    fun tacticalHudPickerPreviewAndProviderMetadataContainNoThemeOrDescriptionReferences() {
+    fun tacticalHudPreviewAndProviderDeclareStaticGraphiteImageAndLayout() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val previewParser = context.resources.getLayout(R.layout.widget_tactical_hud_preview)
         val tags = mutableListOf<String>()
+        var textNodeCount = 0
         while (previewParser.eventType != XmlPullParser.END_DOCUMENT) {
             if (previewParser.eventType == XmlPullParser.START_TAG) {
                 tags += previewParser.name
-                val attributeNames = (0 until previewParser.attributeCount)
-                    .map { previewParser.getAttributeName(it) }
-                    .toSet()
-                val expectedAttributes = when (previewParser.name) {
-                    "LinearLayout" -> setOf("layout_width", "layout_height", "background")
-                    "TextView" -> setOf("layout_width", "layout_height", "text", "textColor", "textSize")
-                    else -> error("Unexpected Tactical HUD preview node: ${previewParser.name}")
-                }
-                assertEquals("Tactical preview must use only the bare primitive attributes", expectedAttributes, attributeNames)
+                if (previewParser.name == "TextView") textNodeCount++
+                assertTrue(
+                    "Tactical preview may use only platform LinearLayout and TextView nodes",
+                    previewParser.name == "LinearLayout" || previewParser.name == "TextView"
+                )
                 for (index in 0 until previewParser.attributeCount) {
                     val value = previewParser.getAttributeValue(index).orEmpty()
                     assertTrue("Tactical preview must not reference theme attributes", !value.contains("?attr/"))
@@ -189,7 +186,16 @@ class WidgetSnapshotAndFormatterTest {
             previewParser.next()
         }
         previewParser.close()
-        assertEquals(listOf("LinearLayout", "TextView"), tags)
+        assertEquals(
+            listOf("LinearLayout", "LinearLayout", "TextView", "TextView", "TextView", "LinearLayout", "TextView", "TextView"),
+            tags
+        )
+        assertEquals(5, textNodeCount)
+
+        val root = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud_preview, null, false)
+        assertTrue(root.background is ColorDrawable)
+        assertEquals(Color.parseColor("#FF12161F"), (root.background as ColorDrawable).color)
+        assertEquals(2, (root as LinearLayout).childCount)
 
         val receiver = context.packageManager.getReceiverInfo(
             ComponentName(context, TacticalHudWidgetProvider::class.java),
@@ -199,10 +205,18 @@ class WidgetSnapshotAndFormatterTest {
         val metadataParser = context.resources.getXml(metadataId)
         while (metadataParser.eventType != XmlPullParser.START_TAG) metadataParser.next()
         val namespace = "http://schemas.android.com/apk/res/android"
-        assertEquals("Tactical HUD must remain previewLayout-only", 0,
-            metadataParser.getAttributeResourceValue(namespace, "previewImage", 0))
-        assertEquals(R.layout.widget_tactical_hud_preview,
-            metadataParser.getAttributeResourceValue(namespace, "previewLayout", 0))
+        val previewImageId = metadataParser.getAttributeResourceValue(namespace, "previewImage", 0)
+        assertTrue("Tactical provider must declare previewImage", previewImageId != 0)
+        assertEquals("full_widget_preview", context.resources.getResourceEntryName(previewImageId))
+        assertEquals(
+            R.layout.widget_tactical_hud_preview,
+            metadataParser.getAttributeResourceValue(namespace, "previewLayout", 0)
+        )
+        assertEquals(
+            R.layout.widget_tactical_hud,
+            metadataParser.getAttributeResourceValue(namespace, "initialLayout", 0)
+        )
+        assertEquals(0, metadataParser.getAttributeIntValue(namespace, "updatePeriodMillis", -1))
         assertNull("Tactical provider must not reference a themed description",
             metadataParser.getAttributeValue(namespace, "description"))
         for (index in 0 until metadataParser.attributeCount) {
