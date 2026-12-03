@@ -77,7 +77,6 @@ class WidgetProviderRemoteViewsTest {
 
     private fun assertRemoteViewsSafePreviewTree(root: View, label: String) {
         val allowedClasses = setOf(
-            FrameLayout::class.java,
             LinearLayout::class.java,
             TextView::class.java
         )
@@ -111,15 +110,11 @@ class WidgetProviderRemoteViewsTest {
         }
 
         visit(root)
-        val frameRoot = root as? FrameLayout
-        assertNotNull("$label root must be a FrameLayout", frameRoot)
-        val rootFrame = requireNotNull(frameRoot)
+        assertTrue("$label root must be a plain LinearLayout", root is LinearLayout)
         assertTrue(
             "$label root must use a simple XML shape background",
-            rootFrame.background is GradientDrawable || rootFrame.background is ColorDrawable
+            root.background is GradientDrawable || root.background is ColorDrawable
         )
-        assertEquals("$label root must contain only its content LinearLayout", 1, rootFrame.childCount)
-        assertTrue("$label root content must be a LinearLayout", rootFrame.getChildAt(0) is LinearLayout)
         assertTrue("$label must contain static text", textViewCount > 0)
         assertTrue("$label must contain pure shape/color backgrounds", shapeBackgroundCount > 0)
     }
@@ -136,7 +131,9 @@ class WidgetProviderRemoteViewsTest {
                 ComponentName(context, providerClass),
                 PackageManager.GET_META_DATA
             )
+            assertTrue(receiver.enabled)
             assertTrue(receiver.exported)
+            assertTrue("Widget receiver label must be available in the picker", receiver.loadLabel(context.packageManager).isNotBlank())
             val metadataId = receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER)
             assertTrue(metadataId != 0)
             val parser = context.resources.getXml(metadataId)
@@ -166,7 +163,7 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun pickerLayoutsUseStaticRemoteViewsSafePreviewsAndKeepRuntimeLayoutsSeparate() {
+    fun pickerLayoutsUseBatteryMonitorStyleLinearTextShapePreviewsAndKeepRuntimeLayoutsSeparate() {
         val providers = listOf(
             PrecisionTelemetryWidgetProvider::class.java,
             TacticalHudWidgetProvider::class.java,
