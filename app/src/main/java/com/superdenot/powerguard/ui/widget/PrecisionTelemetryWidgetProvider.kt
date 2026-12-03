@@ -1,12 +1,12 @@
 package com.superdenot.powerguard.ui.widget
 
 import com.superdenot.powerguard.R
-import android.content.Context
+import android.appwidget.AppWidgetManager\nimport android.content.Context
 import android.widget.RemoteViews
 
 class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
-        createRemoteViews(context, snapshot, -1, WidgetConfig())
+        createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
 
     override fun createRemoteViews(
         context: Context,
