@@ -8,9 +8,10 @@
 - [x] Recorded the initial CI false-positive and corrective test scope; final-HEAD CI is rerun after this correction.
 - [x] Kept all widget receivers in the default process; no `android:process` declaration was added.
 - [x] Confirmed the change set is limited to AndroidManifest.xml, WidgetProviderRemoteViewsTest.kt, CHANGELOG.md, and this checklist; all protected P0, startup, worker, preview XML, and runtime renderer paths are excluded.
-- [ ] Focused regression test and full `testDebugUnitTest`: pending final-HEAD CI.
-- [ ] `scripts/ui-audit.sh` through Anti-Slop UI Audit Gate: pending final-HEAD CI.
-- [ ] `assembleDebug` and Debug APK artifact upload: pending final-HEAD CI.
+- [x] Focused regression test and full `testDebugUnitTest`: **588 tests, 0 failures, 0 errors, 0 skipped** on source/test HEAD `c54e78dece8f89807ba63254183fb0901cf7bc57`, PR Run #1335.
+- [x] `scripts/ui-audit.sh` through Anti-Slop UI Audit Gate: **SUCCESS** on PR Run #1335.
+- [x] `assembleDebug`: **SUCCESS**; Debug APK artifact `15695353263`; unit-test reports artifact `15695139275`.
+- [x] Reviewed the final task diff: only AndroidManifest.xml, WidgetProviderRemoteViewsTest.kt, CHANGELOG.md, and this checklist are changed relative to the experiment baseline.
 - [ ] Physical itel P55 / HiOS Widget Picker verification: pending; PR #21 remains OPEN / UNMERGED.
 
 **Experiment interpretation:** This build isolates only the manifest theme scope. A passing CI run validates manifest packaging and the regression contract; it does not establish that the HiOS widget picker issue is fixed.

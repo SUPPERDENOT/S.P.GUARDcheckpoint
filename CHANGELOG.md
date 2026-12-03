@@ -14,7 +14,10 @@
 ### Verification
 - First CI attempt #1332 / #1333: Anti-Slop UI Audit Gate **SUCCESS**; build/unit-test job **FAILED** because the initial PackageManager assertion also included the dependency-provided `androidx.activity.ComponentActivity`, which is not an SPG-owned activity and has no SPG theme.
 - Refined the regression to cover every registered activity in the SPG source package namespace, excluding framework/dependency activities; the production manifest remains unchanged by this test correction.
-- Final regression, build, and `scripts/ui-audit.sh` verification: pending final-HEAD GitHub Actions.
+- Final regression, build, and `scripts/ui-audit.sh` verification on source/test HEAD `c54e78dece8f89807ba63254183fb0901cf7bc57`: GitHub Actions PR Run #1335 **SUCCESS**; both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` succeeded.
+- `testDebugUnitTest`: **588 tests**, 0 failures, 0 errors, 0 skipped; `assembleDebug`: **SUCCESS**.
+- Debug APK artifact: `15695353263`; unit-test reports artifact: `15695139275`.
+- Final documentation-only commit is independently checked by its own final-HEAD CI run.
 - Physical itel P55 / HiOS widget-picker verification: pending; CI does not establish launcher rendering.
 - PR #21 remains OPEN and UNMERGED.
 
