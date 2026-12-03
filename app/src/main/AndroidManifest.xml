@@ -60,6 +60,7 @@
         <!-- Launcher widgets: immediate placement, no configuration activity, no periodic updates. -->
         <receiver
             android:name=".ui.widget.PrecisionTelemetryWidgetProvider"
+            android:enabled="true"
             android:exported="true"
             android:label="@string/widget_precision_name">
             <intent-filter>
@@ -72,6 +73,7 @@
 
         <receiver
             android:name=".ui.widget.TacticalHudWidgetProvider"
+            android:enabled="true"
             android:exported="true"
             android:label="@string/widget_tactical_name">
             <intent-filter>
@@ -84,6 +86,7 @@
 
         <receiver
             android:name=".ui.widget.BentoDeckWidgetProvider"
+            android:enabled="true"
             android:exported="true"
             android:label="@string/widget_bento_name">
             <intent-filter>
