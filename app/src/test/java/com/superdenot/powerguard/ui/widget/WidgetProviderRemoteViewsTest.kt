@@ -450,6 +450,26 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun providersExposeGearReentryAndConfigurableCardTapOnlyForRealWidgetIds() {
+        val widgetId = 77
+        val views = PrecisionTelemetryWidgetProvider()
+            .createRemoteViews(
+                context, populatedSnapshot, widgetId,
+                WidgetConfig(cardTapAction = WidgetCardTapAction.ANALYSIS)
+            )
+            .apply(context, FrameLayout(context))
+        assertTrue(views.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
+        assertTrue(views.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertFalse(views.findViewById<View>(R.id.current_value).hasOnClickListeners())
+        views.findViewById<View>(R.id.widget_root).performClick()
+        assertEquals(
+            WidgetDeepLinkContract.ACTION_ANALYSIS,
+            shadowOf(context.applicationContext as Application).nextStartedActivity
+                .getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
+        )
+    }
+
+    @Test
     fun eachExplicitButtonLaunchesOnlyItsContractedDestination() {
         val app = context.applicationContext as Application
         val precision = inflate(PrecisionTelemetryWidgetProvider(), populatedSnapshot)
