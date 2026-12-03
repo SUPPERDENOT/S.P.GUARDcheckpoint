@@ -65,9 +65,9 @@ class WidgetStyleResolverTest {
         val hidden = WidgetStyleResolver.resolve(
             WidgetConfig(backgroundOpacityPercent = 10), appPalette, 41.0f
         )
-        assertEquals(appPalette.accent, below.palette.outline)
-        assertEquals(WidgetStyleResolver.THERMAL_AMBER, atThreshold.palette.outline)
+        assertEquals(appPalette.accent, below.bezelColor)
+        assertEquals(WidgetStyleResolver.THERMAL_AMBER, atThreshold.bezelColor)
         assertFalse(hidden.showOuterBezel)
-        assertEquals(appPalette.accent, hidden.palette.outline)
+        assertEquals(appPalette.accent, hidden.bezelColor)
     }
 }
