@@ -1,6 +1,10 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import com.superdenot.powerguard.domain.model.LiveBatteryState
 import com.superdenot.powerguard.service.BatteryMonitorService
 import kotlinx.coroutines.CoroutineScope
@@ -14,7 +18,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -25,25 +28,48 @@ import kotlinx.coroutines.launch
 
 internal data class WidgetTelemetryEvent(val state: LiveBatteryState, val forceImmediate: Boolean)
 
-/** Samples only the existing StateFlow while charging; unplug cancels its sample timer. */
+/** Samples the existing StateFlow while charging and emits one terminal snapshot on disconnect. */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-internal fun Flow<LiveBatteryState>.widgetTelemetryEvents(
-    sampleIntervalMs: Long = 2_500L
-): Flow<WidgetTelemetryEvent> {
+internal fun Flow<LiveBatteryState>.widgetTelemetryEvents(sampleIntervalMs: Long = 2_500L): Flow<WidgetTelemetryEvent> {
     require(sampleIntervalMs > 0L)
     val source = this
     return distinctUntilChangedBy { it.isCharging }.flatMapLatest { transition ->
-        if (!transition.isCharging) emptyFlow()
+        if (!transition.isCharging) flowOf(WidgetTelemetryEvent(transition, forceImmediate = false))
         else merge(
             flowOf(WidgetTelemetryEvent(transition, forceImmediate = false)),
-            source.filter { it.isCharging }
-                .sample(sampleIntervalMs)
+            source.filter { it.isCharging }.sample(sampleIntervalMs)
                 .map { WidgetTelemetryEvent(it, forceImmediate = false) }
         )
     }
 }
 
+/** Reads only Android's sticky battery broadcast when the monitoring service is not sampling. */
+private fun LiveBatteryState.withCurrentBatteryStatus(context: Context): LiveBatteryState {
+    val sticky = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        ?: return copy(isCharging = false)
+    val rawStatus = sticky.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
+    val rawLevel = sticky.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+    val scale = sticky.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+    val levelAvailable = rawLevel >= 0 && scale > 0
+    val status = when (rawStatus) {
+        BatteryManager.BATTERY_STATUS_CHARGING -> BatteryChargeStatus.CHARGING
+        BatteryManager.BATTERY_STATUS_DISCHARGING -> BatteryChargeStatus.DISCHARGING
+        BatteryManager.BATTERY_STATUS_FULL -> BatteryChargeStatus.FULL
+        BatteryManager.BATTERY_STATUS_NOT_CHARGING -> BatteryChargeStatus.NOT_CHARGING
+        else -> BatteryChargeStatus.UNKNOWN
+    }
+    return copy(
+        level = if (levelAvailable) (rawLevel * 100) / scale else level,
+        isLevelAvailable = levelAvailable || isLevelAvailable,
+        // Keep service/benchmark activity semantics separate from the Android battery status.
+        isCharging = false,
+        batteryChargeStatus = status,
+        isChargingStatusAvailable = rawStatus in BatteryManager.BATTERY_STATUS_CHARGING..BatteryManager.BATTERY_STATUS_FULL
+    )
+}
+
 /** Passive process observer. It never starts a service, reads sensors, or schedules work. */
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 internal object WidgetTelemetryObserver {
     private const val SAMPLE_INTERVAL_MS = 2_500L
     private val lock = Any()
@@ -64,7 +90,7 @@ internal object WidgetTelemetryObserver {
                     BatteryMonitorService.isRunningFlow,
                     BatteryMonitorService.lastSensorUpdateElapsedRealtime
                 ) { state, running, lastSampleAt ->
-                    if (running && lastSampleAt > 0L) state else state.copy(isCharging = false)
+                    if (running && lastSampleAt > 0L) state else state.withCurrentBatteryStatus(app)
                 }.widgetTelemetryEvents(SAMPLE_INTERVAL_MS).collect { event ->
                     if (!WidgetRefreshDispatcher.hasPinnedWidgets(app)) {
                         stopIfNoWidgets(app)

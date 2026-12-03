@@ -18,9 +18,10 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val spark=WidgetStyleResolver.sparklineSamples(sparkMetric,t).ifEmpty {
             if(sparkMetric==WidgetMetric.CURRENT_MA) t.currentSparklineMa else emptyList()
         }
-        val textMetrics=metrics.filterNot { it==WidgetMetric.SOH_PERCENT }
+        val sohInLeadingSlot = legacy || metrics.firstOrNull() == WidgetMetric.SOH_PERCENT
+        val textMetrics = if (sohInLeadingSlot) metrics.filterNot { it == WidgetMetric.SOH_PERCENT } else metrics
         return baseViews(context,R.layout.widget_precision_telemetry,snapshot,180f/140f,appWidgetId,config).apply {
-            setViewVisibility(R.id.soh_panel,if(legacy || WidgetMetric.SOH_PERCENT in config.visibleMetrics) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.soh_panel,if(sohInLeadingSlot && (legacy || WidgetMetric.SOH_PERCENT in config.visibleMetrics)) View.VISIBLE else View.GONE)
             setImageViewBitmap(R.id.soh_arc,WidgetCanvasRenderer.renderSohArc(t.sohPercent,72,palette))
             setTextViewText(R.id.soh_value,WidgetTelemetryFormatter.sohValue(t.sohPercent))
             setTextViewText(R.id.soh_label,"SOH")

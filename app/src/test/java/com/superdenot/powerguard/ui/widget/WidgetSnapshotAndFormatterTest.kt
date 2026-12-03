@@ -504,4 +504,31 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("84% · Unknown", WidgetTelemetryFormatter.metricValue(WidgetMetric.BATTERY_STATUS, unavailable))
     }
 
+    @Test
+    fun widgetTelemetryEventsEmitsDischargingTransitionAndStopsChargingSamples() = runTest {
+        val source = MutableStateFlow(
+            LiveBatteryState(
+                isCharging = true,
+                batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING
+            )
+        )
+        val received = mutableListOf<WidgetTelemetryEvent>()
+        val job = launch { source.widgetTelemetryEvents(sampleIntervalMs = 100L).collect { received += it } }
+        runCurrent()
+        assertEquals(1, received.size)
+
+        source.value = source.value.copy(
+            isCharging = false,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING
+        )
+        runCurrent()
+        assertEquals(2, received.size)
+        assertEquals(com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, received.last().state.batteryChargeStatus)
+
+        advanceTimeBy(500L)
+        runCurrent()
+        assertEquals("No charging samples should continue after disconnect", 2, received.size)
+        job.cancel()
+    }
+
 }
