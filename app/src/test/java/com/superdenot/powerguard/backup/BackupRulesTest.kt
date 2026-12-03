@@ -20,16 +20,19 @@ class BackupRulesTest {
         assertEquals(
             setOf(
                 "sharedpref:spg_initial_setup.xml",
-                "file:datastore/battery_monitoring_prefs.preferences_pb",\n                "file:datastore/spg_widget_configs.preferences_pb"
+                "file:datastore/battery_monitoring_prefs.preferences_pb",
+                "file:datastore/spg_widget_configs.preferences_pb"
             ),
             readExclusions(R.xml.backup_rules, modern = false)
         )
         assertEquals(
             setOf(
                 "cloud-backup:sharedpref:spg_initial_setup.xml",
-                "cloud-backup:file:datastore/battery_monitoring_prefs.preferences_pb",\n                "cloud-backup:file:datastore/spg_widget_configs.preferences_pb",
+                "cloud-backup:file:datastore/battery_monitoring_prefs.preferences_pb",
+                "cloud-backup:file:datastore/spg_widget_configs.preferences_pb",
                 "device-transfer:sharedpref:spg_initial_setup.xml",
-                "device-transfer:file:datastore/battery_monitoring_prefs.preferences_pb",\n                "device-transfer:file:datastore/spg_widget_configs.preferences_pb"
+                "device-transfer:file:datastore/battery_monitoring_prefs.preferences_pb",
+                "device-transfer:file:datastore/spg_widget_configs.preferences_pb"
             ),
             readExclusions(R.xml.data_extraction_rules, modern = true)
         )
