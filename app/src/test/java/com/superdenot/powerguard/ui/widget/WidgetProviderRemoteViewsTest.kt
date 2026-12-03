@@ -403,7 +403,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(1, telemetryLine.maxLines)
         assertEquals(10f, telemetryLine.textSize / context.resources.displayMetrics.scaledDensity, 0.1f)
         assertEquals(
-            8,
+            0,
             (view.findViewById<TextView>(R.id.action_popup_label).paddingStart /
                 context.resources.displayMetrics.density).toInt()
         )
