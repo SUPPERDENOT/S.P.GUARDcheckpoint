@@ -1,23 +1,23 @@
 ## 2026-12-04 — PR #24 physical-QA widget alignment and metric visibility follow-up
 
 ### Changed
-- Replaced split frame border rendering with one XML outer shell (20dp radius, 1.5dp outline, 8dp inset) and 12dp inner tile surfaces across the three runtime widget footprints. The separate bezel renderer now contributes corner tick/screw accents only; it no longer redraws a second border.
-- Pinned live preview below a compact 42dp configuration header. Settings scroll independently while Save remains fixed; dual Light/Dark wallpaper previews remain present below 100% opacity.
-- Changed brightness, accent, sparkline, and card-tap choices to compact two-column grids. The 2x2 sparkline selector appears only for Precision Telemetry.
-- Added persisted per-widget metric visibility flags, including Status Baterai, and a one-visible-metric invariant. Replaced text arrows with compact outlined vector-arrow controls inside 48dp touch targets.
-- Added explicit Android battery-status transport (CHARGING, DISCHARGING, FULL, NOT_CHARGING, UNKNOWN) from BatteryManager.EXTRA_STATUS into widget snapshots. The passive widget observer emits a final status snapshot on disconnect and reads Android's sticky battery broadcast while monitoring is idle. Unknown remains Unknown when Android does not expose status; 100% alone is not treated as proof of Full.
-- Added a separate Deep Sleep segmented readout alongside SOH in Bento.
+- Replaced split frame border rendering with one XML outer shell (20dp radius, 1.5dp stroke, uniform 8dp inset) and 12dp inner tile surfaces across all three runtime widget footprints. The bezel renderer now draws corner tick/screw accents only; it no longer redraws a second border.
+- Pinned the native live preview below a compact 42dp top bar. Settings scroll independently and Save remains fixed; dual Light/Dark wallpaper previews remain stacked below 100% opacity.
+- Converted brightness/text polarity, accent palette, card-tap action, and 2×2 primary sparkline choices into compact two-column grids. The 2×2 sparkline selector appears only for Precision Telemetry.
+- Added persisted per-widget metric visibility flags, including Status Baterai, with a one-visible-metric invariant. Replaced text arrows with compact outlined Material vector-arrow controls inside 48dp touch targets.
+- Added explicit Android battery-status propagation (CHARGING, DISCHARGING, FULL, NOT_CHARGING, UNKNOWN) from BatteryManager.EXTRA_STATUS into widget snapshots. The passive observer reads the sticky battery broadcast while monitoring is idle and emits a terminal snapshot on disconnect. Unknown remains Unknown when unavailable; 100% alone is not treated as proof of Full.
+- Added separate SOH and Deep Sleep segmented readouts in Bento.
 
 ### Verification
-- Widget metric visibility persistence and battery-status formatting regression coverage updated.
-- scripts/ui-audit.sh: SUCCESS in Anti-Slop UI Audit Gate, GitHub Actions run #1379.
-- Unit tests: 613 passed, 0 failed, 0 skipped; Debug APK assembly: SUCCESS in run #1379.
-- Both required GitHub Actions jobs: SUCCESS on HEAD a0dfb2e9c8f2850f08b279b993251d1a848c618d.
-- Debug APK artifact ID: 15759353460 (17.9 MB; Actions artifact retention applies).
-- Physical itel P55 / HiOS verification of this follow-up APK: pending; CI does not replace device QA.
-- P0 protected files remain outside scope: PowerGuardApp.kt, BatteryMonitorService.kt, AccessoryBenchmarkCalculator.kt, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, background workers, and WidgetCanvasRenderer.kt.
-- Namespace/applicationId, SDK, dependencies, version, and build number remain unchanged.
-
+- Widget metric visibility persistence and battery-status formatting/rendering regression coverage updated.
+- Final source HEAD: `53d273d5cf0d0e5600cb3d3cf74a5f7bf9782166`.
+- GitHub Actions run #1380 (ID 47173162015): **SUCCESS** on the exact final HEAD. Both `Anti-Slop UI Audit Gate` (executes `scripts/ui-audit.sh`) and `Build and Unit Tests` succeeded.
+- Unit tests: **613 passed, 0 failed, 0 skipped**; `assembleDebug`: **SUCCESS**.
+- Debug APK artifact ID: `15760135726` (17.9 MB; expires 2026-12-17). Unit-test report artifact ID: `15760335313`.
+- Physical itel P55 / HiOS verification of this final APK: pending; CI does not replace device QA.
+- P0 protected paths remain unchanged: `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, and `WidgetCanvasRenderer.kt`.
+- `namespace = com.superdenot.powerguard` and `applicationId = com.superdenot.superdguard` remain unchanged. SDK, dependencies, app version, and build number remain unchanged.
+- PR #24 remains **OPEN / UNMERGED**; no merge to `main` was performed.
 ---
 
 ## 2026-12-03 — Fresh-install onboarding and monitoring header state
