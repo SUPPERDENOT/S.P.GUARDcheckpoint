@@ -1,6 +1,6 @@
 package com.superdenot.powerguard.ui.widget
 
-import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetManager\nimport android.content.ComponentName\nimport android.widget.FrameLayout
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
@@ -40,7 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.sp\nimport androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -96,6 +96,8 @@ class WidgetConfigActivity : ComponentActivity() {\n    companion object { const
             ) {
                 WidgetConfigScreen(
                     widgetName = widgetName,
+                    widgetId = widgetId,
+                    provider = provider,
                     config = config,
                     snapshot = snapshot,
                     onConfigChange = { config = it },
@@ -122,6 +124,8 @@ class WidgetConfigActivity : ComponentActivity() {\n    companion object { const
 @Composable
 private fun WidgetConfigScreen(
     widgetName: String,
+    widgetId: Int,
+    provider: ComponentName,
     config: WidgetConfig,
     snapshot: StoredWidgetSnapshot,
     onConfigChange: (WidgetConfig) -> Unit,
@@ -152,10 +156,10 @@ private fun WidgetConfigScreen(
                             "Periksa kontras teks pada wallpaper terang dan gelap sebelum menyimpan.",
                             color = Color(0xFFB8C4D4), fontSize = 12.sp
                         )
-                        WidgetPreviewCard(config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, "LIGHT WALLPAPER")
-                        WidgetPreviewCard(config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP, "DARK WALLPAPER")
+                        WidgetPreviewCard(config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, "LIGHT WALLPAPER", provider, widgetId)
+                        WidgetPreviewCard(config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP, "DARK WALLPAPER", provider, widgetId)
                     } else {
-                        WidgetPreviewCard(config, snapshot, style.palette.background, "SPG INSTRUMENT")
+                        WidgetPreviewCard(config, snapshot, style.palette.background, "SPG INSTRUMENT", provider, widgetId)
                     }
                 }
             }
@@ -288,36 +292,37 @@ private fun WidgetPreviewCard(
     config: WidgetConfig,
     snapshot: StoredWidgetSnapshot,
     wallpaper: Int,
-    caption: String
+    caption: String,
+    provider: ComponentName,
+    widgetId: Int
 ) {
-    val style = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius)
-    val background = Color(style.palette.background).copy(alpha = style.backgroundAlpha / 255f)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val remoteViews = remember(config, snapshot, provider, widgetId) {
+        when (provider.className) {
+            PrecisionTelemetryWidgetProvider::class.java.name ->
+                PrecisionTelemetryWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
+            TacticalHudWidgetProvider::class.java.name ->
+                TacticalHudWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
+            else -> BentoDeckWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
+        }
+    }
+    val previewHeight = when (provider.className) {
+        PrecisionTelemetryWidgetProvider::class.java.name -> 140.dp
+        TacticalHudWidgetProvider::class.java.name -> 72.dp
+        else -> 164.dp
+    }
     Column(
         Modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(14.dp)).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         Text(caption, color = Color(0xFF64748B), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-        Card(
-            modifier = Modifier.fillMaxWidth().border(
-                if (style.showOuterBezel) 1.dp else 0.dp,
-                Color(style.palette.outline).copy(alpha = style.backgroundAlpha / 255f),
-                RoundedCornerShape(12.dp)
-            ),
-            colors = CardDefaults.cardColors(containerColor = background),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("SPG · INSTRUMENT", color = Color(style.palette.accent), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(WidgetTelemetryFormatter.current(snapshot.telemetry.currentMa), color = Color(style.palette.foreground), fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text(WidgetTelemetryFormatter.power(snapshot.telemetry.powerWatt), color = Color(style.palette.foreground), fontSize = 13.sp)
-                }
-                Text(
-                    "${WidgetTelemetryFormatter.temperature(snapshot.telemetry.temperatureCelsius)} · ${WidgetTelemetryFormatter.voltage(snapshot.telemetry.voltageMv)} · SOH ${WidgetTelemetryFormatter.sohValue(snapshot.telemetry.sohPercent)}",
-                    color = Color(style.palette.secondary), fontSize = 11.sp
-                )
-                Text("SLEEP ${snapshot.telemetry.sleepPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { String.format(Locale.US, "%.0f%%", it) } ?: "--%"}", color = Color(style.palette.secondary), fontSize = 10.sp)
+        AndroidView(
+            modifier = Modifier.fillMaxWidth().height(previewHeight),
+            factory = { FrameLayout(context) },
+            update = { host ->
+                host.removeAllViews()
+                host.addView(remoteViews.apply(context, host))
             }
-        }
+        )
     }
 }
