@@ -1,10 +1,15 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import com.superdenot.powerguard.PowerGuardTestApplication
+import com.superdenot.powerguard.R
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import com.superdenot.powerguard.domain.model.LiveBatteryState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,11 +25,56 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.xmlpull.v1.XmlPullParser
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
 @OptIn(ExperimentalCoroutinesApi::class)
 class WidgetSnapshotAndFormatterTest {
+    @Test
+    fun widgetPickerMetadataSeparatesStaticPreviewFromRuntimeLayoutWithoutPeriodicUpdates() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val providers = listOf(
+            Triple(
+                PrecisionTelemetryWidgetProvider::class.java,
+                R.layout.widget_precision_telemetry_preview,
+                R.layout.widget_precision_telemetry
+            ),
+            Triple(
+                TacticalHudWidgetProvider::class.java,
+                R.layout.widget_tactical_hud_preview,
+                R.layout.widget_tactical_hud
+            ),
+            Triple(
+                BentoDeckWidgetProvider::class.java,
+                R.layout.widget_bento_deck_preview,
+                R.layout.widget_bento_deck
+            )
+        )
+
+        providers.forEach { (providerClass, expectedPreview, expectedRuntime) ->
+            val receiver = context.packageManager.getReceiverInfo(
+                ComponentName(context, providerClass),
+                PackageManager.GET_META_DATA
+            )
+            val metadataId = receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER)
+            val parser = context.resources.getXml(metadataId)
+            while (parser.eventType != XmlPullParser.START_TAG) parser.next()
+            val namespace = "http://schemas.android.com/apk/res/android"
+            val previewLayout = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
+            val initialLayout = parser.getAttributeResourceValue(namespace, "initialLayout", 0)
+            val previewImage = parser.getAttributeResourceValue(namespace, "previewImage", 0)
+            val updatePeriod = parser.getAttributeIntValue(namespace, "updatePeriodMillis", -1)
+
+            assertEquals(expectedPreview, previewLayout)
+            assertEquals(expectedRuntime, initialLayout)
+            assertNotEquals(previewLayout, initialLayout)
+            assertTrue("previewImage must remain declared", previewImage != 0)
+            assertEquals("Widget picker metadata must not introduce periodic refresh", 0, updatePeriod)
+            parser.close()
+        }
+    }
+
     @Test
     fun chargingWidgetRefreshThrottleLimitsBroadcastsAndResetsOnUnplug() {
         val throttle = WidgetRefreshThrottle(minimumChargingIntervalMs = 2_500L)
