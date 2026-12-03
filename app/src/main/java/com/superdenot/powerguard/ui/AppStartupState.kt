@@ -12,8 +12,9 @@ internal fun isSystemReadinessGranted(
 
 internal fun shouldShowInitialPermissionSetup(
     systemReadinessGranted: Boolean,
-    dismissedThisSession: Boolean
-): Boolean = !systemReadinessGranted && !dismissedThisSession
+    dismissedThisSession: Boolean,
+    manuallyRequested: Boolean = false
+): Boolean = manuallyRequested || (!systemReadinessGranted && !dismissedThisSession)
 
 internal enum class MonitoringHeaderStatus(val label: String) {
     ACTIVE("Aktif"),

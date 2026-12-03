@@ -25,6 +25,17 @@ class AppStartupStateTest {
     }
 
     @Test
+    fun settingsCanExplicitlyReopenSetupEvenWhenReadinessIsComplete() {
+        assertTrue(
+            shouldShowInitialPermissionSetup(
+                systemReadinessGranted = true,
+                dismissedThisSession = true,
+                manuallyRequested = true
+            )
+        )
+    }
+
+    @Test
     fun readinessRequiresNotificationBatteryOptimizationAndUsageAccess() {
         assertTrue(isSystemReadinessGranted(true, true, true))
         assertFalse(isSystemReadinessGranted(false, true, true))

@@ -142,6 +142,7 @@ class MainActivity : ComponentActivity() {
                 }
                 var headerLongPressInfo by remember { mutableStateOf<InfoLongPressContent?>(null) }
                 var setupDismissedThisSession by rememberSaveable { mutableStateOf(false) }
+                var setupOpenedFromSettings by rememberSaveable { mutableStateOf(false) }
                 var notificationGranted by remember {
                     mutableStateOf(Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
@@ -155,7 +156,8 @@ class MainActivity : ComponentActivity() {
                 )
                 val showPermissionSetup = shouldShowInitialPermissionSetup(
                     systemReadinessGranted = systemReadinessGranted,
-                    dismissedThisSession = setupDismissedThisSession
+                    dismissedThisSession = setupDismissedThisSession,
+                    manuallyRequested = setupOpenedFromSettings
                 )
                 val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
                     notificationGranted = it
@@ -171,7 +173,7 @@ class MainActivity : ComponentActivity() {
                 }
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                     vm.startMonitorIfCharging()
-                    vm.refreshPermissionsAndUsage()
+                    vm.refreshSystemReadinessPermissions()
                     notificationGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
                 }
@@ -349,7 +351,7 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                         3 -> HistoryScreen(vm, padding)
-                        else -> SettingsScreen(vm, padding, onOpenPermissionSetup = { showPermissionSetup = true })
+                        else -> SettingsScreen(vm, padding, onOpenPermissionSetup = { setupOpenedFromSettings = true })
                     }
                 }
                 headerLongPressInfo?.let { info ->
@@ -379,6 +381,7 @@ class MainActivity : ComponentActivity() {
                             runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
                         },
                         onContinue = {
+                            setupOpenedFromSettings = false
                             setupDismissedThisSession = true
                         }
                     )
