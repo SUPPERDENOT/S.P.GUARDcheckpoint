@@ -13,6 +13,12 @@
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/widget_preview_tactical_hud" />
+    <ImageView
+        android:id="@+id/widget_bezel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -39,7 +45,7 @@
                 android:fontFamily="sans-serif-condensed"
                 android:fontFeatureSettings="tnum"
                 android:text="+— mA · — W · —°C"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -67,21 +73,25 @@
                 <ImageView
                     android:id="@+id/action_popup_background"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:layout_gravity="center"
+                    android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:scaleType="fitXY" />
 
                 <TextView
                     android:id="@+id/action_popup_label"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
                     android:gravity="center"
                     android:fontFamily="sans-serif-condensed"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:maxLines="1"
                     android:text="Cek Pop-Up"
-                    android:textSize="10sp"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
             </FrameLayout>
 
@@ -95,22 +105,35 @@
                 <ImageView
                     android:id="@+id/action_benchmark_background"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:scaleType="fitXY" />
 
                 <TextView
                     android:id="@+id/action_benchmark_label"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
                     android:gravity="center"
                     android:paddingStart="1dp"
                     android:paddingEnd="1dp"
                     android:maxLines="1"
                     android:text="Uji 30d"
-                    android:textSize="10sp"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
             </FrameLayout>
         </LinearLayout>
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_settings_button"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:gravity="center"
+        android:contentDescription="Pengaturan widget"
+        android:text="⚙"
+        android:textColor="#FF22D3EE"
+        android:textSize="14sp" />
 </FrameLayout>
