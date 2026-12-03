@@ -2023,7 +2023,10 @@
 - Added the exact Robolectric 4.14.1 API 35 artifact `org.robolectric:android-all-instrumented:15-robolectric-12650502-i7` to the Gradle pre-warm configuration. The expected SDK set is now API 26, 34, and 35.
 - Run #484: `prepareRobolectricSdk` SUCCESS; `testDebugUnitTest` FAIL (214 tests, 82 failed due to missing API 35 local jar); APK upload SKIPPED; report upload SUCCESS. Anti-Slop UI Audit Gate SUCCESS.
 - Verification of the API 26/34/35 correction: NOT RUN — awaiting the next CI run.
-\n---\n\n## 2026-11-22 — Launcher resource tree cleanup
+
+---
+
+## 2026-11-22 — Launcher resource tree cleanup
 
 ### Changed
 - Kept the 11 launcher raster PNG assets only in their Android resource density folders under `app/src/main/res/mipmap-*`.
@@ -2616,4 +2619,5 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 ### Guardrails / verification
 - Protected P0 paths intentionally excluded: `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, and `WidgetCanvasRenderer`.
 - Added unit coverage for per-ID DataStore persistence/cleanup, opacity and dual-preview boundaries, Light/Dark polarity, thermal bezel threshold, calibrated SOH formatting, and Bento charging/idle switching.
-- GitHub Actions Run #1368 (`4ed62268bb2bcc28b6a6785e409d4d3067cf9587`): `Anti-Slop UI Audit Gate` SUCCESS; `Build and Unit Tests` SUCCESS. `testDebugUnitTest` completed with 610 tests and `assembleDebug` succeeded. Debug APK artifact ID: `15745384949` (17.9 MB).\n- Local Gradle/UI audit was not run in this GitHub-connected session. Physical-device QA on HiOS/itel P55 remains pending; Issue #23 remains OPEN.
+- GitHub Actions Run #1368 (`4ed62268bb2bcc28b6a6785e409d4d3067cf9587`): `Anti-Slop UI Audit Gate` SUCCESS; `Build and Unit Tests` SUCCESS. `testDebugUnitTest` completed with 610 tests and `assembleDebug` succeeded. Debug APK artifact ID: `15745384949` (17.9 MB).
+- Local Gradle/UI audit was not run in this GitHub-connected session. Physical-device QA on HiOS/itel P55 remains pending; Issue #23 remains OPEN.
