@@ -4,6 +4,8 @@
 - [x] Reviewed the manifest, existing widget regression tests, project development standards, DESIGN, Anti-Slop policy, and `scripts/ui-audit.sh`.
 - [x] Removed the theme declaration from `<application>` and applied the unchanged `Theme.PowerGuard` explicitly to every registered activity.
 - [x] Added a regression test asserting `ApplicationInfo.theme == 0` and every registered activity has `R.style.Theme_PowerGuard`.
+- [x] Scoped activity assertions to the SPG source package after CI exposed a dependency-provided AndroidX test activity in PackageManager's merged activity list; no production manifest change was needed for this correction.
+- [x] Recorded the initial CI false-positive and corrective test scope; final-HEAD CI is rerun after this correction.
 - [x] Kept all widget receivers in the default process; no `android:process` declaration was added.
 - [x] Confirmed the change set is limited to AndroidManifest.xml, WidgetProviderRemoteViewsTest.kt, CHANGELOG.md, and this checklist; all protected P0, startup, worker, preview XML, and runtime renderer paths are excluded.
 - [ ] Focused regression test and full `testDebugUnitTest`: pending final-HEAD CI.

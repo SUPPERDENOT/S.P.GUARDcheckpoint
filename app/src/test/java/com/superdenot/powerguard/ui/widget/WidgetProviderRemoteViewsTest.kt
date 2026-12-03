@@ -19,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import com.superdenot.powerguard.MainActivity
 import com.superdenot.powerguard.PowerGuardTestApplication
 import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
@@ -143,9 +144,12 @@ class WidgetProviderRemoteViewsTest {
             .getPackageInfo(context.packageName, PackageManager.GET_ACTIVITIES)
             .activities
             .orEmpty()
-        assertFalse("Manifest must register at least one activity", activities.isEmpty())
+        val appActivities = activities.filter {
+            it.name.startsWith("${MainActivity::class.java.packageName}.")
+        }
+        assertFalse("Manifest must register at least one SPG activity", appActivities.isEmpty())
 
-        activities.forEach { activity ->
+        appActivities.forEach { activity ->
             val activityInfo = packageManager.getActivityInfo(
                 ComponentName(context, activity.name),
                 0
