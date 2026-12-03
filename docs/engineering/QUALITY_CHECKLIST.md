@@ -7,11 +7,11 @@
 - [x] Kept every `initialLayout` pointed at its existing runtime widget layout and retained `updatePeriodMillis=0`.
 - [x] Updated `WidgetProviderRemoteViewsTest.kt` and `WidgetSnapshotAndFormatterTest.kt` to enforce exact metadata presence/absence and retain static preview/runtime separation assertions.
 - [x] Confirmed the planned change set excludes BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD / SessionRecoveryStore, background workers, runtime widget renderer, live telemetry observer, and click-target implementation.
-- [ ] Review resulting commit diff and protected-path file list: pending.
-- [ ] Focused Robolectric widget tests and full `testDebugUnitTest`: pending.
-- [ ] `scripts/ui-audit.sh` on final HEAD: pending.
-- [ ] GitHub Actions `Anti-Slop UI Audit Gate` and `Build debug APK and run unit tests` on final HEAD: pending.
-- [ ] Debug APK artifact ID: pending.
+- [x] Reviewed the implementation diff from parent `d65cc08523c1e76372b5393563571d697d2fd440`; six files changed and no protected P0 path is present.
+- [x] GitHub Actions Run #1322 on implementation HEAD `3e612ef03c0029ab118eed141fa7975587c37d2c`: `Build and Unit Tests` SUCCESS; `testDebugUnitTest` and `assembleDebug` completed with `BUILD SUCCESSFUL`.
+- [x] Existing `Anti-Slop UI Audit Gate` executed `bash scripts/ui-audit.sh`: SUCCESS on the same implementation HEAD.
+- [x] Debug APK artifact `15688557671` and unit-test reports artifact `15689505493` uploaded successfully.
+- [ ] Final documentation-only completion commit CI: pending.
 - [ ] Physical itel P55 / HiOS Widget Picker result for all three providers: NOT RUN; PR #21 must remain OPEN / UNMERGED until user confirms.
 
 **Test interpretation:** CI can prove the metadata matrix is packaged and its regression tests pass; only the physical HiOS Widget Picker can identify which preview strategy the OEM launcher actually honors.
