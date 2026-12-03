@@ -193,7 +193,7 @@ class WidgetProviderRemoteViewsTest {
             assertTrue(!parser.getAttributeValue(namespace, "minResizeWidth").isNullOrBlank())
             assertTrue(!parser.getAttributeValue(namespace, "minResizeHeight").isNullOrBlank())
             assertEquals(1, parser.getAttributeIntValue(namespace, "widgetCategory", 0))
-            assertTrue(parser.getAttributeValue(namespace, "configure") == null)
+            assertEquals("com.superdenot.powerguard.ui.widget.WidgetConfigActivity", parser.getAttributeValue(namespace, "configure"))
 
             val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)
             val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
@@ -401,7 +401,7 @@ class WidgetProviderRemoteViewsTest {
         val telemetryLine = view.findViewById<TextView>(R.id.telemetry_line_one)
         assertEquals("+1850mA · +7.4W · 34.2°C", telemetryLine.text.toString())
         assertEquals(1, telemetryLine.maxLines)
-        assertEquals(10f, telemetryLine.textSize / context.resources.displayMetrics.scaledDensity, 0.1f)
+        assertEquals(11f, telemetryLine.textSize / context.resources.displayMetrics.scaledDensity, 0.1f)
         assertEquals(
             8,
             (view.findViewById<TextView>(R.id.action_popup_label).paddingStart /
@@ -421,8 +421,8 @@ class WidgetProviderRemoteViewsTest {
 
         assertEquals("+1850 mA", view.findViewById<TextView>(R.id.bento_current).text.toString())
         assertEquals("+7.4 W · 4.12 V", view.findViewById<TextView>(R.id.bento_power_voltage).text.toString())
-        assertEquals("#1 Charger X", view.findViewById<TextView>(R.id.bento_charger_rank).text.toString())
-        assertEquals("94% Stabilitas", view.findViewById<TextView>(R.id.bento_charger_stability).text.toString())
+        assertEquals("Siaga Benchmark", view.findViewById<TextView>(R.id.bento_charger_rank).text.toString())
+        assertEquals("Uji 30d", view.findViewById<TextView>(R.id.bento_charger_stability).text.toString())
         assertEquals("SOH 96% · Sleep 88%", view.findViewById<TextView>(R.id.bento_health_sleep).text.toString())
         assertNotNull(view.findViewById<View>(R.id.bento_segmented_progress))
         assertTrue(view.findViewById<View>(R.id.action_popup_button).hasOnClickListeners())
