@@ -665,15 +665,19 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
         WorkManager.getInstance(getApplication()).enqueue(request)
     }
 
-    fun refreshPermissionsAndUsage() {
+    fun refreshSystemReadinessPermissions() {
         _hasUsagePermission.value = repository.hasUsageStatsPermission()
         _isBatteryOptimizationIgnored.value = checkBatteryOptimizationIgnored()
         if (!_hasUsagePermission.value) {
             appUsageRefreshGeneration += 1
             _appUsageList.value = emptyList()
             _isLoadingAppUsage.value = false
-            return
         }
+    }
+
+    fun refreshPermissionsAndUsage() {
+        refreshSystemReadinessPermissions()
+        if (!_hasUsagePermission.value) return
         if (_isLoadingAppUsage.value) return
         val requestId = ++appUsageRefreshGeneration
         _isLoadingAppUsage.value = true
