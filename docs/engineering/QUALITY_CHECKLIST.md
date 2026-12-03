@@ -5,13 +5,13 @@
 - [x] Replaced split frame border rendering with one outer shell and 12dp inner tiles; protected WidgetCanvasRenderer.kt remains unchanged.
 - [x] Pinned live preview below the compact top bar; settings scroll independently and Save remains fixed.
 - [x] Added two-column controls, metric visibility persistence, one-enabled-metric invariant, vector arrow affordances, and 2x2-only sparkline configuration.
-- [x] Added explicit Android BatteryManager status propagation and Charging / Discharging / Full / Not Charging / Unknown formatting; Full is not inferred from 100%.
+- [x] Added explicit Android BatteryManager status propagation, disconnect snapshot emission, and Charging / Discharging / Full / Not Charging / Unknown formatting; Full is not inferred from 100%.
 - [x] Added regression assertions for metric visibility persistence and battery-status formatting.
-- [ ] Final diff/P0 guardrail verification: pending.
-- [ ] scripts/ui-audit.sh: pending final CI.
-- [ ] Full unit tests and Debug APK assembly: pending final CI.
-- [ ] Both required GitHub Actions jobs: pending.
-- [ ] Final CI run and Debug APK artifact ID: pending.
+- [x] Final diff/P0 guardrail verification: no protected P0 paths changed; namespace/applicationId and SDK/version/dependency values unchanged.
+- [x] scripts/ui-audit.sh: SUCCESS in Anti-Slop UI Audit Gate, run #1379.
+- [x] Full unit tests: 613 passed, 0 failed, 0 skipped; assembleDebug: SUCCESS, run #1379.
+- [x] Both required GitHub Actions jobs: SUCCESS on HEAD a0dfb2e9c8f2850f08b279b993251d1a848c618d.
+- [x] CI run #1379 (ID 47172394902); Debug APK artifact ID 15759353460 (17.9 MB).
 - [ ] Physical itel P55 / HiOS retest: pending; PR remains OPEN / UNMERGED.
 
 Scope boundary: no service lifecycle, sensor cadence, monitoring policy, Room schema, recovery, worker, runtime canvas renderer, dependency, SDK, namespace, applicationId, or version change is intended.

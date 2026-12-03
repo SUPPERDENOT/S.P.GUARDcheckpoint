@@ -5,12 +5,15 @@
 - Pinned live preview below a compact 42dp configuration header. Settings scroll independently while Save remains fixed; dual Light/Dark wallpaper previews remain present below 100% opacity.
 - Changed brightness, accent, sparkline, and card-tap choices to compact two-column grids. The 2x2 sparkline selector appears only for Precision Telemetry.
 - Added persisted per-widget metric visibility flags, including Status Baterai, and a one-visible-metric invariant. Replaced text arrows with compact outlined vector-arrow controls inside 48dp touch targets.
-- Added explicit Android battery-status transport (CHARGING, DISCHARGING, FULL, NOT_CHARGING, UNKNOWN) from the already-read BatteryManager.EXTRA_STATUS into widget snapshots. Unknown remains Unknown when Android does not expose status; 100% alone is not treated as proof of Full.
+- Added explicit Android battery-status transport (CHARGING, DISCHARGING, FULL, NOT_CHARGING, UNKNOWN) from BatteryManager.EXTRA_STATUS into widget snapshots. The passive widget observer emits a final status snapshot on disconnect and reads Android's sticky battery broadcast while monitoring is idle. Unknown remains Unknown when Android does not expose status; 100% alone is not treated as proof of Full.
 - Added a separate Deep Sleep segmented readout alongside SOH in Bento.
 
 ### Verification
 - Widget metric visibility persistence and battery-status formatting regression coverage updated.
-- scripts/ui-audit.sh, full unit tests, Debug APK assembly, and both GitHub Actions jobs: pending final-HEAD CI.
+- scripts/ui-audit.sh: SUCCESS in Anti-Slop UI Audit Gate, GitHub Actions run #1379.
+- Unit tests: 613 passed, 0 failed, 0 skipped; Debug APK assembly: SUCCESS in run #1379.
+- Both required GitHub Actions jobs: SUCCESS on HEAD a0dfb2e9c8f2850f08b279b993251d1a848c618d.
+- Debug APK artifact ID: 15759353460 (17.9 MB; Actions artifact retention applies).
 - Physical itel P55 / HiOS verification of this follow-up APK: pending; CI does not replace device QA.
 - P0 protected files remain outside scope: PowerGuardApp.kt, BatteryMonitorService.kt, AccessoryBenchmarkCalculator.kt, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, background workers, and WidgetCanvasRenderer.kt.
 - Namespace/applicationId, SDK, dependencies, version, and build number remain unchanged.
