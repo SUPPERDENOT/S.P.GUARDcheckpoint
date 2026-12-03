@@ -64,8 +64,8 @@ class WidgetProviderRemoteViewsTest {
         val surface = view.findViewById<ImageView>(R.id.widget_surface)
         assertNotNull("Runtime RemoteViews must retain the primary widget surface", surface)
         assertTrue(
-            "WidgetCanvasRenderer bitmap must replace the static XML surface drawable",
-            surface.drawable is BitmapDrawable
+            "Runtime widget surface must use the single XML outer shell drawable",
+            surface.drawable is GradientDrawable
         )
         return view
     }
