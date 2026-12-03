@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:previewLayout="@layout/widget_precision_telemetry"
+    android:previewLayout="@layout/widget_precision_telemetry_preview"
     android:previewImage="@drawable/widget_preview_precision"
     android:description="@string/widget_precision_description"
     android:initialLayout="@layout/widget_precision_telemetry"
