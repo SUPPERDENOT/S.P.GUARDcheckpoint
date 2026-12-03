@@ -2593,3 +2593,27 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 - Documentation content was prepared against the supplied Anti-Slop and Android Skills archives and the existing `DESIGN.md` / `CHANGELOG.md`.
 - Physical-device testing: not applicable to this documentation-only change.
 - Branch review and user approval are pending; nothing was merged to `main`.
+
+## 2026-12-03 — Home-Screen Instrument Widgets Part 2/2 (implementation; CI pending)
+
+### Added / refined
+- Kept the three existing providers only: 2×2 Precision Telemetry, 4×1 Tactical HUD, and 4×2 Bento Diagnostic Deck. No fourth provider or replacement provider architecture was added.
+- Registered `WidgetConfigActivity` on all three providers. Added the 14sp top-right gear glyph in a 48dp touch target for per-widget settings re-entry.
+- Added per-`appWidgetId` customization in the dedicated Preferences DataStore file `spg_widget_configs.preferences_pb`: brightness/text polarity, accent palette, 0–100% background opacity, metric ordering, 2×2 sparkline metric, and card-tap destination. Deleted each widget's settings from `onDeleted`.
+- Excluded `datastore/spg_widget_configs.preferences_pb` from both legacy full backup and Android cloud/device-transfer rules.
+- Added live configuration preview using the selected provider's native `RemoteViews`; opacity below 100% displays the same widget over both `#E5E9F0` and `#111820` wallpaper backdrops. The `Simpan` action remains fixed at the bottom.
+- Preserved the 48dp interactive touch targets while reducing visible outlined pill surfaces to 28dp with 11sp text. Added the two SPG graphite/electric-blue pill treatments.
+- Retained horizontal/vertical resize support and calibrated the 4×2 Bento minimum resize height to 72dp so the existing `<115dp` Tactical HUD compact fallback remains reachable.
+- Added a separate double-bezel overlay; it changes to thermal amber at `>=40.0°C` while opacity is above 10%, and is hidden at opacity `<=10%`.
+- Added adaptive Bento benchmark presentation: `Siaga Benchmark · Uji 30d` while idle/discharging, and the active profile/stability state only when charging is true and battery-side current is positive.
+- Extended the event-driven snapshot cache with bounded power, temperature, and voltage sparkline series. No polling service, periodic worker, alarm, or wake lock was introduced.
+
+### Diagnostic integrity and deliberate limitation
+- SOH continues to come from the app's existing calibrated `latestHealth` summary path; Sleep continues to come from the existing foreground standby-audit summary path. No raw instantaneous `BATTERY_PROPERTY_CHARGE_COUNTER` ratio or hardcoded 65% fallback was introduced; unavailable SOH remains `--%`.
+- The current `ChargerProfile` model exposes `stabilityPercent`, not measured efficiency. The Bento card therefore labels the value `Stabilitas`, not `Eff`; changing this to efficiency would be an unsupported diagnostic claim.
+- Issue #23 remains OPEN. No claim is made that the HiOS picker preview defect is fixed; physical HiOS verification is still required.
+
+### Guardrails / verification
+- Protected P0 paths intentionally excluded: `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, and `WidgetCanvasRenderer`.
+- Added unit coverage for per-ID DataStore persistence/cleanup, opacity and dual-preview boundaries, Light/Dark polarity, thermal bezel threshold, calibrated SOH formatting, and Bento charging/idle switching.
+- Local `scripts/ui-audit.sh`, full unit tests, and APK assembly: pending CI execution. Physical-device QA: pending.

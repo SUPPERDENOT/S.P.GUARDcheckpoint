@@ -1,0 +1,48 @@
+package com.superdenot.powerguard.ui.widget
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class WidgetConfigStoreTest {
+    @get:Rule val temporaryFolder = TemporaryFolder()
+
+    @Test
+    fun persistsAndDeletesOnlyTheRequestedWidgetConfiguration() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val dataStore = PreferenceDataStoreFactory.create(
+                scope = scope,
+                produceFile = { temporaryFolder.newFile("spg_widget_configs.preferences_pb") }
+            )
+            val store = WidgetConfigStore(dataStore, Unit)
+            val first = WidgetConfig(
+                brightnessMode = WidgetBrightnessMode.DARK,
+                accentPalette = WidgetAccentPalette.ELECTRIC_COBALT,
+                backgroundOpacityPercent = 37,
+                metricOrder = listOf(WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA),
+                primarySparklineMetric = WidgetMetric.POWER_W,
+                cardTapAction = WidgetCardTapAction.ANALYSIS
+            )
+            val second = WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT)
+            store.save(101, first)
+            store.save(202, second)
+
+            assertEquals(first.normalized(), store.read(101))
+            assertEquals(second.normalized(), store.read(202))
+
+            store.delete(intArrayOf(101))
+            assertEquals(WidgetConfig(), store.read(101))
+            assertEquals(second.normalized(), store.read(202))
+        } finally {
+            scope.cancel()
+        }
+    }
+}

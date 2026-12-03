@@ -2241,3 +2241,23 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [ ] Physical-device QA at 360dp — NOT RUN.
 - [x] PR #18 opened against main; merge state is tracked in the GitHub PR. At this checklist update, it remains OPEN / UNMERGED.
 
+
+## 2026-12-03 — Home-Screen Instrument Widgets Part 2/2
+
+- [x] Confirmed `main` baseline is `e4063a2eb2474fe17522374c2aa107937d3e4640`; created `feat/home-screen-instrument-widgets-part-2` from that exact SHA.
+- [x] Re-read AGENTS, Development Standards, Anti-Slop Policy, DESIGN, Android Engineering Guide, Android Skills Index, Quality Checklist, CI workflow, and `scripts/ui-audit.sh`; read the relevant Android baseline, DataStore, Compose, UX, and testing skills.
+- [x] Kept exactly the three existing widget providers. `resizeMode=horizontal|vertical` remains enabled; 4×2 Bento `minResizeHeight=72dp` permits the existing `<115dp` compact Tactical HUD fallback.
+- [x] Added per-appWidgetId DataStore settings, explicit cleanup in `onDeleted`, and backup/device-transfer exclusions.
+- [x] Added `WidgetConfigActivity`, gear re-entry, native `RemoteViews` live preview, dual wallpaper backdrops below 100% opacity, and fixed bottom `Simpan` action.
+- [x] Added independent brightness/text polarity, accent selection, opacity, metric ordering, primary sparkline metric, and all five card tap destinations.
+- [x] Added 28dp outlined pill visuals while retaining 48dp touch targets; added the separate thermal double-bezel overlay and 40.0°C threshold.
+- [x] Added calibrated SOH formatter regression coverage. Existing main-app `latestHealth` and standby-audit sources remain the source for SOH/Sleep; no charge-counter ratio or hardcoded 65% fallback was introduced.
+- [x] Added Bento idle/charging state resolver tests. Because the current source model exposes `stabilityPercent` rather than measured efficiency, UI continues to say `Stabilitas` rather than `Eff`.
+- [x] Confirmed no fourth provider and no changes to `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, or `WidgetCanvasRenderer`.
+- [ ] Final diff review against baseline and protected-path verification: pending.
+- [ ] `scripts/ui-audit.sh` through `Anti-Slop UI Audit Gate`: pending CI.
+- [ ] `Build and Unit Tests` (`testDebugUnitTest` + `assembleDebug`): pending CI.
+- [ ] Debug APK artifact ID and final CI run number: pending.
+- [ ] Physical HiOS / itel P55 widget picker and home-screen regression QA: NOT RUN. Issue #23 remains OPEN and must not be closed from CI alone.
+
+**Verification boundary:** implementation and unit-test source are committed to the feature branch. No local Gradle build or local UI audit is claimed in this GitHub-connected session. Final CI and physical-device verification are tracked separately.

@@ -50,6 +50,12 @@
         </provider>
 
         <activity
+            android:name=".ui.widget.WidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.PowerGuard" />
+
+        <activity
             android:name=".MainActivity"
             android:exported="true"
             android:theme="@style/Theme.PowerGuard">

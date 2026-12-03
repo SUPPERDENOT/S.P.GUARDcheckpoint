@@ -14,6 +14,7 @@ data class WidgetTelemetrySnapshot(
     val sohPercent: Float? = null,
     val sleepPercent: Float? = null,
     val currentSparklineMa: List<Float> = emptyList(),
+    val sparklineSamples: Map<String, List<Float>> = emptyMap(),
     val isCharging: Boolean = false
 ) {
     companion object {
@@ -76,6 +77,16 @@ object WidgetTelemetryFormatter {
         ?.let { String.format(Locale.US, "%.2f V", it / 1000f) } ?: "— V"
     fun temperature(valueCelsius: Float?): String = valueCelsius?.takeIf { it.isFinite() }
         ?.let { String.format(Locale.US, "%.1f°C", it) } ?: "—°C"
+    fun metricValue(metric: WidgetMetric, snapshot: WidgetTelemetrySnapshot): String = when (metric) {
+        WidgetMetric.CURRENT_MA -> current(snapshot.currentMa)
+        WidgetMetric.POWER_W -> power(snapshot.powerWatt)
+        WidgetMetric.TEMPERATURE_C -> temperature(snapshot.temperatureCelsius)
+        WidgetMetric.VOLTAGE_V -> voltage(snapshot.voltageMv)
+        WidgetMetric.SOH_PERCENT -> sohValue(snapshot.sohPercent)
+        WidgetMetric.DEEP_SLEEP_PERCENT -> snapshot.sleepPercent?.takeIf { it.isFinite() && it in 0f..100f }
+            ?.let { "Sleep ${it.roundToInt()}%" } ?: "Sleep --"
+    }
+
     fun soh(valuePercent: Float?): String = percentage(valuePercent, "SOH")
     fun sohValue(valuePercent: Float?): String = valuePercent
         ?.takeIf { it.isFinite() && it in 0f..200f }

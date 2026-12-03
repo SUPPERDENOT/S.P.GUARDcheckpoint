@@ -193,7 +193,7 @@ class WidgetProviderRemoteViewsTest {
             assertTrue(!parser.getAttributeValue(namespace, "minResizeWidth").isNullOrBlank())
             assertTrue(!parser.getAttributeValue(namespace, "minResizeHeight").isNullOrBlank())
             assertEquals(1, parser.getAttributeIntValue(namespace, "widgetCategory", 0))
-            assertTrue(parser.getAttributeValue(namespace, "configure") == null)
+            assertEquals("com.superdenot.powerguard.ui.widget.WidgetConfigActivity", parser.getAttributeValue(namespace, "configure"))
 
             val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)
             val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
@@ -421,8 +421,8 @@ class WidgetProviderRemoteViewsTest {
 
         assertEquals("+1850 mA", view.findViewById<TextView>(R.id.bento_current).text.toString())
         assertEquals("+7.4 W · 4.12 V", view.findViewById<TextView>(R.id.bento_power_voltage).text.toString())
-        assertEquals("#1 Charger X", view.findViewById<TextView>(R.id.bento_charger_rank).text.toString())
-        assertEquals("94% Stabilitas", view.findViewById<TextView>(R.id.bento_charger_stability).text.toString())
+        assertEquals("Siaga Benchmark", view.findViewById<TextView>(R.id.bento_charger_rank).text.toString())
+        assertEquals("Uji 30d", view.findViewById<TextView>(R.id.bento_charger_stability).text.toString())
         assertEquals("SOH 96% · Sleep 88%", view.findViewById<TextView>(R.id.bento_health_sleep).text.toString())
         assertNotNull(view.findViewById<View>(R.id.bento_segmented_progress))
         assertTrue(view.findViewById<View>(R.id.action_popup_button).hasOnClickListeners())
@@ -447,6 +447,26 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         assertNotNull(full.findViewById<View>(R.id.bento_current))
         assertNull(full.findViewById<View>(R.id.telemetry_line_one))
+    }
+
+    @Test
+    fun providersExposeGearReentryAndConfigurableCardTapOnlyForRealWidgetIds() {
+        val widgetId = 77
+        val views = PrecisionTelemetryWidgetProvider()
+            .createRemoteViews(
+                context, populatedSnapshot, widgetId,
+                WidgetConfig(cardTapAction = WidgetCardTapAction.ANALYSIS)
+            )
+            .apply(context, FrameLayout(context))
+        assertTrue(views.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
+        assertTrue(views.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertFalse(views.findViewById<View>(R.id.current_value).hasOnClickListeners())
+        views.findViewById<View>(R.id.widget_root).performClick()
+        assertEquals(
+            WidgetDeepLinkContract.ACTION_ANALYSIS,
+            shadowOf(context.applicationContext as Application).nextStartedActivity
+                .getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
+        )
     }
 
     @Test

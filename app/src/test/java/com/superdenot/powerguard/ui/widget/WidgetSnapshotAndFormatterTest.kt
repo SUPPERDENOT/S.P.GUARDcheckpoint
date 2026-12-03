@@ -21,6 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import com.superdenot.powerguard.domain.analytics.BatteryHealthSummaryMapper
 import com.superdenot.powerguard.domain.model.LiveBatteryState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -457,6 +458,20 @@ class WidgetSnapshotAndFormatterTest {
         )
         assertTrue(bitmaps.sumOf { it.byteCount } < 1024 * 1024)
         assertTrue(WidgetCanvasRenderer.cacheSizeBytes() <= WidgetCanvasRenderer.MAX_CACHE_BYTES)
+    }
+
+    @Test
+    fun sohFormattingUsesCalibratedSummaryAndShowsUnavailableWithoutSamples() {
+        val calibrated = BatteryHealthSummaryMapper.map(
+            estimatedCapacityMah = 4_300,
+            healthPercentage = 86f,
+            designCapacityMah = 5_000
+        )
+        assertEquals("86%", WidgetTelemetryFormatter.sohValue(calibrated?.healthPercentage))
+        assertEquals("--%", WidgetTelemetryFormatter.sohValue(null))
+        assertEquals("--%", WidgetTelemetryFormatter.sohValue(
+            BatteryHealthSummaryMapper.map(0, 0f, 5_000)?.healthPercentage
+        ))
     }
 
     @Test

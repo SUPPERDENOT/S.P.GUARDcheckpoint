@@ -13,6 +13,12 @@
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/widget_preview_bento_deck" />
+    <ImageView
+        android:id="@+id/widget_bezel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -183,18 +189,22 @@
                         <ImageView
                             android:id="@+id/action_popup_background"
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
+                            android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:layout_gravity="center"
+                    android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:scaleType="fitXY" />
 
                         <TextView
                             android:id="@+id/action_popup_label"
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
+                            android:layout_height="28dp"
+                    android:layout_gravity="center"
                             android:gravity="center"
                             android:maxLines="1"
                             android:text="Cek Pop-Up"
-                            android:textSize="10sp"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
                     </FrameLayout>
 
@@ -207,22 +217,35 @@
                         <ImageView
                             android:id="@+id/action_charger_background"
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
+                            android:layout_height="28dp"
+                    android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:scaleType="fitXY" />
 
                         <TextView
                             android:id="@+id/action_charger_label"
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
+                            android:layout_height="28dp"
+                    android:layout_gravity="center"
                             android:gravity="center"
                             android:maxLines="1"
                             android:text="Uji Charger"
-                            android:textSize="10sp"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
                     </FrameLayout>
                 </LinearLayout>
             </FrameLayout>
         </LinearLayout>
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_settings_button"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:gravity="center"
+        android:contentDescription="Pengaturan widget"
+        android:text="⚙"
+        android:textColor="#FF22D3EE"
+        android:textSize="14sp" />
 </FrameLayout>
