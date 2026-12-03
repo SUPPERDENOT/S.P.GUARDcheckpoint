@@ -16,21 +16,25 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class BatteryMonitoringSettingsMigrationTest {
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 
     @Before
-    fun clearPreferences() = runBlocking {
-        context.batteryMonitoringDataStore.edit { it.clear() }
-        context.powerGuardDataStore.edit { it.clear() }
+    fun clearPreferences() {
+        runBlocking {
+            context.batteryMonitoringDataStore.edit { it.clear() }
+            context.powerGuardDataStore.edit { it.clear() }
+        }
     }
 
     @After
-    fun cleanPreferences() = runBlocking {
-        context.batteryMonitoringDataStore.edit { it.clear() }
-        context.powerGuardDataStore.edit { it.clear() }
+    fun cleanPreferences() {
+        runBlocking {
+            context.batteryMonitoringDataStore.edit { it.clear() }
+            context.powerGuardDataStore.edit { it.clear() }
+        }
     }
 
     @Test
