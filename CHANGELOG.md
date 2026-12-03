@@ -2594,7 +2594,7 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 - Physical-device testing: not applicable to this documentation-only change.
 - Branch review and user approval are pending; nothing was merged to `main`.
 
-## 2026-12-03 — Home-Screen Instrument Widgets Part 2/2 (implementation; CI pending)
+## 2026-12-03 — Home-Screen Instrument Widgets Part 2/2
 
 ### Added / refined
 - Kept the three existing providers only: 2×2 Precision Telemetry, 4×1 Tactical HUD, and 4×2 Bento Diagnostic Deck. No fourth provider or replacement provider architecture was added.
@@ -2616,4 +2616,4 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 ### Guardrails / verification
 - Protected P0 paths intentionally excluded: `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, and `WidgetCanvasRenderer`.
 - Added unit coverage for per-ID DataStore persistence/cleanup, opacity and dual-preview boundaries, Light/Dark polarity, thermal bezel threshold, calibrated SOH formatting, and Bento charging/idle switching.
-- Local `scripts/ui-audit.sh`, full unit tests, and APK assembly: pending CI execution. Physical-device QA: pending.
+- GitHub Actions Run #1368 (`4ed62268bb2bcc28b6a6785e409d4d3067cf9587`): `Anti-Slop UI Audit Gate` SUCCESS; `Build and Unit Tests` SUCCESS. `testDebugUnitTest` completed with 610 tests and `assembleDebug` succeeded. Debug APK artifact ID: `15745384949` (17.9 MB).\n- Local Gradle/UI audit was not run in this GitHub-connected session. Physical-device QA on HiOS/itel P55 remains pending; Issue #23 remains OPEN.
