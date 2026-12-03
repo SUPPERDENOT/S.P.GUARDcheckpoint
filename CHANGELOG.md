@@ -1,3 +1,22 @@
+## 2026-12-03 — PR #21 final HiOS Widget Picker XML isolation trial
+
+### Changed
+- Replaced the three dedicated picker preview trees with a deliberately constrained native XML subset modeled on the accessible `tswistak/Battery-Monitor` default-branch pattern: root `LinearLayout`, nested `LinearLayout` / `TextView`, and XML shape backgrounds only.
+- Removed preview-only `FrameLayout`, `ImageView`, vector artwork, and preview-specific custom view dependencies from all three picker layouts. Preview XML uses only the Android namespace and static text.
+- Matched the reference receiver declaration semantics by explicitly setting `android:enabled="true"`; existing receiver labels, `android:exported="true"`, and `APPWIDGET_UPDATE` intent filters remain. The reference does not set a receiver `android:icon`, so no icon override was introduced.
+- Added the reference provider XML tooling declaration (`xmlns:tools`, `tools:targetApi="31"`) and retained the SPG widget-specific `previewImage`, `previewLayout`, `initialLayout`, resize, target-cell, home-screen category, and zero-periodic-update declarations.
+- Retained SPG's min/min-resize dimensions and target cell footprints. Copying Battery-Monitor's literal dp/cell dimensions would change the designed 2×2, 4×1, and 4×2 SPG widget sizing and confound this preview-structure isolation test. Its preview images and ours are both packaged in `drawable-nodpi`; SPG's existing truecolor PNG dimensions remain unchanged.
+- Did not copy Battery-Monitor's receiver `android:process` declarations or its periodic 30-minute widget refresh because either would alter SPG process isolation or violate the event-driven, no-background-polling contract.
+
+### Regression coverage and verification
+- `WidgetProviderRemoteViewsTest.kt` now enforces a preview tree containing only platform `LinearLayout` and `TextView` classes, shape/color backgrounds, explicit enabled/exported receivers, non-empty receiver labels, and unchanged runtime canvas surface.
+- `WidgetSnapshotAndFormatterTest.kt` locks the three metadata mappings, provider dimension declarations, resize/category values, zero periodic refresh, and the same plain preview tree constraints.
+- Runtime `InstrumentWidgetProvider`, `WidgetCanvasRenderer`, live telemetry/event refresh, 48dp action targets, theme sync, and all P0 service/data/recovery paths remain untouched.
+- Reference inspected at default branch `master`. It has five provider metadata XMLs (two legacy providers plus three measurements/status/trend providers); its receiver declarations use explicit enabled/exported/label and APPWIDGET_UPDATE, without a receiver icon override. Its preview resources use `drawable-nodpi` PNGs and distinct static preview layouts. This is source comparison, not a claim that the source itself uses only LinearLayout/TextView—some reference previews contain ImageViews and vector drawables; the SPG trial intentionally removes those to isolate the simplest XML mechanism.
+- CI, local `scripts/ui-audit.sh`, and physical itel P55 Widget Picker result: pending.
+
+---
+
 ## 2026-12-03 — PR #21 HiOS Widget Picker preview/runtime separation
 
 ### Changed
