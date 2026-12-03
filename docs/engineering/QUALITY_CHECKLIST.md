@@ -1,3 +1,16 @@
+## 2026-12-03 — PR #21 HiOS Widget Picker static surface fallback
+
+- [x] Added a default drawable to the primary `widget_surface` ImageView in all three runtime initial layouts; `fitXY` fills the widget bounds.
+- [x] Kept existing `previewLayout == initialLayout` and truecolor previewImage configuration unchanged.
+- [x] Regression test asserts a non-null primary ImageView drawable immediately after XML inflation for each provider.
+- [x] Regression test asserts runtime RemoteViews applies a BitmapDrawable from WidgetCanvasRenderer over the XML fallback.
+- [x] Runtime `InstrumentWidgetProvider.baseViews()` / `WidgetCanvasRenderer` implementation unchanged; existing setImageViewBitmap path is retained.
+- [x] P0 service, calculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, background workers, and live charging telemetry implementation excluded from edits.
+- [ ] scripts/ui-audit.sh and final-HEAD GitHub Actions (Anti-Slop UI Audit Gate, Build and Unit Tests): pending.
+- [ ] Physical itel P55 / HiOS Widget Picker confirmation: NOT RUN; PR #21 must remain OPEN / UNMERGED until confirmed.
+
+---
+
 ## 2026-12-03 — PR #21 binary-verified HiOS truecolor previews
 
 - [x] Generated and uploaded three 8-bit RGB PNGs with IHDR colorType=2, bitDepth=8, no alpha: Precision 160×160, Tactical HUD 320×90, Bento Deck 320×170.
