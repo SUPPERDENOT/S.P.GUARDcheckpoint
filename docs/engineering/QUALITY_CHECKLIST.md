@@ -1,21 +1,23 @@
 ## 2026-12-04 — PR #24 itel P55 widget follow-up
 
-- [x] Confirmed PR #24 is OPEN / UNMERGED on feat/home-screen-instrument-widgets-part-2-final; implementation baseline HEAD eed1aa2a8177591b738a21216c9c37d65a977993.
-- [x] Read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, task-relevant Android/Compose/DataStore and Anti-Slop UI/human skills, widget source/layout/test files, and scripts/ui-audit.sh.
-- [x] Replaced split frame border rendering with one outer shell and 12dp inner tiles; protected WidgetCanvasRenderer.kt remains unchanged.
-- [x] Pinned live preview below the compact top bar; settings scroll independently and Save remains fixed.
-- [x] Added two-column controls, metric visibility persistence, one-enabled-metric invariant, vector arrow affordances, and 2x2-only sparkline configuration.
-- [x] Added explicit Android BatteryManager status propagation, disconnect snapshot emission, and Charging / Discharging / Full / Not Charging / Unknown formatting; Full is not inferred from 100%.
-- [x] Added regression assertions for metric visibility persistence and battery-status formatting.
-- [x] Final diff/P0 guardrail verification: no protected P0 paths changed; namespace/applicationId and SDK/version/dependency values unchanged.
-- [x] scripts/ui-audit.sh: SUCCESS in Anti-Slop UI Audit Gate, run #1379.
-- [x] Full unit tests: 613 passed, 0 failed, 0 skipped; assembleDebug: SUCCESS, run #1379.
-- [x] Both required GitHub Actions jobs: SUCCESS on HEAD a0dfb2e9c8f2850f08b279b993251d1a848c618d.
-- [x] CI run #1379 (ID 47172394902); Debug APK artifact ID 15759353460 (17.9 MB).
-- [ ] Physical itel P55 / HiOS retest: pending; PR remains OPEN / UNMERGED.
+- [x] Confirmed PR #24 is OPEN / UNMERGED on `feat/home-screen-instrument-widgets-part-2-final`; verified final implementation HEAD `53d273d5cf0d0e5600cb3d3cf74a5f7bf9782166`.
+- [x] Read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, relevant Android/Compose/DataStore and Anti-Slop UI/human source skills, widget source/layout/test files, and scripts/ui-audit.sh.
+- [x] Replaced split frame borders with the single 20dp/1.5dp/8dp outer shell and 12dp inner tiles; WidgetCanvasRenderer.kt remains unchanged.
+- [x] Pinned native live preview below the 42dp top bar; settings scroll independently and Save remains fixed. Dual Light/Dark previews are retained below 100% opacity.
+- [x] Converted brightness/text polarity, accent, card action, and 2×2 sparkline controls to compact two-column grids; sparkline control is limited to Precision Telemetry.
+- [x] Added per-widget metric visibility persistence, BATTERY_STATUS, and a one-visible-metric invariant; arrow controls use 28dp outlined Material vector icons within 48dp touch targets.
+- [x] Added Android BatteryManager status propagation, idle sticky-broadcast readout, and terminal disconnect snapshot; Unknown remains explicit and Full is not inferred from 100%.
+- [x] Added regression coverage for metric visibility/BATTERY_STATUS persistence and battery-status formatting/rendering.
+- [x] Reviewed PR diff against main: no protected P0 paths changed; namespace/applicationId, SDK, dependency versions, app version, and build number remain unchanged.
+- [x] `scripts/ui-audit.sh`: SUCCESS in Anti-Slop UI Audit Gate, run #1380.
+- [x] Full unit tests: 613 passed, 0 failed, 0 skipped; `assembleDebug`: SUCCESS in run #1380.
+- [x] Both required GitHub Actions jobs: SUCCESS on final HEAD `53d273d5cf0d0e5600cb3d3cf74a5f7bf9782166`; CI run #1380 (ID 47173162015).
+- [x] Debug APK artifact ID `15760135726` (17.9 MB; expires 2026-12-17); unit-test report artifact ID `15760335313`.
+- [ ] Physical itel P55 / HiOS retest of this final APK: pending; PR remains OPEN / UNMERGED.
 
-Scope boundary: no service lifecycle, sensor cadence, monitoring policy, Room schema, recovery, worker, runtime canvas renderer, dependency, SDK, namespace, applicationId, or version change is intended.
+Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, background workers, or WidgetCanvasRenderer changes. No service lifecycle, sensor cadence, monitoring policy, dependency, SDK, namespace, applicationId, or version change.
 
+---
 ---
 
 ## 2026-12-03 — Fresh-install onboarding and monitoring header state
