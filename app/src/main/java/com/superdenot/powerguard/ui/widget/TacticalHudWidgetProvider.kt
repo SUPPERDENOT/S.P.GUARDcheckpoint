@@ -17,11 +17,21 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val telemetry = snapshot.telemetry
         val palette = WidgetStyleResolver.resolve(config, snapshot.palette, telemetry.temperatureCelsius).palette
         val metrics = config.normalized().metricOrder
+        val isDefaultOrder = metrics == WidgetConfig().metricOrder
         return baseViews(
             context, R.layout.widget_tactical_hud, snapshot, 280f / 72f, appWidgetId, config
         ).apply {
-            setTextViewText(R.id.telemetry_line_one, WidgetTelemetryFormatter.metricValue(metrics[0], telemetry))
-            setTextViewText(R.id.telemetry_line_two, WidgetTelemetryFormatter.metricValue(metrics[1], telemetry))
+            setTextViewText(
+                R.id.telemetry_line_one,
+                if (isDefaultOrder) WidgetTelemetryFormatter.compactTelemetryLine(
+                    telemetry.currentMa, telemetry.powerWatt, telemetry.temperatureCelsius
+                ) else WidgetTelemetryFormatter.metricValue(metrics[0], telemetry)
+            )
+            setTextViewText(
+                R.id.telemetry_line_two,
+                if (isDefaultOrder) WidgetTelemetryFormatter.sleep(telemetry.sleepPercent)
+                else WidgetTelemetryFormatter.metricValue(metrics[1], telemetry)
+            )
             bindTextColors(this, palette, R.id.telemetry_line_one, R.id.telemetry_line_two)
             action(
                 this, context, R.id.action_popup_button, R.id.action_popup_background, R.id.action_popup_label,
