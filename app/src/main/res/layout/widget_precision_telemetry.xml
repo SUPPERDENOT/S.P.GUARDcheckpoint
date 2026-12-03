@@ -3,7 +3,6 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_outer_shell"
     android:minWidth="180dp"
     android:minHeight="140dp">
 
@@ -20,13 +19,19 @@
         android:layout_height="match_parent"
         android:contentDescription="@null"
         android:scaleType="fitXY" />
+    <ImageView
+        android:id="@+id/widget_inner_tile"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="8dp"
+        android:contentDescription="@null"
+        android:scaleType="fitXY" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_margin="8dp"
         android:orientation="vertical"
-        android:background="@drawable/bg_widget_inner_tile"
         android:padding="8dp">
 
         <LinearLayout

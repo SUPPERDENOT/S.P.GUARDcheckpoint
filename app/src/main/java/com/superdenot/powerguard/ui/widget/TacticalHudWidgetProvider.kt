@@ -17,6 +17,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val line2=if(legacy) WidgetTelemetryFormatter.sleep(t.sleepPercent)
             else metrics.drop(3).joinToString(" · ") { WidgetTelemetryFormatter.metricValue(it,t) }
         return baseViews(context,R.layout.widget_tactical_hud,snapshot,280f/72f,appWidgetId,config).apply {
+            setImageViewResource(R.id.widget_inner_tile,R.drawable.bg_widget_inner_tile)
+            applyBackgroundAlpha(this,config,R.id.widget_inner_tile)
             setTextViewText(R.id.telemetry_line_one,line1); setTextViewText(R.id.telemetry_line_two,line2)
             setViewVisibility(R.id.telemetry_line_two,if(line2.isBlank()) View.GONE else View.VISIBLE)
             bindTextColors(this,palette,R.id.telemetry_line_one,R.id.telemetry_line_two)

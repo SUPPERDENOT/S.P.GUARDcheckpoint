@@ -21,6 +21,8 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val sohInLeadingSlot = legacy || metrics.firstOrNull() == WidgetMetric.SOH_PERCENT
         val textMetrics = if (sohInLeadingSlot) metrics.filterNot { it == WidgetMetric.SOH_PERCENT } else metrics
         return baseViews(context,R.layout.widget_precision_telemetry,snapshot,180f/140f,appWidgetId,config).apply {
+            setImageViewResource(R.id.widget_inner_tile,R.drawable.bg_widget_inner_tile)
+            applyBackgroundAlpha(this,config,R.id.widget_inner_tile)
             setViewVisibility(R.id.soh_panel,if(sohInLeadingSlot && (legacy || WidgetMetric.SOH_PERCENT in config.visibleMetrics)) View.VISIBLE else View.GONE)
             setImageViewBitmap(R.id.soh_arc,WidgetCanvasRenderer.renderSohArc(t.sohPercent,72,palette))
             setTextViewText(R.id.soh_value,WidgetTelemetryFormatter.sohValue(t.sohPercent))
