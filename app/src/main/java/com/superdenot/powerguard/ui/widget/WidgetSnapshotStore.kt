@@ -2,6 +2,10 @@ package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
 import android.content.SharedPreferences
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 
 /**
  * Passive app-private snapshot cache. It owns no scheduler, receiver, service, worker,
@@ -24,11 +28,10 @@ class WidgetSnapshotStore(context: Context) {
             .putNullableFloat(KEY_TEMPERATURE_C, snapshot.temperatureCelsius)
             .putNullableFloat(KEY_SOH_PERCENT, snapshot.sohPercent)
             .putBoolean(KEY_IS_CHARGING, snapshot.isCharging)
-        val existing = readSparkline()
-        val next = WidgetSparklineBuffer(initialValues = existing).let { buffer ->
-            snapshot.currentMa?.toFloat()?.let(buffer::append) ?: buffer.snapshot()
-        }
-        editor.putString(KEY_SPARKLINE, next.joinToString(","))
+        editor.putString(KEY_SPARKLINE, appendSparkline(KEY_SPARKLINE, snapshot.currentMa?.toFloat()).joinToString(","))
+        editor.putString(KEY_POWER_SPARKLINE, appendSparkline(KEY_POWER_SPARKLINE, snapshot.powerWatt).joinToString(","))
+        editor.putString(KEY_TEMPERATURE_SPARKLINE, appendSparkline(KEY_TEMPERATURE_SPARKLINE, snapshot.temperatureCelsius).joinToString(","))
+        editor.putString(KEY_VOLTAGE_SPARKLINE, appendSparkline(KEY_VOLTAGE_SPARKLINE, snapshot.voltageMv?.let { it / 1000f }).joinToString(","))
         editor.apply()
         WidgetRefreshDispatcher.requestRefresh(appContext, snapshot.isCharging, forceImmediate)
     }
@@ -81,7 +84,13 @@ class WidgetSnapshotStore(context: Context) {
                 sohPercent = preferences.getFloatOrNull(KEY_SOH_PERCENT),
                 isCharging = preferences.getBoolean(KEY_IS_CHARGING, false),
                 sleepPercent = preferences.getFloatOrNull(KEY_SLEEP_PERCENT),
-                currentSparklineMa = readSparkline()
+                currentSparklineMa = readSparkline(KEY_SPARKLINE),
+                sparklineSamples = mapOf(
+                    WidgetMetric.CURRENT_MA.name to readSparkline(KEY_SPARKLINE),
+                    WidgetMetric.POWER_W.name to readSparkline(KEY_POWER_SPARKLINE),
+                    WidgetMetric.TEMPERATURE_C.name to readSparkline(KEY_TEMPERATURE_SPARKLINE),
+                    WidgetMetric.VOLTAGE_V.name to readSparkline(KEY_VOLTAGE_SPARKLINE)
+                )
             ),
             benchmark = WidgetBenchmarkSnapshot(
                 topChargerName = preferences.getString(KEY_TOP_CHARGER_NAME, null)?.takeIf { it.isNotBlank() },
@@ -104,11 +113,28 @@ class WidgetSnapshotStore(context: Context) {
         )
     }
 
-    private fun readSparkline(): List<Float> = preferences.getString(KEY_SPARKLINE, null)
+    private fun appendSparkline(key: String, value: Float?): List<Float> {
+        val existing = readSparkline(key)
+        return WidgetSparklineBuffer(initialValues = existing).let { buffer ->
+            value?.takeIf(Float::isFinite)?.let(buffer::append) ?: buffer.snapshot()
+        }
+    }
+
+    private fun readSparkline(key: String = KEY_SPARKLINE): List<Float> = preferences.getString(key, null)
         ?.split(',')
         ?.mapNotNull { it.toFloatOrNull()?.takeIf(Float::isFinite) }
         ?.takeLast(WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES)
         ?: emptyList()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeSnapshot(): Flow<StoredWidgetSnapshot> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            trySend(readSnapshot())
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(readSnapshot())
+        awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     private fun SharedPreferences.Editor.putNullableInt(key: String, value: Int?) =
         if (value == null) remove(key) else putInt(key, value)
@@ -139,6 +165,9 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_IS_CHARGING = "is_charging"
         private const val KEY_SLEEP_PERCENT = "sleep_percent"
         private const val KEY_SPARKLINE = "current_sparkline"
+        private const val KEY_POWER_SPARKLINE = "power_sparkline"
+        private const val KEY_TEMPERATURE_SPARKLINE = "temperature_sparkline"
+        private const val KEY_VOLTAGE_SPARKLINE = "voltage_sparkline"
         private const val KEY_TOP_CHARGER_NAME = "top_charger_name"
         private const val KEY_TOP_CHARGER_POWER_W = "top_charger_power_w"
         private const val KEY_TOP_CHARGER_STABILITY = "top_charger_stability"
