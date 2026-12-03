@@ -547,4 +547,25 @@ class WidgetProviderRemoteViewsTest {
             })
         }
     }
+    @Test
+    fun batteryStatusMetricRendersOnlyWhenEnabledAndRespectsMetricVisibility() {
+        val snapshot = populatedSnapshot.copy(
+            telemetry = populatedSnapshot.telemetry.copy(
+                batteryPercent = 84,
+                batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+                isChargingStatusAvailable = true
+            )
+        )
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W),
+            visibleMetrics = setOf(WidgetMetric.BATTERY_STATUS)
+        )
+        val view = PrecisionTelemetryWidgetProvider()
+            .createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, config)
+            .apply(context, FrameLayout(context))
+        assertEquals("84% · Charging", view.findViewById<TextView>(R.id.current_value).text.toString())
+        assertEquals(View.GONE, view.findViewById<View>(R.id.soh_panel).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.power_temperature).visibility)
+    }
+
 }
