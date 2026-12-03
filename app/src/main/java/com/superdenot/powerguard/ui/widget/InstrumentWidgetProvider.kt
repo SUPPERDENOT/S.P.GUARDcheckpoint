@@ -97,7 +97,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         return RemoteViews(context.packageName, layoutId).apply {
             setImageViewBitmap(
                 R.id.widget_surface,
-                WidgetCanvasRenderer.renderWidgetSurface(style.palette, aspectRatio)
+                WidgetCanvasRenderer.renderWidgetSurface(style.palette.copy(outline = 0x00000000), aspectRatio)
             )
             setImageViewAlpha(R.id.widget_surface, style.backgroundAlpha)
             setImageViewBitmap(
