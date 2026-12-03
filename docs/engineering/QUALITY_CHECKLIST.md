@@ -2254,10 +2254,10 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [x] Added calibrated SOH formatter regression coverage. Existing main-app `latestHealth` and standby-audit sources remain the source for SOH/Sleep; no charge-counter ratio or hardcoded 65% fallback was introduced.
 - [x] Added Bento idle/charging state resolver tests. Because the current source model exposes `stabilityPercent` rather than measured efficiency, UI continues to say `Stabilitas` rather than `Eff`.
 - [x] Confirmed no fourth provider and no changes to `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, or `WidgetCanvasRenderer`.
-- [ ] Final diff review against baseline and protected-path verification: pending.
-- [ ] `scripts/ui-audit.sh` through `Anti-Slop UI Audit Gate`: pending CI.
-- [ ] `Build and Unit Tests` (`testDebugUnitTest` + `assembleDebug`): pending CI.
-- [ ] Debug APK artifact ID and final CI run number: pending.
+- [x] Final diff review against baseline: 32 intended files changed; no protected P0 files or unrelated runtime services were modified.
+- [x] GitHub Actions Run #1368: `Anti-Slop UI Audit Gate` SUCCESS (`scripts/ui-audit.sh` passed).
+- [x] GitHub Actions Run #1368: `Build and Unit Tests` SUCCESS; 610 unit tests completed; `assembleDebug` succeeded.
+- [x] Debug APK artifact ID `15745384949` uploaded by Run #1368; source HEAD `4ed62268bb2bcc28b6a6785e409d4d3067cf9587`.
 - [ ] Physical HiOS / itel P55 widget picker and home-screen regression QA: NOT RUN. Issue #23 remains OPEN and must not be closed from CI alone.
 
-**Verification boundary:** implementation and unit-test source are committed to the feature branch. No local Gradle build or local UI audit is claimed in this GitHub-connected session. Final CI and physical-device verification are tracked separately.
+**Verification boundary:** GitHub Actions verified the implementation and APK build. Local Gradle/UI audit was not run in this GitHub-connected session. Physical HiOS/itel P55 verification remains outstanding; Issue #23 is still OPEN.
