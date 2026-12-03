@@ -24,7 +24,10 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val secondary = if (isDefaultOrder) WidgetMetric.CURRENT_MA else metrics[1]
         val tertiary = if (isDefaultOrder) WidgetMetric.POWER_W else metrics[2]
         val sparkline = WidgetStyleResolver.sparklineSamples(config.primarySparklineMetric, telemetry)
-            .ifEmpty { telemetry.currentSparklineMa }
+            .ifEmpty {
+                if (config.primarySparklineMetric == WidgetMetric.CURRENT_MA) telemetry.currentSparklineMa
+                else emptyList()
+            }
         return baseViews(
             context, R.layout.widget_precision_telemetry, snapshot, 180f / 140f, appWidgetId, config
         ).apply {
