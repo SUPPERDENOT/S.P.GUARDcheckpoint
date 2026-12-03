@@ -186,6 +186,17 @@ class WidgetProviderRemoteViewsTest {
             assertEquals("${providerClass.simpleName} preview root minWidth must match provider metadata", expectedMinWidthPx, layoutInflated.minimumWidth)
             assertEquals("${providerClass.simpleName} preview root minHeight must match provider metadata", expectedMinHeightPx, layoutInflated.minimumHeight)
             assertTrue("${providerClass.simpleName} runtime root must be FrameLayout", layoutInflated is FrameLayout)
+            val primarySurface = layoutInflated.findViewById<ImageView>(R.id.widget_surface)
+            assertNotNull("${providerClass.simpleName} primary ImageView must exist", primarySurface)
+            assertNotNull(
+                "${providerClass.simpleName} primary ImageView must have a default drawable before RemoteViews bitmap binding",
+                primarySurface.drawable
+            )
+            assertEquals(
+                "${providerClass.simpleName} primary surface must scale without changing widget bounds",
+                ImageView.ScaleType.FIT_XY,
+                primarySurface.scaleType
+            )
 
             val remoteViewsInflated = RemoteViews(context.packageName, previewLayoutId)
                 .apply(context, FrameLayout(context))
