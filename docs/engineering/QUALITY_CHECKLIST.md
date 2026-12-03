@@ -18,7 +18,6 @@
 Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, background workers, or WidgetCanvasRenderer changes. No service lifecycle, sensor cadence, monitoring policy, dependency, SDK, namespace, applicationId, or version change.
 
 ---
----
 
 ## 2026-12-03 — Fresh-install onboarding and monitoring header state
 
