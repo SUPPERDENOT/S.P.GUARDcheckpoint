@@ -3,7 +3,6 @@ package com.superdenot.powerguard.ui.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.widget.FrameLayout
-import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
