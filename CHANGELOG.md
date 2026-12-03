@@ -1,3 +1,24 @@
+## 2026-12-03 — PR #21 application theme scope isolation
+
+### Changed
+- Removed `android:theme="@style/Theme.PowerGuard"` from the `<application>` declaration.
+- Declared the same theme explicitly on every activity currently registered in `AndroidManifest.xml` (MainActivity), preserving the app screen theme while isolating the manifest-level theme scope.
+- Added a Robolectric regression test that asserts the application theme is unset and every registered activity resolves to `R.style.Theme_PowerGuard`.
+
+### Experiment boundary and guardrails
+- This is a one-variable manifest experiment: only the location of the existing theme declaration changes.
+- No `android:process` attribute was added; widget receivers remain in the default application process.
+- `PowerGuardApp.kt`, charging startup, `ChargingAutoStartScheduler`, `PowerConnectionReceiver`, `DailyRollupWorker`, `WidgetTelemetryObserver`, BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, background workers, previewLayout XML, and WidgetCanvasRenderer remain untouched.
+- No dependency, SDK, package, version, widget provider, or runtime rendering changes.
+
+### Verification
+- Regression test and build: pending final-HEAD GitHub Actions.
+- `scripts/ui-audit.sh` via the existing Anti-Slop UI Audit Gate: pending final-HEAD CI.
+- Physical itel P55 / HiOS widget-picker verification: pending; CI does not establish launcher rendering.
+- PR #21 remains OPEN and UNMERGED.
+
+---
+
 ## 2026-12-03 — PR #21 Tactical HUD naked previewLayout isolation
 
 ### Physical evidence carried forward

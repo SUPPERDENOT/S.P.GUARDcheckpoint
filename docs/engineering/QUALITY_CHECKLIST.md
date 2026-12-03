@@ -1,3 +1,20 @@
+## 2026-12-03 — PR #21 application theme scope isolation
+
+- [x] Confirmed `feat/instrument-home-widget` HEAD is `4bec604cbc8eead0fd7266d55854acba385ce63d`; PR #21 is OPEN and unmerged.
+- [x] Reviewed the manifest, existing widget regression tests, project development standards, DESIGN, Anti-Slop policy, and `scripts/ui-audit.sh`.
+- [x] Removed the theme declaration from `<application>` and applied the unchanged `Theme.PowerGuard` explicitly to every registered activity.
+- [x] Added a regression test asserting `ApplicationInfo.theme == 0` and every registered activity has `R.style.Theme_PowerGuard`.
+- [x] Kept all widget receivers in the default process; no `android:process` declaration was added.
+- [x] Confirmed the change set is limited to AndroidManifest.xml, WidgetProviderRemoteViewsTest.kt, CHANGELOG.md, and this checklist; all protected P0, startup, worker, preview XML, and runtime renderer paths are excluded.
+- [ ] Focused regression test and full `testDebugUnitTest`: pending final-HEAD CI.
+- [ ] `scripts/ui-audit.sh` through Anti-Slop UI Audit Gate: pending final-HEAD CI.
+- [ ] `assembleDebug` and Debug APK artifact upload: pending final-HEAD CI.
+- [ ] Physical itel P55 / HiOS Widget Picker verification: pending; PR #21 remains OPEN / UNMERGED.
+
+**Experiment interpretation:** This build isolates only the manifest theme scope. A passing CI run validates manifest packaging and the regression contract; it does not establish that the HiOS widget picker issue is fixed.
+
+---
+
 ## 2026-12-03 — PR #21 Tactical HUD naked previewLayout isolation
 
 - [x] Confirmed branch feat/instrument-home-widget at baseline 92ede81b7e80f70d989af1fe03906da2eb1939b2; PR #21 is OPEN and unmerged.

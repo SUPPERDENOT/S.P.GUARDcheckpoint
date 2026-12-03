@@ -130,6 +130,35 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun applicationDoesNotSetThemeAndEveryRegisteredActivityDeclaresPowerGuardTheme() {
+        val packageManager = context.packageManager
+        val applicationInfo = packageManager.getApplicationInfo(context.packageName, 0)
+        assertEquals(
+            "Application theme must remain unset so the theme is scoped to activities",
+            0,
+            applicationInfo.theme
+        )
+
+        val activities = packageManager
+            .getPackageInfo(context.packageName, PackageManager.GET_ACTIVITIES)
+            .activities
+            .orEmpty()
+        assertFalse("Manifest must register at least one activity", activities.isEmpty())
+
+        activities.forEach { activity ->
+            val activityInfo = packageManager.getActivityInfo(
+                ComponentName(context, activity.name),
+                0
+            )
+            assertEquals(
+                "${activity.name} must explicitly retain Theme.PowerGuard",
+                R.style.Theme_PowerGuard,
+                activityInfo.theme
+            )
+        }
+    }
+
+    @Test
     fun manifestRegistersThreeResizableImmediateWidgetsWithIsolatedPreviewStrategies() {
         val providers = listOf(
             listOf(PrecisionTelemetryWidgetProvider::class.java, 2 to 2, true, false),
