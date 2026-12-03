@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.superdenot.powerguard.domain.engine.ChargingEtaEstimator
 import com.superdenot.powerguard.data.repository.StatusBarIndicatorSetting
+import com.superdenot.powerguard.data.repository.ChargerProfile
 import com.superdenot.powerguard.domain.analytics.ChargingThermalPhaseAnalyzer
 import com.superdenot.powerguard.domain.analytics.ChargingThermalSample
 import com.superdenot.powerguard.domain.analytics.BatteryHealthSummaryMapper
@@ -110,7 +111,6 @@ import com.superdenot.powerguard.ui.viewmodel.PowerGuardViewModel
 import com.superdenot.powerguard.ui.viewmodel.PopupDetectorViewModel
 import com.superdenot.powerguard.ui.benchmark.ChargerBenchmarkEntryCard
 import com.superdenot.powerguard.ui.benchmark.ChargerBenchmarkSheet
-import com.superdenot.powerguard.data.repository.ChargerProfileStore
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import java.util.Locale
@@ -424,11 +424,18 @@ private fun HeroMetric(
 }
 
 @Composable
-fun ChargingScreen(vm: PowerGuardViewModel, padding: PaddingValues) {
+fun ChargingScreen(
+    vm: PowerGuardViewModel,
+    padding: PaddingValues,
+    openChargerBenchmarkRequest: Int = 0,
+    benchmarkProfiles: List<ChargerProfile> = emptyList()
+) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    val benchmarkProfiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
     var showChargerBenchmark by remember { mutableStateOf(false) }
+    LaunchedEffect(openChargerBenchmarkRequest) {
+        if (openChargerBenchmarkRequest > 0) showChargerBenchmark = true
+    }
     val service by vm.liveState.collectAsState()
     val fallback by vm.fallbackState.collectAsState()
     val running by vm.isServiceRunning.collectAsState()

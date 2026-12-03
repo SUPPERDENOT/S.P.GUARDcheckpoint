@@ -1,4 +1,10 @@
 <resources>
     <string name="app_name">Superd Guard</string>
     <string name="qs_tile_popup_check_label">Cek Pop-up</string>
+    <string name="widget_precision_name">SPG Precision Telemetry</string>
+    <string name="widget_precision_description">Ringkasan presisi kesehatan baterai dan telemetri aktif.</string>
+    <string name="widget_tactical_name">SPG Tactical HUD</string>
+    <string name="widget_tactical_description">Strip ringkas arus, daya, suhu, dan Sleep.</string>
+    <string name="widget_bento_name">SPG Bento Diagnostic Deck</string>
+    <string name="widget_bento_description">Panel modular telemetri, benchmark, SOH, dan Sleep.</string>
 </resources>

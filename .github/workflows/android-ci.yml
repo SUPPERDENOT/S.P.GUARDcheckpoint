@@ -12,6 +12,7 @@ on:
       - feat/p2-eta-and-cccv-watchdog
       - feat/p0-protocol-detection-audit
       - feat/ui-polish-and-session-soh
+      - feat/instrument-home-widget
   pull_request:
     branches:
       - main

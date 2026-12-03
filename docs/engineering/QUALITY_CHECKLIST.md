@@ -1,3 +1,301 @@
+## 2026-12-03 — PR #21 consistent static widget previews and itel OS diagnostics
+
+- [x] Confirmed PR #21 remains OPEN / UNMERGED and `feat/instrument-home-widget` starts from the requested HEAD `1032a83008b94cd2c3190fc96e10eced00e0a1cd`.
+- [x] Read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, the relevant Android/Anti-Slop source skills, both widget test suites, all three provider XMLs, all three preview layouts, and `scripts/ui-audit.sh`.
+- [x] Recorded the user-reported `SPG Diag` evidence for ITEL A666LN / SDK 33 and bounded the conclusion to the tested AppWidgetManager, bitmap-preview, and RemoteViews inflation APIs.
+- [x] Updated all three provider metadata files so each declares both `previewImage` and `previewLayout`; retained each runtime `initialLayout` and `updatePeriodMillis=0`.
+- [x] Replaced the Tactical HUD naked cyan text with a static `#FF12161F` graphite card using static text and shape resources only.
+- [x] Updated both widget regression suites to require both preview attributes for every provider, preserve runtime-layout separation, and validate all three raster/static preview resources.
+- [x] Kept the requested P0/service/data/recovery/worker/runtime-renderer paths outside the intended change scope.
+- [x] Focused widget tests and full `testDebugUnitTest`: **588 tests / 82 suites, 0 failures, 0 errors, 0 skipped** on implementation HEAD `fa42fcabf34168c15963db30934e5267e1755cf4`, Run #1340.
+- [x] `scripts/ui-audit.sh` via the existing Anti-Slop UI Audit Gate: **SUCCESS**, Run #1340.
+- [x] `assembleDebug` and both required GitHub Actions jobs: **SUCCESS**, Run #1340; artifacts `15711180226` (APK) and `15708909454` (test reports).
+- [x] Warning-cleanup / documentation follow-up implementation HEAD `7b4afc57ba53e62170f573601e7bfd359f006fd1`: GitHub Actions PR Run #1342 **SUCCESS** for both required jobs; 588 tests passed, `assembleDebug` passed, and `scripts/ui-audit.sh` passed. The terminal checklist-only documentation update is verified by the final CI run in the delivery report.
+- [ ] Physical widget-picker rendering of the final APK: NOT RUN in this repository session; the earlier SPG Diag results are user-reported evidence, not a retest of this final APK.
+
+**Interpretation:** Android widget metadata lookup, tested preview bitmap loading, and RemoteViews inflation succeeded in the reported diagnostic. The remaining gray-grid symptom is treated as an itel launcher-specific picker-rendering behavior for debug/sideloaded packages, not as proof of a general Android AppWidget API failure. Final static-preview resource coverage and CI still need to pass before PR #21 is considered ready to squash-merge.
+
+---
+
+## 2026-12-03 — PR #21 application theme scope isolation
+
+- [x] Confirmed `feat/instrument-home-widget` HEAD is `4bec604cbc8eead0fd7266d55854acba385ce63d`; PR #21 is OPEN and unmerged.
+- [x] Reviewed the manifest, existing widget regression tests, project development standards, DESIGN, Anti-Slop policy, and `scripts/ui-audit.sh`.
+- [x] Removed the theme declaration from `<application>` and applied the unchanged `Theme.PowerGuard` explicitly to every registered activity.
+- [x] Added a regression test asserting `ApplicationInfo.theme == 0` and every registered activity has `R.style.Theme_PowerGuard`.
+- [x] Scoped activity assertions to the SPG source package after CI exposed a dependency-provided AndroidX test activity in PackageManager's merged activity list; no production manifest change was needed for this correction.
+- [x] Recorded the initial CI false-positive and corrective test scope; final-HEAD CI is rerun after this correction.
+- [x] Kept all widget receivers in the default process; no `android:process` declaration was added.
+- [x] Confirmed the change set is limited to AndroidManifest.xml, WidgetProviderRemoteViewsTest.kt, CHANGELOG.md, and this checklist; all protected P0, startup, worker, preview XML, and runtime renderer paths are excluded.
+- [x] Focused regression test and full `testDebugUnitTest`: **588 tests, 0 failures, 0 errors, 0 skipped** on source/test HEAD `c54e78dece8f89807ba63254183fb0901cf7bc57`, PR Run #1335.
+- [x] `scripts/ui-audit.sh` through Anti-Slop UI Audit Gate: **SUCCESS** on PR Run #1335.
+- [x] `assembleDebug`: **SUCCESS**; Debug APK artifact `15695353263`; unit-test reports artifact `15695139275`.
+- [x] Reviewed the final task diff: only AndroidManifest.xml, WidgetProviderRemoteViewsTest.kt, CHANGELOG.md, and this checklist are changed relative to the experiment baseline.
+- [ ] Physical itel P55 / HiOS Widget Picker verification: pending; PR #21 remains OPEN / UNMERGED.
+
+**Experiment interpretation:** This build isolates only the manifest theme scope. A passing CI run validates manifest packaging and the regression contract; it does not establish that the HiOS widget picker issue is fixed.
+
+---
+
+## 2026-12-03 — PR #21 Tactical HUD naked previewLayout isolation
+
+- [x] Confirmed branch feat/instrument-home-widget at baseline 92ede81b7e80f70d989af1fe03906da2eb1939b2; PR #21 is OPEN and unmerged.
+- [x] Re-read AGENTS, Development Standards, Quality Checklist, DESIGN, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, relevant source files, and scripts/ui-audit.sh.
+- [x] Read the supplied upstream Android Skills android-dev, android-debugging, android-testing, and Anti-Slop antislop-ui sources.
+- [x] Recorded the user's itel P55 / Peluncur OS itel 13.0.0.113 result: all three prior provider strategies remained gray after launcher Force Stop + Clear Cache.
+- [x] Kept the root-cause conclusion appropriately bounded: the Precision provider used previewImage only and also failed, so the observation does not prove previewLayout is the common cause.
+- [x] Replaced only the Tactical HUD static picker layout with the requested explicit 300dp × 84dp LinearLayout, literal solid background, and one wrap-content TextView using hardcoded text/color/size.
+- [x] Confirmed Tactical HUD provider metadata remains previewLayout only and has no description/theme/color resource references; no provider XML edit is required.
+- [x] Updated both widget test suites to lock the naked Tactical tree and keep the prior shape/ImageView preview assertions limited to Bento.
+- [x] Confirmed the planned source diff excludes all protected P0 files and runtime widget renderer/telemetry/click-target code.
+- [x] Reviewed final source diff against baseline `92ede81b7e80f70d989af1fe03906da2eb1939b2`: exactly five files changed; no protected P0/runtime path touched.
+- [x] Focused Tactical HUD preview regression tests and full `testDebugUnitTest`: PASS on implementation HEAD `4ff90baebe2034d8442179eab310b6c0b309e0de`.
+- [x] `scripts/ui-audit.sh` through the existing Anti-Slop UI Audit Gate: SUCCESS on implementation HEAD.
+- [x] GitHub Actions PR Run #1327 on implementation HEAD: both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` SUCCESS; `assembleDebug` SUCCESS.
+- [x] Debug APK artifact `15690112197`; unit-test reports artifact `15688788472`.
+- [x] Documentation verification HEAD `e5ce1aeac1848d0325cbe6e043ec2dbbead09c6b`: GitHub Actions Run #1328 SUCCESS (both jobs); Debug APK artifact `15689877880`.
+- [ ] Physical itel P55 Widget Picker result for the naked Tactical HUD preview: NOT RUN; PR #21 remains OPEN / UNMERGED.
+
+**Experiment interpretation:** A successful CI run proves the simplified XML compiles and passes the automated contracts. Only the next physical picker test can establish whether this launcher accepts the bare previewLayout tree.
+
+---
+
+## 2026-12-03 — PR #21 three-provider HiOS preview strategy matrix
+
+- [x] Confirmed the three existing provider XMLs and static preview resources on `feat/instrument-home-widget`; current parent HEAD: `d65cc08523c1e76372b5393563571d697d2fd440`.
+- [x] Read `AGENTS.md`, Development Standards, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, Anti-Slop Policy, `DESIGN.md`, the existing Quality Checklist, `CHANGELOG.md`, widget provider metadata, both widget test suites, and `scripts/ui-audit.sh`.
+- [x] Read upstream Android Skills `android-dev`, `android-debugging`, `android-testing`, and Anti-Slop `antislop-ui` from the supplied archives.
+- [x] Applied the requested one-build matrix: Precision Telemetry = previewImage only; Tactical HUD = previewLayout only; Bento Diagnostic Deck = both.
+- [x] Kept every `initialLayout` pointed at its existing runtime widget layout and retained `updatePeriodMillis=0`.
+- [x] Updated `WidgetProviderRemoteViewsTest.kt` and `WidgetSnapshotAndFormatterTest.kt` to enforce exact metadata presence/absence and retain static preview/runtime separation assertions.
+- [x] Confirmed the planned change set excludes BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD / SessionRecoveryStore, background workers, runtime widget renderer, live telemetry observer, and click-target implementation.
+- [x] Reviewed the implementation diff from parent `d65cc08523c1e76372b5393563571d697d2fd440`; six files changed and no protected P0 path is present.
+- [x] GitHub Actions Run #1322 on implementation HEAD `3e612ef03c0029ab118eed141fa7975587c37d2c`: `Build and Unit Tests` SUCCESS; `testDebugUnitTest` and `assembleDebug` completed with `BUILD SUCCESSFUL`.
+- [x] Existing `Anti-Slop UI Audit Gate` executed `bash scripts/ui-audit.sh`: SUCCESS on the same implementation HEAD.
+- [x] Debug APK artifact `15688557671` and unit-test reports artifact `15689505493` uploaded successfully.
+- [ ] Final documentation-only completion commit CI: pending.
+- [ ] Physical itel P55 / HiOS Widget Picker result for all three providers: NOT RUN; PR #21 must remain OPEN / UNMERGED until user confirms.
+
+**Test interpretation:** CI can prove the metadata matrix is packaged and its regression tests pass; only the physical HiOS Widget Picker can identify which preview strategy the OEM launcher actually honors.
+
+---
+
+## 2026-12-03 — PR #21 isolated Battery-Monitor RGBA preview clone
+
+- [x] Confirmed PR #21 is OPEN / UNMERGED and branch `feat/instrument-home-widget` is at the approved base HEAD `1c1ffd34b4c681696234f0032569800fb76369ca`.
+- [x] Read the current project instructions, Development Standards, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, Anti-Slop Policy, DESIGN.md, Quality Checklist, Changelog, widget source layouts, provider metadata, and CI workflow.
+- [x] Read the task-relevant upstream Android baseline/testing and Anti-Slop UI guidance from the supplied archives.
+- [x] Audited the exact reference commit `tswistak/Battery-Monitor@bb0a20272e159bd210446c3668c7803336f01350`, including the three PNG assets and their preview XML structures.
+- [x] Verified source PNG IHDR: circle 216×216, full 750×216, measurements 600×540; all bitDepth=8 and colorType=6 (RGBA).
+- [x] Uploaded the three PNG assets byte-for-byte; each destination Git blob SHA equals its source blob SHA.
+- [x] Rebuilt only the three static picker preview XML layouts with platform FrameLayout / LinearLayout / ImageView / TextView and preview-only support drawables.
+- [x] Updated only the three provider `previewImage` mappings; `previewLayout` stays static and `initialLayout` remains the existing runtime resource.
+- [x] Updated both focused widget test suites to validate the reference PNG mapping, RGBA metadata/dimensions, static ImageView drawables, RemoteViews-safe preview trees, and runtime-layout separation.
+- [x] Confirmed no manifest, receiver process, runtime widget renderer/provider, live telemetry, refresh policy, click PendingIntent, or 48dp runtime action target change is in scope.
+- [x] Protected P0 files remain excluded: BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD / SessionRecoveryStore, and background workers.
+- [ ] Final diff review against the approved base HEAD: pending.
+- [ ] Focused Robolectric widget tests and full `testDebugUnitTest`: pending.
+- [ ] `scripts/ui-audit.sh` through the existing Anti-Slop UI Audit Gate: pending.
+- [ ] Final-HEAD GitHub Actions Build and Unit Tests / APK upload: pending.
+- [ ] Debug APK artifact ID: pending.
+- [ ] Physical itel P55 / HiOS Widget Picker verification: NOT RUN; PR #21 must remain OPEN / UNMERGED until confirmed.
+
+**Experiment boundary:** this deliberately reintroduces ImageView/vector-backed preview elements after the earlier text-and-shape-only isolation trial did not establish a fix. The new result must be compared on the physical launcher; neither XML shape alone nor successful CI proves that HiOS will render the picker preview correctly.
+
+---
+
+## 2026-12-03 — PR #21 final HiOS Widget Picker XML isolation trial
+
+- [x] Inspected the `tswistak/Battery-Monitor` default branch (`master`), its manifest widget receivers, all five `appwidget-provider` XML files, preview layouts, runtime layouts, and preview PNG resource locations.
+- [x] Confirmed reference receivers explicitly declare `enabled=true`, `exported=true`, `label`, and `APPWIDGET_UPDATE`; no receiver-level `android:icon` is set in the reference declarations.
+- [x] Confirmed reference preview PNGs are stored in `drawable-nodpi` and preview XML is separate from runtime `initialLayout`.
+- [x] Replaced all three SPG preview trees with native `LinearLayout` / `TextView` hierarchies and XML shape backgrounds only; no preview ImageView, vector path, custom view class, or tools/custom namespace attribute remains in those layout files.
+- [x] Added explicit `android:enabled="true"` to the three existing widget receivers; preserved their labels, exported state, and APPWIDGET_UPDATE filter. No receiver icon or separate process was added.
+- [x] Added reference-style `tools:targetApi="31"` provider XML declaration while preserving SPG's actual widget footprints (2×2, 4×1, 4×2), min/min-resize dimensions, resize mode, home-screen category, and `updatePeriodMillis=0`.
+- [x] Preserved each provider's PNG `previewImage` in `drawable-nodpi`, distinct static `previewLayout`, and original runtime `initialLayout`.
+- [x] Updated `WidgetProviderRemoteViewsTest.kt` and `WidgetSnapshotAndFormatterTest.kt` to lock receiver declarations, provider metadata, preview class tree, shape backgrounds, and runtime-layout separation.
+- [x] Kept `InstrumentWidgetProvider`, `WidgetCanvasRenderer`, `setImageViewBitmap`, event-only charging telemetry, 48dp click targets, and theme synchronization out of the diff.
+- [x] Reviewed the exact diff from the prior task HEAD and the full `main...HEAD` file list; the task delta is limited to the 11 listed widget preview/metadata/manifest/test/documentation files.
+- [x] Existing GitHub Actions Anti-Slop UI Audit Gate executed `bash scripts/ui-audit.sh` successfully on the current pre-final-doc HEAD; this is CI execution, not a separate local run.
+- [ ] Final-HEAD GitHub Actions Build/Unit Tests and Debug APK upload: pending.
+- [ ] Debug APK artifact ID: pending; upload step runs only after build and unit tests pass.
+- [ ] Physical itel P55 / HiOS Picker confirmation with this trial APK: pending. Clean uninstall + fresh install of CI #1298 was reported by the user to still show the gray cell grid, ruling out launcher cache. PR #21 must remain OPEN / UNMERGED until this new isolation APK is physically confirmed.
+
+**Metadata sizing decision:** Battery-Monitor's literal widget dp/cell dimensions do not map to SPG's three distinct 2×2 / 4×1 / 4×2 products. This isolation trial copies the provider XML structure and receiver semantics while retaining SPG dimensions to avoid changing launcher footprints or conflating a sizing change with the preview XML experiment.
+
+**Source limitation:** the preview XML in Battery-Monitor itself is not exclusively LinearLayout/TextView—some of its previews contain ImageViews and vector drawables. SPG's new preview layouts intentionally use a stricter, simpler subset to isolate whether HiOS accepts native text-and-shape RemoteViews structures.
+
+---
+
+## 2026-12-03 — PR #21 HiOS Widget Picker preview/runtime separation
+
+- [x] Source-level comparison performed against the accessible tswistak/Battery-Monitor default branch: it uses distinct static previewLayout XML and runtime initialLayout resources for all four provider types inspected.
+- [x] Confirmed the reference's static preview layouts use simple FrameLayout / LinearLayout / TextView trees with shape/vector drawable backgrounds and no runtime canvas ImageView surface. It does not omit previewLayout.
+- [x] Repointed SPG's three provider metadata files to their already-existing dedicated static preview XML layouts; retained each existing runtime initialLayout.
+- [x] Retained previewImage PNG, min / minResize dimensions, target cell dimensions, resize mode, widgetCategory, description, and updatePeriodMillis=0.
+- [x] Kept AndroidManifest widget receiver declarations unchanged; explicit enabled=true is redundant with the platform default.
+- [x] WidgetProviderRemoteViewsTest.kt now checks preview/runtime resource separation, preview root dimensions, RemoteViews-safe preview trees, and the runtime ImageView fallback.
+- [x] WidgetSnapshotAndFormatterTest.kt now locks the three provider metadata mappings and zero periodic refresh.
+- [x] InstrumentWidgetProvider.baseViews(), WidgetCanvasRenderer, event-driven charging observer/receiver, click PendingIntents, 48dp action targets, and theme synchronization were not edited.
+- [ ] Local scripts/ui-audit.sh, unit tests, and final-HEAD GitHub Actions: pending.
+- [ ] Physical itel P55 / HiOS Widget Picker confirmation with the resulting APK: pending.
+- [ ] Final PR #21 remains OPEN / UNMERGED until physical verification.
+
+Reference limitation: the requested v2.1.1 ref is not available from the public repository API (404). The comparison above describes the currently accessible default branch; do not treat it as a byte-for-byte audit of the claimed v2.1.1 release.
+
+---
+
+## 2026-12-03 — PR #21 HiOS Widget Picker static surface fallback
+
+- [x] Added a default drawable to the primary `widget_surface` ImageView in all three runtime initial layouts; `fitXY` fills the widget bounds.
+- [x] Kept existing `previewLayout == initialLayout` and truecolor previewImage configuration unchanged.
+- [x] Regression test asserts a non-null primary ImageView drawable immediately after XML inflation for each provider.
+- [x] Regression test asserts runtime RemoteViews applies a BitmapDrawable from WidgetCanvasRenderer over the XML fallback.
+- [x] Runtime `InstrumentWidgetProvider.baseViews()` / `WidgetCanvasRenderer` implementation unchanged; existing setImageViewBitmap path is retained.
+- [x] P0 service, calculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, background workers, and live charging telemetry implementation excluded from edits.
+- [ ] scripts/ui-audit.sh and final-HEAD GitHub Actions (Anti-Slop UI Audit Gate, Build and Unit Tests): pending.
+- [ ] Physical itel P55 / HiOS Widget Picker confirmation: NOT RUN; PR #21 must remain OPEN / UNMERGED until confirmed.
+
+---
+
+## 2026-12-03 — PR #21 binary-verified HiOS truecolor previews
+
+- [x] Generated and uploaded three 8-bit RGB PNGs with IHDR colorType=2, bitDepth=8, no alpha: Precision 160×160, Tactical HUD 320×90, Bento Deck 320×170.
+- [x] Source PNGs include a dark graphite gradient with >256 RGB colors; source-level IHDR values were checked before upload.
+- [x] Aligned all three `previewLayout` attributes with their respective `initialLayout`; retained `previewImage`, widget dimensions/cell targets, resize mode, home-screen category, and zero update period.
+- [x] Updated WidgetProviderRemoteViewsTest.kt to assert previewLayout equality and inspect raw PNG IHDR bitDepth/colorType while retaining bitmap dimension/decode checks.
+- [ ] Compiled APK resource IHDR after aapt2: NOT RUN; CI/build must confirm palette conversion did not occur.
+- [ ] scripts/ui-audit.sh, testDebugUnitTest, assembleDebug, and GitHub Actions: NOT RUN at documentation update time.
+- [ ] Physical itel P55 / HiOS Widget Picker QA: NOT RUN.
+- [x] Protected P0 files and live charging telemetry implementation were not included in the edit set.
+- [x] PR #21 remains OPEN and UNMERGED.
+
+---
+
+## 2026-12-03 — PR #21 HiOS vector-free picker preview fallback
+
+- [x] Replaced vector-backed preview ImageViews in all three static picker layouts with TextViews and simple XML shape backgrounds; no preview layout references vector drawable artwork or pathData.
+- [x] Retained the existing precision/HUD/Bento surface, tile, and pill shape resources; added a simple oval SOH ring and rectangular filled/empty segment shapes.
+- [x] Preserved all three previewLayout references, raster previewImage PNG resources, runtime initialLayout resources, provider sizing, and zero periodic updates.
+- [x] Updated WidgetProviderRemoteViewsTest.kt to reject ImageView/vector dependencies and non-shape backgrounds, and to verify both LayoutInflater and RemoteViews.apply inflation.
+- [x] Retained PNG bitmap decode and expected-dimension regression coverage for all three launcher previews.
+- [x] Change scope is limited to three preview layouts, three simple shape resources, the focused widget regression test, and this documentation; P0 protected implementation paths are untouched.
+- [ ] scripts/ui-audit.sh, testDebugUnitTest, and assembleDebug: NOT RUN at documentation update time; final-HEAD CI status is reported separately.
+- [ ] Physical itel P55 / HiOS Widget Picker retest with the resulting APK: NOT RUN.
+- [x] PR #21 remains OPEN and UNMERGED; no merge performed.
+
+---
+
+## 2026-12-03 — PR #21 HiOS preview structure and live telemetry
+
+- [x] Inspected the exact public reference files: [tinybattery provider metadata](https://github.com/r2ality/tinybattery/blob/main/app/src/main/res/xml/battery_widget_info.xml) and [tinybattery widget layout](https://github.com/r2ality/tinybattery/blob/main/app/src/main/res/layout/widget_battery.xml).
+- [x] Aligned all three static preview layouts to the reference root pattern: match-parent FrameLayout with explicit root android:minWidth / android:minHeight matching provider metadata, full-size ImageView surface using android:src, and overlay match-parent LinearLayout content.
+- [x] Moved preview shape surfaces to ImageView android:src; removed direct android:background usage from the static preview layout trees.
+- [x] Preserved each SPG widget footprint and metadata contract, including min/resize dimensions, target cell dimensions, previewImage PNG, separate static previewLayout, runtime initialLayout, home_screen category, and updatePeriodMillis=0.
+- [x] Added a widget-only one-shot receiver for ACTION_POWER_CONNECTED / ACTION_POWER_DISCONNECTED; sensor reads occur only on those events and only when at least one SPG widget is pinned.
+- [x] Added a passive observer of the existing BatteryMonitorService live StateFlow while widgets are pinned and the service publishes fresh charging samples. No service start, sensor polling, periodic worker, AlarmManager, or wake lock is added.
+- [x] Added a 2.5-second charging refresh throttle and immediate plug/unplug refresh; unplug cancels the active sample flow.
+- [x] Added regression coverage for preview metadata/structure, including root minWidth/minHeight equality with provider metadata after LayoutInflater and RemoteViews inflation; charging throttle; snapshot charging-state persistence; and no sample/timer emissions or widget telemetry events while unplugged.
+- [x] P0 protected files remain untouched.
+- [x] Existing Anti-Slop UI Audit Gate and Android build/unit-test workflow are the verification mechanism; exact final-HEAD result is recorded in the delivery report.
+- [ ] Physical itel P55 / HiOS Widget Picker retest: NOT RUN; verify all three previews and live charging updates with the final APK.
+- [x] PR #21 remains OPEN and UNMERGED.
+
+## 2026-12-02 — PR #21 RemoteViews-safe static picker previews
+
+- [x] Added three self-contained static preview layouts: Precision Telemetry (2×2), Tactical HUD (4×1), and Bento Diagnostic Deck (4×2).
+- [x] Preview layout trees use only FrameLayout, LinearLayout, TextView, and ImageView; every ImageView has a static vector drawable (including the Tactical HUD Sleep-row glyph) and every TextView contains non-empty preview copy.
+- [x] Added XML shape surfaces for the dark instrument panels, Bento tiles, and outlined action pills; cyan borders are crisp strokes without glow effects.
+- [x] All three provider metadata files now set both android:previewLayout and android:previewImage, retaining the existing drawable-nodpi PNG assets and runtime initialLayout resources.
+- [x] Expanded WidgetProviderRemoteViewsTest.kt to verify LayoutInflater and RemoteViews.apply inflation, allowed View classes, populated text/drawables, and PNG bitmap decoding.
+- [x] P0 protected service, calculator, Room schema/entities/DAOs/migrations, RECOVERY_HOLD, and background-worker paths remain outside the change.
+- [x] The earlier “HiOS widget-picker preview compatibility follow-up” entry below, which removed previewLayout, is superseded by this static-layout implementation; its historical record is retained.
+- [x] Final-HEAD CI status is tracked and reported separately in the delivery report; no local Gradle or physical-device result is inferred.
+- [ ] Physical itel/HiOS Widget Picker retest: NOT RUN; install the final CI APK and verify all three previews.
+- [x] PR #21 remains OPEN and UNMERGED; no merge performed.
+
+## 2026-12-02 — PR #21 HiOS widget-picker preview compatibility follow-up
+
+- [x] Confirmed the repository's actual metadata paths: `widget_precision_telemetry_info.xml`, `widget_tactical_hud_info.xml`, and `widget_bento_deck_info.xml` (the requested `*_widget_info.xml` names do not exist in this branch).
+- [x] Removed `android:previewLayout` from all three provider metadata files; retained each `android:previewImage` PNG reference and each `android:initialLayout` runtime layout.
+- [x] Updated `WidgetProviderRemoteViewsTest.kt` to assert `previewLayout == 0` for every provider and decode each preview PNG at 320×320, 640×180, and 640×340.
+- [x] Reviewed the manifest/provider metadata relationship and confirmed no receiver registration changes are needed.
+- [x] Protected P0 scope remains excluded: BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, and background workers are not part of this change.
+- [x] Changelog updated; prior history preserved and the earlier previewLayout-retained statement explicitly superseded.
+- [x] GitHub Actions PR workflow #1226 on source/test HEAD `55964fdf5e1423f4955fcbb5ed5c827085174ad4`: **SUCCESS** — Anti-Slop UI Audit Gate and Build and Unit Tests; `testDebugUnitTest` and `assembleDebug` completed successfully.
+- [x] Debug APK and unit-test report artifacts uploaded (IDs `15596499580` and `15597008783`).
+- [x] Documentation-only closeout commit `e35b963c863c473b2ce0454e2952237e5ed1f53d`: final-HEAD GitHub Actions push workflow #1227 **SUCCESS** — Anti-Slop UI Audit Gate and Build and Unit Tests.
+- [ ] Physical itel/HiOS Widget Picker retest: NOT RUN; install the final CI APK and verify all three picker previews.
+- [x] PR #21 remains OPEN and UNMERGED; no merge performed.
+
+## 2026-12-02 — PR #21 OEM launcher preview raster compatibility
+
+- [x] Replaced Precision Telemetry, Tactical HUD, and Bento Diagnostic Deck picker previews with PNG assets under `app/src/main/res/drawable-nodpi/` at 320×320, 640×180, and 640×340 respectively.
+- [x] Confirmed all three provider metadata files retain `android:previewImage` references to the matching `@drawable/widget_preview_*` resources; `previewLayout` remains available as a separate layout fallback.
+- [x] Removed the three same-named vector XML preview resources from `drawable/`, leaving PNG as the only resource definition for each preview name.
+- [x] Added `BitmapFactory.decodeResource(...)` regression coverage for all three provider preview IDs, including expected bitmap dimensions.
+- [x] `scripts/ui-audit.sh`: PASS — executed by Anti-Slop UI Audit Gate.
+- [x] GitHub Actions PR run #1220 on source/test HEAD `3cca58f2d6b121f5f7f69052dea6d10b18d0c02e`: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS; `testDebugUnitTest` and `assembleDebug` completed successfully. APK artifact `15584940288`; unit-test report artifact `15582384642`.
+- [x] Documentation-only status-recording commit `406fbe8cdc8d397d9e07c236a4a61e050be93e2c`: revalidated by PR workflow #1222 on that resulting HEAD; both required jobs SUCCESS.
+- [x] P0 service/calculator/Room/recovery/background-worker paths excluded from this asset/test/documentation-only follow-up.
+- [ ] Physical itel/HiOS widget-picker verification: NOT RUN.
+- [x] PR #21 remains OPEN and UNMERGED; no merge performed.
+
+## 2026-12-02 — Home-Screen Instrument Widgets visual/telemetry follow-up (PR #21)
+
+- [x] Root cause confirmed: snapshot capture in MainActivity already uses WidgetTelemetrySnapshot.from; the snapshot factory and formatter were filtering signed negative wattage, while the BatteryCurrentNormalizer source confirms current/power are signed on the battery side.
+- [x] Preserve signed raw power and derive current × voltage only when raw power is zero/unavailable and both source measurements are valid; no service, sensor acquisition, or calculation source was changed.
+- [x] Tactical HUD uses compact signed telemetry with tabular condensed 10sp text, a narrower 132dp action dock, and reduced horizontal padding.
+- [x] Bento switches to Tactical HUD RemoteViews below 115dp minimum height, both on options-changed callbacks and later provider refreshes.
+- [x] Added vector previewImage resources and previewLayout metadata for all three widgets.
+- [x] Precision SOH arc uses fitCenter.
+- [x] Added regression coverage for signed discharge wattage, zero-power fallback, compact 4×1 formatting, Bento 114dp/115dp behavior, preview resources, and SOH fitCenter.
+- [x] Full PR diff compared with base `46bff97f323d6cf400229bc5bf05996b9b7e5dcc`: no BatteryMonitorService, AccessoryBenchmarkCalculator, Room entity/schema/DAO/migration, SessionRecoveryStore/RECOVERY_HOLD, or background-worker paths changed.
+- [x] Anti-Slop UI Audit Gate / `scripts/ui-audit.sh`: PASS — GitHub Actions PR workflow #1205 on code/test HEAD `1235ae78c752595522cb1001315a26f06123eb4b`.
+- [x] `testDebugUnitTest`: PASS — 578 tests across 82 suites; 0 failures, 0 errors, 0 skipped. Widget suites: WidgetSnapshotAndFormatterTest 10/10 and WidgetProviderRemoteViewsTest 8/8.
+- [x] `assembleDebug`: PASS — Debug APK artifact 15575084769 and test-report artifact 15576480657 uploaded.
+- [x] Documentation closeout HEAD `7f2510d6cd10b2be1f9803be8860328bdcfc198e` revalidated by PR workflow #1208: Anti-Slop UI Audit Gate and Build and Unit Tests both SUCCESS; 578 tests / 82 suites, 0 failures/errors/skips.
+- [ ] Physical-device retest of 360dp truncation, OEM widget previews, Bento short-height resize, and SOH horizontal resize — NOT RUN in this session.
+- [x] PR #21 remains OPEN and unmerged; no merge operation performed.
+
+## 2026-12-02 — Home-Screen Instrument Widgets Part 2
+
+- [x] Three distinct AppWidgetProvider classes added for 2×2, 4×1, and 4×2 widget footprints.
+- [x] Three res/xml provider metadata files registered in AndroidManifest.xml; each supports horizontal/vertical resize, declares updatePeriodMillis=0, and omits a configuration activity.
+- [x] Precision Telemetry layout binds SOH arc, current, sparkline, power/temperature, and centered Popup Detector action.
+- [x] Tactical HUD layout binds two-line telemetry / Sleep fallback and side-by-side Popup Detector / 30-day benchmark actions.
+- [x] Bento deck layout binds four diagnostic tiles, leaderboard rank/stability, SOH/Sleep, segmented progress, and two stacked actions.
+- [x] Only the explicit action containers receive PendingIntents; widget roots, telemetry views, tile backgrounds, and chart images remain non-clickable.
+- [x] All widget actions use explicit MainActivity PendingIntents with FLAG_IMMUTABLE; Popup Detector routes to Analisis, benchmark actions to Pengisian.
+- [x] Each telemetry, benchmark, standby audit, and theme snapshot write sends explicit ACTION_APPWIDGET_UPDATE broadcasts to all three provider components.
+- [x] No widget service, periodic worker, AlarmManager, wake lock, or background polling was introduced; provider metadata periodic update interval is zero.
+- [x] Added Robolectric tests for provider metadata, RemoteViews binding, fallback values, silent telemetry containers, button action routing, immutable PendingIntents, event refresh broadcasts, and aggregate bitmap payload.
+- [x] Bento benchmark secondary metric uses the actual stabilityPercent field; no unsupported efficiency metric is fabricated.
+- [x] Updated DESIGN.md with widget-specific layout, click-surface, touch-target, and passive-refresh rules.
+- [x] Final diff review against Part 1 HEAD completed: 25 changed paths; no protected P0 service, calculator, Room, recovery, or background-worker path is present.
+- [x] GitHub Actions PR run #1169 on implementation HEAD cf1332a1ed034b90c6e702b7c08897909e3f36fa: Anti-Slop UI Audit Gate PASS; testDebugUnitTest PASS (575 tests, 0 failures/errors/skips); assembleDebug PASS; APK and test report artifacts uploaded. Final documentation-only HEAD is rechecked by the PR workflow.
+- [x] GitHub Actions PR run #1169: both Anti-Slop UI Audit Gate and Build and Unit Tests concluded SUCCESS.
+- [ ] Physical-device launcher placement / resize / visual / touch QA — NOT RUN.
+- [x] PR #21 opened targeting main: https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/pull/21; state OPEN, not merged.
+
+## 2026-12-02 — Home-Screen Instrument Widgets Part 1
+
+- [x] Branch `feat/instrument-home-widget` confirmed at pinned base `46bff97f323d6cf400229bc5bf05996b9b7e5dcc` before implementation.
+- [x] Read `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and task-matched Android/Anti-Slop skill sources.
+- [x] Updated `DESIGN.md` to include 2×2, 4×1, and 4×2 Home-Screen Instrument Widgets, ThemePack palette sync, passive readouts, explicit action buttons, bounded bitmap rendering, and zero background wakeups.
+- [x] Added `MINIMAL_PRECISION` and the three grid models; added telemetry formatters, unavailable-value handling, bounded sparkline buffer, and charger-rank fallbacks.
+- [x] Added a passive SharedPreferences snapshot store; snapshot writes are event-driven from foreground UI telemetry, benchmark leaderboard, standby audit, and theme state only.
+- [x] Added ThemePack-derived palette resolution for Basic Light/System, shipped dark ThemePacks, Nordic Frost, and Monochrome variants.
+- [x] Added bounded LRU Canvas rendering; each primitive is capped at 256×256 ARGB_8888 and total cache capacity is 768 KiB.
+- [x] Added immutable explicit widget PendingIntents; Popup Detector routes to Analisis and both benchmark actions route to the existing ChargerBenchmarkSheet in Pengisian.
+- [x] Added the three requested widget unit-test files with formatter/store, theme, grid, bitmap-budget, PendingIntent, and destination-contract assertions.
+- [x] Added `feat/instrument-home-widget` to the existing Android CI push filter so the existing UI audit/build/unit-test jobs run on this branch.
+- [x] Branch diff contains no protected P0 paths: BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, or background workers.
+- [x] GitHub Actions run #1101 on code HEAD `9ee35877cf558d0f50fb4065d3c4a28c0b3f0148`: Anti-Slop UI Audit Gate PASS; `testDebugUnitTest` PASS; `assembleDebug` PASS; APK and unit-test report artifacts uploaded. The final commit below is documentation-only.
+- [ ] Local Gradle tests/build — NOT RUN (no local repository checkout/Gradle runtime in this session).
+- [ ] Physical-device launcher placement, 2×2/4×1/4×2 rendering, theme changes, and action navigation — NOT RUN.
+- [ ] PR #21 — intentionally NOT OPENED in Part 1; do not merge.
+
 ## 2026-12-01 — PR #20 pixel-aligned inline info hit-box refinement
 
 - [x] Benchmark modal title and inline info trigger occupy a dedicated centered first row; the wider subtitle is placed on a separate full-width row below, so it cannot push the badge away from “Kabel” or clip its circle.
