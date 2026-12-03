@@ -401,7 +401,7 @@ class WidgetProviderRemoteViewsTest {
         val telemetryLine = view.findViewById<TextView>(R.id.telemetry_line_one)
         assertEquals("+1850mA · +7.4W · 34.2°C", telemetryLine.text.toString())
         assertEquals(1, telemetryLine.maxLines)
-        assertEquals(11f, telemetryLine.textSize / context.resources.displayMetrics.scaledDensity, 0.1f)
+        assertEquals(10f, telemetryLine.textSize / context.resources.displayMetrics.scaledDensity, 0.1f)
         assertEquals(
             8,
             (view.findViewById<TextView>(R.id.action_popup_label).paddingStart /
