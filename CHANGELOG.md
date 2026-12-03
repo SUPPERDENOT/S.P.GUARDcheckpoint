@@ -1,3 +1,22 @@
+## 2026-12-03 — PR #21 HiOS Widget Picker preview/runtime separation
+
+### Changed
+- Repointed the three android:previewLayout metadata attributes to their existing dedicated static XML layouts: widget_precision_telemetry_preview, widget_tactical_hud_preview, and widget_bento_deck_preview.
+- Kept android:initialLayout bound to the existing runtime layouts. This follows the source pattern found in the currently accessible tswistak/Battery-Monitor default branch: separate static preview XML composed from ordinary RemoteViews-compatible containers, TextViews, and shape backgrounds, while runtime widget layouts remain independent.
+- Retained the existing previewImage PNGs, provider dimensions / resize dimensions / target cells, descriptions, home-screen category, and updatePeriodMillis=0.
+- No AndroidManifest receiver changes were needed: all three SPG widget providers are already registered as exported AppWidget receivers with APPWIDGET_UPDATE metadata. The reference's explicit android:enabled=true is redundant with Android's default and was not copied.
+- Preserved InstrumentWidgetProvider.baseViews() and WidgetCanvasRenderer unchanged; runtime setImageViewBitmap(R.id.widget_surface, ...) still binds the live canvas. Existing click PendingIntents, 48dp action containers, and theme palette binding remain unchanged.
+
+### Regression coverage and verification
+- WidgetProviderRemoteViewsTest.kt now verifies dedicated preview/runtime layout separation, preview root dimensions, shape-only RemoteViews-safe preview trees, and continued runtime surface fallback availability.
+- WidgetSnapshotAndFormatterTest.kt locks all three provider-to-preview/runtime resource mappings and confirms zero periodic refresh remains configured.
+- The user reports live telemetry and charging-event behavior already work on the physical itel P55; this source change does not alter those paths.
+- Reference caveat: GitHub does not expose a v2.1.1 ref for tswistak/Battery-Monitor (404). Structural comparison was made against its accessible default branch, not certified as the exact v2.1.1 source snapshot.
+- Local scripts/ui-audit.sh, unit tests, final-HEAD CI and APK artifact: pending verification.
+- Physical HiOS Widget Picker retest with this new APK: pending. PR #21 remains OPEN and UNMERGED.
+
+---
+
 ## 2026-12-03 — PR #21 HiOS Widget Picker static surface fallback
 
 ### Fixed
