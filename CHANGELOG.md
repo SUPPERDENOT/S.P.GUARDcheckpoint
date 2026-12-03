@@ -1,3 +1,19 @@
+## 2026-12-03 — PR #21 HiOS Widget Picker static surface fallback
+
+### Fixed
+- Added default `android:src` raster drawables to the primary `widget_surface` ImageView in Precision Telemetry, Tactical HUD, and Bento Diagnostic Deck runtime initial layouts. Each surface uses `fitXY` so the drawable fills the widget host bounds while preserving the existing widget layout geometry.
+- This provides a non-empty static surface when HiOS inflates `previewLayout` / `initialLayout` in the Widget Picker before the app binds a live RemoteViews bitmap.
+- Kept `InstrumentWidgetProvider.baseViews()` and `WidgetCanvasRenderer` runtime bitmap binding unchanged; `setImageViewBitmap(R.id.widget_surface, ...)` continues to replace the XML fallback during normal widget updates.
+
+### Regression coverage and verification
+- WidgetProviderRemoteViewsTest.kt now asserts each inflated initial/preview layout has a non-null primary ImageView drawable and uses FIT_XY.
+- Runtime provider inflation asserts the primary surface drawable is a BitmapDrawable after RemoteViews.apply, proving the renderer bitmap replaces the XML fallback.
+- P0 service, calculator, Room persistence, RECOVERY_HOLD, background workers, and live charging telemetry implementation are outside the edit scope.
+- scripts/ui-audit.sh, testDebugUnitTest, assembleDebug, and final-HEAD GitHub Actions: pending verification; no pass is claimed before completion.
+- Physical itel P55 / HiOS Widget Picker confirmation: NOT RUN; PR #21 remains OPEN and UNMERGED.
+
+---
+
 ## 2026-12-03 — PR #21 binary-verified HiOS truecolor previews
 
 ### Changed
