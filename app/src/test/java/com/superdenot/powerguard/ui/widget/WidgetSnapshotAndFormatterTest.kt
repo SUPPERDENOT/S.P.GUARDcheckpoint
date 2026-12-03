@@ -41,12 +41,12 @@ import org.xmlpull.v1.XmlPullParser
 @OptIn(ExperimentalCoroutinesApi::class)
 class WidgetSnapshotAndFormatterTest {
     @Test
-    fun widgetPickerMetadataSeparatesStaticPreviewFromRuntimeLayoutWithoutPeriodicUpdates() {
+    fun widgetPickerMetadataLocksThreeWayPreviewMatrixAndRuntimeSeparation() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val providers = listOf(
             Triple(
                 PrecisionTelemetryWidgetProvider::class.java,
-                R.layout.widget_precision_telemetry_preview,
+                null as Int?,
                 R.layout.widget_precision_telemetry
             ),
             Triple(
@@ -84,21 +84,28 @@ class WidgetSnapshotAndFormatterTest {
             val minResizeWidth = parser.getAttributeValue(namespace, "minResizeWidth")
             val minResizeHeight = parser.getAttributeValue(namespace, "minResizeHeight")
 
-            assertEquals(expectedPreview, previewLayout)
+            assertEquals(expectedPreview ?: 0, previewLayout)
             assertEquals(expectedRuntime, initialLayout)
-            assertNotEquals(previewLayout, initialLayout)
-            assertTrue("previewImage must remain declared", previewImage != 0)
+            if (previewLayout != 0) assertNotEquals(previewLayout, initialLayout)
+
             val expectedPreviewImage = when (providerClass) {
                 PrecisionTelemetryWidgetProvider::class.java -> "circle_widget_preview"
-                TacticalHudWidgetProvider::class.java -> "full_widget_preview"
+                TacticalHudWidgetProvider::class.java -> null
                 BentoDeckWidgetProvider::class.java -> "widget_measurements_preview"
                 else -> error("Unexpected widget provider: $providerClass")
             }
             assertEquals(
-                "Provider must use the isolated Battery-Monitor reference preview asset",
-                expectedPreviewImage,
-                context.resources.getResourceEntryName(previewImage)
+                "${providerClass.simpleName} previewImage presence mismatch",
+                expectedPreviewImage != null,
+                previewImage != 0
             )
+            if (expectedPreviewImage != null) {
+                assertEquals(
+                    "Provider must use its assigned isolated preview asset",
+                    expectedPreviewImage,
+                    context.resources.getResourceEntryName(previewImage)
+                )
+            }
             assertTrue("minWidth must be explicit", !minWidth.isNullOrBlank())
             assertTrue("minHeight must be explicit", !minHeight.isNullOrBlank())
             assertTrue("minResizeWidth must be explicit", !minResizeWidth.isNullOrBlank())
@@ -110,11 +117,11 @@ class WidgetSnapshotAndFormatterTest {
         }
     }
 
+
     @Test
     fun pickerPreviewTreesUseReferenceImageTextAndShapeRemoteViewsStructure() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val previewLayouts = listOf(
-            R.layout.widget_precision_telemetry_preview,
             R.layout.widget_tactical_hud_preview,
             R.layout.widget_bento_deck_preview
         )

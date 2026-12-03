@@ -1,3 +1,24 @@
+## 2026-12-03 — PR #21 three-provider HiOS preview strategy matrix
+
+### Changed
+- Isolated the three Android widget-picker metadata strategies in one installable build:
+  - Precision Telemetry: `android:previewImage` only, mapped to the existing `circle_widget_preview`; `android:previewLayout` is absent.
+  - Tactical HUD: `android:previewLayout` only, mapped to the existing static `widget_tactical_hud_preview`; `android:previewImage` is absent.
+  - Bento Diagnostic Deck: both `android:previewImage` (`widget_measurements_preview`) and `android:previewLayout` (`widget_bento_deck_preview`) are declared together.
+- Preserved all three `android:initialLayout` runtime resources, widget dimensions, resize behavior, home-screen category, and `updatePeriodMillis=0`.
+- Updated widget regression tests to enforce the exact per-provider metadata matrix, decode only the two declared raster previews, inflate only the two declared static preview layouts, and keep runtime layout assertions separate.
+
+### Guardrails
+- No changes to `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD` / `SessionRecoveryStore`, background workers, `WidgetCanvasRenderer`, live telemetry observation/refresh cadence, runtime click actions, or 48dp targets.
+- No manifest, dependency, SDK, package, app-version, or build-number changes.
+
+### Verification status
+- Source/test/doc changes: implemented on the PR branch; final diff review pending.
+- Focused widget tests, `scripts/ui-audit.sh`, final-HEAD GitHub Actions and debug APK artifact: pending.
+- Physical itel P55 / HiOS Widget Picker A/B matrix: NOT RUN. PR #21 remains OPEN / UNMERGED pending user confirmation.
+
+---
+
 ## 2026-12-03 — PR #21 isolated Battery-Monitor RGBA preview clone
 
 ### Changed

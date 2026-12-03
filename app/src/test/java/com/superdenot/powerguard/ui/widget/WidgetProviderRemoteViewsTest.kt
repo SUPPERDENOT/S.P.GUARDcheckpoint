@@ -129,13 +129,17 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun manifestRegistersThreeResizableImmediateWidgetsWithoutConfigurationActivity() {
+    fun manifestRegistersThreeResizableImmediateWidgetsWithIsolatedPreviewStrategies() {
         val providers = listOf(
-            PrecisionTelemetryWidgetProvider::class.java to (2 to 2),
-            TacticalHudWidgetProvider::class.java to (4 to 1),
-            BentoDeckWidgetProvider::class.java to (4 to 2)
+            listOf(PrecisionTelemetryWidgetProvider::class.java, 2 to 2, true, false),
+            listOf(TacticalHudWidgetProvider::class.java, 4 to 1, false, true),
+            listOf(BentoDeckWidgetProvider::class.java, 4 to 2, true, true)
         )
-        providers.forEach { (providerClass, size) ->
+        providers.forEach { entry ->
+            val providerClass = entry[0] as Class<*>
+            val size = entry[1] as Pair<Int, Int>
+            val expectsPreviewImage = entry[2] as Boolean
+            val expectsPreviewLayout = entry[3] as Boolean
             val receiver = context.packageManager.getReceiverInfo(
                 ComponentName(context, providerClass),
                 PackageManager.GET_META_DATA
@@ -148,25 +152,32 @@ class WidgetProviderRemoteViewsTest {
             val parser = context.resources.getXml(metadataId)
             while (parser.eventType != XmlPullParser.START_TAG) parser.next()
             assertEquals("appwidget-provider", parser.name)
-            assertEquals("0", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "updatePeriodMillis"))
-            assertEquals(3, parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "resizeMode", 0))
-            assertEquals(size.first.toString(), parser.getAttributeValue("http://schemas.android.com/apk/res/android", "targetCellWidth"))
-            assertEquals(size.second.toString(), parser.getAttributeValue("http://schemas.android.com/apk/res/android", "targetCellHeight"))
-            assertTrue(!parser.getAttributeValue("http://schemas.android.com/apk/res/android", "minWidth").isNullOrBlank())
-            assertTrue(!parser.getAttributeValue("http://schemas.android.com/apk/res/android", "minHeight").isNullOrBlank())
-            assertTrue(!parser.getAttributeValue("http://schemas.android.com/apk/res/android", "minResizeWidth").isNullOrBlank())
-            assertTrue(!parser.getAttributeValue("http://schemas.android.com/apk/res/android", "minResizeHeight").isNullOrBlank())
-            assertEquals(1, parser.getAttributeIntValue("http://schemas.android.com/apk/res/android", "widgetCategory", 0))
-            assertTrue(parser.getAttributeValue("http://schemas.android.com/apk/res/android", "configure") == null)
             val namespace = "http://schemas.android.com/apk/res/android"
+            assertEquals("0", parser.getAttributeValue(namespace, "updatePeriodMillis"))
+            assertEquals(3, parser.getAttributeIntValue(namespace, "resizeMode", 0))
+            assertEquals(size.first.toString(), parser.getAttributeValue(namespace, "targetCellWidth"))
+            assertEquals(size.second.toString(), parser.getAttributeValue(namespace, "targetCellHeight"))
+            assertTrue(!parser.getAttributeValue(namespace, "minWidth").isNullOrBlank())
+            assertTrue(!parser.getAttributeValue(namespace, "minHeight").isNullOrBlank())
+            assertTrue(!parser.getAttributeValue(namespace, "minResizeWidth").isNullOrBlank())
+            assertTrue(!parser.getAttributeValue(namespace, "minResizeHeight").isNullOrBlank())
+            assertEquals(1, parser.getAttributeIntValue(namespace, "widgetCategory", 0))
+            assertTrue(parser.getAttributeValue(namespace, "configure") == null)
+
             val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)
             val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
-            assertTrue(previewImageId != 0)
-            assertTrue("previewLayout must resolve for launcher picker compatibility", previewLayoutId != 0)
+            assertEquals("${providerClass.simpleName} previewImage strategy mismatch", expectsPreviewImage, previewImageId != 0)
+            assertEquals("${providerClass.simpleName} previewLayout strategy mismatch", expectsPreviewLayout, previewLayoutId != 0)
             val initialLayoutId = parser.getAttributeResourceValue(namespace, "initialLayout", 0)
             assertTrue("initialLayout must resolve", initialLayoutId != 0)
-            assertNotEquals("Static picker preview must be isolated from runtime RemoteViews layout", initialLayoutId, previewLayoutId)
-            assertNotNull(context.getDrawable(previewImageId))
+            if (expectsPreviewLayout) {
+                assertNotEquals(
+                    "Static picker preview must remain separate from runtime RemoteViews layout",
+                    initialLayoutId,
+                    previewLayoutId
+                )
+            }
+            if (expectsPreviewImage) assertNotNull(context.getDrawable(previewImageId))
             parser.close()
         }
     }
@@ -174,7 +185,6 @@ class WidgetProviderRemoteViewsTest {
     @Test
     fun pickerLayoutsUseReferenceImageTextShapePreviewsAndKeepRuntimeLayoutsSeparate() {
         val providers = listOf(
-            PrecisionTelemetryWidgetProvider::class.java,
             TacticalHudWidgetProvider::class.java,
             BentoDeckWidgetProvider::class.java
         )
@@ -247,7 +257,6 @@ class WidgetProviderRemoteViewsTest {
     fun allLauncherPreviewImagesDecodeAsRasterBitmaps() {
         val previews = listOf(
             PrecisionTelemetryWidgetProvider::class.java to (216 to 216),
-            TacticalHudWidgetProvider::class.java to (750 to 216),
             BentoDeckWidgetProvider::class.java to (600 to 540)
         )
         previews.forEach { (providerClass, expectedSize) ->
@@ -260,11 +269,6 @@ class WidgetProviderRemoteViewsTest {
             while (parser.eventType != XmlPullParser.START_TAG) parser.next()
             val namespace = "http://schemas.android.com/apk/res/android"
             val previewImageId = parser.getAttributeResourceValue(namespace, "previewImage", 0)
-            val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
-            assertTrue(
-                "previewLayout must resolve for ${providerClass.simpleName}",
-                previewLayoutId != 0
-            )
             assertTrue("previewImage must resolve for ${providerClass.simpleName}", previewImageId != 0)
             val rawPng = context.resources.openRawResource(previewImageId).use { it.readBytes() }
             assertTrue("PNG signature must be valid", rawPng.size >= 26 && rawPng[0] == 0x89.toByte() && rawPng[1] == 0x50.toByte() && rawPng[2] == 0x4E.toByte() && rawPng[3] == 0x47.toByte())
