@@ -67,7 +67,7 @@ object WidgetStyleResolver {
             safeTemperature != null &&
             safeTemperature >= 40f
         ) THERMAL_AMBER else accent
-        val resolved = base.copy(accent = accent, outline = bezel)
+        val resolved = base.copy(accent = accent)
         return ResolvedWidgetStyle(
             palette = resolved,
             backgroundAlpha = (normalized.backgroundOpacityPercent * 255 / 100).coerceIn(0, 255),
