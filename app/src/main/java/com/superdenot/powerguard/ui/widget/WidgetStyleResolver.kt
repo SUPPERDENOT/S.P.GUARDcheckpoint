@@ -15,6 +15,13 @@ object WidgetStyleResolver {
     const val ELECTRIC_CYAN = 0xFF22D3EE.toInt()
     const val ELECTRIC_COBALT = 0xFF2563EB.toInt()
     const val THERMAL_AMBER = 0xFFF59E0B.toInt()
+    const val SURFACE_GRAPHITE = 0xFF172231.toInt()
+    const val DEEP_GRAPHITE_FOREGROUND = 0xFF07111D.toInt()
+    const val TEXT_LIGHT = 0xFFF4F7FB.toInt()
+    const val TEXT_MUTED = 0xFF9EADBE.toInt()
+    const val TEXT_SECONDARY = 0xFFB8C4D4.toInt()
+    const val TEXT_SLATE = 0xFF64748B.toInt()
+    const val OUTLINE_GRAPHITE = 0xFF34465A.toInt()
 
     fun resolve(
         config: WidgetConfig,
