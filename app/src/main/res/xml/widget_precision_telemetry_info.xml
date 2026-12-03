@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:previewLayout="@layout/widget_precision_telemetry_preview"
-    android:previewImage="@drawable/widget_preview_precision"
-    android:description="@string/widget_precision_description"
+    xmlns:tools="http://schemas.android.com/tools"
     android:initialLayout="@layout/widget_precision_telemetry"
     android:minWidth="180dp"
     android:minHeight="140dp"
     android:minResizeWidth="120dp"
     android:minResizeHeight="110dp"
+    android:previewImage="@drawable/widget_preview_precision"
+    android:previewLayout="@layout/widget_precision_telemetry_preview"
+    android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
     android:targetCellHeight="2"
-    android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    tools:targetApi="31" />
