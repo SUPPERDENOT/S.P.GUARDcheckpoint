@@ -1,6 +1,13 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
@@ -57,6 +64,9 @@ class WidgetSnapshotAndFormatterTest {
                 ComponentName(context, providerClass),
                 PackageManager.GET_META_DATA
             )
+            assertTrue("Widget receiver must be explicitly enabled", receiver.enabled)
+            assertTrue("Widget receiver must be exported for launcher discovery", receiver.exported)
+            assertTrue("Widget receiver must expose a label", receiver.loadLabel(context.packageManager).isNotBlank())
             val metadataId = receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER)
             val parser = context.resources.getXml(metadataId)
             while (parser.eventType != XmlPullParser.START_TAG) parser.next()
@@ -65,13 +75,61 @@ class WidgetSnapshotAndFormatterTest {
             val initialLayout = parser.getAttributeResourceValue(namespace, "initialLayout", 0)
             val previewImage = parser.getAttributeResourceValue(namespace, "previewImage", 0)
             val updatePeriod = parser.getAttributeIntValue(namespace, "updatePeriodMillis", -1)
+            val resizeMode = parser.getAttributeIntValue(namespace, "resizeMode", 0)
+            val category = parser.getAttributeIntValue(namespace, "widgetCategory", 0)
+            val minWidth = parser.getAttributeValue(namespace, "minWidth")
+            val minHeight = parser.getAttributeValue(namespace, "minHeight")
+            val minResizeWidth = parser.getAttributeValue(namespace, "minResizeWidth")
+            val minResizeHeight = parser.getAttributeValue(namespace, "minResizeHeight")
 
             assertEquals(expectedPreview, previewLayout)
             assertEquals(expectedRuntime, initialLayout)
             assertNotEquals(previewLayout, initialLayout)
             assertTrue("previewImage must remain declared", previewImage != 0)
+            assertTrue("minWidth must be explicit", !minWidth.isNullOrBlank())
+            assertTrue("minHeight must be explicit", !minHeight.isNullOrBlank())
+            assertTrue("minResizeWidth must be explicit", !minResizeWidth.isNullOrBlank())
+            assertTrue("minResizeHeight must be explicit", !minResizeHeight.isNullOrBlank())
+            assertEquals("Widgets must preserve both-axis resize support", 3, resizeMode)
+            assertEquals("Widgets must remain home-screen only", 1, category)
             assertEquals("Widget picker metadata must not introduce periodic refresh", 0, updatePeriod)
             parser.close()
+        }
+    }
+
+    @Test
+    fun pickerPreviewTreesUseOnlyPlatformLinearLayoutsTextViewsAndShapeBackgrounds() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val previewLayouts = listOf(
+            R.layout.widget_precision_telemetry_preview,
+            R.layout.widget_tactical_hud_preview,
+            R.layout.widget_bento_deck_preview
+        )
+        previewLayouts.forEach { layoutId ->
+            val root = LayoutInflater.from(context).inflate(layoutId, null, false)
+            assertTrue("Picker preview root must be a LinearLayout", root is LinearLayout)
+            var textCount = 0
+            fun visit(view: View) {
+                assertTrue(
+                    "Picker preview must not use custom/complex view classes: ${view.javaClass.name}",
+                    view is LinearLayout || view is TextView
+                )
+                view.background?.let { background ->
+                    assertTrue(
+                        "Picker preview backgrounds must be XML shape/color drawables",
+                        background is GradientDrawable || background is ColorDrawable
+                    )
+                }
+                if (view is TextView) {
+                    assertTrue("Picker preview text must be static and non-empty", view.text.isNotBlank())
+                    textCount++
+                }
+                if (view is ViewGroup) {
+                    for (index in 0 until view.childCount) visit(view.getChildAt(index))
+                }
+            }
+            visit(root)
+            assertTrue("Each picker preview must contain static labels", textCount >= 4)
         }
     }
 
