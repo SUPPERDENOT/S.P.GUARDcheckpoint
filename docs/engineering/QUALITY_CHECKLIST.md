@@ -1,3 +1,27 @@
+## 2026-12-03 — PR #21 isolated Battery-Monitor RGBA preview clone
+
+- [x] Confirmed PR #21 is OPEN / UNMERGED and branch `feat/instrument-home-widget` is at the approved base HEAD `1c1ffd34b4c681696234f0032569800fb76369ca`.
+- [x] Read the current project instructions, Development Standards, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, Anti-Slop Policy, DESIGN.md, Quality Checklist, Changelog, widget source layouts, provider metadata, and CI workflow.
+- [x] Read the task-relevant upstream Android baseline/testing and Anti-Slop UI guidance from the supplied archives.
+- [x] Audited the exact reference commit `tswistak/Battery-Monitor@bb0a20272e159bd210446c3668c7803336f01350`, including the three PNG assets and their preview XML structures.
+- [x] Verified source PNG IHDR: circle 216×216, full 750×216, measurements 600×540; all bitDepth=8 and colorType=6 (RGBA).
+- [x] Uploaded the three PNG assets byte-for-byte; each destination Git blob SHA equals its source blob SHA.
+- [x] Rebuilt only the three static picker preview XML layouts with platform FrameLayout / LinearLayout / ImageView / TextView and preview-only support drawables.
+- [x] Updated only the three provider `previewImage` mappings; `previewLayout` stays static and `initialLayout` remains the existing runtime resource.
+- [x] Updated both focused widget test suites to validate the reference PNG mapping, RGBA metadata/dimensions, static ImageView drawables, RemoteViews-safe preview trees, and runtime-layout separation.
+- [x] Confirmed no manifest, receiver process, runtime widget renderer/provider, live telemetry, refresh policy, click PendingIntent, or 48dp runtime action target change is in scope.
+- [x] Protected P0 files remain excluded: BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD / SessionRecoveryStore, and background workers.
+- [ ] Final diff review against the approved base HEAD: pending.
+- [ ] Focused Robolectric widget tests and full `testDebugUnitTest`: pending.
+- [ ] `scripts/ui-audit.sh` through the existing Anti-Slop UI Audit Gate: pending.
+- [ ] Final-HEAD GitHub Actions Build and Unit Tests / APK upload: pending.
+- [ ] Debug APK artifact ID: pending.
+- [ ] Physical itel P55 / HiOS Widget Picker verification: NOT RUN; PR #21 must remain OPEN / UNMERGED until confirmed.
+
+**Experiment boundary:** this deliberately reintroduces ImageView/vector-backed preview elements after the earlier text-and-shape-only isolation trial did not establish a fix. The new result must be compared on the physical launcher; neither XML shape alone nor successful CI proves that HiOS will render the picker preview correctly.
+
+---
+
 ## 2026-12-03 — PR #21 final HiOS Widget Picker XML isolation trial
 
 - [x] Inspected the `tswistak/Battery-Monitor` default branch (`master`), its manifest widget receivers, all five `appwidget-provider` XML files, preview layouts, runtime layouts, and preview PNG resource locations.

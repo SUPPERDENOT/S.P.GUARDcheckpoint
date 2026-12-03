@@ -6,7 +6,7 @@
     android:minHeight="164dp"
     android:minResizeWidth="220dp"
     android:minResizeHeight="140dp"
-    android:previewImage="@drawable/widget_preview_bento_deck"
+    android:previewImage="@drawable/widget_measurements_preview"
     android:previewLayout="@layout/widget_bento_deck_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"

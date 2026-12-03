@@ -6,6 +6,8 @@ import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.appwidget.AppWidgetManager
@@ -86,6 +88,17 @@ class WidgetSnapshotAndFormatterTest {
             assertEquals(expectedRuntime, initialLayout)
             assertNotEquals(previewLayout, initialLayout)
             assertTrue("previewImage must remain declared", previewImage != 0)
+            val expectedPreviewImage = when (providerClass) {
+                PrecisionTelemetryWidgetProvider::class.java -> "circle_widget_preview"
+                TacticalHudWidgetProvider::class.java -> "full_widget_preview"
+                BentoDeckWidgetProvider::class.java -> "widget_measurements_preview"
+                else -> error("Unexpected widget provider: $providerClass")
+            }
+            assertEquals(
+                "Provider must use the isolated Battery-Monitor reference preview asset",
+                expectedPreviewImage,
+                context.resources.getResourceEntryName(previewImage)
+            )
             assertTrue("minWidth must be explicit", !minWidth.isNullOrBlank())
             assertTrue("minHeight must be explicit", !minHeight.isNullOrBlank())
             assertTrue("minResizeWidth must be explicit", !minResizeWidth.isNullOrBlank())
@@ -98,7 +111,7 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
-    fun pickerPreviewTreesUseOnlyPlatformLinearLayoutsTextViewsAndShapeBackgrounds() {
+    fun pickerPreviewTreesUseReferenceImageTextAndShapeRemoteViewsStructure() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val previewLayouts = listOf(
             R.layout.widget_precision_telemetry_preview,
@@ -107,12 +120,16 @@ class WidgetSnapshotAndFormatterTest {
         )
         previewLayouts.forEach { layoutId ->
             val root = LayoutInflater.from(context).inflate(layoutId, null, false)
-            assertTrue("Picker preview root must be a LinearLayout", root is LinearLayout)
+            assertTrue(
+                "Picker preview root must use a platform FrameLayout or LinearLayout",
+                root is FrameLayout || root is LinearLayout
+            )
             var textCount = 0
+            var imageCount = 0
             fun visit(view: View) {
                 assertTrue(
                     "Picker preview must not use custom/complex view classes: ${view.javaClass.name}",
-                    view is LinearLayout || view is TextView
+                    view is FrameLayout || view is LinearLayout || view is ImageView || view is TextView
                 )
                 view.background?.let { background ->
                     assertTrue(
@@ -124,12 +141,18 @@ class WidgetSnapshotAndFormatterTest {
                     assertTrue("Picker preview text must be static and non-empty", view.text.isNotBlank())
                     textCount++
                 }
+                if (view is ImageView) {
+                    assertTrue("Picker preview ImageViews must have static drawable assets", view.drawable != null)
+                    assertTrue("Picker preview ImageViews must not be clickable", !view.hasOnClickListeners())
+                    imageCount++
+                }
                 if (view is ViewGroup) {
                     for (index in 0 until view.childCount) visit(view.getChildAt(index))
                 }
             }
             visit(root)
-            assertTrue("Each picker preview must contain static labels", textCount >= 4)
+            assertTrue("Each picker preview must contain static labels", textCount >= 2)
+            assertTrue("Each picker preview must contain reference-style ImageView artwork", imageCount >= 1)
         }
     }
 

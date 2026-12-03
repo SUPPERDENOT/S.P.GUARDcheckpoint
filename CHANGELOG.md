@@ -1,3 +1,26 @@
+## 2026-12-03 — PR #21 isolated Battery-Monitor RGBA preview clone
+
+### Changed
+- Copied the three original raster preview assets byte-for-byte from `tswistak/Battery-Monitor` commit `bb0a20272e159bd210446c3668c7803336f01350` into SPG `app/src/main/res/drawable-nodpi/`: `circle_widget_preview.png` (216×216), `full_widget_preview.png` (750×216), and `widget_measurements_preview.png` (600×540).
+- Verified each source PNG IHDR before upload: bit depth 8, color type 6 (RGBA). The Git blob SHA for each uploaded asset matches the reference blob SHA, confirming byte-for-byte identity.
+- Mapped the PNGs to the matching SPG providers: Precision Telemetry → circle, Tactical HUD → full, Bento Diagnostic Deck → measurements.
+- Rebuilt the three static `previewLayout` XML trees around the reference FrameLayout / LinearLayout / ImageView / TextView pattern and added isolated preview-only circle, ring, battery, current, and settings drawables. Existing SPG shape surfaces and widget-specific min dimensions are retained.
+- Kept each provider's runtime `initialLayout` distinct and unchanged. The preview XML remains static and passive; no action PendingIntents are introduced in picker previews.
+
+### Regression coverage and safeguards
+- Updated `WidgetProviderRemoteViewsTest.kt` to allow only platform FrameLayout / LinearLayout / ImageView / TextView preview classes, require static ImageView drawables, preserve preview/runtime separation, and verify RGBA 8-bit PNG dimensions.
+- Updated `WidgetSnapshotAndFormatterTest.kt` to lock the three reference PNG-to-provider mappings and the reference-style ImageView / TextView / shape preview structure.
+- No AndroidManifest receiver/process changes. No changes to runtime widget layouts, `InstrumentWidgetProvider`, `WidgetCanvasRenderer`, live charging telemetry, refresh scheduling, PendingIntents, 48dp runtime action targets, theme synchronization, or any protected P0 service/data/recovery/worker path.
+- This is a controlled preview compatibility experiment, not proof of the HiOS root cause. Physical itel P55 / HiOS Widget Picker validation remains required.
+
+### Verification status
+- Source PNG IHDR and byte identity: PASS.
+- Focused Robolectric tests, `scripts/ui-audit.sh`, final-HEAD GitHub Actions, and debug APK artifact: pending on the resulting commit.
+- Physical itel P55 / HiOS Picker result: NOT RUN.
+- PR #21 remains OPEN and UNMERGED until the final APK is physically tested.
+ 
+---
+
 ## 2026-12-03 — PR #21 final HiOS Widget Picker XML isolation trial
 
 ### Changed

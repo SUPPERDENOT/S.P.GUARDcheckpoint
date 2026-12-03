@@ -77,10 +77,13 @@ class WidgetProviderRemoteViewsTest {
 
     private fun assertRemoteViewsSafePreviewTree(root: View, label: String) {
         val allowedClasses = setOf(
+            FrameLayout::class.java,
             LinearLayout::class.java,
+            ImageView::class.java,
             TextView::class.java
         )
         var textViewCount = 0
+        var imageViewCount = 0
         var shapeBackgroundCount = 0
 
         fun visit(view: View) {
@@ -104,18 +107,24 @@ class WidgetProviderRemoteViewsTest {
                 )
                 textViewCount++
             }
+            if (view is ImageView) {
+                assertNotNull("$label ImageViews must have a static preview drawable", view.drawable)
+                assertFalse("$label preview ImageViews must remain passive", view.hasOnClickListeners())
+                imageViewCount++
+            }
             if (view is ViewGroup) {
                 for (index in 0 until view.childCount) visit(view.getChildAt(index))
             }
         }
 
         visit(root)
-        assertTrue("$label root must be a plain LinearLayout", root is LinearLayout)
+        assertTrue("$label root must be a FrameLayout or LinearLayout", root is FrameLayout || root is LinearLayout)
         assertTrue(
             "$label root must use a simple XML shape background",
             root.background is GradientDrawable || root.background is ColorDrawable
         )
         assertTrue("$label must contain static text", textViewCount > 0)
+        assertTrue("$label must contain a static ImageView preview asset", imageViewCount > 0)
         assertTrue("$label must contain pure shape/color backgrounds", shapeBackgroundCount > 0)
     }
 
@@ -163,7 +172,7 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun pickerLayoutsUseBatteryMonitorStyleLinearTextShapePreviewsAndKeepRuntimeLayoutsSeparate() {
+    fun pickerLayoutsUseReferenceImageTextShapePreviewsAndKeepRuntimeLayoutsSeparate() {
         val providers = listOf(
             PrecisionTelemetryWidgetProvider::class.java,
             TacticalHudWidgetProvider::class.java,
@@ -237,9 +246,9 @@ class WidgetProviderRemoteViewsTest {
     @Test
     fun allLauncherPreviewImagesDecodeAsRasterBitmaps() {
         val previews = listOf(
-            PrecisionTelemetryWidgetProvider::class.java to (160 to 160),
-            TacticalHudWidgetProvider::class.java to (320 to 90),
-            BentoDeckWidgetProvider::class.java to (320 to 170)
+            PrecisionTelemetryWidgetProvider::class.java to (216 to 216),
+            TacticalHudWidgetProvider::class.java to (750 to 216),
+            BentoDeckWidgetProvider::class.java to (600 to 540)
         )
         previews.forEach { (providerClass, expectedSize) ->
             val receiver = context.packageManager.getReceiverInfo(
@@ -260,7 +269,7 @@ class WidgetProviderRemoteViewsTest {
             val rawPng = context.resources.openRawResource(previewImageId).use { it.readBytes() }
             assertTrue("PNG signature must be valid", rawPng.size >= 26 && rawPng[0] == 0x89.toByte() && rawPng[1] == 0x50.toByte() && rawPng[2] == 0x4E.toByte() && rawPng[3] == 0x47.toByte())
             assertEquals("PNG bit depth must be 8", 8, rawPng[24].toInt() and 0xFF)
-            assertEquals("PNG color type must be truecolor RGB (2)", 2, rawPng[25].toInt() and 0xFF)
+            assertEquals("PNG color type must be truecolor with alpha (6)", 6, rawPng[25].toInt() and 0xFF)
             val bitmap = BitmapFactory.decodeResource(context.resources, previewImageId)
             assertNotNull("previewImage must decode as PNG bitmap for ${providerClass.simpleName}", bitmap)
             val decodedBitmap = requireNotNull(bitmap)
