@@ -2,4 +2,4 @@
 <full-backup-content>
     <exclude domain="sharedpref" path="spg_initial_setup.xml" />
     <exclude domain="file" path="datastore/battery_monitoring_prefs.preferences_pb" />
-</full-backup-content>
+    <exclude domain="file" path="datastore/spg_widget_configs.preferences_pb" />\n</full-backup-content>
