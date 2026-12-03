@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-class WidgetConfigActivity : ComponentActivity() {
+class WidgetConfigActivity : ComponentActivity() {\n    companion object { const val EXTRA_REOPEN = "com.superdenot.powerguard.widget.REOPEN" }
     private val widgetStore by lazy { WidgetConfigStore(this) }
     private val snapshotStore by lazy { WidgetSnapshotStore(this) }
 
