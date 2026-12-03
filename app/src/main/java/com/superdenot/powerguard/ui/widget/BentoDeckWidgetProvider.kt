@@ -88,6 +88,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         val style = WidgetStyleResolver.resolve(config, snapshot.palette, telemetry.temperatureCelsius)
         val palette = style.palette
         val metrics = config.normalized().metricOrder
+        val isDefaultOrder = metrics == WidgetConfig().metricOrder
         val benchmarkPresentation = WidgetBenchmarkStateResolver.resolve(telemetry.isCharging, telemetry.currentMa, benchmark)
         return baseViews(
             context, R.layout.widget_bento_deck, snapshot, 280f / 164f, appWidgetId, config
@@ -100,12 +101,24 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 this, config, R.id.tile_top_left_background, R.id.tile_top_right_background,
                 R.id.tile_bottom_left_background, R.id.tile_bottom_right_background
             )
-            setTextViewText(R.id.bento_current, WidgetTelemetryFormatter.metricValue(metrics[0], telemetry))
-            setTextViewText(R.id.bento_power_voltage, WidgetTelemetryFormatter.metricValue(metrics[1], telemetry))
+            setTextViewText(
+                R.id.bento_current,
+                if (isDefaultOrder) WidgetTelemetryFormatter.current(telemetry.currentMa)
+                else WidgetTelemetryFormatter.metricValue(metrics[0], telemetry)
+            )
+            setTextViewText(
+                R.id.bento_power_voltage,
+                if (isDefaultOrder) "${WidgetTelemetryFormatter.power(telemetry.powerWatt)} · ${WidgetTelemetryFormatter.voltage(telemetry.voltageMv)}"
+                else WidgetTelemetryFormatter.metricValue(metrics[1], telemetry)
+            )
             setTextViewText(R.id.bento_charger_rank, benchmarkPresentation.title)
             setTextViewText(R.id.bento_charger_stability, benchmarkPresentation.detail)
-            setTextViewText(R.id.bento_health_sleep, WidgetTelemetryFormatter.metricValue(metrics[2], telemetry))
-            val sohForProgress = if (metrics[2] == WidgetMetric.SOH_PERCENT) telemetry.sohPercent else null
+            setTextViewText(
+                R.id.bento_health_sleep,
+                if (isDefaultOrder) "SOH ${WidgetTelemetryFormatter.sohValue(telemetry.sohPercent)} · ${WidgetTelemetryFormatter.sleep(telemetry.sleepPercent)}"
+                else WidgetTelemetryFormatter.metricValue(metrics[2], telemetry)
+            )
+            val sohForProgress = if (isDefaultOrder || metrics[2] == WidgetMetric.SOH_PERCENT) telemetry.sohPercent else null
             setImageViewBitmap(
                 R.id.bento_segmented_progress,
                 WidgetCanvasRenderer.renderSegmentedProgress(sohForProgress, 220, 20, palette)
