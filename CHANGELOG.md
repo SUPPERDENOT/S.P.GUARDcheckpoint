@@ -20,7 +20,7 @@
 - GitHub Actions Run #1340 on implementation HEAD `fa42fcabf34168c15963db30934e5267e1755cf4`: **SUCCESS** — `Anti-Slop UI Audit Gate` and `Build and Unit Tests`.
 - The existing Anti-Slop gate executed `bash scripts/ui-audit.sh`: **SUCCESS**. `testDebugUnitTest`: **588 tests / 82 suites, 0 failures, 0 errors, 0 skipped**; both updated widget suites passed (12/12 and 16/16). `assembleDebug`: **SUCCESS**.
 - Debug APK artifact: `15711180226`; unit-test reports artifact: `15708909454`.
-- A small follow-up removes redundant nullable branches from the regression assertions and corrects this changelog entry. Final-HEAD CI for that follow-up is tracked separately in the task report.
+- The assertion cleanup and documentation follow-up are included in commit `7b4afc57ba53e62170f573601e7bfd359f006fd1`; GitHub Actions PR Run #1342 on that implementation/test HEAD: **SUCCESS** — both required jobs, all 588 tests, `assembleDebug`, and `scripts/ui-audit.sh` passed. The terminal checklist-only documentation update is validated by the final CI run recorded in the delivery report.
 
 ---
 
