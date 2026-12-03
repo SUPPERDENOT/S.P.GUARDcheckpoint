@@ -1,3 +1,29 @@
+## 2026-12-03 — PR #21 Tactical HUD naked previewLayout isolation
+
+### Physical evidence carried forward
+- User-reported physical test of CI #1324 (92ede81b7e80f70d989af1fe03906da2eb1939b2) on itel P55 / Peluncur OS itel 13.0.0.113: all three widget providers still showed the gray cell-grid fallback after Force Stop and Clear Cache of the launcher.
+- This result does **not** establish previewLayout as the shared root cause: Precision Telemetry was configured with previewImage only and also failed. It does establish that the previous three-provider matrix did not produce a usable picker preview on this launcher.
+- The next experiment deliberately isolates the Tactical HUD previewLayout path using the smallest requested static XML tree; physical confirmation remains necessary to interpret the result.
+
+### Changed
+- Replaced only widget_tactical_hud_preview.xml with a root LinearLayout at explicit 300dp × 84dp, solid literal background #FF12161F, and exactly one plain TextView.
+- The single TextView uses wrap-content dimensions, literal text SPG TACTICAL HUD · 56%, literal color #FF00E5FF, and 16sp; no ImageView, drawable/shape, padding, nested layout, textAppearance, theme attribute, or color resource reference remains.
+- Audited widget_tactical_hud_info.xml: it remains previewLayout only, with no previewImage, no ?attr/ reference, and no android:description reference. The provider metadata file itself does not need modification.
+- Updated widget regression tests: Tactical HUD now has exact assertions for the two-node XML tree, literal attributes, root dimensions/background, text/color/size, and absence of themed description references. The prior reference-artwork/shape tree checks now apply only to Bento Diagnostic Deck.
+
+### Guardrails
+- Tactical HUD initialLayout remains widget_tactical_hud; provider footprint, resize settings, updatePeriodMillis=0, runtime widget rendering, telemetry cadence, and 48dp action targets remain unchanged.
+- No changes to BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD / SessionRecoveryStore, background workers, or WidgetCanvasRenderer.
+- No manifest, dependency, SDK, package, app-version, or build-number changes.
+
+### Verification status
+- Source/test/doc implementation: committed on the PR branch; final diff review recorded separately.
+- Focused unit tests, scripts/ui-audit.sh, final-HEAD GitHub Actions, and Debug APK artifact: pending.
+- Physical itel P55 / HiOS picker test of this naked Tactical HUD preview: pending.
+- PR #21 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-03 — PR #21 three-provider HiOS preview strategy matrix
 
 ### Changed

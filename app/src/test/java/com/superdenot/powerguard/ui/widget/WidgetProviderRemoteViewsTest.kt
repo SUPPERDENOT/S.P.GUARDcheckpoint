@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
@@ -185,7 +186,6 @@ class WidgetProviderRemoteViewsTest {
     @Test
     fun pickerLayoutsUseReferenceImageTextShapePreviewsAndKeepRuntimeLayoutsSeparate() {
         val providers = listOf(
-            TacticalHudWidgetProvider::class.java,
             BentoDeckWidgetProvider::class.java
         )
         providers.forEach { providerClass ->
@@ -251,6 +251,38 @@ class WidgetProviderRemoteViewsTest {
                 primarySurface.scaleType
             )
         }
+    }
+
+
+    @Test
+    fun tacticalHudPickerPreviewUsesOnlyOneStaticTextViewOnSolidColorRoot() {
+        val root = LayoutInflater.from(context).inflate(
+            R.layout.widget_tactical_hud_preview,
+            FrameLayout(context),
+            false
+        )
+        assertTrue("Tactical picker preview root must be a LinearLayout", root is LinearLayout)
+        val linearRoot = root as LinearLayout
+        assertEquals(dimensionDpToPx("300dp"), linearRoot.layoutParams.width)
+        assertEquals(dimensionDpToPx("84dp"), linearRoot.layoutParams.height)
+        assertTrue("Tactical picker preview must use a literal ColorDrawable background", linearRoot.background is ColorDrawable)
+        assertEquals(
+            Color.parseColor("#FF12161F"),
+            (linearRoot.background as ColorDrawable).color
+        )
+        assertEquals("Tactical picker preview must contain exactly one child", 1, linearRoot.childCount)
+
+        val child = linearRoot.getChildAt(0)
+        assertTrue("Tactical picker preview child must be a plain TextView", child is TextView)
+        val label = child as TextView
+        assertEquals("SPG TACTICAL HUD · 56%", label.text.toString())
+        assertEquals(Color.parseColor("#FF00E5FF"), label.currentTextColor)
+        assertEquals(16f, label.textSize / context.resources.displayMetrics.scaledDensity, 0.1f)
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, label.layoutParams.width)
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, label.layoutParams.height)
+        assertTrue("Tactical picker preview must not use compound drawables", label.compoundDrawables.all { it == null })
+        assertTrue("Tactical picker preview must not use relative compound drawables", label.compoundDrawablesRelative.all { it == null })
+        assertFalse("Tactical picker preview TextView must not be clickable", label.hasOnClickListeners())
     }
 
     @Test

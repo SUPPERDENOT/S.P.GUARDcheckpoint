@@ -1,3 +1,25 @@
+## 2026-12-03 — PR #21 Tactical HUD naked previewLayout isolation
+
+- [x] Confirmed branch feat/instrument-home-widget at baseline 92ede81b7e80f70d989af1fe03906da2eb1939b2; PR #21 is OPEN and unmerged.
+- [x] Re-read AGENTS, Development Standards, Quality Checklist, DESIGN, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, relevant source files, and scripts/ui-audit.sh.
+- [x] Read the supplied upstream Android Skills android-dev, android-debugging, android-testing, and Anti-Slop antislop-ui sources.
+- [x] Recorded the user's itel P55 / Peluncur OS itel 13.0.0.113 result: all three prior provider strategies remained gray after launcher Force Stop + Clear Cache.
+- [x] Kept the root-cause conclusion appropriately bounded: the Precision provider used previewImage only and also failed, so the observation does not prove previewLayout is the common cause.
+- [x] Replaced only the Tactical HUD static picker layout with the requested explicit 300dp × 84dp LinearLayout, literal solid background, and one wrap-content TextView using hardcoded text/color/size.
+- [x] Confirmed Tactical HUD provider metadata remains previewLayout only and has no description/theme/color resource references; no provider XML edit is required.
+- [x] Updated both widget test suites to lock the naked Tactical tree and keep the prior shape/ImageView preview assertions limited to Bento.
+- [x] Confirmed the planned source diff excludes all protected P0 files and runtime widget renderer/telemetry/click-target code.
+- [ ] Review final source diff and protected-path list: pending.
+- [ ] Focused widget tests and full testDebugUnitTest: pending.
+- [ ] scripts/ui-audit.sh via the existing Anti-Slop UI Audit Gate: pending.
+- [ ] Final-HEAD GitHub Actions Anti-Slop UI Audit Gate and Build and Unit Tests: pending.
+- [ ] Final Debug APK artifact ID: pending.
+- [ ] Physical itel P55 Widget Picker result for the naked Tactical HUD preview: NOT RUN; PR #21 remains OPEN / UNMERGED.
+
+**Experiment interpretation:** A successful CI run proves the simplified XML compiles and passes the automated contracts. Only the next physical picker test can establish whether this launcher accepts the bare previewLayout tree.
+
+---
+
 ## 2026-12-03 — PR #21 three-provider HiOS preview strategy matrix
 
 - [x] Confirmed the three existing provider XMLs and static preview resources on `feat/instrument-home-widget`; current parent HEAD: `d65cc08523c1e76372b5393563571d697d2fd440`.

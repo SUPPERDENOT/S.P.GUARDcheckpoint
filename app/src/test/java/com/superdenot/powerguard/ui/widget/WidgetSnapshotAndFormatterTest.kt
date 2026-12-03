@@ -122,7 +122,6 @@ class WidgetSnapshotAndFormatterTest {
     fun pickerPreviewTreesUseReferenceImageTextAndShapeRemoteViewsStructure() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val previewLayouts = listOf(
-            R.layout.widget_tactical_hud_preview,
             R.layout.widget_bento_deck_preview
         )
         previewLayouts.forEach { layoutId ->
@@ -162,6 +161,58 @@ class WidgetSnapshotAndFormatterTest {
             assertTrue("Each picker preview must contain reference-style ImageView artwork", imageCount >= 1)
         }
     }
+
+
+    @Test
+    fun tacticalHudPickerPreviewAndProviderMetadataContainNoThemeOrDescriptionReferences() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val previewParser = context.resources.getLayout(R.layout.widget_tactical_hud_preview)
+        val tags = mutableListOf<String>()
+        while (previewParser.eventType != XmlPullParser.END_DOCUMENT) {
+            if (previewParser.eventType == XmlPullParser.START_TAG) {
+                tags += previewParser.name
+                val attributeNames = (0 until previewParser.attributeCount)
+                    .map { previewParser.getAttributeName(it) }
+                    .toSet()
+                val expectedAttributes = when (previewParser.name) {
+                    "LinearLayout" -> setOf("layout_width", "layout_height", "background")
+                    "TextView" -> setOf("layout_width", "layout_height", "text", "textColor", "textSize")
+                    else -> error("Unexpected Tactical HUD preview node: ${previewParser.name}")
+                }
+                assertEquals("Tactical preview must use only the bare primitive attributes", expectedAttributes, attributeNames)
+                for (index in 0 until previewParser.attributeCount) {
+                    val value = previewParser.getAttributeValue(index).orEmpty()
+                    assertTrue("Tactical preview must not reference theme attributes", !value.contains("?attr/"))
+                    assertTrue("Tactical preview must not reference color resources", !value.contains("@color/"))
+                }
+            }
+            previewParser.next()
+        }
+        previewParser.close()
+        assertEquals(listOf("LinearLayout", "TextView"), tags)
+
+        val receiver = context.packageManager.getReceiverInfo(
+            ComponentName(context, TacticalHudWidgetProvider::class.java),
+            PackageManager.GET_META_DATA
+        )
+        val metadataId = receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER)
+        val metadataParser = context.resources.getXml(metadataId)
+        while (metadataParser.eventType != XmlPullParser.START_TAG) metadataParser.next()
+        val namespace = "http://schemas.android.com/apk/res/android"
+        assertEquals("Tactical HUD must remain previewLayout-only", 0,
+            metadataParser.getAttributeResourceValue(namespace, "previewImage", 0))
+        assertEquals(R.layout.widget_tactical_hud_preview,
+            metadataParser.getAttributeResourceValue(namespace, "previewLayout", 0))
+        assertNull("Tactical provider must not reference a themed description",
+            metadataParser.getAttributeValue(namespace, "description"))
+        for (index in 0 until metadataParser.attributeCount) {
+            val value = metadataParser.getAttributeValue(index).orEmpty()
+            assertTrue("Provider metadata must not reference theme attributes", !value.contains("?attr/"))
+            assertTrue("Provider metadata must not reference color resources", !value.contains("@color/"))
+        }
+        metadataParser.close()
+    }
+
 
     @Test
     fun chargingWidgetRefreshThrottleLimitsBroadcastsAndResetsOnUnplug() {
