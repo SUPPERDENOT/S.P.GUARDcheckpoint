@@ -85,9 +85,9 @@ class WidgetSnapshotAndFormatterTest {
             val minResizeWidth = parser.getAttributeValue(namespace, "minResizeWidth")
             val minResizeHeight = parser.getAttributeValue(namespace, "minResizeHeight")
 
-            assertEquals(expectedPreview ?: 0, previewLayout)
+            assertEquals(expectedPreview, previewLayout)
             assertEquals(expectedRuntime, initialLayout)
-            if (previewLayout != 0) assertNotEquals(previewLayout, initialLayout)
+            assertNotEquals(previewLayout, initialLayout)
 
             val expectedPreviewImage = when (providerClass) {
                 PrecisionTelemetryWidgetProvider::class.java -> "circle_widget_preview"
@@ -95,18 +95,12 @@ class WidgetSnapshotAndFormatterTest {
                 BentoDeckWidgetProvider::class.java -> "widget_measurements_preview"
                 else -> error("Unexpected widget provider: $providerClass")
             }
+            assertTrue("${providerClass.simpleName} must declare previewImage", previewImage != 0)
             assertEquals(
-                "${providerClass.simpleName} previewImage presence mismatch",
-                expectedPreviewImage != null,
-                previewImage != 0
+                "Provider must use its assigned isolated preview asset",
+                expectedPreviewImage,
+                context.resources.getResourceEntryName(previewImage)
             )
-            if (expectedPreviewImage != null) {
-                assertEquals(
-                    "Provider must use its assigned isolated preview asset",
-                    expectedPreviewImage,
-                    context.resources.getResourceEntryName(previewImage)
-                )
-            }
             assertTrue("minWidth must be explicit", !minWidth.isNullOrBlank())
             assertTrue("minHeight must be explicit", !minHeight.isNullOrBlank())
             assertTrue("minResizeWidth must be explicit", !minResizeWidth.isNullOrBlank())

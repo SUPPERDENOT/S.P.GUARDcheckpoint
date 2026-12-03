@@ -7,9 +7,10 @@
 - [x] Replaced the Tactical HUD naked cyan text with a static `#FF12161F` graphite card using static text and shape resources only.
 - [x] Updated both widget regression suites to require both preview attributes for every provider, preserve runtime-layout separation, and validate all three raster/static preview resources.
 - [x] Kept the requested P0/service/data/recovery/worker/runtime-renderer paths outside the intended change scope.
-- [ ] Focused widget tests and full `testDebugUnitTest`: pending final-HEAD CI.
-- [ ] `scripts/ui-audit.sh` via the existing Anti-Slop UI Audit Gate: pending final-HEAD CI.
-- [ ] `assembleDebug` and both required GitHub Actions jobs: pending final-HEAD CI.
+- [x] Focused widget tests and full `testDebugUnitTest`: **588 tests / 82 suites, 0 failures, 0 errors, 0 skipped** on implementation HEAD `fa42fcabf34168c15963db30934e5267e1755cf4`, Run #1340.
+- [x] `scripts/ui-audit.sh` via the existing Anti-Slop UI Audit Gate: **SUCCESS**, Run #1340.
+- [x] `assembleDebug` and both required GitHub Actions jobs: **SUCCESS**, Run #1340; artifacts `15711180226` (APK) and `15708909454` (test reports).
+- [ ] Final-HEAD CI after the warning-cleanup / documentation follow-up commit: pending; final status is reported separately.
 - [ ] Physical widget-picker rendering of the final APK: NOT RUN in this repository session; the earlier SPG Diag results are user-reported evidence, not a retest of this final APK.
 
 **Interpretation:** Android widget metadata lookup, tested preview bitmap loading, and RemoteViews inflation succeeded in the reported diagnostic. The remaining gray-grid symptom is treated as an itel launcher-specific picker-rendering behavior for debug/sideloaded packages, not as proof of a general Android AppWidget API failure. Final static-preview resource coverage and CI still need to pass before PR #21 is considered ready to squash-merge.

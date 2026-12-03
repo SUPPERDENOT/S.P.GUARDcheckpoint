@@ -3,7 +3,7 @@
 ### Changed
 - Restored one consistent launcher metadata contract across Precision Telemetry, Tactical HUD, and Bento Diagnostic Deck: every provider declares both `android:previewImage` and `android:previewLayout`.
 - Precision Telemetry uses its existing `circle_widget_preview` image and `widget_precision_telemetry_preview` static layout; Tactical HUD uses the existing Battery-Monitor reference `full_widget_preview` image and its revised `widget_tactical_hud_preview`; Bento retains `widget_measurements_preview` and `widget_bento_deck_preview`.
-- Replaced the Tactical HUD single cyan text line with a passive dark-graphite card (`#FF12161F)) using static text and local shape drawables. No theme attributes or dynamic color resources are referenced.
+- Replaced the Tactical HUD single cyan text line with a passive dark-graphite card (`#FF12161F`) using static text and local shape drawables. No theme attributes or dynamic color resources are referenced.
 - Kept all three `initialLayout` attributes on their existing runtime widget layouts and retained `updatePeriodMillis="0"`.
 
 ### On-device diagnostic conclusion (user-reported)
@@ -16,8 +16,11 @@
 - No package, SDK, dependency, app version, build number, or runtime `initialLayout` change.
 
 ### Verification status
-- Regression coverage now requires both preview attributes on all three providers, verifies the preview/runtime resource mapping, checks all three raster images, and inflates all three static layouts through the existing RemoteViews-safe assertions.
-- Focused widget tests, `scripts/ui-audit.sh`, Android build, and final-HEAD CI: pending.
+- Regression coverage requires both preview attributes on all three providers, verifies preview/runtime resource mapping, checks all three raster images, and inflates all three static layouts through the RemoteViews-safe assertions.
+- GitHub Actions Run #1340 on implementation HEAD `fa42fcabf34168c15963db30934e5267e1755cf4`: **SUCCESS** — `Anti-Slop UI Audit Gate` and `Build and Unit Tests`.
+- The existing Anti-Slop gate executed `bash scripts/ui-audit.sh`: **SUCCESS**. `testDebugUnitTest`: **588 tests / 82 suites, 0 failures, 0 errors, 0 skipped**; both updated widget suites passed (12/12 and 16/16). `assembleDebug`: **SUCCESS**.
+- Debug APK artifact: `15711180226`; unit-test reports artifact: `15708909454`.
+- A small follow-up removes redundant nullable branches from the regression assertions and corrects this changelog entry. Final-HEAD CI for that follow-up is tracked separately in the task report.
 
 ---
 
