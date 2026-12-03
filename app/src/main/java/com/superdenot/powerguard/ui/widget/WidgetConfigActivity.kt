@@ -90,12 +90,12 @@ class WidgetConfigActivity : ComponentActivity() {
             }
             MaterialTheme(
                 colorScheme = MaterialTheme.colorScheme.copy(
-                    primary = Color(0xFF22D3EE),
-                    onPrimary = Color(0xFF07111D),
-                    background = Color(0xFF0E1420),
-                    surface = Color(0xFF172231),
-                    onSurface = Color(0xFFF4F7FB),
-                    outline = Color(0xFF34465A)
+                    primary = Color(WidgetStyleResolver.ELECTRIC_CYAN),
+                    onPrimary = Color(WidgetStyleResolver.DEEP_GRAPHITE_FOREGROUND),
+                    background = Color(WidgetStyleResolver.DARK_GRAPHITE),
+                    surface = Color(WidgetStyleResolver.SURFACE_GRAPHITE),
+                    onSurface = Color(WidgetStyleResolver.TEXT_LIGHT),
+                    outline = Color(WidgetStyleResolver.OUTLINE_GRAPHITE)
                 )
             ) {
                 WidgetConfigScreen(
@@ -137,7 +137,7 @@ private fun WidgetConfigScreen(
 ) {
     val style = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius)
     Column(
-        Modifier.fillMaxSize().background(Color(0xFF0E1420)),
+        Modifier.fillMaxSize().background(Color(WidgetStyleResolver.DARK_GRAPHITE)),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         LazyColumn(
@@ -147,18 +147,18 @@ private fun WidgetConfigScreen(
         ) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("SUPERD POWER GUARD", color = Color(0xFF22D3EE), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text("Widget Instrument Setup", color = Color(0xFFF4F7FB), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    Text(widgetName, color = Color(0xFF9EADBE), fontSize = 13.sp)
+                    Text("SUPERD POWER GUARD", color = Color(WidgetStyleResolver.ELECTRIC_CYAN), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Widget Instrument Setup", color = Color(WidgetStyleResolver.TEXT_LIGHT), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(widgetName, color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 13.sp)
                 }
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("LIVE PREVIEW", color = Color(0xFF22D3EE), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("LIVE PREVIEW", color = Color(WidgetStyleResolver.ELECTRIC_CYAN), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     if (style.requiresDualWallpaperPreview) {
                         Text(
                             "Periksa kontras teks pada wallpaper terang dan gelap sebelum menyimpan.",
-                            color = Color(0xFFB8C4D4), fontSize = 12.sp
+                            color = Color(WidgetStyleResolver.TEXT_SECONDARY), fontSize = 12.sp
                         )
                         WidgetPreviewCard(config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, "LIGHT WALLPAPER", provider, widgetId)
                         WidgetPreviewCard(config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP, "DARK WALLPAPER", provider, widgetId)
@@ -195,7 +195,7 @@ private fun WidgetConfigScreen(
                     Text(
                         if (config.backgroundOpacityPercent <= 10) "Bezel luar disembunyikan pada transparansi ini."
                         else "Polarity teks tidak berubah saat opacity disesuaikan.",
-                        color = Color(0xFF9EADBE), fontSize = 11.sp
+                        color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 11.sp
                     )
                 }
             }
@@ -206,7 +206,7 @@ private fun WidgetConfigScreen(
                             Modifier.fillMaxWidth().padding(vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(metric.label, Modifier.weight(1f), color = Color(0xFFF4F7FB), fontSize = 13.sp)
+                            Text(metric.label, Modifier.weight(1f), color = Color(WidgetStyleResolver.TEXT_LIGHT), fontSize = 13.sp)
                             Button(
                                 onClick = {
                                     if (index > 0) {
@@ -263,7 +263,7 @@ private fun WidgetConfigScreen(
         Button(
             onClick = onSave,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).height(52.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF22D3EE), contentColor = Color(0xFF07111D))
+            colors = ButtonDefaults.buttonColors(containerColor = Color(WidgetStyleResolver.ELECTRIC_CYAN), contentColor = Color(WidgetStyleResolver.DEEP_GRAPHITE_FOREGROUND))
         ) {
             Text("Simpan", fontWeight = FontWeight.Bold)
         }
@@ -273,10 +273,10 @@ private fun WidgetConfigScreen(
 @Composable
 private fun ConfigSection(title: String, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(Color(0xFF172231), RoundedCornerShape(14.dp)).padding(14.dp),
+        Modifier.fillMaxWidth().background(Color(WidgetStyleResolver.SURFACE_GRAPHITE), RoundedCornerShape(14.dp)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(title, color = Color(0xFF22D3EE), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = Color(WidgetStyleResolver.ELECTRIC_CYAN), fontSize = 10.sp, fontWeight = FontWeight.Bold)
         content()
     }
 }
@@ -319,7 +319,7 @@ private fun WidgetPreviewCard(
         Modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(14.dp)).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        Text(caption, color = Color(0xFF64748B), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text(caption, color = Color(WidgetStyleResolver.TEXT_SLATE), fontSize = 9.sp, fontWeight = FontWeight.Bold)
         AndroidView(
             modifier = Modifier.fillMaxWidth().height(previewHeight),
             factory = { FrameLayout(context) },
