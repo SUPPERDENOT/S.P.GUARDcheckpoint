@@ -102,7 +102,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
             setImageViewBitmap(
                 R.id.widget_bezel,
-                WidgetBezelRenderer.render(256, height, style.palette.outline, context.resources.displayMetrics.density)
+                WidgetBezelRenderer.render(256, height, style.bezelColor, context.resources.displayMetrics.density)
             )
             setViewVisibility(R.id.widget_bezel, if (style.showOuterBezel) View.VISIBLE else View.GONE)
             setTextViewText(R.id.widget_settings_button, "⚙")
