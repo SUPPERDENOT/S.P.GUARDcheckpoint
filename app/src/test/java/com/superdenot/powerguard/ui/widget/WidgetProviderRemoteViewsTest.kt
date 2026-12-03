@@ -24,6 +24,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -158,14 +159,14 @@ class WidgetProviderRemoteViewsTest {
             assertTrue("previewLayout must resolve for launcher picker compatibility", previewLayoutId != 0)
             val initialLayoutId = parser.getAttributeResourceValue(namespace, "initialLayout", 0)
             assertTrue("initialLayout must resolve", initialLayoutId != 0)
-            assertEquals("previewLayout must equal initialLayout for HiOS compatibility", initialLayoutId, previewLayoutId)
+            assertNotEquals("Static picker preview must be isolated from runtime RemoteViews layout", initialLayoutId, previewLayoutId)
             assertNotNull(context.getDrawable(previewImageId))
             parser.close()
         }
     }
 
     @Test
-    fun pickerLayoutsMatchRuntimeLayoutsAndInflateWithRemoteViews() {
+    fun pickerLayoutsUseStaticRemoteViewsSafePreviewsAndKeepRuntimeLayoutsSeparate() {
         val providers = listOf(
             PrecisionTelemetryWidgetProvider::class.java,
             TacticalHudWidgetProvider::class.java,
@@ -181,37 +182,58 @@ class WidgetProviderRemoteViewsTest {
             while (parser.eventType != XmlPullParser.START_TAG) parser.next()
             val namespace = "http://schemas.android.com/apk/res/android"
             val previewLayoutId = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
+            val initialLayoutId = parser.getAttributeResourceValue(namespace, "initialLayout", 0)
             val providerMinWidth = parser.getAttributeValue(namespace, "minWidth")
             val providerMinHeight = parser.getAttributeValue(namespace, "minHeight")
             parser.close()
+
             assertTrue("previewLayout must resolve for ${providerClass.simpleName}", previewLayoutId != 0)
+            assertTrue("initialLayout must resolve for ${providerClass.simpleName}", initialLayoutId != 0)
+            assertNotEquals(
+                "${providerClass.simpleName} must use a dedicated static picker layout",
+                initialLayoutId,
+                previewLayoutId
+            )
             assertTrue("minWidth must be declared for ${providerClass.simpleName}", !providerMinWidth.isNullOrBlank())
             assertTrue("minHeight must be declared for ${providerClass.simpleName}", !providerMinHeight.isNullOrBlank())
 
             val expectedMinWidthPx = dimensionDpToPx(requireNotNull(providerMinWidth))
             val expectedMinHeightPx = dimensionDpToPx(requireNotNull(providerMinHeight))
-            val layoutInflated = LayoutInflater.from(context)
+
+            val previewInflated = LayoutInflater.from(context)
                 .inflate(previewLayoutId, FrameLayout(context), false)
-            assertEquals("${providerClass.simpleName} preview root minWidth must match provider metadata", expectedMinWidthPx, layoutInflated.minimumWidth)
-            assertEquals("${providerClass.simpleName} preview root minHeight must match provider metadata", expectedMinHeightPx, layoutInflated.minimumHeight)
-            assertTrue("${providerClass.simpleName} runtime root must be FrameLayout", layoutInflated is FrameLayout)
-            val primarySurface = layoutInflated.findViewById<ImageView>(R.id.widget_surface)
-            assertNotNull("${providerClass.simpleName} primary ImageView must exist", primarySurface)
+            assertEquals(
+                "${providerClass.simpleName} preview root minWidth must match provider metadata",
+                expectedMinWidthPx,
+                previewInflated.minimumWidth
+            )
+            assertEquals(
+                "${providerClass.simpleName} preview root minHeight must match provider metadata",
+                expectedMinHeightPx,
+                previewInflated.minimumHeight
+            )
+            assertRemoteViewsSafePreviewTree(previewInflated, providerClass.simpleName)
+
+            val previewRemoteViews = RemoteViews(context.packageName, previewLayoutId)
+                .apply(context, FrameLayout(context))
+            assertRemoteViewsSafePreviewTree(previewRemoteViews, "${providerClass.simpleName} RemoteViews preview")
+
+            val runtimeInflated = LayoutInflater.from(context)
+                .inflate(initialLayoutId, FrameLayout(context), false)
+            val primarySurface = runtimeInflated.findViewById<ImageView>(R.id.widget_surface)
             assertNotNull(
-                "${providerClass.simpleName} primary ImageView must have a default drawable before RemoteViews bitmap binding",
+                "${providerClass.simpleName} runtime layout must retain its primary bitmap surface",
+                primarySurface
+            )
+            assertNotNull(
+                "${providerClass.simpleName} runtime surface must have its XML fallback before bitmap binding",
                 primarySurface.drawable
             )
             assertEquals(
-                "${providerClass.simpleName} primary surface must scale without changing widget bounds",
+                "${providerClass.simpleName} runtime surface must preserve its existing scale behavior",
                 ImageView.ScaleType.FIT_XY,
                 primarySurface.scaleType
             )
-
-            val remoteViewsInflated = RemoteViews(context.packageName, previewLayoutId)
-                .apply(context, FrameLayout(context))
-            assertEquals("${providerClass.simpleName} RemoteViews root minWidth must match provider metadata", expectedMinWidthPx, remoteViewsInflated.minimumWidth)
-            assertEquals("${providerClass.simpleName} RemoteViews root minHeight must match provider metadata", expectedMinHeightPx, remoteViewsInflated.minimumHeight)
-            assertTrue("${providerClass.simpleName} RemoteViews root must be FrameLayout", remoteViewsInflated is FrameLayout)
         }
     }
 
