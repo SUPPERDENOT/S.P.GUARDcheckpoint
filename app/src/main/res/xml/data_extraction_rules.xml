@@ -3,9 +3,9 @@
     <cloud-backup>
         <exclude domain="sharedpref" path="spg_initial_setup.xml" />
         <exclude domain="file" path="datastore/battery_monitoring_prefs.preferences_pb" />
-    </cloud-backup>
+        <exclude domain="file" path="datastore/spg_widget_configs.preferences_pb" />\n    </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="spg_initial_setup.xml" />
         <exclude domain="file" path="datastore/battery_monitoring_prefs.preferences_pb" />
-    </device-transfer>
+        <exclude domain="file" path="datastore/spg_widget_configs.preferences_pb" />\n    </device-transfer>
 </data-extraction-rules>
