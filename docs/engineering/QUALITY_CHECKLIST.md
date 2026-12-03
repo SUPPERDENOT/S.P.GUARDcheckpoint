@@ -1,3 +1,26 @@
+## 2026-12-03 — PR #21 final HiOS Widget Picker XML isolation trial
+
+- [x] Inspected the `tswistak/Battery-Monitor` default branch (`master`), its manifest widget receivers, all five `appwidget-provider` XML files, preview layouts, runtime layouts, and preview PNG resource locations.
+- [x] Confirmed reference receivers explicitly declare `enabled=true`, `exported=true`, `label`, and `APPWIDGET_UPDATE`; no receiver-level `android:icon` is set in the reference declarations.
+- [x] Confirmed reference preview PNGs are stored in `drawable-nodpi` and preview XML is separate from runtime `initialLayout`.
+- [x] Replaced all three SPG preview trees with native `LinearLayout` / `TextView` hierarchies and XML shape backgrounds only; no preview ImageView, vector path, custom view class, or tools/custom namespace attribute remains in those layout files.
+- [x] Added explicit `android:enabled="true"` to the three existing widget receivers; preserved their labels, exported state, and APPWIDGET_UPDATE filter. No receiver icon or separate process was added.
+- [x] Added reference-style `tools:targetApi="31"` provider XML declaration while preserving SPG's actual widget footprints (2×2, 4×1, 4×2), min/min-resize dimensions, resize mode, home-screen category, and `updatePeriodMillis=0`.
+- [x] Preserved each provider's PNG `previewImage` in `drawable-nodpi`, distinct static `previewLayout`, and original runtime `initialLayout`.
+- [x] Updated `WidgetProviderRemoteViewsTest.kt` and `WidgetSnapshotAndFormatterTest.kt` to lock receiver declarations, provider metadata, preview class tree, shape backgrounds, and runtime-layout separation.
+- [x] Kept `InstrumentWidgetProvider`, `WidgetCanvasRenderer`, `setImageViewBitmap`, event-only charging telemetry, 48dp click targets, and theme synchronization out of the diff.
+- [x] `git diff main...HEAD` protected-path audit: pending final diff review.
+- [ ] Local `scripts/ui-audit.sh`: pending.
+- [ ] Final-HEAD GitHub Actions Anti-Slop UI Audit Gate and Build/Unit Tests: pending.
+- [ ] Debug APK artifact ID: pending.
+- [ ] Physical itel P55 / HiOS Picker confirmation with this trial APK: pending. PR #21 must remain OPEN / UNMERGED until confirmation.
+
+**Metadata sizing decision:** Battery-Monitor's literal widget dp/cell dimensions do not map to SPG's three distinct 2×2 / 4×1 / 4×2 products. This isolation trial copies the provider XML structure and receiver semantics while retaining SPG dimensions to avoid changing launcher footprints or conflating a sizing change with the preview XML experiment.
+
+**Source limitation:** the preview XML in Battery-Monitor itself is not exclusively LinearLayout/TextView—some of its previews contain ImageViews and vector drawables. SPG's new preview layouts intentionally use a stricter, simpler subset to isolate whether HiOS accepts native text-and-shape RemoteViews structures.
+
+---
+
 ## 2026-12-03 — PR #21 HiOS Widget Picker preview/runtime separation
 
 - [x] Source-level comparison performed against the accessible tswistak/Battery-Monitor default branch: it uses distinct static previewLayout XML and runtime initialLayout resources for all four provider types inspected.
