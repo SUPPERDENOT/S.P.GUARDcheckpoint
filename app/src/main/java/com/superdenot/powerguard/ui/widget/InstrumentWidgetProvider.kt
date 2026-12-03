@@ -99,7 +99,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 R.id.widget_surface,
                 WidgetCanvasRenderer.renderWidgetSurface(style.palette.copy(outline = 0x00000000), aspectRatio)
             )
-            setImageViewAlpha(R.id.widget_surface, style.backgroundAlpha)
+            setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
             setImageViewBitmap(
                 R.id.widget_bezel,
                 WidgetBezelRenderer.render(256, height, style.palette.outline, context.resources.displayMetrics.density)
@@ -121,7 +121,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
 
     protected fun applyBackgroundAlpha(views: RemoteViews, config: WidgetConfig, vararg viewIds: Int) {
         val alpha = config.normalized().backgroundOpacityPercent * 255 / 100
-        viewIds.forEach { views.setImageViewAlpha(it, alpha) }
+        viewIds.forEach { views.setInt(it, "setImageAlpha", alpha) }
     }
 
     protected fun action(
