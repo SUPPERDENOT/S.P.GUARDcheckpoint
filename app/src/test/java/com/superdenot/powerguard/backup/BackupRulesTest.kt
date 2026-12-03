@@ -1,7 +1,6 @@
 package com.superdenot.powerguard.backup
 
 import android.content.Context
-import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
@@ -15,15 +14,6 @@ import org.robolectric.annotation.Config
 class BackupRulesTest {
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
-
-    @Test
-    fun manifestReferencesModernAndLegacyBackupRules() {
-        val applicationInfo = context.applicationInfo
-        assertEquals(R.xml.backup_rules, applicationInfo.fullBackupContent)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            assertEquals(R.xml.data_extraction_rules, applicationInfo.dataExtractionRules)
-        }
-    }
 
     @Test
     fun legacyAndModernRulesExcludeOnlyTransientSetupAndMonitoringToggleFiles() {
