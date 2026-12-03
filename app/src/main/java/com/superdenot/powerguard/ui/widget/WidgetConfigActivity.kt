@@ -1,6 +1,8 @@
 package com.superdenot.powerguard.ui.widget
 
-import android.appwidget.AppWidgetManager\nimport android.content.ComponentName\nimport android.widget.FrameLayout
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.widget.FrameLayout
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
@@ -40,14 +42,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp\nimport androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-class WidgetConfigActivity : ComponentActivity() {\n    companion object { const val EXTRA_REOPEN = "com.superdenot.powerguard.widget.REOPEN" }
+class WidgetConfigActivity : ComponentActivity() {
+    companion object { const val EXTRA_REOPEN = "com.superdenot.powerguard.widget.REOPEN" }
     private val widgetStore by lazy { WidgetConfigStore(this) }
     private val snapshotStore by lazy { WidgetSnapshotStore(this) }
 
