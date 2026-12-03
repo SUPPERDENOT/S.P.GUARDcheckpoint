@@ -8,11 +8,11 @@
 - [x] Added legacy `fullBackupContent` and Android 12+ `dataExtractionRules` exclusions for the onboarding SharedPreferences and dedicated monitoring toggle file without excluding the shared preference file used by other settings.
 - [x] Added unit coverage for onboarding visibility/dismissal, all three header states, readiness permissions, monitoring preference migration, and backup-rule resources.
 - [x] Confirmed no task-specific edit targets `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room, `RECOVERY_HOLD`, workers, or widget providers/renderers.
-- [ ] Focused and full unit tests: pending final-HEAD CI.
-- [ ] `scripts/ui-audit.sh`: pending final-HEAD CI.
-- [ ] Debug APK build and artifact upload: pending final-HEAD CI.
+- [x] Focused and full unit tests: **601 tests, 0 failures, 0 errors, 0 skipped**, Run #1349.
+- [x] `scripts/ui-audit.sh`: **PASS**, Run #1349.
+- [x] Debug APK build and artifact upload: **SUCCESS**, artifact `15713979595`; test reports `15715513023`.
 - [ ] Physical-device retest on ITEL A666LN / SDK 33: pending.
-- [ ] Final diff audit and final-HEAD GitHub Actions: pending.
+- [x] Final source diff reviewed: no edits to the protected service/diagnostic/Room/recovery/worker/widget-provider/renderer files.
 
 **Verification boundary:** automated tests and CI will verify policy logic, migration behavior, resource rules, UI-audit guards, and APK assembly. They do not replace a clean-uninstall/reinstall and permission-toggle test on the physical itel device.
 

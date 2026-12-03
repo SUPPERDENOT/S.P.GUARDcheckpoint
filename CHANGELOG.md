@@ -9,7 +9,7 @@
 
 ### Verification
 - Added state-policy, migration, and backup-rule regression tests; updated the Overview readiness tests.
-- Focused tests, full unit-test suite, `scripts/ui-audit.sh`, and Debug APK build: pending final-HEAD CI.
+- GitHub Actions Run #1349 on implementation/test HEAD `f20eeaf9e69c57b29d61d0cc30015a065f81b801`: both required jobs **SUCCESS**. `scripts/ui-audit.sh` passed; `assembleDebug` passed; `testDebugUnitTest` passed with **601 tests, 0 failures, 0 errors, 0 skipped**. Debug APK artifact `15713979595`; unit-test reports artifact `15715513023`.
 - Physical-device retest on ITEL A666LN / SDK 33: pending; the reported observations are the reproduction evidence, not a post-fix verification.
 - No P0 charging protocol, service, Room, recovery, worker, or widget provider/renderer source is changed by this fix.
 - Widget changes from PR #21 remain in the branch ancestry and working tree; PR #21 remains separate and unmerged.
