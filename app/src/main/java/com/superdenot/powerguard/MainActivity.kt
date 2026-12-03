@@ -127,7 +127,7 @@ class MainActivity : ComponentActivity() {
                     mutableIntStateOf(
                         when {
                             popupDetectorRoute != null -> popupDetectorRoute.bottomNavigationTab
-                            activeWidgetAction?.opensChargerBenchmark == true -> activeWidgetAction.destinationTab
+                            activeWidgetAction != null -> activeWidgetAction.destinationTab
                             else -> 0
                         }
                     )
@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
                     when {
                         activeWidgetAction?.opensPopupDetector == true ->
                             popupDetectorLaunchRoute(popupDetectorRequest)?.let { currentTab = it.bottomNavigationTab }
-                        activeWidgetAction?.opensChargerBenchmark == true -> currentTab = activeWidgetAction.destinationTab
+                        activeWidgetAction != null -> currentTab = activeWidgetAction.destinationTab
                         else -> popupDetectorLaunchRoute(popupDetectorRequest)?.let { currentTab = it.bottomNavigationTab }
                     }
                 }
