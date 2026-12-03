@@ -1,3 +1,21 @@
+## 2026-12-03 — PR #21 HiOS Widget Picker preview/runtime separation
+
+- [x] Source-level comparison performed against the accessible tswistak/Battery-Monitor default branch: it uses distinct static previewLayout XML and runtime initialLayout resources for all four provider types inspected.
+- [x] Confirmed the reference's static preview layouts use simple FrameLayout / LinearLayout / TextView trees with shape/vector drawable backgrounds and no runtime canvas ImageView surface. It does not omit previewLayout.
+- [x] Repointed SPG's three provider metadata files to their already-existing dedicated static preview XML layouts; retained each existing runtime initialLayout.
+- [x] Retained previewImage PNG, min / minResize dimensions, target cell dimensions, resize mode, widgetCategory, description, and updatePeriodMillis=0.
+- [x] Kept AndroidManifest widget receiver declarations unchanged; explicit enabled=true is redundant with the platform default.
+- [x] WidgetProviderRemoteViewsTest.kt now checks preview/runtime resource separation, preview root dimensions, RemoteViews-safe preview trees, and the runtime ImageView fallback.
+- [x] WidgetSnapshotAndFormatterTest.kt now locks the three provider metadata mappings and zero periodic refresh.
+- [x] InstrumentWidgetProvider.baseViews(), WidgetCanvasRenderer, event-driven charging observer/receiver, click PendingIntents, 48dp action targets, and theme synchronization were not edited.
+- [ ] Local scripts/ui-audit.sh, unit tests, and final-HEAD GitHub Actions: pending.
+- [ ] Physical itel P55 / HiOS Widget Picker confirmation with the resulting APK: pending.
+- [ ] Final PR #21 remains OPEN / UNMERGED until physical verification.
+
+Reference limitation: the requested v2.1.1 ref is not available from the public repository API (404). The comparison above describes the currently accessible default branch; do not treat it as a byte-for-byte audit of the claimed v2.1.1 release.
+
+---
+
 ## 2026-12-03 — PR #21 HiOS Widget Picker static surface fallback
 
 - [x] Added a default drawable to the primary `widget_surface` ImageView in all three runtime initial layouts; `fitXY` fills the widget bounds.
