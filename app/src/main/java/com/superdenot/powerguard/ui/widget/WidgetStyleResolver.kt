@@ -61,10 +61,11 @@ object WidgetStyleResolver {
                 isDark = true
             )
         }
+        val safeTemperature = temperatureCelsius?.takeIf { it.isFinite() }
         val bezel = if (
             normalized.backgroundOpacityPercent > 10 &&
-            temperatureCelsius?.isFinite() == true &&
-            temperatureCelsius >= 40f
+            safeTemperature != null &&
+            safeTemperature >= 40f
         ) THERMAL_AMBER else accent
         val resolved = base.copy(accent = accent, outline = bezel)
         return ResolvedWidgetStyle(
