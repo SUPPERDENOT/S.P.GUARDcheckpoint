@@ -16,7 +16,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(application = android.app.Application::class, sdk = [34])
 class BatteryMonitoringSettingsMigrationTest {
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
