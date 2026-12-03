@@ -1,3 +1,19 @@
+## 2026-12-03 — PR #21 binary-verified HiOS truecolor previews
+
+### Changed
+- Replaced all three launcher picker raster previews with generated 8-bit Truecolor RGB PNG assets: Precision 160×160, Tactical HUD 320×90, and Bento Deck 320×170. Each source PNG uses IHDR `bitDepth=8`, `colorType=2`, no alpha channel, and a dark graphite gradient with more than 256 RGB colors to discourage aapt2 palette indexing.
+- Aligned each provider's `android:previewLayout` with its `android:initialLayout`, matching the verified tinybattery picker configuration. Retained each `previewImage`, widget sizing/grid attributes, `resizeMode`, `widgetCategory`, and `updatePeriodMillis=0`.
+
+### Regression coverage and verification
+- WidgetProviderRemoteViewsTest.kt now verifies previewLayout equals initialLayout and reads raw PNG IHDR bytes to assert bitDepth 8 and colorType 2, in addition to bitmap decoding and expected dimensions.
+- Source PNG IHDR: PASS. Compiled APK resource IHDR / aapt2 preservation: NOT RUN until Android build executes.
+- scripts/ui-audit.sh, testDebugUnitTest, and assembleDebug: NOT RUN locally; final-HEAD GitHub Actions verification pending.
+- Physical itel P55 / HiOS Widget Picker retest: NOT RUN.
+- P0 service, calculator, Room persistence, RECOVERY_HOLD, background workers, and live charging telemetry remain outside the edited file scope.
+- PR #21 remains OPEN and UNMERGED.
+
+---
+
 ## 2026-12-03 — PR #21 HiOS vector-free picker preview fallback
 
 ### Fixed
