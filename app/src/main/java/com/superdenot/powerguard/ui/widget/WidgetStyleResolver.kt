@@ -4,6 +4,7 @@ package com.superdenot.powerguard.ui.widget
 data class ResolvedWidgetStyle(
     val palette: WidgetPalette,
     val backgroundAlpha: Int,
+    val bezelColor: Int,
     val showOuterBezel: Boolean,
     val requiresDualWallpaperPreview: Boolean
 )
@@ -71,6 +72,7 @@ object WidgetStyleResolver {
         return ResolvedWidgetStyle(
             palette = resolved,
             backgroundAlpha = (normalized.backgroundOpacityPercent * 255 / 100).coerceIn(0, 255),
+            bezelColor = bezel,
             showOuterBezel = normalized.backgroundOpacityPercent > 10,
             requiresDualWallpaperPreview = normalized.backgroundOpacityPercent < 100
         )
