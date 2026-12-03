@@ -88,7 +88,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         val style = WidgetStyleResolver.resolve(config, snapshot.palette, telemetry.temperatureCelsius)
         val palette = style.palette
         val metrics = config.normalized().metricOrder
-        val chargingBenchmark = telemetry.isCharging && (telemetry.currentMa ?: 0) > 0
+        val benchmarkPresentation = WidgetBenchmarkStateResolver.resolve(telemetry.isCharging, telemetry.currentMa, benchmark)
         return baseViews(
             context, R.layout.widget_bento_deck, snapshot, 280f / 164f, appWidgetId, config
         ).apply {
@@ -102,16 +102,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             )
             setTextViewText(R.id.bento_current, WidgetTelemetryFormatter.metricValue(metrics[0], telemetry))
             setTextViewText(R.id.bento_power_voltage, WidgetTelemetryFormatter.metricValue(metrics[1], telemetry))
-            setTextViewText(
-                R.id.bento_charger_rank,
-                if (chargingBenchmark) benchmark.topChargerName?.let { "#1 $it" } ?: "Charger aktif"
-                else "Siaga Benchmark"
-            )
-            setTextViewText(
-                R.id.bento_charger_stability,
-                if (chargingBenchmark) benchmark.stabilityPercent?.let { "$it% Stabilitas" } ?: "Stabilitas —"
-                else "Uji 30d"
-            )
+            setTextViewText(R.id.bento_charger_rank, benchmarkPresentation.title)
+            setTextViewText(R.id.bento_charger_stability, benchmarkPresentation.detail)
             setTextViewText(R.id.bento_health_sleep, WidgetTelemetryFormatter.metricValue(metrics[2], telemetry))
             val sohForProgress = if (metrics[2] == WidgetMetric.SOH_PERCENT) telemetry.sohPercent else null
             setImageViewBitmap(
