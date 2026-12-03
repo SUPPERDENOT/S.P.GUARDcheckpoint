@@ -1,3 +1,21 @@
+## 2026-12-03 — Fresh-install onboarding and monitoring header state
+
+### Fixed
+- Root cause confirmed in `MainActivity.kt`: onboarding visibility depended only on the persisted `spg_initial_setup/completed` flag and did not react to the system readiness permissions. The top-right header pill was derived from charging/service state and did not observe the Battery Monitoring toggle or readiness permissions.
+- Onboarding visibility now follows the same notification, battery-optimization, and usage-access readiness predicate used by Overview. `Lanjut ke aplikasi` dismisses it only for the current saved Activity session; outside/back dismissal is disabled.
+- Header pill now renders `Nonaktif` when Battery Monitoring is OFF, `Perlu Izin` when it is ON but readiness is incomplete, and `Aktif` only when both conditions are satisfied.
+- Moved Battery Monitoring's toggle to a dedicated DataStore file. In-place upgrades migrate the prior setting; fresh installs/reinstalls ignore restored legacy ON values and default OFF. The old key is removed from the shared preference store after migration.
+- Added legacy full-backup and Android 12+ cloud/device-transfer exclusions for the transient setup SharedPreferences file and the dedicated monitoring-toggle DataStore file. Other preferences remain in the existing backup store.
+
+### Verification
+- Added state-policy, migration, and backup-rule regression tests; updated the Overview readiness tests.
+- Focused tests, full unit-test suite, `scripts/ui-audit.sh`, and Debug APK build: pending final-HEAD CI.
+- Physical-device retest on ITEL A666LN / SDK 33: pending; the reported observations are the reproduction evidence, not a post-fix verification.
+- No P0 charging protocol, service, Room, recovery, worker, or widget provider/renderer source is changed by this fix.
+- Widget changes from PR #21 remain in the branch ancestry and working tree; PR #21 remains separate and unmerged.
+
+---
+
 ## 2026-12-03 — PR #21 consistent static widget previews and itel OS diagnostics
 
 ### Changed

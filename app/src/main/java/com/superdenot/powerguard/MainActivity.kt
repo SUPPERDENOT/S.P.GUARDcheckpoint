@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
@@ -51,6 +52,7 @@ import com.superdenot.powerguard.ui.dashboard.selectDashboardLiveState
 import com.superdenot.powerguard.ui.analytics.PopupDetectorOpenTrigger
 import com.superdenot.powerguard.ui.analytics.popupDetectorLaunchRoute
 import com.superdenot.powerguard.ui.theme.PowerGuardTheme
+import com.superdenot.powerguard.ui.theme.AmberThermal
 import com.superdenot.powerguard.ui.theme.EmeraldCharge
 import com.superdenot.powerguard.ui.theme.StatusReadyGreen
 import com.superdenot.powerguard.ui.theme.StatusErrorRed
@@ -139,14 +141,22 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 var headerLongPressInfo by remember { mutableStateOf<InfoLongPressContent?>(null) }
-                val setupPrefs = remember { context.getSharedPreferences("spg_initial_setup", 0) }
-                var showPermissionSetup by remember { mutableStateOf(!setupPrefs.getBoolean("completed", false)) }
+                var setupDismissedThisSession by rememberSaveable { mutableStateOf(false) }
                 var notificationGranted by remember {
                     mutableStateOf(Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
                 }
                 val batteryOptimizationIgnored by vm.isBatteryOptimizationIgnored.collectAsState()
                 val usageAccessGranted by vm.hasUsagePermission.collectAsState()
+                val systemReadinessGranted = isSystemReadinessGranted(
+                    notificationPermissionGranted = notificationGranted,
+                    batteryOptimizationIgnored = batteryOptimizationIgnored,
+                    usageAccessGranted = usageAccessGranted
+                )
+                val showPermissionSetup = shouldShowInitialPermissionSetup(
+                    systemReadinessGranted = systemReadinessGranted,
+                    dismissedThisSession = setupDismissedThisSession
+                )
                 val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
                     notificationGranted = it
                     vm.startMonitorIfCharging()
@@ -161,9 +171,7 @@ class MainActivity : ComponentActivity() {
                 }
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                     vm.startMonitorIfCharging()
-                    if (!showPermissionSetup && currentTab != 0) {
-                        vm.refreshPermissionsAndUsage()
-                    }
+                    vm.refreshPermissionsAndUsage()
                     notificationGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
                 }
@@ -206,31 +214,25 @@ class MainActivity : ComponentActivity() {
                     if (!widgetUiActive) return@LaunchedEffect
                     widgetSnapshotStore.updateTheme(WidgetPalette.fromTheme(themePackConfig, systemDark))
                 }
-                val headerLabel = when {
-                    headerBatteryState.isChargingStatusAvailable && headerBatteryState.isCharging &&
-                        headerBatteryState.isLevelAvailable && headerBatteryState.level >= 100 -> "Penuh"
-                    headerBatteryState.isChargingStatusAvailable && headerBatteryState.isCharging -> "Mengisi"
-                    headerBatteryState.isChargingStatusAvailable && headerBatteryState.isLevelAvailable &&
-                        headerBatteryState.level >= 100 -> "Penuh"
-                    headerServiceRunning -> "Aktif"
-                    else -> "Siaga"
+                val monitoringEnabled by vm.batteryMonitoringEnabled.collectAsState()
+                val headerStatus = resolveMonitoringHeaderStatus(
+                    monitoringEnabled = monitoringEnabled,
+                    systemReadinessGranted = systemReadinessGranted
+                )
+                val headerLabel = headerStatus.label
+                val headerPillContainer = when (headerStatus) {
+                    MonitoringHeaderStatus.ACTIVE -> MaterialTheme.colorScheme.surfaceContainerLow
+                    MonitoringHeaderStatus.PERMISSION_REQUIRED -> MaterialTheme.colorScheme.tertiaryContainer
+                    MonitoringHeaderStatus.INACTIVE -> MaterialTheme.colorScheme.surfaceVariant
                 }
-                val headerPillContainer = when (headerLabel) {
-                    "Mengisi" -> MaterialTheme.colorScheme.primary
-                    "Penuh" -> MaterialTheme.colorScheme.secondaryContainer
-                    "Aktif" -> MaterialTheme.colorScheme.surfaceContainerLow
-                    else -> MaterialTheme.colorScheme.surfaceVariant
-                }
-                val headerPillContent = when (headerLabel) {
-                    "Mengisi" -> MaterialTheme.colorScheme.onPrimary
-                    "Penuh" -> MaterialTheme.colorScheme.onSecondaryContainer
+                val headerPillContent = when (headerStatus) {
+                    MonitoringHeaderStatus.PERMISSION_REQUIRED -> MaterialTheme.colorScheme.onTertiaryContainer
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
-                val headerStatusColor = when (headerLabel) {
-                    "Mengisi" -> MaterialTheme.colorScheme.onPrimary
-                    "Penuh" -> MaterialTheme.colorScheme.onSecondaryContainer
-                    "Aktif" -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                val headerStatusColor = when (headerStatus) {
+                    MonitoringHeaderStatus.ACTIVE -> StatusReadyGreen
+                    MonitoringHeaderStatus.PERMISSION_REQUIRED -> AmberThermal
+                    MonitoringHeaderStatus.INACTIVE -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 val navColors = NavigationBarItemDefaults.colors(
                     selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -376,10 +378,8 @@ class MainActivity : ComponentActivity() {
                         onOpenUsageAccess = {
                             runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
                         },
-                        onResumeRefresh = { vm.refreshPermissionsAndUsage() },
                         onContinue = {
-                            setupPrefs.edit().putBoolean("completed", true).apply()
-                            showPermissionSetup = false
+                            setupDismissedThisSession = true
                         }
                     )
                 }
@@ -397,14 +397,9 @@ private fun InitialPermissionSetup(
     onRequestNotifications: () -> Unit,
     onOpenBatteryOptimization: () -> Unit,
     onOpenUsageAccess: () -> Unit,
-    onResumeRefresh: () -> Unit,
     onContinue: () -> Unit
 ) {
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        onResumeRefresh()
-    }
-
-    Dialog(onDismissRequest = onContinue) {
+    Dialog(onDismissRequest = {}) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,

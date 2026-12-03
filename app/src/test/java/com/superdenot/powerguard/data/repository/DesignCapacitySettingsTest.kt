@@ -16,6 +16,8 @@ class DesignCapacitySettingsTest {
     @Test fun migrationPreservesExplicitLegacyPreference() {
         assertTrue(BatteryMonitoringSettings.resolveEnabled(null, true))
         assertFalse(BatteryMonitoringSettings.resolveEnabled(null, false))
+        assertTrue(BatteryMonitoringSettings.resolveInitialEnabled(true, false, preserveLegacyValue = true))
+        assertFalse(BatteryMonitoringSettings.resolveInitialEnabled(true, false, preserveLegacyValue = false))
     }
 
     @Test fun currentMasterPreferenceTakesPrecedenceOverLegacyValue() {

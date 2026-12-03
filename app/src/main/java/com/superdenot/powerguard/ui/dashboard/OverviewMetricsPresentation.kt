@@ -1,6 +1,7 @@
 package com.superdenot.powerguard.ui.dashboard
 
 import com.superdenot.powerguard.data.local.entity.BatterySampleEntity
+import com.superdenot.powerguard.ui.isSystemReadinessGranted
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -172,7 +173,11 @@ internal object OverviewMetricsFormatter {
         hasUsagePermission: Boolean,
         hasNotificationPermission: Boolean
     ): String = when {
-        !isBatteryOptimizationIgnored || !hasUsagePermission || !hasNotificationPermission -> "Perlu Izin"
+        !isSystemReadinessGranted(
+            notificationPermissionGranted = hasNotificationPermission,
+            batteryOptimizationIgnored = isBatteryOptimizationIgnored,
+            usageAccessGranted = hasUsagePermission
+        ) -> "Perlu Izin"
         isServiceRunning -> "Semua Aktif"
         !monitoringEnabled -> "Monitoring OFF"
         !isCharging -> "Siaga"

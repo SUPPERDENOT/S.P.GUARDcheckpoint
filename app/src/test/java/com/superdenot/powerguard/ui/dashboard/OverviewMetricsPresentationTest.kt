@@ -119,6 +119,7 @@ class OverviewMetricsPresentationTest {
         assertEquals("Semua Aktif", OverviewMetricsFormatter.formatReadinessSummary(true, true, true, true, true, true))
         assertEquals("Perlu Izin", OverviewMetricsFormatter.formatReadinessSummary(false, true, true, false, true, true))
         assertEquals("Perlu Izin", OverviewMetricsFormatter.formatReadinessSummary(true, true, true, true, true, false))
+        assertEquals("Perlu Izin", OverviewMetricsFormatter.formatReadinessSummary(true, true, true, true, false, true))
     }
 
     @Test

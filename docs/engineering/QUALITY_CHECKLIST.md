@@ -1,3 +1,23 @@
+## 2026-12-03 — Fresh-install onboarding and monitoring header state
+
+- [x] Created `fix/onboarding-sheet-and-header-badge` from `main` and fast-forwarded it to PR #21 HEAD `90278a4990368dd42c62823f0f51fa4c262743b9`; widget changes remain intact.
+- [x] Audited the root causes in `MainActivity.kt`: persistent `spg_initial_setup/completed` controlled onboarding without checking permissions; the header pill was based on charging/service state rather than the monitoring toggle and readiness.
+- [x] Shared the exact existing Overview readiness predicate across onboarding and header: notification permission, battery-optimization exemption, and usage access.
+- [x] Replaced persistent onboarding completion with current-session dismissal; only `Lanjut ke aplikasi` dismisses the dialog.
+- [x] Added a dedicated, backup-excluded Battery Monitoring DataStore file with in-place-upgrade migration and fail-safe OFF behavior for fresh/reinstalled apps.
+- [x] Added legacy `fullBackupContent` and Android 12+ `dataExtractionRules` exclusions for the onboarding SharedPreferences and dedicated monitoring toggle file without excluding the shared preference file used by other settings.
+- [x] Added unit coverage for onboarding visibility/dismissal, all three header states, readiness permissions, monitoring preference migration, and backup-rule resources.
+- [x] Confirmed no task-specific edit targets `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room, `RECOVERY_HOLD`, workers, or widget providers/renderers.
+- [ ] Focused and full unit tests: pending final-HEAD CI.
+- [ ] `scripts/ui-audit.sh`: pending final-HEAD CI.
+- [ ] Debug APK build and artifact upload: pending final-HEAD CI.
+- [ ] Physical-device retest on ITEL A666LN / SDK 33: pending.
+- [ ] Final diff audit and final-HEAD GitHub Actions: pending.
+
+**Verification boundary:** automated tests and CI will verify policy logic, migration behavior, resource rules, UI-audit guards, and APK assembly. They do not replace a clean-uninstall/reinstall and permission-toggle test on the physical itel device.
+
+---
+
 ## 2026-12-03 — PR #21 consistent static widget previews and itel OS diagnostics
 
 - [x] Confirmed PR #21 remains OPEN / UNMERGED and `feat/instrument-home-widget` starts from the requested HEAD `1032a83008b94cd2c3190fc96e10eced00e0a1cd`.
