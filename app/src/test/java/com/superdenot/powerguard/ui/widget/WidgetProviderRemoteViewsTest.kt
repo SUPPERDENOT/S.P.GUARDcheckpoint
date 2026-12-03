@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.content.Context
@@ -55,8 +56,16 @@ class WidgetProviderRemoteViewsTest {
         palette = WidgetPalette.fallback()
     )
 
-    private fun inflate(provider: InstrumentWidgetProvider, snapshot: StoredWidgetSnapshot): View =
-        provider.createRemoteViews(context, snapshot).apply(context, FrameLayout(context))
+    private fun inflate(provider: InstrumentWidgetProvider, snapshot: StoredWidgetSnapshot): View {
+        val view = provider.createRemoteViews(context, snapshot).apply(context, FrameLayout(context))
+        val surface = view.findViewById<ImageView>(R.id.widget_surface)
+        assertNotNull("Runtime RemoteViews must retain the primary widget surface", surface)
+        assertTrue(
+            "WidgetCanvasRenderer bitmap must replace the static XML surface drawable",
+            surface.drawable is BitmapDrawable
+        )
+        return view
+    }
 
 
     private fun dimensionDpToPx(value: String): Int {
