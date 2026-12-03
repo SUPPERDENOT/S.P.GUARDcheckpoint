@@ -59,7 +59,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         snapshot: StoredWidgetSnapshot,
         minHeightDp: Int
     ): RemoteViews = createRemoteViewsForHeight(
-        context, snapshot, -1, WidgetConfig(), minHeightDp
+        context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig(), minHeightDp
     )
 
     internal fun createRemoteViewsForHeight(
@@ -75,7 +75,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
     }
 
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
-        createBentoViews(context, snapshot, -1, WidgetConfig())
+        createBentoViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
 
     private fun createBentoViews(
         context: Context,
