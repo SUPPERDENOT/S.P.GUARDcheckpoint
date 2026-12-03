@@ -1,3 +1,17 @@
+## 2026-12-03 — PR #21 binary-verified HiOS truecolor previews
+
+- [x] Generated and uploaded three 8-bit RGB PNGs with IHDR colorType=2, bitDepth=8, no alpha: Precision 160×160, Tactical HUD 320×90, Bento Deck 320×170.
+- [x] Source PNGs include a dark graphite gradient with >256 RGB colors; source-level IHDR values were checked before upload.
+- [x] Aligned all three `previewLayout` attributes with their respective `initialLayout`; retained `previewImage`, widget dimensions/cell targets, resize mode, home-screen category, and zero update period.
+- [x] Updated WidgetProviderRemoteViewsTest.kt to assert previewLayout equality and inspect raw PNG IHDR bitDepth/colorType while retaining bitmap dimension/decode checks.
+- [ ] Compiled APK resource IHDR after aapt2: NOT RUN; CI/build must confirm palette conversion did not occur.
+- [ ] scripts/ui-audit.sh, testDebugUnitTest, assembleDebug, and GitHub Actions: NOT RUN at documentation update time.
+- [ ] Physical itel P55 / HiOS Widget Picker QA: NOT RUN.
+- [x] Protected P0 files and live charging telemetry implementation were not included in the edit set.
+- [x] PR #21 remains OPEN and UNMERGED.
+
+---
+
 ## 2026-12-03 — PR #21 HiOS vector-free picker preview fallback
 
 - [x] Replaced vector-backed preview ImageViews in all three static picker layouts with TextViews and simple XML shape backgrounds; no preview layout references vector drawable artwork or pathData.
