@@ -11,11 +11,13 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val t=snapshot.telemetry
         val palette=WidgetStyleResolver.resolve(config,snapshot.palette,t.temperatureCelsius).palette
         val metrics=config.orderedVisibleMetrics()
-        val line1=metrics.take(3).joinToString(" · ") { WidgetTelemetryFormatter.metricValue(it,t) }
-        val line2=metrics.drop(3).joinToString(" · ") { WidgetTelemetryFormatter.metricValue(it,t) }
+        val legacy=config.normalized()==WidgetConfig()
+        val line1=if(legacy) WidgetTelemetryFormatter.compactTelemetryLine(t.currentMa,t.powerWatt,t.temperatureCelsius)
+            else metrics.take(3).joinToString(" · ") { WidgetTelemetryFormatter.metricValue(it,t) }
+        val line2=if(legacy) WidgetTelemetryFormatter.sleep(t.sleepPercent)
+            else metrics.drop(3).joinToString(" · ") { WidgetTelemetryFormatter.metricValue(it,t) }
         return baseViews(context,R.layout.widget_tactical_hud,snapshot,280f/72f,appWidgetId,config).apply {
-            setTextViewText(R.id.telemetry_line_one,line1)
-            setTextViewText(R.id.telemetry_line_two,line2)
+            setTextViewText(R.id.telemetry_line_one,line1); setTextViewText(R.id.telemetry_line_two,line2)
             setViewVisibility(R.id.telemetry_line_two,if(line2.isBlank()) View.GONE else View.VISIBLE)
             bindTextColors(this,palette,R.id.telemetry_line_one,R.id.telemetry_line_two)
             action(this,context,R.id.action_popup_button,R.id.action_popup_background,R.id.action_popup_label,"Cek Pop-Up",

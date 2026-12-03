@@ -44,7 +44,7 @@ class WidgetConfigStore private constructor(private val dataStore: DataStore<Pre
             accentPalette = enumValueOrDefault(string("accent"), WidgetAccentPalette.SYSTEM_DYNAMIC),
             backgroundOpacityPercent = p[intPreferencesKey(key(id, "opacity"))] ?: 100,
             metricOrder = string("metrics")?.split(',')?.mapNotNull { it.toEnumOrNull<WidgetMetric>() }?.takeIf { it.isNotEmpty() } ?: WidgetMetric.values().toList(),
-            visibleMetrics = string("visible_metrics")?.split(',')?.mapNotNull { it.toEnumOrNull<WidgetMetric>() }?.toSet() ?: WidgetMetric.values().toSet(),
+            visibleMetrics = string("visible_metrics")?.split(',')?.mapNotNull { it.toEnumOrNull<WidgetMetric>() }?.toSet() ?: WidgetConfig().visibleMetrics,
             primarySparklineMetric = enumValueOrDefault(string("sparkline"), WidgetMetric.CURRENT_MA),
             cardTapAction = enumValueOrDefault(string("tap_action"), WidgetCardTapAction.OVERVIEW)
         ).normalized()

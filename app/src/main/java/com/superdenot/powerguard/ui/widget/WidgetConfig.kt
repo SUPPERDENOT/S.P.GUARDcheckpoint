@@ -14,21 +14,22 @@ data class WidgetConfig(
     val accentPalette: WidgetAccentPalette = WidgetAccentPalette.SYSTEM_DYNAMIC,
     val backgroundOpacityPercent: Int = 100,
     val metricOrder: List<WidgetMetric> = WidgetMetric.values().toList(),
-    val visibleMetrics: Set<WidgetMetric> = WidgetMetric.values().toSet(),
+    // Preserve the established six-metric default; the new battery status is opt-in.
+    val visibleMetrics: Set<WidgetMetric> = WidgetMetric.values().filterNot { it == WidgetMetric.BATTERY_STATUS }.toSet(),
     val primarySparklineMetric: WidgetMetric = WidgetMetric.CURRENT_MA,
     val cardTapAction: WidgetCardTapAction = WidgetCardTapAction.OVERVIEW
 ) {
     fun normalized(): WidgetConfig {
         val order = (metricOrder.distinct() + WidgetMetric.values().filterNot { it in metricOrder }).take(WidgetMetric.values().size)
         val visible = visibleMetrics.intersect(WidgetMetric.values().toSet()).ifEmpty {
-            setOf(order.firstOrNull() ?: WidgetMetric.BATTERY_STATUS)
+            setOf(order.firstOrNull() ?: WidgetMetric.CURRENT_MA)
         }
         return copy(
-            backgroundOpacityPercent = backgroundOpacityPercent.coerceIn(0, 100),
+            backgroundOpacityPercent = backgroundOpacityPercent.coerceIn(0,100),
             metricOrder = order,
             visibleMetrics = visible,
             primarySparklineMetric = primarySparklineMetric.takeIf {
-                it in setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V)
+                it in setOf(WidgetMetric.CURRENT_MA,WidgetMetric.POWER_W,WidgetMetric.TEMPERATURE_C,WidgetMetric.VOLTAGE_V)
             } ?: WidgetMetric.CURRENT_MA
         )
     }
