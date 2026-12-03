@@ -71,3 +71,21 @@ object WidgetStyleResolver {
     fun sparklineSamples(metric: WidgetMetric, snapshot: WidgetTelemetrySnapshot): List<Float> =
         snapshot.sparklineSamples[metric.name].orEmpty()
 }
+
+data class WidgetBenchmarkPresentation(val title: String, val detail: String)
+
+object WidgetBenchmarkStateResolver {
+    fun resolve(
+        isCharging: Boolean,
+        currentMa: Int?,
+        benchmark: WidgetBenchmarkSnapshot
+    ): WidgetBenchmarkPresentation {
+        val activelyCharging = isCharging && (currentMa ?: 0) > 0
+        if (!activelyCharging) return WidgetBenchmarkPresentation("Siaga Benchmark", "Uji 30d")
+        val title = benchmark.topChargerName?.takeIf { it.isNotBlank() }?.let { "#1 $it" } ?: "Charger aktif"
+        // ChargerProfile exposes stabilityPercent, not a measured efficiency field.
+        val detail = benchmark.stabilityPercent?.takeIf { it in 0..100 }
+            ?.let { "$it% Stabilitas" } ?: "Stabilitas —"
+        return WidgetBenchmarkPresentation(title, detail)
+    }
+}
