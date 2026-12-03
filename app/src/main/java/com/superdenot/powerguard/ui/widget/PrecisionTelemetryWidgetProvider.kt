@@ -18,9 +18,10 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val style = WidgetStyleResolver.resolve(config, snapshot.palette, telemetry.temperatureCelsius)
         val palette = style.palette
         val metrics = config.normalized().metricOrder
-        val primary = metrics[0]
-        val secondary = metrics[1]
-        val tertiary = metrics[2]
+        val isDefaultOrder = metrics == WidgetConfig().metricOrder
+        val primary = if (isDefaultOrder) WidgetMetric.SOH_PERCENT else metrics[0]
+        val secondary = if (isDefaultOrder) WidgetMetric.CURRENT_MA else metrics[1]
+        val tertiary = if (isDefaultOrder) WidgetMetric.POWER_W else metrics[2]
         val sparkline = WidgetStyleResolver.sparklineSamples(config.primarySparklineMetric, telemetry)
             .ifEmpty { telemetry.currentSparklineMa }
         return baseViews(
@@ -34,7 +35,11 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
                 R.id.current_sparkline,
                 WidgetCanvasRenderer.renderCurrentSparkline(sparkline, 220, 44, palette)
             )
-            setTextViewText(R.id.power_temperature, WidgetTelemetryFormatter.metricValue(tertiary, telemetry))
+            setTextViewText(
+                R.id.power_temperature,
+                if (isDefaultOrder) "${WidgetTelemetryFormatter.power(telemetry.powerWatt)} · ${WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius)}"
+                else WidgetTelemetryFormatter.metricValue(tertiary, telemetry)
+            )
             bindTextColors(this, palette, R.id.soh_value, R.id.soh_label, R.id.current_value, R.id.power_temperature)
             action(
                 this, context, R.id.action_popup_button, R.id.action_popup_background, R.id.action_popup_label,
