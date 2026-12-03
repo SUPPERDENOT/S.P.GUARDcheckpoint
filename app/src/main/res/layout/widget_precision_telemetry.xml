@@ -3,6 +3,7 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_outer_shell"
     android:minWidth="180dp"
     android:minHeight="140dp">
 
@@ -24,10 +25,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingStart="9dp"
-        android:paddingTop="7dp"
-        android:paddingEnd="9dp"
-        android:paddingBottom="5dp">
+        android:background="@drawable/bg_widget_inner_tile"
+        android:padding="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -37,6 +36,7 @@
             android:orientation="horizontal">
 
             <FrameLayout
+                android:id="@+id/soh_panel"
                 android:layout_width="76dp"
                 android:layout_height="76dp">
 

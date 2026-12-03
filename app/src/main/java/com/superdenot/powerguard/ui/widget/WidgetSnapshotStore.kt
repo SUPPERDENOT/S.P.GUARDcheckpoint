@@ -28,6 +28,8 @@ class WidgetSnapshotStore(context: Context) {
             .putNullableFloat(KEY_TEMPERATURE_C, snapshot.temperatureCelsius)
             .putNullableFloat(KEY_SOH_PERCENT, snapshot.sohPercent)
             .putBoolean(KEY_IS_CHARGING, snapshot.isCharging)
+            .putString(KEY_BATTERY_STATUS, snapshot.batteryChargeStatus.name)
+            .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, snapshot.isChargingStatusAvailable)
         editor.putString(KEY_SPARKLINE, appendSparkline(KEY_SPARKLINE, snapshot.currentMa?.toFloat()).joinToString(","))
         editor.putString(KEY_POWER_SPARKLINE, appendSparkline(KEY_POWER_SPARKLINE, snapshot.powerWatt).joinToString(","))
         editor.putString(KEY_TEMPERATURE_SPARKLINE, appendSparkline(KEY_TEMPERATURE_SPARKLINE, snapshot.temperatureCelsius).joinToString(","))
@@ -83,6 +85,8 @@ class WidgetSnapshotStore(context: Context) {
                 temperatureCelsius = preferences.getFloatOrNull(KEY_TEMPERATURE_C),
                 sohPercent = preferences.getFloatOrNull(KEY_SOH_PERCENT),
                 isCharging = preferences.getBoolean(KEY_IS_CHARGING, false),
+                batteryChargeStatus = preferences.getString(KEY_BATTERY_STATUS, null)?.let { runCatching { com.superdenot.powerguard.domain.model.BatteryChargeStatus.valueOf(it) }.getOrNull() } ?: com.superdenot.powerguard.domain.model.BatteryChargeStatus.UNKNOWN,
+                isChargingStatusAvailable = preferences.getBoolean(KEY_CHARGING_STATUS_AVAILABLE, false),
                 sleepPercent = preferences.getFloatOrNull(KEY_SLEEP_PERCENT),
                 currentSparklineMa = readSparkline(KEY_SPARKLINE),
                 sparklineSamples = mapOf(
@@ -163,6 +167,8 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_TEMPERATURE_C = "temperature_c"
         private const val KEY_SOH_PERCENT = "soh_percent"
         private const val KEY_IS_CHARGING = "is_charging"
+        private const val KEY_BATTERY_STATUS = "battery_status"
+        private const val KEY_CHARGING_STATUS_AVAILABLE = "charging_status_available"
         private const val KEY_SLEEP_PERCENT = "sleep_percent"
         private const val KEY_SPARKLINE = "current_sparkline"
         private const val KEY_POWER_SPARKLINE = "power_sparkline"

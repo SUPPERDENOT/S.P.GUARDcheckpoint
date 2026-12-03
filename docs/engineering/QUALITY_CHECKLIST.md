@@ -1,3 +1,23 @@
+## 2026-12-04 — PR #24 itel P55 widget follow-up
+
+- [x] Confirmed PR #24 is OPEN / UNMERGED on feat/home-screen-instrument-widgets-part-2-final; implementation baseline HEAD eed1aa2a8177591b738a21216c9c37d65a977993.
+- [x] Read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, task-relevant Android/Compose/DataStore and Anti-Slop UI/human skills, widget source/layout/test files, and scripts/ui-audit.sh.
+- [x] Replaced split frame border rendering with one outer shell and 12dp inner tiles; protected WidgetCanvasRenderer.kt remains unchanged.
+- [x] Pinned live preview below the compact top bar; settings scroll independently and Save remains fixed.
+- [x] Added two-column controls, metric visibility persistence, one-enabled-metric invariant, vector arrow affordances, and 2x2-only sparkline configuration.
+- [x] Added explicit Android BatteryManager status propagation and Charging / Discharging / Full / Not Charging / Unknown formatting; Full is not inferred from 100%.
+- [x] Added regression assertions for metric visibility persistence and battery-status formatting.
+- [ ] Final diff/P0 guardrail verification: pending.
+- [ ] scripts/ui-audit.sh: pending final CI.
+- [ ] Full unit tests and Debug APK assembly: pending final CI.
+- [ ] Both required GitHub Actions jobs: pending.
+- [ ] Final CI run and Debug APK artifact ID: pending.
+- [ ] Physical itel P55 / HiOS retest: pending; PR remains OPEN / UNMERGED.
+
+Scope boundary: no service lifecycle, sensor cadence, monitoring policy, Room schema, recovery, worker, runtime canvas renderer, dependency, SDK, namespace, applicationId, or version change is intended.
+
+---
+
 ## 2026-12-03 — Fresh-install onboarding and monitoring header state
 
 - [x] Created `fix/onboarding-sheet-and-header-badge` from `main` and fast-forwarded it to PR #21 HEAD `90278a4990368dd42c62823f0f51fa4c262743b9`; widget changes remain intact.

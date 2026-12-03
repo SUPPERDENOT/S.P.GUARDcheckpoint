@@ -482,4 +482,26 @@ class WidgetSnapshotAndFormatterTest {
         assertNull(empty.topChargerName)
         assertEquals("#1 Profile 1", WidgetTelemetryFormatter.chargerRank(WidgetBenchmarkSnapshot("Profile 1")))
     }
+    @Test
+    fun batteryStatusMetricUsesAndroidStatusAndDoesNotInferFullFromPercentage() {
+        val charging = WidgetTelemetrySnapshot(
+            batteryPercent = 84,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true
+        )
+        val discharging = charging.copy(
+            batteryPercent = 27,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING
+        )
+        val full = charging.copy(
+            batteryPercent = 100,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL
+        )
+        val unavailable = charging.copy(isChargingStatusAvailable = false)
+        assertEquals("84% · Charging", WidgetTelemetryFormatter.metricValue(WidgetMetric.BATTERY_STATUS, charging))
+        assertEquals("27% · Discharging", WidgetTelemetryFormatter.metricValue(WidgetMetric.BATTERY_STATUS, discharging))
+        assertEquals("100% · Full", WidgetTelemetryFormatter.metricValue(WidgetMetric.BATTERY_STATUS, full))
+        assertEquals("84% · Unknown", WidgetTelemetryFormatter.metricValue(WidgetMetric.BATTERY_STATUS, unavailable))
+    }
+
 }

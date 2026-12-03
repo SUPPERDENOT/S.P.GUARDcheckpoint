@@ -3,6 +3,7 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_outer_shell"
     android:minWidth="280dp"
     android:minHeight="72dp">
 
@@ -25,10 +26,8 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="6dp"
-        android:paddingBottom="8dp">
+        android:background="@drawable/bg_widget_inner_tile"
+        android:padding="8dp">
 
         <LinearLayout
             android:layout_width="0dp"

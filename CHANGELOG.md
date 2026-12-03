@@ -1,3 +1,22 @@
+## 2026-12-04 — PR #24 physical-QA widget alignment and metric visibility follow-up
+
+### Changed
+- Replaced split frame border rendering with one XML outer shell (20dp radius, 1.5dp outline, 8dp inset) and 12dp inner tile surfaces across the three runtime widget footprints. The separate bezel renderer now contributes corner tick/screw accents only; it no longer redraws a second border.
+- Pinned live preview below a compact 42dp configuration header. Settings scroll independently while Save remains fixed; dual Light/Dark wallpaper previews remain present below 100% opacity.
+- Changed brightness, accent, sparkline, and card-tap choices to compact two-column grids. The 2x2 sparkline selector appears only for Precision Telemetry.
+- Added persisted per-widget metric visibility flags, including Status Baterai, and a one-visible-metric invariant. Replaced text arrows with compact outlined vector-arrow controls inside 48dp touch targets.
+- Added explicit Android battery-status transport (CHARGING, DISCHARGING, FULL, NOT_CHARGING, UNKNOWN) from the already-read BatteryManager.EXTRA_STATUS into widget snapshots. Unknown remains Unknown when Android does not expose status; 100% alone is not treated as proof of Full.
+- Added a separate Deep Sleep segmented readout alongside SOH in Bento.
+
+### Verification
+- Widget metric visibility persistence and battery-status formatting regression coverage updated.
+- scripts/ui-audit.sh, full unit tests, Debug APK assembly, and both GitHub Actions jobs: pending final-HEAD CI.
+- Physical itel P55 / HiOS verification of this follow-up APK: pending; CI does not replace device QA.
+- P0 protected files remain outside scope: PowerGuardApp.kt, BatteryMonitorService.kt, AccessoryBenchmarkCalculator.kt, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, background workers, and WidgetCanvasRenderer.kt.
+- Namespace/applicationId, SDK, dependencies, version, and build number remain unchanged.
+
+---
+
 ## 2026-12-03 — Fresh-install onboarding and monitoring header state
 
 ### Fixed

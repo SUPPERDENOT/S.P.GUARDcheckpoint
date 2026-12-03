@@ -2,9 +2,9 @@ package com.superdenot.powerguard.ui.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
-import android.widget.FrameLayout
 import android.content.Intent
 import android.os.Bundle
+import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,11 +23,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -38,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,7 +54,6 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 class WidgetConfigActivity : ComponentActivity() {
     companion object { const val EXTRA_REOPEN = "com.superdenot.powerguard.widget.REOPEN" }
@@ -56,37 +62,28 @@ class WidgetConfigActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val widgetId = intent.getIntExtra(
-            AppWidgetManager.EXTRA_APPWIDGET_ID,
-            AppWidgetManager.INVALID_APPWIDGET_ID
-        )
+        val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         val provider = AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)?.provider
         val supportedProviders = setOf(
             ComponentName(this, PrecisionTelemetryWidgetProvider::class.java),
             ComponentName(this, TacticalHudWidgetProvider::class.java),
             ComponentName(this, BentoDeckWidgetProvider::class.java)
         )
-        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID ||
-            provider == null || provider !in supportedProviders
-        ) {
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID || provider == null || provider !in supportedProviders) {
             setResult(RESULT_CANCELED)
             finish()
             return
         }
-        val widgetName = when (provider.className) {
-            PrecisionTelemetryWidgetProvider::class.java.name -> "2×2 Precision Telemetry"
-            TacticalHudWidgetProvider::class.java.name -> "4×1 Tactical HUD"
-            else -> "4×2 Bento Diagnostic Deck"
+        val widgetTitle = when (provider.className) {
+            PrecisionTelemetryWidgetProvider::class.java.name -> "Setelan Widget · 2×2 Telemetry"
+            TacticalHudWidgetProvider::class.java.name -> "Setelan Widget · 4×1 HUD"
+            else -> "Setelan Widget · 4×2 Bento"
         }
         setContent {
             var config by remember { mutableStateOf(WidgetConfig()) }
             var snapshot by remember { mutableStateOf(snapshotStore.readSnapshot()) }
-            LaunchedEffect(widgetId) {
-                widgetStore.observe(widgetId).collect { config = it }
-            }
-            LaunchedEffect(widgetId) {
-                snapshotStore.observeSnapshot().collect { snapshot = it }
-            }
+            LaunchedEffect(widgetId) { widgetStore.observe(widgetId).collect { config = it } }
+            LaunchedEffect(widgetId) { snapshotStore.observeSnapshot().collect { snapshot = it } }
             MaterialTheme(
                 colorScheme = MaterialTheme.colorScheme.copy(
                     primary = Color(WidgetStyleResolver.ELECTRIC_CYAN),
@@ -98,11 +95,12 @@ class WidgetConfigActivity : ComponentActivity() {
                 )
             ) {
                 WidgetConfigScreen(
-                    widgetName = widgetName,
+                    title = widgetTitle,
                     widgetId = widgetId,
                     provider = provider,
                     config = config,
                     snapshot = snapshot,
+                    onBack = { finish() },
                     onConfigChange = { config = it },
                     onSave = {
                         lifecycleScope.launch {
@@ -111,10 +109,7 @@ class WidgetConfigActivity : ComponentActivity() {
                                 .setComponent(provider)
                                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
                             sendBroadcast(update)
-                            setResult(
-                                RESULT_OK,
-                                Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                            )
+                            setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
                             finish()
                         }
                     }
@@ -126,62 +121,61 @@ class WidgetConfigActivity : ComponentActivity() {
 
 @Composable
 private fun WidgetConfigScreen(
-    widgetName: String,
+    title: String,
     widgetId: Int,
     provider: ComponentName,
     config: WidgetConfig,
     snapshot: StoredWidgetSnapshot,
+    onBack: () -> Unit,
     onConfigChange: (WidgetConfig) -> Unit,
     onSave: () -> Unit
 ) {
     val style = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius)
-    Column(
-        Modifier.fillMaxSize().background(Color(WidgetStyleResolver.DARK_GRAPHITE)),
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
+    val isPrecision = provider.className == PrecisionTelemetryWidgetProvider::class.java.name
+    Column(Modifier.fillMaxSize().background(Color(WidgetStyleResolver.DARK_GRAPHITE))) {
+        Row(
+            Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack, modifier = Modifier.size(42.dp)) {
+                Icon(Icons.Rounded.ArrowBack, contentDescription = "Kembali", tint = Color(WidgetStyleResolver.TEXT_LIGHT))
+            }
+            Text(title, color = Color(WidgetStyleResolver.TEXT_LIGHT), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+
+        // Preview is deliberately outside the LazyColumn: settings scroll without moving the preview.
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text("LIVE PREVIEW", color = Color(WidgetStyleResolver.ELECTRIC_CYAN), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            if (style.requiresDualWallpaperPreview) {
+                WidgetPreviewCard(config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, "LIGHT WALLPAPER", provider, widgetId)
+                WidgetPreviewCard(config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP, "DARK WALLPAPER", provider, widgetId)
+            } else {
+                WidgetPreviewCard(config, snapshot, style.palette.background, "SPG INSTRUMENT", provider, widgetId)
+            }
+        }
+
         LazyColumn(
             modifier = Modifier.weight(1f),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("SUPERD POWER GUARD", color = Color(WidgetStyleResolver.ELECTRIC_CYAN), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text("Widget Instrument Setup", color = Color(WidgetStyleResolver.TEXT_LIGHT), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    Text(widgetName, color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 13.sp)
-                }
-            }
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("LIVE PREVIEW", color = Color(WidgetStyleResolver.ELECTRIC_CYAN), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    if (style.requiresDualWallpaperPreview) {
-                        Text(
-                            "Periksa kontras teks pada wallpaper terang dan gelap sebelum menyimpan.",
-                            color = Color(WidgetStyleResolver.TEXT_SECONDARY), fontSize = 12.sp
-                        )
-                        WidgetPreviewCard(config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, "LIGHT WALLPAPER", provider, widgetId)
-                        WidgetPreviewCard(config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP, "DARK WALLPAPER", provider, widgetId)
-                    } else {
-                        WidgetPreviewCard(config, snapshot, style.palette.background, "SPG INSTRUMENT", provider, widgetId)
-                    }
-                }
-            }
-            item {
                 ConfigSection("BRIGHTNESS / TEXT POLARITY") {
-                    WidgetBrightnessMode.values().forEach { mode ->
-                        ConfigChoice(mode.name.replace('_', ' '), config.brightnessMode == mode) {
-                            onConfigChange(config.copy(brightnessMode = mode))
-                        }
-                    }
+                    ChoiceGrid(
+                        items = WidgetBrightnessMode.values().map { it.name.replace('_', ' ') to (config.brightnessMode == it) },
+                        onSelect = { index -> onConfigChange(config.copy(brightnessMode = WidgetBrightnessMode.values()[index])) }
+                    )
                 }
             }
             item {
                 ConfigSection("ACCENT PALETTE") {
-                    WidgetAccentPalette.values().forEach { palette ->
-                        ConfigChoice(palette.name.replace('_', ' '), config.accentPalette == palette) {
-                            onConfigChange(config.copy(accentPalette = palette))
-                        }
-                    }
+                    ChoiceGrid(
+                        items = WidgetAccentPalette.values().map { it.name.replace('_', ' ') to (config.accentPalette == it) },
+                        onSelect = { index -> onConfigChange(config.copy(accentPalette = WidgetAccentPalette.values()[index])) }
+                    )
                 }
             }
             item {
@@ -199,72 +193,104 @@ private fun WidgetConfigScreen(
                 }
             }
             item {
-                ConfigSection("METRIC ORDER · ↑ / ↓") {
+                ConfigSection("URUTAN & TAMPILAN METRIK") {
                     config.metricOrder.forEachIndexed { index, metric ->
+                        val visible = metric in config.visibleMetrics
                         Row(
-                            Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                            Modifier.fillMaxWidth().height(48.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(metric.label, Modifier.weight(1f), color = Color(WidgetStyleResolver.TEXT_LIGHT), fontSize = 13.sp)
-                            Button(
-                                onClick = {
-                                    if (index > 0) {
-                                        val list = config.metricOrder.toMutableList()
-                                        val item = list.removeAt(index)
-                                        list.add(index - 1, item)
-                                        onConfigChange(config.copy(metricOrder = list))
-                                    }
+                            Checkbox(
+                                checked = visible,
+                                enabled = visible || config.visibleMetrics.size > 1,
+                                onCheckedChange = { checked ->
+                                    val next = if (checked) config.visibleMetrics + metric else config.visibleMetrics - metric
+                                    if (next.isNotEmpty()) onConfigChange(config.copy(visibleMetrics = next))
                                 },
-                                enabled = index > 0,
-                                modifier = Modifier.size(width = 48.dp, height = 40.dp),
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
-                            ) { Text("↑") }
-                            Spacer(Modifier.width(6.dp))
-                            Button(
-                                onClick = {
-                                    if (index < config.metricOrder.lastIndex) {
-                                        val list = config.metricOrder.toMutableList()
-                                        val item = list.removeAt(index)
-                                        list.add(index + 1, item)
-                                        onConfigChange(config.copy(metricOrder = list))
-                                    }
-                                },
-                                enabled = index < config.metricOrder.lastIndex,
-                                modifier = Modifier.size(width = 48.dp, height = 40.dp),
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
-                            ) { Text("↓") }
+                                modifier = Modifier.size(48.dp)
+                            )
+                            Text(metric.label, Modifier.weight(1f), color = Color(WidgetStyleResolver.TEXT_LIGHT), fontSize = 12.sp, maxLines = 1)
+                            MetricOrderButton(enabled = index > 0, description = "Naikkan ${metric.label}", up = true) {
+                                val list = config.metricOrder.toMutableList()
+                                val item = list.removeAt(index)
+                                list.add(index - 1, item)
+                                onConfigChange(config.copy(metricOrder = list))
+                            }
+                            MetricOrderButton(enabled = index < config.metricOrder.lastIndex, description = "Turunkan ${metric.label}", up = false) {
+                                val list = config.metricOrder.toMutableList()
+                                val item = list.removeAt(index)
+                                list.add(index + 1, item)
+                                onConfigChange(config.copy(metricOrder = list))
+                            }
                         }
                     }
+                    Text("Minimal satu metrik harus tetap aktif.", color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 10.sp)
                 }
             }
-            item {
-                ConfigSection("2×2 PRIMARY SPARKLINE") {
-                    listOf(
-                        WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W,
-                        WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V
-                    ).forEach { metric ->
-                        ConfigChoice(metric.label, config.primarySparklineMetric == metric) {
-                            onConfigChange(config.copy(primarySparklineMetric = metric))
-                        }
+            if (isPrecision) {
+                item {
+                    ConfigSection("2×2 PRIMARY SPARKLINE") {
+                        val options = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V)
+                        ChoiceGrid(
+                            items = options.map { it.label to (config.primarySparklineMetric == it) },
+                            onSelect = { index -> onConfigChange(config.copy(primarySparklineMetric = options[index])) }
+                        )
                     }
                 }
             }
             item {
                 ConfigSection("CARD TAP ACTION") {
-                    WidgetCardTapAction.values().forEach { action ->
-                        ConfigChoice(action.label, config.cardTapAction == action) {
-                            onConfigChange(config.copy(cardTapAction = action))
-                        }
-                    }
+                    ChoiceGrid(
+                        items = WidgetCardTapAction.values().map { it.label to (config.cardTapAction == it) },
+                        onSelect = { index -> onConfigChange(config.copy(cardTapAction = WidgetCardTapAction.values()[index])) }
+                    )
                 }
             }
         }
         Button(
             onClick = onSave,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).height(52.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(WidgetStyleResolver.ELECTRIC_CYAN), contentColor = Color(WidgetStyleResolver.DEEP_GRAPHITE_FOREGROUND))
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).height(48.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(WidgetStyleResolver.ELECTRIC_CYAN),
+                contentColor = Color(WidgetStyleResolver.DEEP_GRAPHITE_FOREGROUND)
+            )
+        ) { Text("Simpan", fontWeight = FontWeight.Bold) }
+    }
+}
+
+@Composable
+private fun ChoiceGrid(items: List<Pair<String, Boolean>>, onSelect: (Int) -> Unit) {
+    items.chunked(2).forEachIndexed { rowIndex, rowItems ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            rowItems.forEachIndexed { columnIndex, item ->
+                val index = rowIndex * 2 + columnIndex
+                FilterChip(
+                    selected = item.second,
+                    onClick = { onSelect(index) },
+                    label = { Text(item.first, fontSize = 11.sp, maxLines = 1) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun MetricOrderButton(enabled: Boolean, description: String, up: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(48.dp)) {
+        Box(
+            Modifier.size(28.dp).clip(RoundedCornerShape(7.dp))
+                .background(Color(WidgetStyleResolver.SURFACE_GRAPHITE))
+                .border(1.dp, Color(WidgetStyleResolver.OUTLINE_GRAPHITE), RoundedCornerShape(7.dp)),
+            contentAlignment = Alignment.Center
         ) {
-            Text("Simpan", fontWeight = FontWeight.Bold)
+            Icon(
+                if (up) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                contentDescription = description,
+                tint = if (enabled) Color(WidgetStyleResolver.ELECTRIC_CYAN) else Color(WidgetStyleResolver.TEXT_MUTED),
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
@@ -272,22 +298,12 @@ private fun WidgetConfigScreen(
 @Composable
 private fun ConfigSection(title: String, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(Color(WidgetStyleResolver.SURFACE_GRAPHITE), RoundedCornerShape(14.dp)).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        Modifier.fillMaxWidth().background(Color(WidgetStyleResolver.SURFACE_GRAPHITE), RoundedCornerShape(12.dp)).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(title, color = Color(WidgetStyleResolver.ELECTRIC_CYAN), fontSize = 10.sp, fontWeight = FontWeight.Bold)
         content()
     }
-}
-
-@Composable
-private fun ConfigChoice(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label, fontSize = 12.sp) },
-        modifier = Modifier.padding(end = 5.dp)
-    )
 }
 
 @Composable
@@ -302,10 +318,8 @@ private fun WidgetPreviewCard(
     val context = androidx.compose.ui.platform.LocalContext.current
     val remoteViews = remember(config, snapshot, provider, widgetId) {
         when (provider.className) {
-            PrecisionTelemetryWidgetProvider::class.java.name ->
-                PrecisionTelemetryWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
-            TacticalHudWidgetProvider::class.java.name ->
-                TacticalHudWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
+            PrecisionTelemetryWidgetProvider::class.java.name -> PrecisionTelemetryWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
+            TacticalHudWidgetProvider::class.java.name -> TacticalHudWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
             else -> BentoDeckWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
         }
     }
@@ -315,8 +329,8 @@ private fun WidgetPreviewCard(
         else -> 164.dp
     }
     Column(
-        Modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(14.dp)).padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp)
+        Modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(10.dp)).padding(7.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(caption, color = Color(WidgetStyleResolver.TEXT_SLATE), fontSize = 9.sp, fontWeight = FontWeight.Bold)
         AndroidView(

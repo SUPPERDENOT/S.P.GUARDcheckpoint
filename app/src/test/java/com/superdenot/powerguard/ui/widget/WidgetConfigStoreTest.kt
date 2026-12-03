@@ -28,6 +28,7 @@ class WidgetConfigStoreTest {
                 accentPalette = WidgetAccentPalette.ELECTRIC_COBALT,
                 backgroundOpacityPercent = 37,
                 metricOrder = listOf(WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA),
+                visibleMetrics = setOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.SOH_PERCENT),
                 primarySparklineMetric = WidgetMetric.POWER_W,
                 cardTapAction = WidgetCardTapAction.ANALYSIS
             )

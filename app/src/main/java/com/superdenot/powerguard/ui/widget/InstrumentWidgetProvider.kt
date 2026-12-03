@@ -95,10 +95,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         val style = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius)
         val height = (256f / aspectRatio.coerceAtLeast(1f)).toInt().coerceIn(64, 256)
         return RemoteViews(context.packageName, layoutId).apply {
-            setImageViewBitmap(
-                R.id.widget_surface,
-                WidgetCanvasRenderer.renderWidgetSurface(style.palette.copy(outline = 0x00000000), aspectRatio)
-            )
+            setImageViewResource(R.id.widget_surface, R.drawable.bg_widget_outer_shell)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
             setImageViewBitmap(
                 R.id.widget_bezel,
