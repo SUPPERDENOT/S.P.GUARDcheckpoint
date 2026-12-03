@@ -1,75 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_preview_hud_root"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:minWidth="280dp"
     android:minHeight="72dp"
-    android:background="@drawable/widget_preview_hud_surface">
+    android:background="@drawable/widget_preview_hud_surface"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="7dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingEnd="5dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="TACTICAL HUD"
+            android:textColor="#AEBFC2"
+            android:textSize="8sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+1850 mA  ·  7.4 W"
+            android:textColor="#F4F7F5"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="34.2°C  ·  4.12 V"
+            android:textColor="#C5D1D1"
+            android:textSize="9sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="116dp"
         android:layout_height="match_parent"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="7dp">
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingEnd="5dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="26dp"
+            android:background="@drawable/widget_preview_pill_outline"
+            android:gravity="center"
+            android:text="CEK POP-UP"
+            android:textColor="#D9F5F7"
+            android:textSize="8sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:text="+1850mA · 7.4W · 34.2°C"
-                android:textColor="#F4F7F5"
-                android:textSize="9sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:maxLines="1"
-                android:text="▂ ▅ ▇   Sleep 88%"
-                android:textColor="#55C9D8"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="112dp"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="30dp"
-                android:layout_weight="1"
-                android:background="@drawable/widget_preview_pill_outline"
-                android:gravity="center"
-                android:maxLines="1"
-                android:text="Cek Pop-Up"
-                android:textColor="#D9F5F7"
-                android:textSize="8sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="30dp"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:background="@drawable/widget_preview_pill_outline"
-                android:gravity="center"
-                android:maxLines="1"
-                android:text="Uji 30d"
-                android:textColor="#D9F5F7"
-                android:textSize="8sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="26dp"
+            android:layout_marginTop="3dp"
+            android:background="@drawable/widget_preview_pill_outline"
+            android:gravity="center"
+            android:text="UJI 30D"
+            android:textColor="#D9F5F7"
+            android:textSize="8sp"
+            android:textStyle="bold" />
     </LinearLayout>
-</FrameLayout>
+</LinearLayout>
