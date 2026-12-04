@@ -145,9 +145,9 @@ private object BluetoothGattBatteryReader {
         val address = runCatching { device.address }.getOrNull() ?: return
         if (!activeAddresses.add(address)) return
         var gatt: BluetoothGatt? = null
-        lateinit var timeout: Runnable
+        var timeout: Runnable? = null
         fun close(connection: BluetoothGatt?) {
-            handler.removeCallbacks(timeout)
+            timeout?.let(handler::removeCallbacks)
             runCatching { connection?.disconnect() }
             runCatching { connection?.close() }
             activeAddresses.remove(address)
@@ -201,13 +201,14 @@ private object BluetoothGattBatteryReader {
                 close(connection)
             }
         }
-        timeout = Runnable { close(gatt) }
+        val timeoutTask = Runnable { close(gatt) }
+        timeout = timeoutTask
         gatt = runCatching { device.connectGatt(app, false, callback, BluetoothDevice.TRANSPORT_LE) }.getOrNull()
         if (gatt == null) {
             activeAddresses.remove(address)
             return
         }
-        handler.postDelayed(timeout, 8_000L)
+        handler.postDelayed(timeoutTask, 8_000L)
     }
 }
 
