@@ -125,7 +125,7 @@ internal class BluetoothAccessoryReader(private val context: Context) {
     }
 }
 
-private object BluetoothBatteryLevelCache {
+internal object BluetoothBatteryLevelCache {
     private const val PREFS = "spg_widget_bluetooth_battery"
     fun read(context: Context, address: String): Int? =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
