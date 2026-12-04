@@ -77,7 +77,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 val batteryColor = if ((accessory?.batteryPercent ?: 100) <= 20) palette.caution else palette.accent
                 setImageViewBitmap(
                     slot.first,
-                    WidgetBatteryRingRenderer.render(px(36), accessory?.batteryPercent, batteryColor, palette.outline)
+                    WidgetBatteryRingRenderer.render(px(40), accessory?.batteryPercent, batteryColor, palette.outline)
                 )
                 setTextViewText(slot.second, accessory?.batteryPercent?.let { "$it%" } ?: "—")
                 setTextViewText(slot.third, accessory?.let { iconFor(it.iconKey) }.orEmpty())
@@ -87,16 +87,22 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             }
             rowSlots.forEachIndexed { index, slot ->
                 val (nameId, detailId, accessory) = slot
-                val emptyMessage = if (permissionMissing) "Izinkan Bluetooth untuk memantau TWS"
-                    else "Tidak ada perangkat Bluetooth terkoneksi"
-                setTextViewText(nameId, accessory?.name ?: if (index == 0) emptyMessage else "")
+                setTextViewText(nameId, accessory?.name.orEmpty())
                 setTextViewText(
                     detailId,
                     accessory?.let { it.batteryPercent?.let { level -> "Baterai " + level + "%" } ?: "Baterai tidak diekspos" }.orEmpty()
                 )
-                setViewVisibility(nameId, if (accessory != null || index == 0) View.VISIBLE else View.GONE)
+                setViewVisibility(nameId, if (accessory != null) View.VISIBLE else View.GONE)
                 setViewVisibility(detailId, if (accessory != null) View.VISIBLE else View.GONE)
             }
+            val hasAccessories = accessories.isNotEmpty() && !permissionMissing
+            setViewVisibility(R.id.hub_accessory_list, if (hasAccessories) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.hub_empty_state, if (hasAccessories) View.GONE else View.VISIBLE)
+            setTextViewText(
+                R.id.hub_empty_state,
+                if (permissionMissing) "Izinkan Bluetooth untuk memantau TWS"
+                else "Tidak ada perangkat Bluetooth terkoneksi"
+            )
             setTextColor(R.id.hub_header, palette.foreground)
             setTextColor(R.id.hub_phone_percent, palette.foreground)
             setTextColor(R.id.hub_phone_status, palette.secondary)
