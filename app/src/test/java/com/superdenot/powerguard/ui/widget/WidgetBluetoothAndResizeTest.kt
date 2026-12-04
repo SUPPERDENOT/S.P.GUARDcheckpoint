@@ -98,7 +98,7 @@ class WidgetBluetoothAndResizeTest {
     }
 
     @Test fun circularBatteryRingRendererReturnsSquareBitmap() {
-        val bitmap = WidgetBatteryRingRenderer.render(64, 84, 76, 0xFF22D3EE.toInt(), 0xFF34465A.toInt())
+        val bitmap = WidgetBatteryRingRenderer.render(64, 76, 0xFF22D3EE.toInt(), 0xFF34465A.toInt())
         assertEquals(64, bitmap.width)
         assertEquals(64, bitmap.height)
         assertEquals(Bitmap.Config.ARGB_8888, bitmap.config)
