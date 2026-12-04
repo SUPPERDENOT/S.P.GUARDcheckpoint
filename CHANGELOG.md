@@ -13,6 +13,7 @@
 ### Verification
 - Added regression tests for metric forward-compatibility, preset values, skin-synced pill colors, selected sparkline series/label, SOH ring retention, Bento fallback, and widget configuration task isolation.
 - Final-head CI run #1399 (ID `47265203232`) on `203e358fc47f8eb04ab35c85fb4720f6344180c5`: `Anti-Slop UI Audit Gate` and `Build and Unit Tests` both SUCCESS; `scripts/ui-audit.sh`, `testDebugUnitTest`, and `assembleDebug` SUCCESS. Debug APK artifact ID: `15808966522`. The verified source tree is commit `203e358fc47f8eb04ab35c85fb4720f6344180c5`; subsequent commits only record verification in documentation.
+- Final HEAD documentation-only verification CI run #1401 (ID `47266091195`) on `678efcad8d7bad8433ccea445fec50b325e89e81`: both required jobs SUCCESS; 621 tests passed, 0 failures/errors/skips; `scripts/ui-audit.sh` and `assembleDebug` SUCCESS. Debug APK artifact ID: `15809436142`.
 - Physical itel P55 / HiOS retest: pending.
 - P0 protected paths and package identifiers remain unchanged.
 
