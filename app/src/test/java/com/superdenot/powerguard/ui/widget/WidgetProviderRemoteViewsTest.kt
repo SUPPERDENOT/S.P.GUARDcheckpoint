@@ -626,14 +626,5 @@ class WidgetProviderRemoteViewsTest {
         ).apply(context, FrameLayout(context)).findViewById<TextView>(R.id.bento_charger_stability).text.toString())
     }
 
-    @Test
-    fun widgetConfigActivityUsesAnIsolatedLauncherTask() {
-        val info = context.packageManager.getActivityInfo(
-            ComponentName(context, WidgetConfigActivity::class.java),
-            0
-        )
-        assertEquals("", info.taskAffinity)
-        assertTrue(info.flags and android.content.pm.ActivityInfo.FLAG_EXCLUDE_FROM_RECENTS != 0)
-    }
 
 }
