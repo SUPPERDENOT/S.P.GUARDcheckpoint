@@ -18,6 +18,8 @@
 - [ ] Final Debug APK artifact and test report: NOT AVAILABLE — awaiting successful final-head CI.
 - [ ] Physical itel P55 / HiOS picker and runtime QA: NOT RUN — requires the physical device; Issue #23 must remain OPEN.
 
+- [ ] Final-head GitHub Actions verification: PENDING — this documentation commit intentionally has no `[skip ci]` marker so the PR synchronize event can run both required jobs.
+
 **Verification boundary:** source writes and source-level review are not compilation or test results. CI must verify the final branch HEAD. Physical launcher preview remains a separate device check.
 
 ---
