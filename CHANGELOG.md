@@ -1,9 +1,9 @@
 ## 2026-12-05 — PR #24 physical QA follow-up: widget alignment and Bluetooth
 
 ### Implemented
-- Rebuilt the Bento 4×2 Hub with the phone battery ring, companion metrics, connection summary, two 40dp accessory battery rings, category icons, explicit Refresh action, and a single empty/permission message. Additional connected-device count is disclosed when more than two accessories are present.
+- Rebuilt the Bento 4×2 Hub with the phone battery ring, companion metrics, connection summary, two 40dp accessory battery rings, category icons, a 48dp explicit Refresh target, and a single empty/permission message. The 180dp minimum content height preserves both ring sizes in the 4×2 footprint. Additional connected-device count is disclosed when more than two accessories are present.
 - Added event-driven Bluetooth synchronization on MainActivity.onResume(), when WidgetConfigActivity opens, on Bluetooth connection/profile/battery broadcasts, and from the Hub Refresh action. The refresh also updates only phone battery level/status from Android's sticky battery broadcast; it does not start monitoring or sample sensors.
-- Added best-effort reflective Bluetooth battery/connection reads, cached battery-level broadcasts, and bounded BLE Battery Service reads for connected accessories. Hidden/non-SDK reads are optional and failure-safe; unavailable levels remain "Baterai tidak diekspos".
+- Added best-effort reflective Bluetooth battery/connection reads, cached battery-level broadcasts, and bounded BLE Battery Service reads for connected accessories, with an 8-second connection timeout and per-device retry cooldown. Hidden/non-SDK reads are optional and failure-safe; unavailable levels remain "Baterai tidak diekspos".
 - Reworked Precision Telemetry as a battery-percentage tank split card and Tactical HUD as a three-column battery status strip.
 - Removed Telemetry Matrix auto-backfill. Matrix now renders only the selected 2–4 metrics and uses a dedicated two-metric vertical layout.
 - Applied provider-specific first-run metric defaults/quotas, removed future "Segera Hadir" settings rows and the unused sparkline selector, and added 84dp bottom content padding to the configuration list.
