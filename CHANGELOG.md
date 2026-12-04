@@ -12,7 +12,7 @@
 
 ### Verification
 - Added regression tests for metric forward-compatibility, preset values, skin-synced pill colors, selected sparkline series/label, SOH ring retention, Bento fallback, and widget configuration task isolation.
-- CI / `scripts/ui-audit.sh`: pending for this commit.
+- CI run #1392: `Anti-Slop UI Audit Gate` and `Build and Unit Tests` SUCCESS; `scripts/ui-audit.sh` passed; 620 tests passed with 0 failures/errors/skips; `assembleDebug` SUCCESS. Debug APK artifact ID: `15807444175`.
 - Physical itel P55 / HiOS retest: pending.
 - P0 protected paths and package identifiers remain unchanged.
 
