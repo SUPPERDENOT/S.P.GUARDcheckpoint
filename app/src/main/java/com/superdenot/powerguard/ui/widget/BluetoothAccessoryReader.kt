@@ -66,7 +66,7 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         profiles.forEach { (profile, profileName) ->
             val connected = runCatching { manager.getConnectedDevices(profile) }.getOrNull().orEmpty()
             connected.forEach { device ->
-                addDevice(devices, device, profileName, profile == BluetoothProfile.GATT)
+                addDevice(devices, device, profileName, true)
             }
         }
 
@@ -76,7 +76,7 @@ internal class BluetoothAccessoryReader(private val context: Context) {
             val connected = runCatching {
                 BluetoothDevice::class.java.getMethod("isConnected").invoke(device) as? Boolean
             }.getOrNull() == true
-            if (connected) addDevice(devices, device, "Bluetooth", false)
+            if (connected) addDevice(devices, device, "Bluetooth", true)
         }
 
         return BluetoothAccessorySnapshot(
