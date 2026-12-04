@@ -61,6 +61,23 @@ class WidgetBluetoothAndResizeTest {
         assertEquals(snapshot.updatedAtMillis, restored.updatedAtMillis)
     }
 
+    @Test fun bluetoothBatteryLevelsAreRangeCheckedAndCachedByDeviceAddress() {
+        assertEquals(0, normalizeBluetoothBatteryLevel(0))
+        assertEquals(100, normalizeBluetoothBatteryLevel(100))
+        assertTrue(normalizeBluetoothBatteryLevel(-1) == null)
+        assertTrue(normalizeBluetoothBatteryLevel(101) == null)
+        BluetoothBatteryLevelCache.write(context, "AA:BB:CC:DD:EE:FF", 76)
+        assertEquals(76, BluetoothBatteryLevelCache.read(context, "AA:BB:CC:DD:EE:FF"))
+    }
+
+    @Test fun bluetoothClassAndNamesMapToAccessoryCategories() {
+        assertEquals("HEADSET", classifyBluetoothAccessory("Wireless Earbuds", 0))
+        assertEquals("WATCH", classifyBluetoothAccessory("Wearable Device", 0))
+        assertEquals("SPEAKER", classifyBluetoothAccessory("Generic Audio", 0x0414))
+        assertEquals("WATCH", classifyBluetoothAccessory("Unknown", 0x0704))
+        assertEquals("GENERIC", classifyBluetoothAccessory("Unknown Accessory", 0))
+    }
+
     @Test fun tankGaugeRendererReturnsRequestedBitmapDimensions() {
         val bitmap = WidgetTankGaugeRenderer.render(72, 48, 94f, 0xFF22D3EE.toInt(), 0xFF34465A.toInt())
         assertEquals(72, bitmap.width)
