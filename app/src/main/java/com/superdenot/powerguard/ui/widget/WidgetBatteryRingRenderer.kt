@@ -1,0 +1,30 @@
+package com.superdenot.powerguard.ui.widget
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+
+/** Small bounded circular battery indicator used by the Device & TWS Hub. */
+internal object WidgetBatteryRingRenderer {
+    fun render(sizePx: Int, percent: Int?, progressColor: Int, trackColor: Int): Bitmap {
+        val size = sizePx.coerceIn(1, 256)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val stroke = (size * 0.105f).coerceAtLeast(2f)
+        val inset = stroke / 2f + 1f
+        val bounds = RectF(inset, inset, size - inset, size - inset)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+            strokeCap = Paint.Cap.ROUND
+            color = trackColor
+        }
+        canvas.drawArc(bounds, -90f, 360f, false, paint)
+        percent?.takeIf { it in 0..100 }?.let {
+            paint.color = progressColor
+            canvas.drawArc(bounds, -90f, 360f * it / 100f, false, paint)
+        }
+        return bitmap
+    }
+}
