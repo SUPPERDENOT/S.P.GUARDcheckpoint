@@ -44,6 +44,9 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 setTextColor(ids.second, palette.foreground)
             }
             setViewVisibility(R.id.matrix_selection_hint, if (metrics.size < 2) View.VISIBLE else View.GONE)
+            setTextColor(R.id.matrix_header, palette.foreground)
+            setTextColor(R.id.matrix_pulse_icon, palette.accent)
+            setTextColor(R.id.matrix_selection_hint, palette.secondary)
             setTextViewText(
                 R.id.matrix_updated_at,
                 if (snapshot.updatedAtMillis <= 0L) "Menunggu data"
