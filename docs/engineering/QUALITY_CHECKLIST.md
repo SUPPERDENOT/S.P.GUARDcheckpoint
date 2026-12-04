@@ -3,7 +3,7 @@
 - [x] Re-read the current Android Engineering Guide, Android Skills Index, ChatGPT Workflow, Anti-Slop Policy, DESIGN.md, and current widget source/layout/test contracts before editing.
 - [x] Replaced the SOH circular arc in Precision Telemetry with a vertical battery-level tank; charge status and up to two selected measured metrics are rendered as values.
 - [x] Reworked Tactical HUD into three proportional columns with battery tank, dominant percentage, charge status, and up to two configured companion metrics.
-- [x] Reworked Bento Hub with phone ring, two companion metrics, 40dp accessory rings/category icons, empty/permission state, 48dp explicit Refresh target, 180dp minimum height, and count disclosure for additional connected devices.
+- [x] Reworked Bento Hub with phone ring, two companion metrics, 40dp accessory rings/category icons, empty/permission state, 48dp explicit Refresh target, 164dp minimum height, and count disclosure for additional connected devices.
 - [x] Added event-driven Bluetooth synchronization at app resume, Hub configuration open, Bluetooth connection/profile/battery events, and explicit Refresh. Phone battery level/status is refreshed from Android's sticky battery broadcast without starting monitoring or sensor sampling.
 - [x] Added best-effort reflection, cached battery-level broadcast, and bounded BLE Battery Service fallback with timeout and retry cooldown. Reflection is optional and failure-safe; no unavailable battery percentage is fabricated.
 - [x] Removed Telemetry Matrix fallback metrics. It now uses only selected 2–4 metrics, with a two-card vertical layout for two selections and a 2×2 grid for three/four.
