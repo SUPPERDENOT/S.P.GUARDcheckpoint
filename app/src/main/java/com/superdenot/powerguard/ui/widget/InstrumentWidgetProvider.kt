@@ -86,7 +86,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setImageViewBitmap(R.id.widget_bezel, WidgetBezelRenderer.render(256, height, style.bezelColor, context.resources.displayMetrics.density))
             setViewVisibility(R.id.widget_bezel, if (style.showOuterBezel) View.VISIBLE else View.GONE)
             setImageViewBitmap(R.id.widget_text_shadow, WidgetTextShadowRenderer.render(256, height, style.palette.isDark))
-            setViewVisibility(R.id.widget_text_shadow, if (config.backgroundOpacityPercent < 50) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.widget_text_shadow, if (config.backgroundOpacityPercent < 40) View.VISIBLE else View.GONE)
             setTextViewText(R.id.widget_settings_button, "⚙")
             setTextViewTextSize(R.id.widget_settings_button, android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
             setContentDescription(R.id.widget_settings_button, "Pengaturan widget")
