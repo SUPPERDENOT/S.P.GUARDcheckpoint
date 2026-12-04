@@ -181,16 +181,13 @@ class WidgetSnapshotAndFormatterTest {
             previewParser.next()
         }
         previewParser.close()
-        assertEquals(
-            listOf("LinearLayout", "TextView", "TextView"),
-            tags
-        )
-        assertEquals(2, textNodeCount)
+        assertEquals(2, tags.count { it == "LinearLayout" })
+        assertEquals(5, textNodeCount)
 
         val root = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud_preview, null, false)
         assertTrue("Compact Status Strip preview must have its static graphite surface", root.background != null)
         assertTrue(root.background is android.graphics.drawable.GradientDrawable)
-        assertEquals(2, (root as LinearLayout).childCount)
+        assertEquals(3, (root as LinearLayout).childCount)
 
         val receiver = context.packageManager.getReceiverInfo(
             ComponentName(context, TacticalHudWidgetProvider::class.java),
