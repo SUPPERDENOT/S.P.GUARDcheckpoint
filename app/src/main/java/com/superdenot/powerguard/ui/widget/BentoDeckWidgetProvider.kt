@@ -72,6 +72,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 else -> "Perangkat Terkoneksi · " + accessories.size + " perangkat"
             }
             setTextViewText(R.id.hub_accessory_count, accessoryCountText)
+            setViewVisibility(R.id.hub_accessory_count, if (permissionMissing || accessories.isEmpty()) View.GONE else View.VISIBLE)
             accessorySlots.forEachIndexed { index, slot ->
                 val accessory = accessories.getOrNull(index)
                 val batteryColor = if ((accessory?.batteryPercent ?: 100) <= 20) palette.caution else palette.accent
@@ -90,7 +91,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 setTextViewText(nameId, accessory?.name.orEmpty())
                 setTextViewText(
                     detailId,
-                    accessory?.let { it.batteryPercent?.let { level -> "Baterai " + level + "%" } ?: "Baterai tidak diekspos" }.orEmpty()
+                    accessory?.let { if (it.batteryPercent == null) "Baterai tidak diekspos" else it.profile }.orEmpty()
                 )
                 setViewVisibility(nameId, if (accessory != null) View.VISIBLE else View.GONE)
                 setViewVisibility(detailId, if (accessory != null) View.VISIBLE else View.GONE)
