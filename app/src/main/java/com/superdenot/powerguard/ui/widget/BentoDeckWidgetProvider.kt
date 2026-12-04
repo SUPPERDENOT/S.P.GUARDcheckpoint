@@ -15,8 +15,9 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot, appWidgetId: Int, config: WidgetConfig): RemoteViews {
         val telemetry = snapshot.telemetry
         val reader = BluetoothAccessoryReader(context)
-        val accessories = reader.readConnectedDevices().accessories
-        BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(accessories, System.currentTimeMillis()))
+        val accessoryStore = BluetoothAccessorySnapshotStore(context)
+        accessoryStore.write(reader.readConnectedDevices())
+        val accessories = accessoryStore.read().accessories
         val palette = WidgetStyleResolver.resolve(config, snapshot.palette, telemetry.temperatureCelsius).palette
         val permissionMissing = !reader.hasConnectPermission()
         return baseViews(context, R.layout.widget_bento_deck, snapshot, 280f / 164f, appWidgetId, config).apply {
