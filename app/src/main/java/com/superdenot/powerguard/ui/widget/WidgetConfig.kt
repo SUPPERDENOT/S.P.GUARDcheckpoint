@@ -1,4 +1,5 @@
 package com.superdenot.powerguard.ui.widget
+
 enum class WidgetBrightnessMode { FOLLOW_APP, LIGHT, DARK, TRUE_BLACK_OLED }
 enum class WidgetAccentPalette { SPG_CYAN, ELECTRIC_COBALT, SYSTEM_DYNAMIC }
 enum class WidgetSkinPreset(
@@ -25,19 +26,19 @@ enum class WidgetMetric(val label: String) {
 
     companion object {
         val activeMetrics = setOf(BATTERY_STATUS, CURRENT_MA, POWER_W, TEMPERATURE_C, VOLTAGE_V, SOH_PERCENT, DEEP_SLEEP_PERCENT)
-        val upcomingMetrics = setOf(TIME_REMAINING, PEAK_SESSION, POPUP_GUARD_STATUS)
     }
 }
+
 enum class WidgetCardTapAction(val label: String, val deepLinkValue: String) {
     OVERVIEW("Ringkasan", "overview"), CHARGING("Pengisian", "charging"), ANALYSIS("Analisis", "analysis"),
     POPUP_CHECK("Cek Pop-Up", "popup_detector"), CHARGER_30D("Uji Charger 30d", "charger_benchmark_30d")
 }
+
 data class WidgetConfig(
     val brightnessMode: WidgetBrightnessMode = WidgetBrightnessMode.FOLLOW_APP,
     val accentPalette: WidgetAccentPalette = WidgetAccentPalette.SYSTEM_DYNAMIC,
     val backgroundOpacityPercent: Int = 100,
     val metricOrder: List<WidgetMetric> = WidgetMetric.values().toList(),
-    // Preserve the established six-metric default; the new battery status is opt-in.
     val visibleMetrics: Set<WidgetMetric> = WidgetMetric.activeMetrics.filterNot { it == WidgetMetric.BATTERY_STATUS }.toSet(),
     val primarySparklineMetric: WidgetMetric = WidgetMetric.CURRENT_MA,
     val cardTapAction: WidgetCardTapAction = WidgetCardTapAction.OVERVIEW
@@ -45,16 +46,34 @@ data class WidgetConfig(
     fun normalized(): WidgetConfig {
         val order = (metricOrder.distinct() + WidgetMetric.values().filterNot { it in metricOrder }).take(WidgetMetric.values().size)
         val retained = visibleMetrics.intersect(WidgetMetric.values().toSet())
-        val visible = if (retained.any { it in WidgetMetric.activeMetrics }) retained else retained + WidgetMetric.CURRENT_MA
         return copy(
-            backgroundOpacityPercent = backgroundOpacityPercent.coerceIn(0,100),
+            backgroundOpacityPercent = backgroundOpacityPercent.coerceIn(0, 100),
             metricOrder = order,
-            visibleMetrics = visible,
+            visibleMetrics = retained,
             primarySparklineMetric = primarySparklineMetric.takeIf {
-                it in setOf(WidgetMetric.CURRENT_MA,WidgetMetric.POWER_W,WidgetMetric.TEMPERATURE_C,WidgetMetric.VOLTAGE_V)
+                it in setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V)
             } ?: WidgetMetric.CURRENT_MA
         )
     }
+
     fun orderedVisibleMetrics(): List<WidgetMetric> =
         normalized().let { value -> value.metricOrder.filter { it in value.visibleMetrics && it in WidgetMetric.activeMetrics } }
+}
+
+/** Provider-specific first-run selections; saved per-widget choices always take precedence. */
+fun WidgetConfig.forProvider(providerClassName: String): WidgetConfig {
+    if (this != WidgetConfig()) return normalized()
+    val preferred = when (providerClassName) {
+        BentoDeckWidgetProvider::class.java.name -> listOf(WidgetMetric.SOH_PERCENT, WidgetMetric.TEMPERATURE_C)
+        TacticalHudWidgetProvider::class.java.name -> listOf(WidgetMetric.CURRENT_MA, WidgetMetric.TEMPERATURE_C)
+        PrecisionTelemetryWidgetProvider::class.java.name -> listOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.SOH_PERCENT)
+        TelemetryMatrixWidgetProvider::class.java.name -> listOf(
+            WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V, WidgetMetric.CURRENT_MA, WidgetMetric.SOH_PERCENT
+        )
+        else -> return normalized()
+    }
+    return copy(
+        metricOrder = preferred + WidgetMetric.values().filterNot { it in preferred },
+        visibleMetrics = preferred.toSet()
+    ).normalized()
 }
