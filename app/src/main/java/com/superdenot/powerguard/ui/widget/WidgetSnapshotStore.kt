@@ -46,7 +46,6 @@ class WidgetSnapshotStore(context: Context) {
         val editor = preferences.edit()
             .putString(KEY_BATTERY_STATUS, status.name)
             .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, statusAvailable)
-            .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
         levelPercent?.takeIf { it in 0..100 }?.let { editor.putInt(KEY_BATTERY_PERCENT, it) }
         editor.apply()
     }
