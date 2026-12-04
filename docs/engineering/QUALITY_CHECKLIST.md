@@ -10,7 +10,7 @@
 - [x] Updated regression coverage for presets, future metric persistence/filtering, action pill colors, sparkline metric identity, SOH ring visibility, Bento fallback, and isolated task affinity.
 - [x] Confirmed `namespace = com.superdenot.powerguard` and `applicationId = com.superdenot.superdguard` remain unchanged.
 - [x] P0 protected paths remain excluded: `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, and `WidgetCanvasRenderer.kt`.
-- [x] `scripts/ui-audit.sh` passed in `Anti-Slop UI Audit Gate`; `Build and Unit Tests` SUCCESS on CI run #1392 (620 tests passed, 0 failures, 0 errors, 0 skipped; `assembleDebug` SUCCESS). Debug APK artifact ID: `15807444175`. The verified source tree is commit `5299fe0d79f015f23aa16fbf1a34d86ca41a7001`; subsequent commits only record verification in documentation.
+- [x] Final-head CI run #1399 (ID `47265203232`) on `203e358fc47f8eb04ab35c85fb4720f6344180c5`: `Anti-Slop UI Audit Gate` and `Build and Unit Tests` both SUCCESS; `scripts/ui-audit.sh`, `testDebugUnitTest`, and `assembleDebug` SUCCESS. Debug APK artifact ID: `15808966522`. The verified source tree is commit `5299fe0d79f015f23aa16fbf1a34d86ca41a7001`; subsequent commits only record verification in documentation.
 - [ ] Physical itel P55 / HiOS retest: pending; CI does not replace device QA.
 
 Scope boundary: widget configuration/rendering, tests, and documentation only. No battery-monitoring lifecycle, sensor acquisition, Room schema, worker, dependency, SDK, namespace, application ID, app version, or build number changes.
