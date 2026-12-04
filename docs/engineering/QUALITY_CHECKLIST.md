@@ -18,12 +18,12 @@
 - [x] Verified four-provider manifest registration, refresh dispatch, configuration preview routing, deterministic text-polarity implementation, Bluetooth public-API handling, and resize callback wiring.
 - [x] Corrected first CI compile findings: made resize scale API type public and replaced the unsupported ComponentActivity permission callback with Activity Result API.
 - [x] Corrected the stale Tactical HUD preview regression assertion to validate the Compact Status Strip preview tree and static surface.
-- [ ] Unit tests / Android build: NOT RUN — awaiting rerun after preview-test correction.
-- [ ] Anti-Slop UI Audit Gate / `scripts/ui-audit.sh`: NOT RUN — awaiting final-head GitHub Actions.
-- [ ] Final Debug APK artifact and test report: NOT AVAILABLE — awaiting successful final-head CI.
+- [x] `testDebugUnitTest` and `assembleDebug`: SUCCESS in Run #1408 (ID `47353319820`); detailed passed/failed/skipped totals are retained in unit-test report artifact `15849049732` and were not inferred from the summary log.
+- [x] Anti-Slop UI Audit Gate / `scripts/ui-audit.sh`: SUCCESS in Run #1408 (ID `47353319820`).
+- [x] Debug APK artifact ID `15850458084` (17.9 MB); unit-test report artifact ID `15849049732`.
 - [ ] Physical itel P55 / HiOS picker and runtime QA: NOT RUN — requires the physical device; Issue #23 must remain OPEN.
 
-- [ ] Final-head GitHub Actions verification: PENDING — previous run #1407 had Anti-Slop SUCCESS but Build and Unit Tests CANCELLED; this checklist-only audit commit intentionally has no `[skip ci]` marker to trigger both required jobs on the new final HEAD.
+- [x] Run #1408 on implementation HEAD `4889c7dcd1763b42bed5d6449d2286aea635af9b`: both required jobs SUCCESS. A final documentation commit without `[skip ci]` will run both jobs again on the final HEAD.
 
 **Verification boundary:** source writes and source-level review are not compilation or test results. CI must verify the final branch HEAD. Physical launcher preview remains a separate device check.
 
