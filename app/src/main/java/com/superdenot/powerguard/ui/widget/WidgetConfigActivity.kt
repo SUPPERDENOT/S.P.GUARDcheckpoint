@@ -99,9 +99,7 @@ class WidgetConfigActivity : ComponentActivity() {
             TelemetryMatrixWidgetProvider::class.java.name -> "Setelan Widget · 2×2 Telemetry Matrix"
             else -> "Setelan Widget · 4×2 Device & TWS Hub"
         }
-        if (provider.className == BentoDeckWidgetProvider::class.java.name) {
-            BluetoothWidgetSync.refresh(this)
-        }
+        BluetoothWidgetSync.refresh(this)
         if (provider.className == BentoDeckWidgetProvider::class.java.name &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
@@ -148,10 +146,6 @@ class WidgetConfigActivity : ComponentActivity() {
                 )
             }
         }
-    }
-
-    private fun refreshBentoWidgets() {
-        BluetoothWidgetSync.refresh(this)
     }
 }
 
