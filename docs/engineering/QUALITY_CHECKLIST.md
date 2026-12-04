@@ -1,3 +1,27 @@
+## 2026-12-04 — PR #24 four-provider instrument widget implementation
+
+- [x] Confirmed target PR #24 and development branch `feat/home-screen-instrument-widgets-part-2-final`; PR remains OPEN / UNMERGED.
+- [x] Confirmed Issue #23 remains OPEN and physical itel P55 / HiOS picker verification is still required.
+- [x] Read repository instructions, Development Standards, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, DESIGN.md, Quality Checklist, and the existing widget source/layout/test contracts. The separate upstream Android Skills ZIP was not opened, as explicitly requested by the user.
+- [x] Added Bluetooth reader/cache/event receiver, tank gauge renderer, resize scaler, fourth Telemetry Matrix provider, preview/layout/provider metadata, and Bluetooth/resize unit tests.
+- [x] Reassigned Bento to Device & TWS Battery Hub, Tactical HUD to Compact Status Strip, and Precision Telemetry to Tank Gauge Split Card.
+- [x] Added runtime Bluetooth permission request for `BLUETOOTH_CONNECT`; accessory battery percentage remains unavailable unless a public API exposes it. No hidden API/reflection is used.
+- [x] Added fourth provider to manifest and refresh dispatcher; added matrix support to per-widget configuration and live preview.
+- [x] Replaced inline action pills with one configured root Card Tap Action and a separate gear control; retained a 48dp gear touch target.
+- [x] Added deterministic foreground polarity for both primary and secondary text on dark/light surfaces, including Follow App.
+- [x] Added persisted telemetry snapshot timestamp for the matrix; no raw charge-counter value is used.
+- [x] Centralized resize handling in the base provider and applies bounded text scaling on launcher resize callbacks.
+- [x] Updated DESIGN.md and CHANGELOG.md; package namespace and application ID were checked and remain unchanged.
+- [ ] Full diff review and protected-path comparison: NOT RUN — final branch diff still needs verification.
+- [ ] Unit tests / Android build: NOT RUN — awaiting final-head GitHub Actions.
+- [ ] Anti-Slop UI Audit Gate / `scripts/ui-audit.sh`: NOT RUN — awaiting final-head GitHub Actions.
+- [ ] Final Debug APK artifact and test report: NOT AVAILABLE — awaiting successful final-head CI.
+- [ ] Physical itel P55 / HiOS picker and runtime QA: NOT RUN — requires the physical device; Issue #23 must remain OPEN.
+
+**Verification boundary:** source writes and source-level review are not compilation or test results. CI must verify the final branch HEAD. Physical launcher preview remains a separate device check.
+
+---
+
 ## 2026-12-04 — PR #24 itel P55 widget functional and visual polish
 
 - [x] Metric rows use full-row accessible toggle semantics; the final active metric shows a lock and reports the minimum-one-metric snackbar without blocking unchecked rows from being re-enabled.
