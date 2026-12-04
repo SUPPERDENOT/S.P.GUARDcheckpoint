@@ -21,7 +21,8 @@ object WidgetStyleResolver {
     const val TEXT_LIGHT = 0xFFF8FAFC.toInt()
     const val TEXT_DARK = 0xFF0F172A.toInt()
     const val TEXT_MUTED = 0xFF9EADBE.toInt()
-    const val TEXT_SECONDARY = 0xFFB8C4D4.toInt()
+    const val TEXT_SECONDARY = 0xFFCBD5E1.toInt()
+    const val TEXT_SECONDARY_LIGHT = 0xFF334155.toInt()
     const val TEXT_SLATE = 0xFF64748B.toInt()
     const val OUTLINE_GRAPHITE = 0xFF34465A.toInt()
 
@@ -51,7 +52,8 @@ object WidgetStyleResolver {
             )
         }
         val foreground = if (base.isDark) TEXT_LIGHT else TEXT_DARK
-        val resolved = base.copy(accent = accent, foreground = foreground, secondary = foreground)
+        val secondary = if (base.isDark) TEXT_SECONDARY else TEXT_SECONDARY_LIGHT
+        val resolved = base.copy(accent = accent, foreground = foreground, secondary = secondary)
         return ResolvedWidgetStyle(
             palette = resolved,
             backgroundAlpha = (normalized.backgroundOpacityPercent * 255 / 100).coerceIn(0, 255),
