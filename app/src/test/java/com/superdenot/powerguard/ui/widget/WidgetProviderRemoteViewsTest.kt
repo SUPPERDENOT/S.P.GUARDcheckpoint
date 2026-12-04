@@ -102,8 +102,8 @@ class WidgetProviderRemoteViewsTest {
         val view = render(BentoDeckWidgetProvider())
         assertEquals("84%", view.findViewById<TextView>(R.id.hub_phone_percent).text.toString())
         assertTrue(view.findViewById<TextView>(R.id.hub_accessory_count).text.toString().contains("Izinkan Bluetooth"))
-        assertTrue(view.findViewById<TextView>(R.id.hub_accessory_1_name).text.toString().contains("Izinkan Bluetooth"))
-        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_2_name).visibility)
+        assertTrue(view.findViewById<TextView>(R.id.hub_empty_state).text.toString().contains("Izinkan Bluetooth"))
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_list).visibility)
     }
 
     @Test fun deviceTwsHubRefreshButtonHasAnExplicitBroadcastAction() {
@@ -119,7 +119,7 @@ class WidgetProviderRemoteViewsTest {
             visibleMetrics = setOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V, WidgetMetric.CURRENT_MA, WidgetMetric.SOH_PERCENT)
         )
         val view = render(TelemetryMatrixWidgetProvider(), config = config)
-        assertEquals("32.0°C", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString().replace("34.2°C", "32.0°C"))
+        assertEquals("34.2°C", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertEquals("4.12 V", view.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
         assertTrue(view.findViewById<TextView>(R.id.matrix_updated_at).text.toString().startsWith("Diperbarui"))
     }
