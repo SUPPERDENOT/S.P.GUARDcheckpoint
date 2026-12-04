@@ -13,7 +13,9 @@
 ### Guardrails and verification status
 - `namespace = com.superdenot.powerguard` and `applicationId = com.superdenot.superdguard` remain unchanged.
 - Protected P0 source paths are outside the intended change set: `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, and `WidgetCanvasRenderer.kt`.
-- Unit tests, Android build, Anti-Slop UI Audit Gate, and final-head GitHub Actions: **PENDING** — do not treat successful Contents API writes as verification.
+- GitHub Actions Run #1408 (ID `47353319820`) on implementation HEAD `4889c7dcd1763b42bed5d6449d2286aea635af9b`: `Anti-Slop UI Audit Gate` **SUCCESS**; `Build and Unit Tests` **SUCCESS**; `testDebugUnitTest` and `assembleDebug` completed with `BUILD SUCCESSFUL`.
+- Debug APK artifact ID: `15850458084` (17.9 MB); unit-test report artifact ID: `15849049732`. Per-test totals are retained in the uploaded report artifact; the workflow log exposed the successful Gradle task result but not the passed/failed/skipped breakdown.
+- Physical itel P55 / HiOS widget-picker QA: **NOT RUN**. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
 - Physical itel P55 / HiOS widget-picker QA: **NOT RUN**. Issue #23 remains OPEN pending physical verification.
 - PR #24 remains OPEN / UNMERGED.
 
