@@ -70,6 +70,21 @@ class WidgetBluetoothAndResizeTest {
         assertEquals(76, BluetoothBatteryLevelCache.read(context, "AA:BB:CC:DD:EE:FF"))
     }
 
+    @Test fun phoneBatteryStatusRefreshUpdatesOnlyBatteryFields() {
+        val store = WidgetSnapshotStore(context)
+        store.updateTelemetry(
+            WidgetTelemetrySnapshot(currentMa = 460, temperatureCelsius = 32.5f),
+            forceImmediate = true
+        )
+        store.updateBatteryStatus(81, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true)
+        val restored = store.readSnapshot().telemetry
+        assertEquals(81, restored.batteryPercent)
+        assertEquals(com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, restored.batteryChargeStatus)
+        assertTrue(restored.isChargingStatusAvailable)
+        assertEquals(460, restored.currentMa)
+        assertEquals(32.5f, restored.temperatureCelsius!!, 0.001f)
+    }
+
     @Test fun bluetoothClassAndNamesMapToAccessoryCategories() {
         assertEquals("HEADSET", classifyBluetoothAccessory("Wireless Earbuds", 0))
         assertEquals("WATCH", classifyBluetoothAccessory("Wearable Device", 0))
