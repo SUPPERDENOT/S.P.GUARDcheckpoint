@@ -1,5 +1,6 @@
 package com.superdenot.powerguard.ui.widget
 
+import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -8,6 +9,7 @@ import android.os.Build
 
 /** Handles explicit refresh and system Bluetooth connection/battery events only. */
 class BluetoothWidgetEventReceiver : BroadcastReceiver() {
+    @SuppressLint("MissingPermission")
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()
         if (intent.action == ACTION_BATTERY_LEVEL_CHANGED) {
