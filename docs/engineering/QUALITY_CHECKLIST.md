@@ -1,3 +1,24 @@
+## 2026-12-05 — PR #24 physical QA follow-up
+
+- [x] Re-read the current Android Engineering Guide, Android Skills Index, ChatGPT Workflow, Anti-Slop Policy, DESIGN.md, and current widget source/layout/test contracts before editing.
+- [x] Replaced the SOH circular arc in Precision Telemetry with a vertical battery-level tank; charge status and up to two selected measured metrics are rendered as values.
+- [x] Reworked Tactical HUD into three proportional columns with battery tank, dominant percentage, charge status, and up to two configured companion metrics.
+- [x] Reworked Bento Hub with phone ring, two companion metrics, accessory rings/category icons, empty/permission state, explicit Refresh action, and count disclosure for additional connected devices.
+- [x] Added event-driven Bluetooth synchronization at app resume, Hub configuration open, Bluetooth connection/profile/battery events, and explicit Refresh. Phone battery level/status is refreshed from Android's sticky battery broadcast without starting monitoring or sensor sampling.
+- [x] Added best-effort reflection, cached battery-level broadcast, and bounded BLE Battery Service fallback. Reflection is optional and failure-safe; no unavailable battery percentage is fabricated.
+- [x] Removed Telemetry Matrix fallback metrics. It now uses only selected 2–4 metrics, with a two-card vertical layout for two selections and a 2×2 grid for three/four.
+- [x] Added provider-specific first-run metric defaults and limits; removed unconnected future metric rows and unused sparkline selector; added 84dp bottom padding.
+- [x] Updated dark/light primary and secondary contrast tokens, dark-wallpaper preview polarity, and the under-40% contrast scrim.
+- [x] Updated DESIGN.md, CHANGELOG.md, runtime layouts, picker previews, and Bluetooth/resize/style/provider regression tests.
+- [ ] Final-head Anti-Slop UI Audit Gate / scripts/ui-audit.sh: PENDING.
+- [ ] Final-head testDebugUnitTest and assembleDebug: PENDING.
+- [ ] Final-head Debug APK artifact ID and unit-test report: PENDING.
+- [ ] Physical itel P55 / HiOS picker and runtime QA: NOT RUN; Issue #23 must remain OPEN.
+
+Scope boundary: no protected P0 source path, service lifecycle, sensor sampling cadence, Room schema, background worker, RECOVERY_HOLD, package identity, SDK level, dependency, app version, or build number was changed. MainActivity.kt change is limited to requesting the event-driven Bluetooth snapshot sync on resume.
+
+---
+
 ## 2026-12-04 — PR #24 four-provider instrument widget implementation
 
 - [x] Confirmed target PR #24 and development branch `feat/home-screen-instrument-widgets-part-2-final`; PR remains OPEN / UNMERGED.
