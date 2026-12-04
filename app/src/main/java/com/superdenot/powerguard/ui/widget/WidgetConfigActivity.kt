@@ -235,16 +235,10 @@ private fun WidgetConfigScreen(
                         onValueChange = { onConfigChange(config.copy(backgroundOpacityPercent = it.toInt().coerceIn(0, 100))) },
                         valueRange = 0f..100f
                     )
-                    if (config.backgroundOpacityPercent < 50) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Transparansi rendah dapat mengurangi kontras teks.", Modifier.weight(1f), color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 11.sp)
-                            Button(
-                                onClick = { onConfigChange(config.copy(brightnessMode = WidgetBrightnessMode.LIGHT)) },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                            ) { Text("Pakai Teks Gelap", fontSize = 10.sp, maxLines = 1) }
-                        }
+                    if (config.backgroundOpacityPercent < 40) {
+                        Text("Scrim kontras halus aktif saat opacity di bawah 40%.", color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 11.sp)
                     } else {
-                        Text("Polarity teks tidak berubah saat opacity disesuaikan.", color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 11.sp)
+                        Text("Polarity teks tetap deterministik saat opacity disesuaikan.", color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 11.sp)
                     }
                 }
             }
