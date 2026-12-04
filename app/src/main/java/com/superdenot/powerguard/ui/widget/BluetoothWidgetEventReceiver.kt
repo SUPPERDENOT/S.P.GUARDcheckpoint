@@ -1,25 +1,32 @@
 package com.superdenot.powerguard.ui.widget
 
+import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 
-/** Event-only accessory snapshot refresh; it never starts battery monitoring. */
+/** Handles explicit refresh and system Bluetooth connection/battery events only. */
 class BluetoothWidgetEventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()
-        Thread {
-            try {
-                val snapshot = BluetoothAccessoryReader(context).readConnectedDevices()
-                BluetoothAccessorySnapshotStore(context).write(snapshot)
-                WidgetRefreshDispatcher.requestRefresh(
-                    context,
-                    WidgetSnapshotStore(context).readSnapshot().telemetry.isCharging,
-                    forceImmediate = true
-                )
-            } finally {
-                pending.finish()
+        if (intent.action == ACTION_BATTERY_LEVEL_CHANGED) {
+            val device = if (Build.VERSION.SDK_INT >= 33) {
+                intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
             }
-        }.start()
+            val level = intent.getIntExtra(EXTRA_BATTERY_LEVEL, -1)
+            val address = runCatching { device?.address }.getOrNull()
+            if (address != null && level in 0..100) BluetoothBatteryLevelCache.write(context, address, level)
+        }
+        BluetoothWidgetSync.refresh(context) { pending.finish() }
+    }
+
+    companion object {
+        const val ACTION_REFRESH = "com.superdenot.powerguard.widget.action.REFRESH_BLUETOOTH"
+        const val ACTION_BATTERY_LEVEL_CHANGED = "android.bluetooth.device.action.BATTERY_LEVEL_CHANGED"
+        const val EXTRA_BATTERY_LEVEL = "android.bluetooth.device.extra.BATTERY_LEVEL"
     }
 }
