@@ -49,7 +49,7 @@ class WidgetBluetoothAndResizeTest {
     @Test fun bluetoothSnapshotStorePersistsConnectedDevicesWithoutInventingBattery() {
         val store = BluetoothAccessorySnapshotStore(context)
         val snapshot = BluetoothAccessorySnapshot(
-            listOf(BluetoothAccessory("Wireless Earbuds", "Audio", null)),
+            listOf(BluetoothAccessory("Wireless Earbuds", "Audio", null, "HEADSET")),
             1_700_000_000_000L
         )
         store.write(snapshot)
@@ -58,6 +58,7 @@ class WidgetBluetoothAndResizeTest {
         assertEquals("Wireless Earbuds", restored.accessories.single().name)
         assertEquals("Audio", restored.accessories.single().profile)
         assertTrue(restored.accessories.single().batteryPercent == null)
+        assertEquals("HEADSET", restored.accessories.single().iconKey)
         assertEquals(snapshot.updatedAtMillis, restored.updatedAtMillis)
     }
 
@@ -91,6 +92,13 @@ class WidgetBluetoothAndResizeTest {
         assertEquals("SPEAKER", classifyBluetoothAccessory("Generic Audio", 0x0414))
         assertEquals("WATCH", classifyBluetoothAccessory("Unknown", 0x0704))
         assertEquals("GENERIC", classifyBluetoothAccessory("Unknown Accessory", 0))
+    }
+
+    @Test fun circularBatteryRingRendererReturnsSquareBitmap() {
+        val bitmap = WidgetBatteryRingRenderer.render(64, 84, 76, 0xFF22D3EE.toInt(), 0xFF34465A.toInt())
+        assertEquals(64, bitmap.width)
+        assertEquals(64, bitmap.height)
+        assertEquals(Bitmap.Config.ARGB_8888, bitmap.config)
     }
 
     @Test fun tankGaugeRendererReturnsRequestedBitmapDimensions() {
