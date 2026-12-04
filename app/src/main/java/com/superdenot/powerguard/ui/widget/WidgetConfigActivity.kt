@@ -408,7 +408,7 @@ private fun WidgetPreviewCard(
         PrecisionTelemetryWidgetProvider::class.java.name -> 140.dp
         TacticalHudWidgetProvider::class.java.name -> 72.dp
         TelemetryMatrixWidgetProvider::class.java.name -> 140.dp
-        else -> 180.dp
+        else -> 164.dp
     }
     Column(
         Modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(10.dp)).padding(7.dp),
