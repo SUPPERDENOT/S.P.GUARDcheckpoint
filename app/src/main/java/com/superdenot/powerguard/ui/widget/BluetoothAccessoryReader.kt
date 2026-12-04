@@ -2,22 +2,37 @@ package com.superdenot.powerguard.ui.widget
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothGatt
+import android.bluetooth.BluetoothGattCallback
+import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 internal data class BluetoothAccessory(
     val name: String,
     val profile: String,
-    val batteryPercent: Int? = null
+    val batteryPercent: Int? = null,
+    val iconKey: String = "GENERIC"
 )
 
 internal data class BluetoothAccessorySnapshot(
     val accessories: List<BluetoothAccessory> = emptyList(),
-    val updatedAtMillis: Long = 0L
+    val updatedAtMillis: Long = 0L,
+    val permissionGranted: Boolean = true
 )
 
 internal class BluetoothAccessoryReader(private val context: Context) {
@@ -27,23 +42,198 @@ internal class BluetoothAccessoryReader(private val context: Context) {
 
     @SuppressLint("MissingPermission")
     fun readConnectedDevices(): BluetoothAccessorySnapshot {
-        if (!hasConnectPermission()) return BluetoothAccessorySnapshot(updatedAtMillis = System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        if (!hasConnectPermission()) {
+            return BluetoothAccessorySnapshot(updatedAtMillis = now, permissionGranted = false)
+        }
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-            ?: return BluetoothAccessorySnapshot(updatedAtMillis = System.currentTimeMillis())
-        val adapter = manager.adapter ?: return BluetoothAccessorySnapshot(updatedAtMillis = System.currentTimeMillis())
-        if (!adapter.isEnabled) return BluetoothAccessorySnapshot(updatedAtMillis = System.currentTimeMillis())
-        // Public profile APIs expose connection state, not a portable accessory battery percentage.
+            ?: return BluetoothAccessorySnapshot(updatedAtMillis = now)
+        val adapter = manager.adapter ?: return BluetoothAccessorySnapshot(updatedAtMillis = now)
+        if (!runCatching { adapter.isEnabled }.getOrDefault(false)) {
+            return BluetoothAccessorySnapshot(updatedAtMillis = now)
+        }
+
         val devices = linkedMapOf<String, BluetoothAccessory>()
-        listOf(BluetoothProfile.HEADSET, BluetoothProfile.A2DP).forEach { profile ->
-            val proxy = runCatching { manager.getConnectedDevices(profile) }.getOrNull().orEmpty()
-            proxy.forEach { device ->
-                val label = runCatching { (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) device.alias else null) ?: device.name }.getOrNull()
-                    ?.takeIf { it.isNotBlank() } ?: "Bluetooth device"
-                val key = runCatching { device.address }.getOrNull() ?: label
-                val profileName = if (profile == BluetoothProfile.HEADSET) "Headset" else "Audio"
-                devices.putIfAbsent(key, BluetoothAccessory(label, profileName, null))
+        val profiles = listOf(
+            BluetoothProfile.GATT to "BLE",
+            BluetoothProfile.HEADSET to "Headset",
+            BluetoothProfile.A2DP to "Audio"
+        )
+        profiles.forEach { (profile, profileName) ->
+            val connected = runCatching { manager.getConnectedDevices(profile) }.getOrNull().orEmpty()
+            connected.forEach { device ->
+                addDevice(devices, device, profileName, profile == BluetoothProfile.GATT)
             }
         }
-        return BluetoothAccessorySnapshot(devices.values.toList(), System.currentTimeMillis())
+
+        // Some vendor stacks expose the connected state on bonded devices only.
+        // This hidden method is best-effort and is never required for normal operation.
+        runCatching { adapter.bondedDevices }.getOrNull().orEmpty().forEach { device ->
+            val connected = runCatching {
+                BluetoothDevice::class.java.getMethod("isConnected").invoke(device) as? Boolean
+            }.getOrNull() == true
+            if (connected) addDevice(devices, device, "Bluetooth", false)
+        }
+
+        return BluetoothAccessorySnapshot(
+            accessories = devices.values.sortedBy { it.name.lowercase() },
+            updatedAtMillis = now,
+            permissionGranted = true
+        )
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun addDevice(
+        target: MutableMap<String, BluetoothAccessory>,
+        device: BluetoothDevice,
+        profileName: String,
+        gattConnected: Boolean
+    ) {
+        val address = runCatching { device.address }.getOrNull() ?: return
+        val name = runCatching {
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) device.alias else null) ?: device.name
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "Bluetooth device"
+        val icon = classify(device, name)
+        val battery = reflectedBatteryLevel(device) ?: BluetoothBatteryLevelCache.read(context, address)
+        target[address] = BluetoothAccessory(name, profileName, battery, icon)
+        if (battery == null && gattConnected) {
+            BluetoothGattBatteryReader.request(context, device)
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun reflectedBatteryLevel(device: BluetoothDevice): Int? = runCatching {
+        // getBatteryLevel is not part of the public SDK. Never make it a dependency;
+        // hidden-API restrictions or vendor differences simply fall through to cache/GATT.
+        BluetoothDevice::class.java.getMethod("getBatteryLevel").invoke(device) as? Int
+    }.getOrNull()?.takeIf { it in 0..100 }
+
+    @SuppressLint("MissingPermission")
+    private fun classify(device: BluetoothDevice, name: String): String {
+        val normalized = name.lowercase()
+        if (listOf("watch", "band", "wearable", "smartwatch", "mi band", "fitbit").any(normalized::contains)) return "WATCH"
+        if (listOf("speaker", "soundbar", "boombox", "jbl", "soundcore").any(normalized::contains)) return "SPEAKER"
+        if (listOf("earbud", "earbuds", "tws", "airpod", "buds", "headset", "headphone").any(normalized::contains)) return "HEADSET"
+        val deviceClass = runCatching { device.bluetoothClass?.deviceClass ?: 0 }.getOrDefault(0)
+        val majorClass = deviceClass and 0x1F00
+        return when {
+            deviceClass == 0x0414 -> "SPEAKER"
+            majorClass == 0x0700 -> "WATCH"
+            majorClass == 0x0400 -> "HEADSET"
+            else -> "GENERIC"
+        }
+    }
+}
+
+private object BluetoothBatteryLevelCache {
+    private const val PREFS = "spg_widget_bluetooth_battery"
+    fun read(context: Context, address: String): Int? =
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt(address, -1).takeIf { it in 0..100 }
+
+    fun write(context: Context, address: String, value: Int) {
+        if (value !in 0..100) return
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putInt(address, value).apply()
+    }
+}
+
+/** Best-effort Battery Service read for already-connected GATT devices; no scanning or polling. */
+private object BluetoothGattBatteryReader {
+    private val activeAddresses = ConcurrentHashMap.newKeySet<String>()
+    private val handler = Handler(Looper.getMainLooper())
+    private val serviceUuid = UUID.fromString("0000180f-0000-1000-8000-00805f9b34fb")
+    private val levelUuid = UUID.fromString("00002a19-0000-1000-8000-00805f9b34fb")
+
+    @SuppressLint("MissingPermission")
+    fun request(context: Context, device: BluetoothDevice) {
+        val app = context.applicationContext
+        val address = runCatching { device.address }.getOrNull() ?: return
+        if (!activeAddresses.add(address)) return
+        var gatt: BluetoothGatt? = null
+        lateinit var timeout: Runnable
+        fun close(connection: BluetoothGatt?) {
+            handler.removeCallbacks(timeout)
+            runCatching { connection?.disconnect() }
+            runCatching { connection?.close() }
+            activeAddresses.remove(address)
+        }
+        val callback = object : BluetoothGattCallback() {
+            override fun onConnectionStateChange(connection: BluetoothGatt, status: Int, newState: Int) {
+                if (status == BluetoothGatt.GATT_SUCCESS && newState == BluetoothProfile.STATE_CONNECTED) {
+                    runCatching { connection.discoverServices() }.onFailure { close(connection) }
+                } else if (newState == BluetoothProfile.STATE_DISCONNECTED || status != BluetoothGatt.GATT_SUCCESS) {
+                    close(connection)
+                }
+            }
+
+            override fun onServicesDiscovered(connection: BluetoothGatt, status: Int) {
+                if (status != BluetoothGatt.GATT_SUCCESS) {
+                    close(connection)
+                    return
+                }
+                val characteristic = connection.getService(serviceUuid)?.getCharacteristic(levelUuid)
+                if (characteristic == null || !runCatching { connection.readCharacteristic(characteristic) }.getOrDefault(false)) {
+                    close(connection)
+                }
+            }
+
+            override fun onCharacteristicRead(
+                connection: BluetoothGatt,
+                characteristic: BluetoothGattCharacteristic,
+                status: Int
+            ) {
+                if (characteristic.uuid == levelUuid && status == BluetoothGatt.GATT_SUCCESS) {
+                    characteristic.value?.firstOrNull()?.toInt()?.and(0xFF)?.takeIf { it in 0..100 }?.let { level ->
+                        BluetoothBatteryLevelCache.write(app, address, level)
+                        BluetoothWidgetSync.refresh(app)
+                    }
+                }
+                close(connection)
+            }
+
+            override fun onCharacteristicRead(
+                connection: BluetoothGatt,
+                characteristic: BluetoothGattCharacteristic,
+                value: ByteArray,
+                status: Int
+            ) {
+                if (characteristic.uuid == levelUuid && status == BluetoothGatt.GATT_SUCCESS) {
+                    value.firstOrNull()?.toInt()?.and(0xFF)?.takeIf { it in 0..100 }?.let { level ->
+                        BluetoothBatteryLevelCache.write(app, address, level)
+                        BluetoothWidgetSync.refresh(app)
+                    }
+                }
+                close(connection)
+            }
+        }
+        timeout = Runnable { close(gatt) }
+        gatt = runCatching { device.connectGatt(app, false, callback, BluetoothDevice.TRANSPORT_LE) }.getOrNull()
+        if (gatt == null) {
+            activeAddresses.remove(address)
+            return
+        }
+        handler.postDelayed(timeout, 8_000L)
+    }
+}
+
+internal object BluetoothWidgetSync {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    fun refresh(context: Context, onComplete: (() -> Unit)? = null) {
+        val app = context.applicationContext
+        scope.launch {
+            try {
+                val snapshot = BluetoothAccessoryReader(app).readConnectedDevices()
+                BluetoothAccessorySnapshotStore(app).write(snapshot)
+                WidgetRefreshDispatcher.requestRefresh(
+                    app,
+                    WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging,
+                    forceImmediate = true
+                )
+            } finally {
+                if (onComplete != null) withContext(Dispatchers.Main) { onComplete() }
+            }
+        }
     }
 }
