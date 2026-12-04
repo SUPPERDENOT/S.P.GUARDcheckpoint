@@ -284,7 +284,7 @@ private fun WidgetConfigScreen(
                         ) {
                             Checkbox(
                                 checked = visible,
-                                enabled = !isLastActive,
+                                enabled = !cannotDisable,
                                 onCheckedChange = null,
                                 modifier = Modifier.size(48.dp)
                             )
