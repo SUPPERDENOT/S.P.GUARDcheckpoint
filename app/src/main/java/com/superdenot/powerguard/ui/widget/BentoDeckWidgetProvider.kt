@@ -11,7 +11,7 @@ import com.superdenot.powerguard.R
 /** 4×2 Device & TWS Battery Hub. Accessory battery is shown only when a source exposes it. */
 class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
     override val resizeBaseWidthDp = 280
-    override val resizeBaseHeightDp = 164
+    override val resizeBaseHeightDp = 180
 
     override fun beforeRender(context: Context) {
         BluetoothAccessorySnapshotStore(context).write(BluetoothAccessoryReader(context).readConnectedDevices())
@@ -51,12 +51,12 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             Triple(R.id.hub_accessory_1_name, R.id.hub_accessory_1_detail, accessories.getOrNull(0)),
             Triple(R.id.hub_accessory_2_name, R.id.hub_accessory_2_detail, accessories.getOrNull(1))
         )
-        return baseViews(context, R.layout.widget_bento_deck, snapshot, 280f / 164f, appWidgetId, effective).apply {
+        return baseViews(context, R.layout.widget_bento_deck, snapshot, 280f / 180f, appWidgetId, effective).apply {
             setImageViewResource(R.id.hub_inner_tile, R.drawable.bg_widget_inner_tile)
             applyBackgroundAlpha(this, effective, R.id.hub_inner_tile)
             setImageViewBitmap(
                 R.id.hub_phone_ring,
-                WidgetBatteryRingRenderer.render(px(60), telemetry.batteryPercent, phoneColor, palette.outline)
+                WidgetBatteryRingRenderer.render(px(56), telemetry.batteryPercent, phoneColor, palette.outline)
             )
             setTextViewText(R.id.hub_phone_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
             setTextViewText(R.id.hub_phone_status, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
