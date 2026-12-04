@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -168,10 +169,10 @@ private fun WidgetConfigScreen(
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().background(Color(WidgetStyleResolver.DARK_GRAPHITE))) {
         Row(
-            Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 8.dp),
+            Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(42.dp)) {
+            IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Rounded.ArrowBack, contentDescription = "Kembali", tint = Color(WidgetStyleResolver.TEXT_LIGHT))
             }
             Text(title, color = Color(WidgetStyleResolver.TEXT_LIGHT), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -332,7 +333,7 @@ private fun ChoiceGrid(items: List<Pair<String, Boolean>>, onSelect: (Int) -> Un
                     selected = item.second,
                     onClick = { onSelect(index) },
                     label = { Text(item.first, fontSize = 11.sp, maxLines = 1) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 )
             }
             if (rowItems.size == 1) Spacer(Modifier.weight(1f))
