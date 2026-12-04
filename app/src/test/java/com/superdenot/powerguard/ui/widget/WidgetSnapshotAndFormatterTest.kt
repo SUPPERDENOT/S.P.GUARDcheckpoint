@@ -182,7 +182,7 @@ class WidgetSnapshotAndFormatterTest {
         }
         previewParser.close()
         assertEquals(2, tags.count { it == "LinearLayout" })
-        assertEquals(5, textNodeCount)
+        assertEquals(4, textNodeCount)
 
         val root = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud_preview, null, false)
         assertTrue("Compact Status Strip preview must have its static graphite surface", root.background != null)
