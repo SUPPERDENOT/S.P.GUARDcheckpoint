@@ -26,7 +26,7 @@ class WidgetStyleResolverTest {
         val oled = WidgetStyleResolver.resolve(WidgetConfig(brightnessMode = WidgetBrightnessMode.TRUE_BLACK_OLED), appPalette, null)
         listOf(followApp, explicitDark, oled).forEach {
             assertEquals(0xFFF8FAFC.toInt(), it.palette.foreground)
-            assertEquals(0xFFF8FAFC.toInt(), it.palette.secondary)
+            assertEquals(0xFFCBD5E1.toInt(), it.palette.secondary)
         }
     }
 
@@ -36,7 +36,7 @@ class WidgetStyleResolverTest {
         val explicitLight = WidgetStyleResolver.resolve(WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT), appPalette, null)
         listOf(followApp, explicitLight).forEach {
             assertEquals(0xFF0F172A.toInt(), it.palette.foreground)
-            assertEquals(0xFF0F172A.toInt(), it.palette.secondary)
+            assertEquals(0xFF334155.toInt(), it.palette.secondary)
         }
     }
 
@@ -56,6 +56,23 @@ class WidgetStyleResolverTest {
         val stealth = WidgetSkinPreset.STEALTH_GLASS.applyTo(original)
         assertEquals(WidgetBrightnessMode.LIGHT, stealth.brightnessMode)
         assertEquals(15, stealth.backgroundOpacityPercent)
+    }
+
+    @Test fun providerDefaultsRespectEachWidgetMetricQuota() {
+        val hub = WidgetConfig().forProvider(BentoDeckWidgetProvider::class.java.name)
+        val strip = WidgetConfig().forProvider(TacticalHudWidgetProvider::class.java.name)
+        val tank = WidgetConfig().forProvider(PrecisionTelemetryWidgetProvider::class.java.name)
+        val matrix = WidgetConfig().forProvider(TelemetryMatrixWidgetProvider::class.java.name)
+        assertEquals(setOf(WidgetMetric.SOH_PERCENT, WidgetMetric.TEMPERATURE_C), hub.visibleMetrics)
+        assertEquals(setOf(WidgetMetric.CURRENT_MA, WidgetMetric.TEMPERATURE_C), strip.visibleMetrics)
+        assertEquals(setOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.SOH_PERCENT), tank.visibleMetrics)
+        assertEquals(4, matrix.visibleMetrics.size)
+    }
+
+    @Test fun normalizedConfigDoesNotAutoBackfillAnUncheckedMetric() {
+        val config = WidgetConfig(visibleMetrics = setOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V)).normalized()
+        assertEquals(setOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V), config.visibleMetrics)
+        assertEquals(listOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V), config.orderedVisibleMetrics())
     }
 
     @Test fun upcomingMetricsRemainExcludedFromActiveMetricOrder() {
