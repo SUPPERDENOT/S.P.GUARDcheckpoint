@@ -4,7 +4,7 @@
     android:configure="com.superdenot.powerguard.ui.widget.WidgetConfigActivity"
     android:initialLayout="@layout/widget_bento_deck"
     android:minWidth="280dp"
-    android:minHeight="164dp"
+    android:minHeight="180dp"
     android:minResizeWidth="220dp"
     android:minResizeHeight="120dp"
     android:previewImage="@drawable/widget_measurements_preview"
