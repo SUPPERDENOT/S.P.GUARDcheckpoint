@@ -5,7 +5,7 @@
 - [x] 2×2 Precision Telemetry retains the SOH ring and exposes Status Baterai in a separate compact line; sparkline identity and selected series are driven by `primarySparklineMetric`.
 - [x] 4×2 Bento lower-left content falls back to the next enabled telemetry metrics when SOH and Deep Sleep are both hidden; no blank quadrant is left.
 - [x] Seven live telemetry metrics are the only active choices. ETA, peak session power, and Popup Guard status are persisted as forward-compatible enum slots and shown only as disabled `Segera Hadir` choices; no unsupported placeholder metric is rendered.
-- [x] Action pills resolve fill, 1.2dp border, text, and icon from brightness, accent palette, and opacity; low-opacity dark fills retain a readable minimum alpha.
+- [x] Action pills resolve fill, 1.2dp border, text, and icon from brightness, accent palette, and opacity; low-opacity dark fills retain a readable minimum alpha. Light `System Dynamic` tint is derived from the active resolved accent; metric-lock snackbar uses short duration.
 - [x] Added chassis shadow/rim, recessed tile gradients, sparkline dot texture, low-opacity text-contrast halo, setting-card elevation, the dark-text quick action, and three exact skin presets.
 - [x] Updated regression coverage for presets, future metric persistence/filtering, action pill colors, sparkline metric identity, SOH ring visibility, Bento fallback, and isolated task affinity.
 - [x] Confirmed `namespace = com.superdenot.powerguard` and `applicationId = com.superdenot.superdguard` remain unchanged.

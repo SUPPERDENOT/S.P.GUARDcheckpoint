@@ -76,7 +76,8 @@ object WidgetStyleResolver {
         val pillBorder = if (lightMode) darkAccent else accent
         val requestedFillAlpha = (normalized.backgroundOpacityPercent / 100f * 0.34f).coerceAtLeast(0.22f)
         val pillFill = if (lightMode) {
-            if (normalized.accentPalette == WidgetAccentPalette.ELECTRIC_COBALT) 0xFFEAF0FF.toInt() else 0xFFE8F6FA.toInt()
+            // Tint the light pill from the resolved accent, including System Dynamic.
+            tintLightSurface(darkAccent, 0.08f)
         } else withAlpha(accent, requestedFillAlpha)
         val bezel = accent
         return ResolvedWidgetStyle(
@@ -89,6 +90,15 @@ object WidgetStyleResolver {
             actionPillBorder = pillBorder,
             actionPillContent = pillContent
         )
+    }
+
+    private fun tintLightSurface(accent: Int, strength: Float): Int {
+        val amount = strength.coerceIn(0f, 1f)
+        fun channel(shift: Int): Int {
+            val value = (accent shr shift) and 0xFF
+            return (255f * (1f - amount) + value * amount).toInt().coerceIn(0, 255)
+        }
+        return (0xFF shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
     }
 
     private fun withAlpha(color: Int, alpha: Float): Int =

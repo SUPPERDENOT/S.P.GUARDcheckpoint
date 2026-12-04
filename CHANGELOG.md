@@ -6,7 +6,7 @@
 - Kept the 2×2 SOH gauge fixed on the left; Status Baterai is rendered separately above the sparkline. The selected primary sparkline metric now controls its data series and visible identity label.
 - Added a non-empty 4×2 Bento lower-left fallback from enabled telemetry metrics when SOH and Deep Sleep are both disabled.
 - Limited active metric choices to the seven telemetry metrics already backed by `WidgetTelemetrySnapshot`. Added ETA, peak session power, and Popup Guard as persisted forward-compatible definitions marked `Segera Hadir` only in settings; they are not rendered in widgets.
-- Replaced fixed action-pill colors with style-resolved surfaces, borders, text, and icons for Light, Dark, True Black OLED, all accent palettes, and opacity levels.
+- Replaced fixed action-pill colors with style-resolved surfaces, borders, text, and icons for Light, Dark, True Black OLED, all accent palettes, and opacity levels. Light `System Dynamic` pill tint now derives from the resolved app accent rather than falling back to cyan; the last-metric guard uses a short snackbar.
 - Added instrument chassis shadow and top rim, recessed inner-tile gradients, sparkline dot texture, low-opacity text contrast, setting-card elevation, `Pakai Teks Gelap`, and Cockpit Graphite / Stealth Glass / AMOLED Night presets.
 - Standardized the idle benchmark label as `Uji 30d`.
 

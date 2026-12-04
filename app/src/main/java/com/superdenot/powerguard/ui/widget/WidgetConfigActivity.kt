@@ -41,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -227,7 +228,12 @@ private fun WidgetConfigScreen(
                         val isLastActive = visible && config.visibleMetrics.count { it in WidgetMetric.activeMetrics } == 1
                         val toggleMetric = {
                             if (isLastActive) {
-                                scope.launch { metricSnackbar.showSnackbar("Minimal satu metrik harus tetap aktif") }
+                                scope.launch {
+                                    metricSnackbar.showSnackbar(
+                                        message = "Minimal satu metrik harus tetap aktif",
+                                        duration = SnackbarDuration.Short
+                                    )
+                                }
                             } else {
                                 val next = if (visible) config.visibleMetrics - metric else config.visibleMetrics + metric
                                 onConfigChange(config.copy(visibleMetrics = next))

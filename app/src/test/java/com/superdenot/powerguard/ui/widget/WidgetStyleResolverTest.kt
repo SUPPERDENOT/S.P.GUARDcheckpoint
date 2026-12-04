@@ -145,4 +145,36 @@ class WidgetStyleResolverTest {
         assertEquals(appPalette.accent, dynamic.bezelColor)
     }
 
+    @Test
+    fun systemDynamicLightPillTintUsesTheResolvedAccent() {
+        val dynamic = WidgetStyleResolver.resolve(
+            WidgetConfig(
+                brightnessMode = WidgetBrightnessMode.LIGHT,
+                accentPalette = WidgetAccentPalette.SYSTEM_DYNAMIC,
+                backgroundOpacityPercent = 0
+            ),
+            appPalette,
+            null
+        )
+        val cyan = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.SPG_CYAN),
+            appPalette,
+            null
+        )
+        val cobalt = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.ELECTRIC_COBALT),
+            appPalette,
+            null
+        )
+        assertEquals(0xFF, dynamic.actionPillFill ushr 24)
+        assertTrue(dynamic.actionPillFill != 0xFFFFFFFF.toInt())
+        assertTrue(dynamic.actionPillFill != cyan.actionPillFill)
+        assertTrue(dynamic.actionPillFill != cobalt.actionPillFill)
+        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, accentPalette = WidgetAccentPalette.SPG_CYAN, backgroundOpacityPercent = 0),
+            appPalette,
+            null
+        ).actionPillContent)
+    }
+
 }
