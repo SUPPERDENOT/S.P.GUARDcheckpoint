@@ -1,5 +1,10 @@
 package com.superdenot.powerguard.ui.widget
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
+
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -65,7 +70,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class WidgetConfigActivity : ComponentActivity() {
-    companion object { const val EXTRA_REOPEN = "com.superdenot.powerguard.widget.REOPEN" }
+    companion object { const val EXTRA_REOPEN = "com.superdenot.powerguard.widget.REOPEN"; private const val REQUEST_BLUETOOTH_CONNECT = 7301 }
     private val widgetStore by lazy { WidgetConfigStore(this) }
     private val snapshotStore by lazy { WidgetSnapshotStore(this) }
 
@@ -76,7 +81,8 @@ class WidgetConfigActivity : ComponentActivity() {
         val supportedProviders = setOf(
             ComponentName(this, PrecisionTelemetryWidgetProvider::class.java),
             ComponentName(this, TacticalHudWidgetProvider::class.java),
-            ComponentName(this, BentoDeckWidgetProvider::class.java)
+            ComponentName(this, BentoDeckWidgetProvider::class.java),
+            ComponentName(this, TelemetryMatrixWidgetProvider::class.java)
         )
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID || provider == null || provider !in supportedProviders) {
             setResult(RESULT_CANCELED)
@@ -85,8 +91,15 @@ class WidgetConfigActivity : ComponentActivity() {
         }
         val widgetTitle = when (provider.className) {
             PrecisionTelemetryWidgetProvider::class.java.name -> "Setelan Widget · 2×2 Telemetry"
-            TacticalHudWidgetProvider::class.java.name -> "Setelan Widget · 4×1 HUD"
-            else -> "Setelan Widget · 4×2 Bento"
+            TacticalHudWidgetProvider::class.java.name -> "Setelan Widget · 4×1 Status Strip"
+            TelemetryMatrixWidgetProvider::class.java.name -> "Setelan Widget · 2×2 Telemetry Matrix"
+            else -> "Setelan Widget · 4×2 Device & TWS Hub"
+        }
+        if (provider.className == BentoDeckWidgetProvider::class.java.name &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQUEST_BLUETOOTH_CONNECT)
         }
         setContent {
             var config by remember { mutableStateOf(WidgetConfig()) }
@@ -125,6 +138,13 @@ class WidgetConfigActivity : ComponentActivity() {
                     }
                 )
             }
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_BLUETOOTH_CONNECT) {
+            sendBroadcast(Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).setComponent(ComponentName(this, BentoDeckWidgetProvider::class.java)))
         }
     }
 }
@@ -377,12 +397,14 @@ private fun WidgetPreviewCard(
         when (provider.className) {
             PrecisionTelemetryWidgetProvider::class.java.name -> PrecisionTelemetryWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
             TacticalHudWidgetProvider::class.java.name -> TacticalHudWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
+            TelemetryMatrixWidgetProvider::class.java.name -> TelemetryMatrixWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
             else -> BentoDeckWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
         }
     }
     val previewHeight = when (provider.className) {
         PrecisionTelemetryWidgetProvider::class.java.name -> 140.dp
         TacticalHudWidgetProvider::class.java.name -> 72.dp
+        TelemetryMatrixWidgetProvider::class.java.name -> 140.dp
         else -> 164.dp
     }
     Column(
