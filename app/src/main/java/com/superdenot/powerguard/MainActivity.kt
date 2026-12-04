@@ -58,6 +58,7 @@ import com.superdenot.powerguard.ui.theme.StatusReadyGreen
 import com.superdenot.powerguard.ui.theme.StatusErrorRed
 import com.superdenot.powerguard.ui.viewmodel.PowerGuardViewModel
 import com.superdenot.powerguard.data.repository.ChargerProfileStore
+import com.superdenot.powerguard.ui.widget.BluetoothWidgetSync
 import com.superdenot.powerguard.ui.widget.WidgetBenchmarkSnapshot
 import com.superdenot.powerguard.ui.widget.WidgetDeepLinkContract
 import com.superdenot.powerguard.ui.widget.WidgetPalette
@@ -173,6 +174,7 @@ class MainActivity : ComponentActivity() {
                 }
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                     vm.startMonitorIfCharging()
+                    BluetoothWidgetSync.refresh(context)
                     vm.refreshSystemReadinessPermissions()
                     notificationGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
