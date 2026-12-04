@@ -1,5 +1,6 @@
 package com.superdenot.powerguard.ui.widget
 
+import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
@@ -9,6 +10,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -35,17 +39,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -109,8 +117,9 @@ class WidgetConfigActivity : ComponentActivity() {
                                 .setComponent(provider)
                                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
                             sendBroadcast(update)
-                            setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
-                            finish()
+                            val resultIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                            setResult(Activity.RESULT_OK, resultIntent)
+                            finishAndRemoveTask()
                         }
                     }
                 )
@@ -132,6 +141,8 @@ private fun WidgetConfigScreen(
 ) {
     val style = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius)
     val isPrecision = provider.className == PrecisionTelemetryWidgetProvider::class.java.name
+    val metricSnackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().background(Color(WidgetStyleResolver.DARK_GRAPHITE))) {
         Row(
             Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 8.dp),
@@ -162,6 +173,17 @@ private fun WidgetConfigScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {
+                ConfigSection("SKIN PRESETS") {
+                    val presets = WidgetSkinPreset.values().map { preset ->
+                        preset.label to (config.brightnessMode == preset.brightness &&
+                            config.accentPalette == preset.accent && config.backgroundOpacityPercent == preset.opacityPercent)
+                    }
+                    ChoiceGrid(presets, onSelect = { index ->
+                        onConfigChange(WidgetSkinPreset.values()[index].applyTo(config))
+                    })
+                }
+            }
+            item {
                 ConfigSection("BRIGHTNESS / TEXT POLARITY") {
                     ChoiceGrid(
                         items = WidgetBrightnessMode.values().map { it.name.replace('_', ' ') to (config.brightnessMode == it) },
@@ -184,43 +206,66 @@ private fun WidgetConfigScreen(
                         onValueChange = { onConfigChange(config.copy(backgroundOpacityPercent = it.toInt().coerceIn(0, 100))) },
                         valueRange = 0f..100f
                     )
-                    Text(
-                        if (config.backgroundOpacityPercent <= 10) "Bezel luar disembunyikan pada transparansi ini."
-                        else "Polarity teks tidak berubah saat opacity disesuaikan.",
-                        color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 11.sp
-                    )
+                    if (config.backgroundOpacityPercent < 50) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Transparansi rendah dapat mengurangi kontras teks.", Modifier.weight(1f), color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 11.sp)
+                            Button(
+                                onClick = { onConfigChange(config.copy(brightnessMode = WidgetBrightnessMode.LIGHT)) },
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                            ) { Text("Pakai Teks Gelap", fontSize = 10.sp, maxLines = 1) }
+                        }
+                    } else {
+                        Text("Polarity teks tidak berubah saat opacity disesuaikan.", color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 11.sp)
+                    }
                 }
             }
             item {
                 ConfigSection("URUTAN & TAMPILAN METRIK") {
-                    config.metricOrder.forEachIndexed { index, metric ->
+                    val activeOrder = config.metricOrder.filter { it in WidgetMetric.activeMetrics }
+                    activeOrder.forEachIndexed { index, metric ->
                         val visible = metric in config.visibleMetrics
+                        val isLastActive = visible && config.visibleMetrics.count { it in WidgetMetric.activeMetrics } == 1
+                        val toggleMetric = {
+                            if (isLastActive) {
+                                scope.launch { metricSnackbar.showSnackbar("Minimal satu metrik harus tetap aktif") }
+                            } else {
+                                val next = if (visible) config.visibleMetrics - metric else config.visibleMetrics + metric
+                                onConfigChange(config.copy(visibleMetrics = next))
+                            }
+                        }
                         Row(
-                            Modifier.fillMaxWidth().height(48.dp),
+                            Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(8.dp))
+                                .toggleable(value = visible, role = Role.Checkbox, onValueChange = { toggleMetric() }).padding(horizontal = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Checkbox(
                                 checked = visible,
-                                enabled = visible || config.visibleMetrics.size > 1,
-                                onCheckedChange = { checked ->
-                                    val next = if (checked) config.visibleMetrics + metric else config.visibleMetrics - metric
-                                    if (next.isNotEmpty()) onConfigChange(config.copy(visibleMetrics = next))
-                                },
+                                enabled = !isLastActive,
+                                onCheckedChange = null,
                                 modifier = Modifier.size(48.dp)
                             )
                             Text(metric.label, Modifier.weight(1f), color = Color(WidgetStyleResolver.TEXT_LIGHT), fontSize = 12.sp, maxLines = 1)
+                            if (isLastActive) {
+                                Icon(Icons.Rounded.Lock, contentDescription = "Satu metrik wajib aktif", tint = Color(WidgetStyleResolver.TEXT_MUTED), modifier = Modifier.size(16.dp).padding(end = 2.dp))
+                            }
                             MetricOrderButton(enabled = index > 0, description = "Naikkan ${metric.label}", up = true) {
-                                val list = config.metricOrder.toMutableList()
+                                val list = activeOrder.toMutableList()
                                 val item = list.removeAt(index)
                                 list.add(index - 1, item)
-                                onConfigChange(config.copy(metricOrder = list))
+                                onConfigChange(config.copy(metricOrder = list + config.metricOrder.filter { it !in WidgetMetric.activeMetrics }))
                             }
-                            MetricOrderButton(enabled = index < config.metricOrder.lastIndex, description = "Turunkan ${metric.label}", up = false) {
-                                val list = config.metricOrder.toMutableList()
+                            MetricOrderButton(enabled = index < activeOrder.lastIndex, description = "Turunkan ${metric.label}", up = false) {
+                                val list = activeOrder.toMutableList()
                                 val item = list.removeAt(index)
                                 list.add(index + 1, item)
-                                onConfigChange(config.copy(metricOrder = list))
+                                onConfigChange(config.copy(metricOrder = list + config.metricOrder.filter { it !in WidgetMetric.activeMetrics }))
                             }
+                        }
+                    }
+                    WidgetMetric.upcomingMetrics.forEach { metric ->
+                        Row(Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(metric.label, Modifier.weight(1f), color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 11.sp)
+                            Text("Segera Hadir", color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 10.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                     Text("Minimal satu metrik harus tetap aktif.", color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 10.sp)
@@ -246,6 +291,7 @@ private fun WidgetConfigScreen(
                 }
             }
         }
+        SnackbarHost(hostState = metricSnackbar, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
         Button(
             onClick = onSave,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).height(48.dp),
@@ -296,8 +342,14 @@ private fun MetricOrderButton(enabled: Boolean, description: String, up: Boolean
 
 @Composable
 private fun ConfigSection(title: String, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
     Column(
-        Modifier.fillMaxWidth().background(Color(WidgetStyleResolver.SURFACE_GRAPHITE), RoundedCornerShape(12.dp)).padding(10.dp),
+        Modifier.fillMaxWidth()
+            .shadow(3.dp, shape)
+            .clip(shape)
+            .background(Color(WidgetStyleResolver.SURFACE_GRAPHITE))
+            .border(1.dp, Color(WidgetStyleResolver.OUTLINE_GRAPHITE), shape)
+            .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(title, color = Color(WidgetStyleResolver.ELECTRIC_CYAN), fontSize = 10.sp, fontWeight = FontWeight.Bold)

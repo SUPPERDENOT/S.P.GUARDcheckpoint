@@ -1,3 +1,21 @@
+## 2026-12-04 — PR #24 itel P55 widget polish and bugfix
+
+### Fixed
+- Made each live metric row fully toggleable and accessible. The last active metric is guarded with a lock indicator and the requested snackbar, while hidden rows remain re-enableable.
+- Isolated `WidgetConfigActivity` in an empty task affinity and now returns the widget result before removing the configuration task on Save.
+- Kept the 2×2 SOH gauge fixed on the left; Status Baterai is rendered separately above the sparkline. The selected primary sparkline metric now controls its data series and visible identity label.
+- Added a non-empty 4×2 Bento lower-left fallback from enabled telemetry metrics when SOH and Deep Sleep are both disabled.
+- Limited active metric choices to the seven telemetry metrics already backed by `WidgetTelemetrySnapshot`. Added ETA, peak session power, and Popup Guard as persisted forward-compatible definitions marked `Segera Hadir` only in settings; they are not rendered in widgets.
+- Replaced fixed action-pill colors with style-resolved surfaces, borders, text, and icons for Light, Dark, True Black OLED, all accent palettes, and opacity levels.
+- Added instrument chassis shadow and top rim, recessed inner-tile gradients, sparkline dot texture, low-opacity text contrast, setting-card elevation, `Pakai Teks Gelap`, and Cockpit Graphite / Stealth Glass / AMOLED Night presets.
+- Standardized the idle benchmark label as `Uji 30d`.
+
+### Verification
+- Added regression tests for metric forward-compatibility, preset values, skin-synced pill colors, selected sparkline series/label, SOH ring retention, Bento fallback, and widget configuration task isolation.
+- CI / `scripts/ui-audit.sh`: pending for this commit.
+- Physical itel P55 / HiOS retest: pending.
+- P0 protected paths and package identifiers remain unchanged.
+
 ## 2026-12-04 — PR #24 physical-QA widget alignment and metric visibility follow-up
 
 ### Changed

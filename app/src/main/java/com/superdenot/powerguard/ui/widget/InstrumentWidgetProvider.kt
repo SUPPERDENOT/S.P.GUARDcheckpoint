@@ -102,6 +102,8 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 WidgetBezelRenderer.render(256, height, style.bezelColor, context.resources.displayMetrics.density)
             )
             setViewVisibility(R.id.widget_bezel, if (style.showOuterBezel) View.VISIBLE else View.GONE)
+            setImageViewBitmap(R.id.widget_text_shadow, WidgetTextShadowRenderer.render(256, height, style.palette.isDark))
+            setViewVisibility(R.id.widget_text_shadow, if (config.backgroundOpacityPercent < 50) View.VISIBLE else View.GONE)
             setTextViewText(R.id.widget_settings_button, "⚙")
             setOnClickPendingIntent(
                 R.id.widget_settings_button,
@@ -131,14 +133,19 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         action: WidgetDeepLinkContract.Action,
         requestCode: Int,
         palette: WidgetPalette,
+        config: WidgetConfig,
+        iconId: Int,
         pillAspectRatio: Float
     ) {
-        val background = if (label == "Cek Pop-Up") R.drawable.widget_pill_primary
-        else R.drawable.widget_pill_secondary
-        views.setImageViewResource(backgroundId, background)
+        val style = WidgetStyleResolver.resolve(config, palette, null)
+        val density = context.resources.displayMetrics.density
+        val width = (28f * pillAspectRatio * density).toInt().coerceAtLeast(24)
+        val height = (28f * density).toInt().coerceAtLeast(20)
+        views.setImageViewBitmap(backgroundId, WidgetActionPillRenderer.render(width, height, style, density))
         views.setTextViewText(labelId, label)
-        views.setTextColor(labelId, if (label == "Cek Pop-Up") WidgetStyleResolver.ELECTRIC_CYAN else WidgetStyleResolver.ELECTRIC_COBALT)
-        views.setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, 11f)
+        views.setTextColor(labelId, style.actionPillContent)
+        views.setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, 10.5f)
+        views.setInt(iconId, "setColorFilter", style.actionPillContent)
         views.setContentDescription(containerId, label)
         views.setOnClickPendingIntent(
             containerId,

@@ -59,15 +59,90 @@ class WidgetStyleResolverTest {
     }
 
     @Test
-    fun thermalBezelChangesAtFortyCelsiusOnlyWhenVisible() {
+    fun bezelCornerAccentAlwaysFollowsTheSelectedPalette() {
         val below = WidgetStyleResolver.resolve(WidgetConfig(), appPalette, 39.9f)
         val atThreshold = WidgetStyleResolver.resolve(WidgetConfig(), appPalette, 40.0f)
         val hidden = WidgetStyleResolver.resolve(
             WidgetConfig(backgroundOpacityPercent = 10), appPalette, 41.0f
         )
         assertEquals(appPalette.accent, below.bezelColor)
-        assertEquals(WidgetStyleResolver.THERMAL_AMBER, atThreshold.bezelColor)
+        assertEquals(appPalette.accent, atThreshold.bezelColor)
         assertFalse(hidden.showOuterBezel)
         assertEquals(appPalette.accent, hidden.bezelColor)
     }
+    @Test
+    fun actionPillColorsFollowBrightnessAccentAndOpacity() {
+        val lightCyan = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.SPG_CYAN, backgroundOpacityPercent = 15),
+            appPalette, null
+        )
+        assertEquals(0xFF0369A1.toInt(), lightCyan.actionPillBorder)
+        assertEquals(0xFF0369A1.toInt(), lightCyan.actionPillContent)
+        assertEquals(0xFFE8F6FA.toInt(), lightCyan.actionPillFill)
+
+        val lightCobalt = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.ELECTRIC_COBALT),
+            appPalette, null
+        )
+        assertEquals(0xFF1D4ED8.toInt(), lightCobalt.actionPillBorder)
+        assertEquals(0xFFEAF0FF.toInt(), lightCobalt.actionPillFill)
+
+        val darkCobalt = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, accentPalette = WidgetAccentPalette.ELECTRIC_COBALT, backgroundOpacityPercent = 0),
+            appPalette, null
+        )
+        assertEquals(WidgetStyleResolver.ELECTRIC_COBALT, darkCobalt.actionPillBorder)
+        assertEquals(WidgetStyleResolver.ELECTRIC_COBALT, darkCobalt.actionPillContent)
+        assertTrue((darkCobalt.actionPillFill ushr 24) >= 56)
+
+        val oledCyan = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.TRUE_BLACK_OLED, accentPalette = WidgetAccentPalette.SPG_CYAN, backgroundOpacityPercent = 0),
+            appPalette, null
+        )
+        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, oledCyan.actionPillBorder)
+        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, oledCyan.actionPillContent)
+    }
+
+    @Test
+    fun forwardCompatibleMetricsStayHiddenFromLiveMetricOrder() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.PEAK_SESSION, WidgetMetric.TEMPERATURE_C, WidgetMetric.POPUP_GUARD_STATUS),
+            visibleMetrics = setOf(WidgetMetric.PEAK_SESSION, WidgetMetric.TEMPERATURE_C, WidgetMetric.POPUP_GUARD_STATUS)
+        ).normalized()
+        assertTrue(WidgetMetric.upcomingMetrics.all { it in config.metricOrder || it in WidgetMetric.values() })
+        assertEquals(listOf(WidgetMetric.TEMPERATURE_C), config.orderedVisibleMetrics())
+        assertTrue(config.visibleMetrics.contains(WidgetMetric.PEAK_SESSION))
+    }
+
+    @Test
+    fun quickSkinPresetsApplyExactBrightnessAccentAndOpacity() {
+        val original = WidgetConfig(cardTapAction = WidgetCardTapAction.ANALYSIS)
+        val cockpit = WidgetSkinPreset.COCKPIT_GRAPHITE.applyTo(original)
+        assertEquals(WidgetBrightnessMode.DARK, cockpit.brightnessMode)
+        assertEquals(WidgetAccentPalette.SPG_CYAN, cockpit.accentPalette)
+        assertEquals(96, cockpit.backgroundOpacityPercent)
+        assertEquals(WidgetCardTapAction.ANALYSIS, cockpit.cardTapAction)
+
+        val stealth = WidgetSkinPreset.STEALTH_GLASS.applyTo(original)
+        assertEquals(WidgetBrightnessMode.LIGHT, stealth.brightnessMode)
+        assertEquals(WidgetAccentPalette.ELECTRIC_COBALT, stealth.accentPalette)
+        assertEquals(15, stealth.backgroundOpacityPercent)
+
+        val amoled = WidgetSkinPreset.AMOLED_NIGHT.applyTo(original)
+        assertEquals(WidgetBrightnessMode.TRUE_BLACK_OLED, amoled.brightnessMode)
+        assertEquals(WidgetAccentPalette.SPG_CYAN, amoled.accentPalette)
+        assertEquals(100, amoled.backgroundOpacityPercent)
+    }
+
+    @Test
+    fun systemDynamicPillUsesTheResolvedApplicationAccent() {
+        val dynamic = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, accentPalette = WidgetAccentPalette.SYSTEM_DYNAMIC, backgroundOpacityPercent = 50),
+            appPalette, null
+        )
+        assertEquals(appPalette.accent, dynamic.actionPillBorder)
+        assertEquals(appPalette.accent, dynamic.actionPillContent)
+        assertEquals(appPalette.accent, dynamic.bezelColor)
+    }
+
 }

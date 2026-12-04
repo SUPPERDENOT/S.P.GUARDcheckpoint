@@ -52,6 +52,7 @@
         <activity
             android:name=".ui.widget.WidgetConfigActivity"
             android:exported="true"
+            android:taskAffinity=""
             android:excludeFromRecents="true"
             android:theme="@style/Theme.PowerGuard" />
 
@@ -65,7 +66,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Launcher widgets: immediate placement, no configuration activity, no periodic updates. -->
+        <!-- Launcher widgets: three resizable providers, per-widget configuration, no periodic updates. -->
         <receiver
             android:name=".ui.widget.PrecisionTelemetryWidgetProvider"
             android:enabled="true"

@@ -7,6 +7,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -27,8 +28,8 @@ class WidgetConfigStoreTest {
                 brightnessMode = WidgetBrightnessMode.DARK,
                 accentPalette = WidgetAccentPalette.ELECTRIC_COBALT,
                 backgroundOpacityPercent = 37,
-                metricOrder = listOf(WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA),
-                visibleMetrics = setOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.SOH_PERCENT),
+                metricOrder = listOf(WidgetMetric.PEAK_SESSION, WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA, WidgetMetric.POPUP_GUARD_STATUS),
+                visibleMetrics = setOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.SOH_PERCENT, WidgetMetric.PEAK_SESSION, WidgetMetric.POPUP_GUARD_STATUS),
                 primarySparklineMetric = WidgetMetric.POWER_W,
                 cardTapAction = WidgetCardTapAction.ANALYSIS
             )
@@ -37,6 +38,8 @@ class WidgetConfigStoreTest {
             store.save(202, second)
 
             assertEquals(first.normalized(), store.read(101))
+            assertTrue(store.read(101).visibleMetrics.contains(WidgetMetric.PEAK_SESSION))
+            assertEquals(listOf(WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA), store.read(101).orderedVisibleMetrics())
             assertEquals(second.normalized(), store.read(202))
 
             store.delete(intArrayOf(101))

@@ -1,9 +1,32 @@
 package com.superdenot.powerguard.ui.widget
 enum class WidgetBrightnessMode { FOLLOW_APP, LIGHT, DARK, TRUE_BLACK_OLED }
 enum class WidgetAccentPalette { SPG_CYAN, ELECTRIC_COBALT, SYSTEM_DYNAMIC }
+enum class WidgetSkinPreset(
+    val label: String,
+    val brightness: WidgetBrightnessMode,
+    val accent: WidgetAccentPalette,
+    val opacityPercent: Int
+) {
+    COCKPIT_GRAPHITE("Cockpit Graphite", WidgetBrightnessMode.DARK, WidgetAccentPalette.SPG_CYAN, 96),
+    STEALTH_GLASS("Stealth Glass", WidgetBrightnessMode.LIGHT, WidgetAccentPalette.ELECTRIC_COBALT, 15),
+    AMOLED_NIGHT("AMOLED Night", WidgetBrightnessMode.TRUE_BLACK_OLED, WidgetAccentPalette.SPG_CYAN, 100);
+
+    fun applyTo(config: WidgetConfig): WidgetConfig = config.copy(
+        brightnessMode = brightness,
+        accentPalette = accent,
+        backgroundOpacityPercent = opacityPercent
+    )
+}
+
 enum class WidgetMetric(val label: String) {
     BATTERY_STATUS("Status Baterai"), CURRENT_MA("Arus mA"), POWER_W("Daya W"),
-    TEMPERATURE_C("Suhu °C"), VOLTAGE_V("Tegangan V"), SOH_PERCENT("SOH %"), DEEP_SLEEP_PERCENT("Deep Sleep %")
+    TEMPERATURE_C("Suhu °C"), VOLTAGE_V("Tegangan V"), SOH_PERCENT("SOH %"), DEEP_SLEEP_PERCENT("Deep Sleep %"),
+    TIME_REMAINING("Estimasi Waktu"), PEAK_SESSION("Daya Puncak Sesi"), POPUP_GUARD_STATUS("Status Perisai Pop-Up");
+
+    companion object {
+        val activeMetrics = setOf(BATTERY_STATUS, CURRENT_MA, POWER_W, TEMPERATURE_C, VOLTAGE_V, SOH_PERCENT, DEEP_SLEEP_PERCENT)
+        val upcomingMetrics = setOf(TIME_REMAINING, PEAK_SESSION, POPUP_GUARD_STATUS)
+    }
 }
 enum class WidgetCardTapAction(val label: String, val deepLinkValue: String) {
     OVERVIEW("Ringkasan", "overview"), CHARGING("Pengisian", "charging"), ANALYSIS("Analisis", "analysis"),
@@ -15,15 +38,14 @@ data class WidgetConfig(
     val backgroundOpacityPercent: Int = 100,
     val metricOrder: List<WidgetMetric> = WidgetMetric.values().toList(),
     // Preserve the established six-metric default; the new battery status is opt-in.
-    val visibleMetrics: Set<WidgetMetric> = WidgetMetric.values().filterNot { it == WidgetMetric.BATTERY_STATUS }.toSet(),
+    val visibleMetrics: Set<WidgetMetric> = WidgetMetric.activeMetrics.filterNot { it == WidgetMetric.BATTERY_STATUS },
     val primarySparklineMetric: WidgetMetric = WidgetMetric.CURRENT_MA,
     val cardTapAction: WidgetCardTapAction = WidgetCardTapAction.OVERVIEW
 ) {
     fun normalized(): WidgetConfig {
         val order = (metricOrder.distinct() + WidgetMetric.values().filterNot { it in metricOrder }).take(WidgetMetric.values().size)
-        val visible = visibleMetrics.intersect(WidgetMetric.values().toSet()).ifEmpty {
-            setOf(order.firstOrNull() ?: WidgetMetric.CURRENT_MA)
-        }
+        val retained = visibleMetrics.intersect(WidgetMetric.values().toSet())
+        val visible = if (retained.any { it in WidgetMetric.activeMetrics }) retained else retained + WidgetMetric.CURRENT_MA
         return copy(
             backgroundOpacityPercent = backgroundOpacityPercent.coerceIn(0,100),
             metricOrder = order,
@@ -34,5 +56,5 @@ data class WidgetConfig(
         )
     }
     fun orderedVisibleMetrics(): List<WidgetMetric> =
-        normalized().let { value -> value.metricOrder.filter { it in value.visibleMetrics } }
+        normalized().let { value -> value.metricOrder.filter { it in value.visibleMetrics && it in WidgetMetric.activeMetrics } }
 }

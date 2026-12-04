@@ -563,9 +563,77 @@ class WidgetProviderRemoteViewsTest {
         val view = PrecisionTelemetryWidgetProvider()
             .createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, config)
             .apply(context, FrameLayout(context))
-        assertEquals("84% · Charging", view.findViewById<TextView>(R.id.current_value).text.toString())
-        assertEquals(View.GONE, view.findViewById<View>(R.id.soh_panel).visibility)
+        assertEquals("Status Baterai · 84% · Charging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.soh_panel).visibility)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.sparkline_metric_label).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.power_temperature).visibility)
+    }
+
+    @Test
+    fun precisionSparklineMetricSelectorUpdatesSeriesIdentityAndKeepsSohRing() {
+        val samples = mapOf(
+            WidgetMetric.CURRENT_MA.name to listOf(1f, 2f),
+            WidgetMetric.POWER_W.name to listOf(3f, 4f),
+            WidgetMetric.TEMPERATURE_C.name to listOf(5f, 6f),
+            WidgetMetric.VOLTAGE_V.name to listOf(7f, 8f)
+        )
+        val snapshot = populatedSnapshot.copy(telemetry = populatedSnapshot.telemetry.copy(sparklineSamples = samples))
+        val options = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V)
+        options.forEach { metric ->
+            val view = PrecisionTelemetryWidgetProvider().createRemoteViews(
+                context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID,
+                WidgetConfig(primarySparklineMetric = metric)
+            ).apply(context, FrameLayout(context))
+            assertEquals(metric.label, view.findViewById<TextView>(R.id.sparkline_metric_label).text.toString())
+            assertEquals(samples.getValue(metric.name), WidgetStyleResolver.sparklineSamples(metric, snapshot))
+            assertNotNull(view.findViewById<ImageView>(R.id.current_sparkline).drawable)
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.soh_panel).visibility)
+        }
+    }
+
+    @Test
+    fun bentoBottomLeftUsesNextEnabledMetricsWhenHealthMetricsAreHidden() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V, WidgetMetric.BATTERY_STATUS),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V, WidgetMetric.BATTERY_STATUS)
+        )
+        val view = BentoDeckWidgetProvider().createRemoteViews(
+            context, populatedSnapshot, AppWidgetManager.INVALID_APPWIDGET_ID, config
+        ).apply(context, FrameLayout(context))
+        val fallback = view.findViewById<TextView>(R.id.bento_health_sleep)
+        assertEquals(View.VISIBLE, fallback.visibility)
+        assertTrue(fallback.text.toString().contains("Suhu"))
+        assertTrue(fallback.text.toString().isNotBlank())
+    }
+
+    @Test
+    fun actionPillsUseResolvedPaletteInsteadOfFixedDrawableColors() {
+        val light = PrecisionTelemetryWidgetProvider().createRemoteViews(
+            context, populatedSnapshot, AppWidgetManager.INVALID_APPWIDGET_ID,
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.ELECTRIC_COBALT)
+        ).apply(context, FrameLayout(context))
+        val dark = PrecisionTelemetryWidgetProvider().createRemoteViews(
+            context, populatedSnapshot, AppWidgetManager.INVALID_APPWIDGET_ID,
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, accentPalette = WidgetAccentPalette.SPG_CYAN)
+        ).apply(context, FrameLayout(context))
+        val lightPill = light.findViewById<ImageView>(R.id.action_popup_background).drawable as BitmapDrawable
+        val darkPill = dark.findViewById<ImageView>(R.id.action_popup_background).drawable as BitmapDrawable
+        assertNotEquals(lightPill.bitmap.getPixel(lightPill.bitmap.width / 2, lightPill.bitmap.height / 2),
+            darkPill.bitmap.getPixel(darkPill.bitmap.width / 2, darkPill.bitmap.height / 2))
+        assertEquals("Uji 30d", BentoDeckWidgetProvider().createRemoteViews(
+            context, populatedSnapshot.copy(telemetry = populatedSnapshot.telemetry.copy(isCharging = false)),
+            AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()
+        ).apply(context, FrameLayout(context)).findViewById<TextView>(R.id.bento_charger_stability).text.toString())
+    }
+
+    @Test
+    fun widgetConfigActivityUsesAnIsolatedLauncherTask() {
+        val info = context.packageManager.getActivityInfo(
+            ComponentName(context, WidgetConfigActivity::class.java),
+            0
+        )
+        assertEquals("", info.taskAffinity)
+        assertTrue(info.flags and android.content.pm.ActivityInfo.FLAG_EXCLUDE_FROM_RECENTS != 0)
     }
 
 }

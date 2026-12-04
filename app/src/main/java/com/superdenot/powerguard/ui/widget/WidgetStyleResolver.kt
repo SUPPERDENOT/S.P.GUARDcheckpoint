@@ -6,7 +6,10 @@ data class ResolvedWidgetStyle(
     val backgroundAlpha: Int,
     val bezelColor: Int,
     val showOuterBezel: Boolean,
-    val requiresDualWallpaperPreview: Boolean
+    val requiresDualWallpaperPreview: Boolean,
+    val actionPillFill: Int,
+    val actionPillBorder: Int,
+    val actionPillContent: Int
 )
 
 object WidgetStyleResolver {
@@ -62,20 +65,38 @@ object WidgetStyleResolver {
                 isDark = true
             )
         }
-        val safeTemperature = temperatureCelsius?.takeIf { it.isFinite() }
-        val bezel = if (
-            normalized.backgroundOpacityPercent > 10 &&
-            safeTemperature != null &&
-            safeTemperature >= 40f
-        ) THERMAL_AMBER else accent
         val resolved = base.copy(accent = accent)
+        val lightMode = !resolved.isDark
+        val darkAccent = when (normalized.accentPalette) {
+            WidgetAccentPalette.SPG_CYAN -> 0xFF0369A1.toInt()
+            WidgetAccentPalette.ELECTRIC_COBALT -> 0xFF1D4ED8.toInt()
+            WidgetAccentPalette.SYSTEM_DYNAMIC -> darkenForLightSurface(accent)
+        }
+        val pillContent = if (lightMode) darkAccent else accent
+        val pillBorder = if (lightMode) darkAccent else accent
+        val requestedFillAlpha = (normalized.backgroundOpacityPercent / 100f * 0.34f).coerceAtLeast(0.22f)
+        val pillFill = if (lightMode) {
+            if (normalized.accentPalette == WidgetAccentPalette.ELECTRIC_COBALT) 0xFFEAF0FF.toInt() else 0xFFE8F6FA.toInt()
+        } else withAlpha(accent, requestedFillAlpha)
+        val bezel = accent
         return ResolvedWidgetStyle(
             palette = resolved,
             backgroundAlpha = (normalized.backgroundOpacityPercent * 255 / 100).coerceIn(0, 255),
             bezelColor = bezel,
             showOuterBezel = normalized.backgroundOpacityPercent > 10,
-            requiresDualWallpaperPreview = normalized.backgroundOpacityPercent < 100
+            requiresDualWallpaperPreview = normalized.backgroundOpacityPercent < 100,
+            actionPillFill = pillFill,
+            actionPillBorder = pillBorder,
+            actionPillContent = pillContent
         )
+    }
+
+    private fun withAlpha(color: Int, alpha: Float): Int =
+        ((alpha.coerceIn(0f, 1f) * 255f).toInt() shl 24) or (color and 0x00FFFFFF)
+
+    private fun darkenForLightSurface(color: Int): Int {
+        fun channel(shift: Int) = (((color shr shift) and 0xFF) * 0.58f).toInt().coerceIn(0, 255)
+        return (0xFF shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
     }
 
     fun sparklineSamples(metric: WidgetMetric, snapshot: WidgetTelemetrySnapshot): List<Float> =

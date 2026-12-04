@@ -61,6 +61,7 @@ object WidgetTelemetryFormatter {
         WidgetMetric.VOLTAGE_V -> voltage(s.voltageMv)
         WidgetMetric.SOH_PERCENT -> sohValue(s.sohPercent)
         WidgetMetric.DEEP_SLEEP_PERCENT -> s.sleepPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "Sleep ${it.roundToInt()}%" } ?: "Sleep --"
+        WidgetMetric.TIME_REMAINING, WidgetMetric.PEAK_SESSION, WidgetMetric.POPUP_GUARD_STATUS -> ""
     }
     fun soh(v: Float?): String = percentage(v,"SOH")
     fun sohValue(v: Float?): String = v?.takeIf { it.isFinite() && it in 0f..200f }?.let { "${it.roundToInt()}%" } ?: "--%"

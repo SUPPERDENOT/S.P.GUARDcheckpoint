@@ -1,3 +1,22 @@
+## 2026-12-04 — PR #24 itel P55 widget functional and visual polish
+
+- [x] Metric rows use full-row accessible toggle semantics; the final active metric shows a lock and reports the minimum-one-metric snackbar without blocking unchecked rows from being re-enabled.
+- [x] `WidgetConfigActivity` uses an isolated empty task affinity, excludes itself from Recents, returns `Activity.RESULT_OK` with the widget ID, and removes its task after Save.
+- [x] 2×2 Precision Telemetry retains the SOH ring and exposes Status Baterai in a separate compact line; sparkline identity and selected series are driven by `primarySparklineMetric`.
+- [x] 4×2 Bento lower-left content falls back to the next enabled telemetry metrics when SOH and Deep Sleep are both hidden; no blank quadrant is left.
+- [x] Seven live telemetry metrics are the only active choices. ETA, peak session power, and Popup Guard status are persisted as forward-compatible enum slots and shown only as disabled `Segera Hadir` choices; no unsupported placeholder metric is rendered.
+- [x] Action pills resolve fill, 1.2dp border, text, and icon from brightness, accent palette, and opacity; low-opacity dark fills retain a readable minimum alpha.
+- [x] Added chassis shadow/rim, recessed tile gradients, sparkline dot texture, low-opacity text-contrast halo, setting-card elevation, the dark-text quick action, and three exact skin presets.
+- [x] Updated regression coverage for presets, future metric persistence/filtering, action pill colors, sparkline metric identity, SOH ring visibility, Bento fallback, and isolated task affinity.
+- [x] Confirmed `namespace = com.superdenot.powerguard` and `applicationId = com.superdenot.superdguard` remain unchanged.
+- [x] P0 protected paths remain excluded: `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, and `WidgetCanvasRenderer.kt`.
+- [ ] `scripts/ui-audit.sh` and both required GitHub Actions jobs: pending CI for this commit.
+- [ ] Physical itel P55 / HiOS retest: pending; CI does not replace device QA.
+
+Scope boundary: widget configuration/rendering, tests, and documentation only. No battery-monitoring lifecycle, sensor acquisition, Room schema, worker, dependency, SDK, namespace, application ID, app version, or build number changes.
+
+---
+
 ## 2026-12-04 — PR #24 itel P55 widget follow-up
 
 - [x] Confirmed PR #24 is OPEN / UNMERGED on `feat/home-screen-instrument-widgets-part-2-final`; verified final implementation HEAD `53d273d5cf0d0e5600cb3d3cf74a5f7bf9782166`.
