@@ -110,6 +110,25 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_list).visibility)
     }
 
+    @Test fun deviceTwsHubShowsCachedAccessoryBatteryAndCategory() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(
+            BluetoothAccessorySnapshot(
+                accessories = listOf(BluetoothAccessory("Wireless Earbuds", "Audio", 75, "HEADSET")),
+                updatedAtMillis = 1_700_000_000_000L,
+                permissionGranted = true
+            )
+        )
+        val view = render(BentoDeckWidgetProvider())
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_list).visibility)
+        assertEquals("75%", view.findViewById<TextView>(R.id.hub_accessory_1_percent).text.toString())
+        assertEquals("🎧", view.findViewById<TextView>(R.id.hub_accessory_1_icon).text.toString())
+        assertEquals("Wireless Earbuds", view.findViewById<TextView>(R.id.hub_accessory_1_name).text.toString())
+        assertEquals("Audio", view.findViewById<TextView>(R.id.hub_accessory_1_detail).text.toString())
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_2_container).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_empty_state).visibility)
+    }
+
     @Test fun deviceTwsHubRefreshButtonHasAnExplicitBroadcastAction() {
         val view = render(BentoDeckWidgetProvider(), id = 88)
         val refresh = view.findViewById<View>(R.id.hub_refresh_button)
