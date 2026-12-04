@@ -96,6 +96,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 setViewVisibility(nameId, if (accessory != null) View.VISIBLE else View.GONE)
                 setViewVisibility(detailId, if (accessory != null) View.VISIBLE else View.GONE)
             }
+            setViewVisibility(R.id.hub_accessory_1_container, if (accessories.isNotEmpty()) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.hub_accessory_2_container, if (accessories.size > 1) View.VISIBLE else View.GONE)
             val hasAccessories = accessories.isNotEmpty() && !permissionMissing
             setViewVisibility(R.id.hub_accessory_list, if (hasAccessories) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.hub_empty_state, if (hasAccessories) View.GONE else View.VISIBLE)
