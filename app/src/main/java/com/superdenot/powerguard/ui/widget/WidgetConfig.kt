@@ -38,7 +38,7 @@ data class WidgetConfig(
     val backgroundOpacityPercent: Int = 100,
     val metricOrder: List<WidgetMetric> = WidgetMetric.values().toList(),
     // Preserve the established six-metric default; the new battery status is opt-in.
-    val visibleMetrics: Set<WidgetMetric> = WidgetMetric.activeMetrics.filterNot { it == WidgetMetric.BATTERY_STATUS },
+    val visibleMetrics: Set<WidgetMetric> = WidgetMetric.activeMetrics.filterNot { it == WidgetMetric.BATTERY_STATUS }.toSet(),
     val primarySparklineMetric: WidgetMetric = WidgetMetric.CURRENT_MA,
     val cardTapAction: WidgetCardTapAction = WidgetCardTapAction.OVERVIEW
 ) {
