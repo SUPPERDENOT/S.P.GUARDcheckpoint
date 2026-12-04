@@ -10,7 +10,7 @@
 - [x] Added provider-specific first-run metric defaults and limits; removed unconnected future metric rows and unused sparkline selector; added 84dp bottom padding.
 - [x] Updated dark/light primary and secondary contrast tokens, dark-wallpaper preview polarity, and the under-40% contrast scrim.
 - [x] Updated DESIGN.md, CHANGELOG.md, runtime layouts, picker previews, and Bluetooth/resize/style/provider regression tests.
-- [ ] Final-head Anti-Slop UI Audit Gate / scripts/ui-audit.sh: PENDING.
+- [ ] Final-head Anti-Slop UI Audit Gate / scripts/ui-audit.sh: PENDING — this checklist commit is intentionally not marked [skip ci] to run both required jobs on the complete source and documentation HEAD.
 - [ ] Final-head testDebugUnitTest and assembleDebug: PENDING.
 - [ ] Final-head Debug APK artifact ID and unit-test report: PENDING.
 - [ ] Physical itel P55 / HiOS picker and runtime QA: NOT RUN; Issue #23 must remain OPEN.
