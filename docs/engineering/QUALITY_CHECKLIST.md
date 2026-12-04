@@ -13,12 +13,13 @@
 - [x] Centralized resize handling in the base provider and applies bounded text scaling on launcher resize callbacks.
 - [x] Updated DESIGN.md and CHANGELOG.md; package namespace and application ID were checked and remain unchanged.
 - [ ] Full diff review and protected-path comparison: NOT RUN — final branch diff still needs verification.
-- [ ] Unit tests / Android build: NOT RUN — awaiting final-head GitHub Actions.
+- [x] Corrected first CI compile findings: made resize scale API type public and replaced the unsupported ComponentActivity permission callback with Activity Result API.
+- [ ] Unit tests / Android build: NOT RUN — awaiting rerun on the corrected final head.
 - [ ] Anti-Slop UI Audit Gate / `scripts/ui-audit.sh`: NOT RUN — awaiting final-head GitHub Actions.
 - [ ] Final Debug APK artifact and test report: NOT AVAILABLE — awaiting successful final-head CI.
 - [ ] Physical itel P55 / HiOS picker and runtime QA: NOT RUN — requires the physical device; Issue #23 must remain OPEN.
 
-- [ ] Final-head GitHub Actions verification: PENDING — this documentation commit intentionally has no `[skip ci]` marker so the PR synchronize event can run both required jobs.
+- [ ] Final-head GitHub Actions verification: PENDING — this commit intentionally has no `[skip ci]` marker so the PR synchronize event can rerun both required jobs after compiler fixes.
 
 **Verification boundary:** source writes and source-level review are not compilation or test results. CI must verify the final branch HEAD. Physical launcher preview remains a separate device check.
 
