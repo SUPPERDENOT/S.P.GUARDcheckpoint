@@ -1,0 +1,45 @@
+package com.superdenot.powerguard.ui.widget
+
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.os.Bundle
+import android.view.View
+import android.widget.RemoteViews
+import com.superdenot.powerguard.R
+
+/** 2×2 custom-metric matrix. Values come only from the persisted telemetry snapshot. */
+class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
+    override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
+        createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
+
+    override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot, appWidgetId: Int, config: WidgetConfig): RemoteViews {
+        val metrics = config.orderedVisibleMetrics().filterNot { it == WidgetMetric.SOH_PERCENT || it == WidgetMetric.DEEP_SLEEP_PERCENT }.take(4)
+        val palette = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius).palette
+        val values = metrics.map { it.label to WidgetTelemetryFormatter.metricValue(it, snapshot.telemetry) }
+        return baseViews(context, R.layout.widget_telemetry_matrix, snapshot, 180f / 140f, appWidgetId, config).apply {
+            val ids = listOf(
+                R.id.matrix_metric_1_label to R.id.matrix_metric_1_value,
+                R.id.matrix_metric_2_label to R.id.matrix_metric_2_value,
+                R.id.matrix_metric_3_label to R.id.matrix_metric_3_value,
+                R.id.matrix_metric_4_label to R.id.matrix_metric_4_value
+            )
+            ids.forEachIndexed { index, pair ->
+                val item = values.getOrNull(index)
+                setTextViewText(pair.first, item?.first.orEmpty())
+                setTextViewText(pair.second, item?.second.orEmpty())
+                setViewVisibility(pair.first, if (item == null) View.INVISIBLE else View.VISIBLE)
+                setViewVisibility(pair.second, if (item == null) View.INVISIBLE else View.VISIBLE)
+                setTextColor(pair.first, palette.secondary)
+                setTextColor(pair.second, palette.foreground)
+            }
+            setTextViewText(R.id.matrix_updated_at, if (snapshot.telemetry.batteryPercent == null && snapshot.telemetry.currentMa == null) "Menunggu data" else "Snapshot tersimpan")
+            setTextColor(R.id.matrix_updated_at, palette.secondary)
+        }
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        super.onAppWidgetOptionsChanged(context, manager, id, options)
+        val snapshot = WidgetSnapshotStore(context).readSnapshot()
+        manager.updateAppWidget(id, createRemoteViews(context, snapshot, id, WidgetConfigStore(context).read(id)))
+    }
+}
