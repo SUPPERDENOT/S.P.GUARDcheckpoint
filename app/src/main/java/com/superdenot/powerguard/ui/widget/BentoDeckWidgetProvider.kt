@@ -105,6 +105,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 else "Tidak ada perangkat Bluetooth terkoneksi"
             )
             setTextColor(R.id.hub_header, palette.foreground)
+            setTextColor(R.id.hub_refresh_button, palette.accent)
+            setTextColor(R.id.hub_empty_state, palette.secondary)
             setTextColor(R.id.hub_phone_percent, palette.foreground)
             setTextColor(R.id.hub_phone_status, palette.secondary)
             setTextColor(R.id.hub_phone_metrics, palette.foreground)
