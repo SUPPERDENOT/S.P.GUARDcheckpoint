@@ -75,7 +75,7 @@ class WidgetConfigActivity : ComponentActivity() {
     private val widgetStore by lazy { WidgetConfigStore(this) }
     private val snapshotStore by lazy { WidgetSnapshotStore(this) }
     private val bluetoothPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        refreshBentoWidgets()
+        BluetoothWidgetSync.refresh(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -99,6 +99,9 @@ class WidgetConfigActivity : ComponentActivity() {
             TelemetryMatrixWidgetProvider::class.java.name -> "Setelan Widget · 2×2 Telemetry Matrix"
             else -> "Setelan Widget · 4×2 Device & TWS Hub"
         }
+        if (provider.className == BentoDeckWidgetProvider::class.java.name) {
+            BluetoothWidgetSync.refresh(this)
+        }
         if (provider.className == BentoDeckWidgetProvider::class.java.name &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
@@ -106,9 +109,11 @@ class WidgetConfigActivity : ComponentActivity() {
             bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
         }
         setContent {
-            var config by remember { mutableStateOf(WidgetConfig()) }
+            var config by remember { mutableStateOf(WidgetConfig().forProvider(provider.className)) }
             var snapshot by remember { mutableStateOf(snapshotStore.readSnapshot()) }
-            LaunchedEffect(widgetId) { widgetStore.observe(widgetId).collect { config = it } }
+            LaunchedEffect(widgetId, provider.className) {
+                widgetStore.observe(widgetId).collect { config = it.forProvider(provider.className) }
+            }
             LaunchedEffect(widgetId) { snapshotStore.observeSnapshot().collect { snapshot = it } }
             MaterialTheme(
                 colorScheme = MaterialTheme.colorScheme.copy(
@@ -146,11 +151,7 @@ class WidgetConfigActivity : ComponentActivity() {
     }
 
     private fun refreshBentoWidgets() {
-        val component = ComponentName(this, BentoDeckWidgetProvider::class.java)
-        val ids = AppWidgetManager.getInstance(this).getAppWidgetIds(component)
-        sendBroadcast(Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
-            .setComponent(component)
-            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids))
+        BluetoothWidgetSync.refresh(this)
     }
 }
 
@@ -166,7 +167,9 @@ private fun WidgetConfigScreen(
     onSave: () -> Unit
 ) {
     val style = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius)
-    val isPrecision = provider.className == PrecisionTelemetryWidgetProvider::class.java.name
+    val isMatrix = provider.className == TelemetryMatrixWidgetProvider::class.java.name
+    val minimumMetrics = if (isMatrix) 2 else 1
+    val maximumMetrics = if (isMatrix) 4 else 2
     val metricSnackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().background(Color(WidgetStyleResolver.DARK_GRAPHITE))) {
@@ -195,7 +198,7 @@ private fun WidgetConfigScreen(
 
         LazyColumn(
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 84.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {
@@ -248,20 +251,29 @@ private fun WidgetConfigScreen(
             item {
                 ConfigSection("URUTAN & TAMPILAN METRIK") {
                     val activeOrder = config.metricOrder.filter { it in WidgetMetric.activeMetrics }
+                    val activeCount = config.visibleMetrics.count { it in WidgetMetric.activeMetrics }
                     activeOrder.forEachIndexed { index, metric ->
                         val visible = metric in config.visibleMetrics
-                        val isLastActive = visible && config.visibleMetrics.count { it in WidgetMetric.activeMetrics } == 1
+                        val cannotDisable = visible && activeCount <= minimumMetrics
+                        val cannotEnable = !visible && activeCount >= maximumMetrics
                         val toggleMetric = {
-                            if (isLastActive) {
-                                scope.launch {
+                            when {
+                                cannotDisable -> scope.launch {
                                     metricSnackbar.showSnackbar(
-                                        message = "Minimal satu metrik harus tetap aktif",
+                                        message = "Minimal $minimumMetrics metrik harus tetap aktif",
                                         duration = SnackbarDuration.Short
                                     )
                                 }
-                            } else {
-                                val next = if (visible) config.visibleMetrics - metric else config.visibleMetrics + metric
-                                onConfigChange(config.copy(visibleMetrics = next))
+                                cannotEnable -> scope.launch {
+                                    metricSnackbar.showSnackbar(
+                                        message = "Maksimal $maximumMetrics metrik untuk widget ini",
+                                        duration = SnackbarDuration.Short
+                                    )
+                                }
+                                else -> {
+                                    val next = if (visible) config.visibleMetrics - metric else config.visibleMetrics + metric
+                                    onConfigChange(config.copy(visibleMetrics = next))
+                                }
                             }
                         }
                         Row(
@@ -276,8 +288,8 @@ private fun WidgetConfigScreen(
                                 modifier = Modifier.size(48.dp)
                             )
                             Text(metric.label, Modifier.weight(1f), color = Color(WidgetStyleResolver.TEXT_LIGHT), fontSize = 12.sp, maxLines = 1)
-                            if (isLastActive) {
-                                Icon(Icons.Rounded.Lock, contentDescription = "Satu metrik wajib aktif", tint = Color(WidgetStyleResolver.TEXT_MUTED), modifier = Modifier.size(16.dp).padding(end = 2.dp))
+                            if (cannotDisable) {
+                                Icon(Icons.Rounded.Lock, contentDescription = "Jumlah minimum metrik tercapai", tint = Color(WidgetStyleResolver.TEXT_MUTED), modifier = Modifier.size(16.dp).padding(end = 2.dp))
                             }
                             MetricOrderButton(enabled = index > 0, description = "Naikkan ${metric.label}", up = true) {
                                 val list = activeOrder.toMutableList()
@@ -293,24 +305,11 @@ private fun WidgetConfigScreen(
                             }
                         }
                     }
-                    WidgetMetric.upcomingMetrics.forEach { metric ->
-                        Row(Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(metric.label, Modifier.weight(1f), color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 11.sp)
-                            Text("Segera Hadir", color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 10.sp, fontWeight = FontWeight.Medium)
-                        }
-                    }
-                    Text("Minimal satu metrik harus tetap aktif.", color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 10.sp)
-                }
-            }
-            if (isPrecision) {
-                item {
-                    ConfigSection("2×2 PRIMARY SPARKLINE") {
-                        val options = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V)
-                        ChoiceGrid(
-                            items = options.map { it.label to (config.primarySparklineMetric == it) },
-                            onSelect = { index -> onConfigChange(config.copy(primarySparklineMetric = options[index])) }
-                        )
-                    }
+                    Text(
+                        if (isMatrix) "Pilih 2–4 metrik yang benar-benar ingin ditampilkan."
+                        else "Pilih maksimal 2 metrik pendamping.",
+                        color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 10.sp
+                    )
                 }
             }
             item {
