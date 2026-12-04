@@ -12,6 +12,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -70,9 +71,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class WidgetConfigActivity : ComponentActivity() {
-    companion object { const val EXTRA_REOPEN = "com.superdenot.powerguard.widget.REOPEN"; private const val REQUEST_BLUETOOTH_CONNECT = 7301 }
+    companion object { const val EXTRA_REOPEN = "com.superdenot.powerguard.widget.REOPEN" }
     private val widgetStore by lazy { WidgetConfigStore(this) }
     private val snapshotStore by lazy { WidgetSnapshotStore(this) }
+    private val bluetoothPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        refreshBentoWidgets()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,7 +103,7 @@ class WidgetConfigActivity : ComponentActivity() {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
         ) {
-            requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQUEST_BLUETOOTH_CONNECT)
+            bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
         }
         setContent {
             var config by remember { mutableStateOf(WidgetConfig()) }
@@ -141,11 +145,12 @@ class WidgetConfigActivity : ComponentActivity() {
         }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_BLUETOOTH_CONNECT) {
-            sendBroadcast(Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).setComponent(ComponentName(this, BentoDeckWidgetProvider::class.java)).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, AppWidgetManager.getInstance(this).getAppWidgetIds(ComponentName(this, BentoDeckWidgetProvider::class.java))))
-        }
+    private fun refreshBentoWidgets() {
+        val component = ComponentName(this, BentoDeckWidgetProvider::class.java)
+        val ids = AppWidgetManager.getInstance(this).getAppWidgetIds(component)
+        sendBroadcast(Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+            .setComponent(component)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids))
     }
 }
 
