@@ -18,6 +18,8 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val palette = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius).palette
         val values = metrics.map { it.label to WidgetTelemetryFormatter.metricValue(it, snapshot.telemetry) }
         return baseViews(context, R.layout.widget_telemetry_matrix, snapshot, 180f / 140f, appWidgetId, config).apply {
+            setImageViewResource(R.id.widget_matrix_inner_tile, R.drawable.bg_widget_inner_tile)
+            applyBackgroundAlpha(this, config, R.id.widget_matrix_inner_tile)
             val ids = listOf(
                 R.id.matrix_metric_1_label to R.id.matrix_metric_1_value,
                 R.id.matrix_metric_2_label to R.id.matrix_metric_2_value,
