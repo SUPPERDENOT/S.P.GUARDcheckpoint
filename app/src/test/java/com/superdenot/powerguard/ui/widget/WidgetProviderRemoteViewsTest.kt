@@ -626,9 +626,9 @@ class WidgetProviderRemoteViewsTest {
             WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, accentPalette = WidgetAccentPalette.SPG_CYAN),
             populatedSnapshot.palette, null
         )
-        val lightPill = WidgetActionPillRenderer.render(120, 28, lightStyle, 1f)
-        val darkPill = WidgetActionPillRenderer.render(120, 28, darkStyle, 1f)
-        assertNotEquals(lightPill.getPixel(60, 14), darkPill.getPixel(60, 14))
+        assertNotEquals(lightStyle.actionPillFill, darkStyle.actionPillFill)
+        assertEquals(0xFF1D4ED8.toInt(), lightStyle.actionPillBorder)
+        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, darkStyle.actionPillBorder)
         assertEquals("Uji 30d", BentoDeckWidgetProvider().createRemoteViews(
             context, populatedSnapshot.copy(telemetry = populatedSnapshot.telemetry.copy(isCharging = false)),
             AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()
