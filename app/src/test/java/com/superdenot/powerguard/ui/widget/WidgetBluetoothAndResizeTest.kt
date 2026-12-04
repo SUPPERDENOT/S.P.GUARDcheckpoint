@@ -1,15 +1,24 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.graphics.Bitmap
 import android.os.Bundle
+import androidx.test.core.app.ApplicationProvider
+import com.superdenot.powerguard.PowerGuardTestApplication
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
 class WidgetBluetoothAndResizeTest {
-    @Test
-    fun resizeScaleUsesLauncherBoundsAndClampsExtremes() {
+    private val context: Context get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun resizeScaleUsesLauncherBoundsAndClampsExtremes() {
         val options = Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 360)
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 280)
@@ -17,11 +26,10 @@ class WidgetBluetoothAndResizeTest {
         val scale = WidgetResizeScale.from(options, 180, 140)
         assertEquals(1.35f, scale.horizontal, 0.001f)
         assertEquals(1.35f, scale.vertical, 0.001f)
-        assertFalse(scale.compact)
+        assertTrue(!scale.compact)
     }
 
-    @Test
-    fun resizeScaleMarksShortHeightAsCompact() {
+    @Test fun resizeScaleMarksShortHeightAsCompact() {
         val options = Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280)
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 90)
@@ -31,26 +39,32 @@ class WidgetBluetoothAndResizeTest {
         assertTrue(scale.compact)
     }
 
-    @Test
-    fun resizeScaleHasDeterministicFallbackForMissingOptions() {
+    @Test fun resizeScaleHasDeterministicFallbackForMissingOptions() {
         val scale = WidgetResizeScale.from(Bundle(), 280, 140)
         assertEquals(1f, scale.horizontal, 0.001f)
         assertEquals(1f, scale.vertical, 0.001f)
-        assertFalse(scale.compact)
+        assertTrue(!scale.compact)
     }
 
-    @Test
-    fun bluetoothSnapshotDoesNotInventAccessoryBatteryPercent() {
-        val accessory = BluetoothAccessory("Wireless Earbuds", "Audio")
-        assertEquals("Wireless Earbuds", accessory.name)
-        assertEquals("Audio", accessory.profile)
-        assertEquals(null, accessory.batteryPercent)
+    @Test fun bluetoothSnapshotStorePersistsConnectedDevicesWithoutInventingBattery() {
+        val store = BluetoothAccessorySnapshotStore(context)
+        val snapshot = BluetoothAccessorySnapshot(
+            listOf(BluetoothAccessory("Wireless Earbuds", "Audio", null)),
+            1_700_000_000_000L
+        )
+        store.write(snapshot)
+        val restored = store.read()
+        assertEquals(1, restored.accessories.size)
+        assertEquals("Wireless Earbuds", restored.accessories.single().name)
+        assertEquals("Audio", restored.accessories.single().profile)
+        assertTrue(restored.accessories.single().batteryPercent == null)
+        assertEquals(snapshot.updatedAtMillis, restored.updatedAtMillis)
     }
 
-    @Test
-    fun bluetoothSnapshotDefaultsToNoConnectedAccessories() {
-        val snapshot = BluetoothAccessorySnapshot()
-        assertTrue(snapshot.accessories.isEmpty())
-        assertEquals(0L, snapshot.updatedAtMillis)
+    @Test fun tankGaugeRendererReturnsRequestedBitmapDimensions() {
+        val bitmap = WidgetTankGaugeRenderer.render(72, 48, 94f, 0xFF22D3EE.toInt(), 0xFF34465A.toInt())
+        assertEquals(72, bitmap.width)
+        assertEquals(48, bitmap.height)
+        assertEquals(Bitmap.Config.ARGB_8888, bitmap.config)
     }
 }
