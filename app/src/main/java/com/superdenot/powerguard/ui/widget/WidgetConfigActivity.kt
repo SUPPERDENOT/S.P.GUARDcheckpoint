@@ -249,9 +249,10 @@ private fun WidgetConfigScreen(
                 }
             }
             item {
-                ConfigSection("URUTAN & TAMPILAN METRIK") {
-                    val activeOrder = config.metricOrder.filter { it in WidgetMetric.activeMetrics }
-                    val activeCount = config.visibleMetrics.count { it in WidgetMetric.activeMetrics }
+                ConfigSection(if (isMatrix) "DIAGNOSTIK · PILIH 2–4 METRIK" else "METRIK PENDAMPING · MAKS 2") {
+                    val allowedMetrics = if (isMatrix) WidgetMetric.activeMetrics else WidgetMetric.activeMetrics - WidgetMetric.BATTERY_STATUS
+                    val activeOrder = config.metricOrder.filter { it in allowedMetrics }
+                    val activeCount = config.visibleMetrics.count { it in allowedMetrics }
                     activeOrder.forEachIndexed { index, metric ->
                         val visible = metric in config.visibleMetrics
                         val cannotDisable = visible && activeCount <= minimumMetrics
@@ -397,12 +398,21 @@ private fun WidgetPreviewCard(
     widgetId: Int
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val remoteViews = remember(config, snapshot, provider, widgetId) {
+    val darkWallpaperPreview = caption == "DARK WALLPAPER" && config.brightnessMode == WidgetBrightnessMode.LIGHT
+    val previewConfig = if (darkWallpaperPreview) config.copy(brightnessMode = WidgetBrightnessMode.FOLLOW_APP) else config
+    val previewSnapshot = if (darkWallpaperPreview) snapshot.copy(
+        palette = snapshot.palette.copy(
+            background = WidgetStyleResolver.DARK_GRAPHITE,
+            surface = WidgetStyleResolver.SURFACE_GRAPHITE,
+            isDark = true
+        )
+    ) else snapshot
+    val remoteViews = remember(previewConfig, previewSnapshot, provider, widgetId) {
         when (provider.className) {
-            PrecisionTelemetryWidgetProvider::class.java.name -> PrecisionTelemetryWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
-            TacticalHudWidgetProvider::class.java.name -> TacticalHudWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
-            TelemetryMatrixWidgetProvider::class.java.name -> TelemetryMatrixWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
-            else -> BentoDeckWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
+            PrecisionTelemetryWidgetProvider::class.java.name -> PrecisionTelemetryWidgetProvider().createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
+            TacticalHudWidgetProvider::class.java.name -> TacticalHudWidgetProvider().createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
+            TelemetryMatrixWidgetProvider::class.java.name -> TelemetryMatrixWidgetProvider().createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
+            else -> BentoDeckWidgetProvider().createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
         }
     }
     val previewHeight = when (provider.className) {
