@@ -14,7 +14,7 @@
 - [x] `testDebugUnitTest`: 625 passed / 0 failed / 0 skipped (89 suites); `assembleDebug`: SUCCESS in Run #1413 (ID `47405100768`).
 - [x] Debug APK artifact ID `15879042363` (17.9 MB); unit-test report artifact ID `15879961907`.
 - [ ] Physical itel P55 / HiOS picker and runtime QA: NOT RUN; Issue #23 must remain OPEN.
-- [ ] Final documentation-head CI: PENDING — the following checklist-only commit is intentionally not marked [skip ci] and will rerun both required jobs.
+- [ ] Final documentation-head CI: PENDING — this checklist-only commit is intentionally not marked [skip ci] and triggers both required jobs on the final docs HEAD.
 
 Scope boundary: no protected P0 source path, service lifecycle, sensor sampling cadence, Room schema, background worker, RECOVERY_HOLD, package identity, SDK level, dependency, app version, or build number was changed. MainActivity.kt change is limited to requesting the event-driven Bluetooth snapshot sync on resume.
 
