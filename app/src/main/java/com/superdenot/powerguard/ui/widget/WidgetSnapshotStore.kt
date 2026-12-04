@@ -2,6 +2,7 @@ package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +38,17 @@ class WidgetSnapshotStore(context: Context) {
         editor.putString(KEY_VOLTAGE_SPARKLINE, appendSparkline(KEY_VOLTAGE_SPARKLINE, snapshot.voltageMv?.let { it / 1000f }).joinToString(","))
         editor.apply()
         WidgetRefreshDispatcher.requestRefresh(appContext, snapshot.isCharging, forceImmediate)
+    }
+
+    /** Refreshes only Android's sticky battery level/status; sensor metrics remain untouched. */
+    @Synchronized
+    fun updateBatteryStatus(levelPercent: Int?, status: BatteryChargeStatus, statusAvailable: Boolean) {
+        val editor = preferences.edit()
+            .putString(KEY_BATTERY_STATUS, status.name)
+            .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, statusAvailable)
+            .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
+        levelPercent?.takeIf { it in 0..100 }?.let { editor.putInt(KEY_BATTERY_PERCENT, it) }
+        editor.apply()
     }
 
     @Synchronized
