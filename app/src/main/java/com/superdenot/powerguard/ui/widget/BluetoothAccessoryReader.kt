@@ -106,22 +106,12 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         // getBatteryLevel is not part of the public SDK. Never make it a dependency;
         // hidden-API restrictions or vendor differences simply fall through to cache/GATT.
         BluetoothDevice::class.java.getMethod("getBatteryLevel").invoke(device) as? Int
-    }.getOrNull()?.takeIf { it in 0..100 }
+    }.getOrNull()?.let(::normalizeBluetoothBatteryLevel)
 
     @SuppressLint("MissingPermission")
     private fun classify(device: BluetoothDevice, name: String): String {
-        val normalized = name.lowercase()
-        if (listOf("watch", "band", "wearable", "smartwatch", "mi band", "fitbit").any(normalized::contains)) return "WATCH"
-        if (listOf("speaker", "soundbar", "boombox", "jbl", "soundcore").any(normalized::contains)) return "SPEAKER"
-        if (listOf("earbud", "earbuds", "tws", "airpod", "buds", "headset", "headphone").any(normalized::contains)) return "HEADSET"
         val deviceClass = runCatching { device.bluetoothClass?.deviceClass ?: 0 }.getOrDefault(0)
-        val majorClass = deviceClass and 0x1F00
-        return when {
-            deviceClass == 0x0414 -> "SPEAKER"
-            majorClass == 0x0700 -> "WATCH"
-            majorClass == 0x0400 -> "HEADSET"
-            else -> "GENERIC"
-        }
+        return classifyBluetoothAccessory(name, deviceClass)
     }
 }
 
@@ -235,5 +225,22 @@ internal object BluetoothWidgetSync {
                 if (onComplete != null) withContext(Dispatchers.Main) { onComplete() }
             }
         }
+    }
+}
+
+
+internal fun normalizeBluetoothBatteryLevel(level: Int?): Int? = level?.takeIf { it in 0..100 }
+
+internal fun classifyBluetoothAccessory(name: String, deviceClass: Int): String {
+    val normalized = name.lowercase()
+    if (listOf("watch", "band", "wearable", "smartwatch", "mi band", "fitbit").any(normalized::contains)) return "WATCH"
+    if (listOf("speaker", "soundbar", "boombox", "jbl", "soundcore").any(normalized::contains)) return "SPEAKER"
+    if (listOf("earbud", "earbuds", "tws", "airpod", "buds", "headset", "headphone").any(normalized::contains)) return "HEADSET"
+    val majorClass = deviceClass and 0x1F00
+    return when {
+        deviceClass == 0x0414 -> "SPEAKER"
+        majorClass == 0x0700 -> "WATCH"
+        majorClass == 0x0400 -> "HEADSET"
+        else -> "GENERIC"
     }
 }
