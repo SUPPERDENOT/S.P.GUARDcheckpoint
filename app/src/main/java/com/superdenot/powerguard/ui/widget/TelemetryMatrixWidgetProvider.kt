@@ -8,7 +8,7 @@ import android.widget.RemoteViews
 import com.superdenot.powerguard.R
 
 /** 2×2 custom-metric matrix. Values come only from the persisted telemetry snapshot. */
-class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
+class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {\n    override val resizeBaseWidthDp = 180\n    override val resizeBaseHeightDp = 140
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
         createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
 
@@ -32,7 +32,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 setTextColor(pair.first, palette.secondary)
                 setTextColor(pair.second, palette.foreground)
             }
-            setTextViewText(R.id.matrix_updated_at, if (snapshot.telemetry.batteryPercent == null && snapshot.telemetry.currentMa == null) "Menunggu data" else "Snapshot tersimpan")
+            setTextViewText(R.id.matrix_updated_at, if (snapshot.updatedAtMillis <= 0L) "Menunggu data" else "Diperbarui " + java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(snapshot.updatedAtMillis)))
             setTextColor(R.id.matrix_updated_at, palette.secondary)
         }
     }
