@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#FF172231" android:padding="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="TELEMETRY MATRIX" android:textColor="#FFF8FAFC" android:textStyle="bold" android:textSize="10sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="Arus     — mA       Daya     — W\nSuhu     —°C        Tegangan — V" android:textColor="#FFF8FAFC" android:textSize="12sp" />
+    </LinearLayout>
+</FrameLayout>
