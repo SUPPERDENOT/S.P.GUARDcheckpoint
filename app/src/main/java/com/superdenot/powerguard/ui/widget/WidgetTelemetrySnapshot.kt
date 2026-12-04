@@ -44,14 +44,17 @@ object WidgetTelemetryFormatter {
     }
     fun voltage(v: Int?): String = v?.takeIf { it>0 }?.let { String.format(Locale.US,"%.2f V",it/1000f) } ?: "— V"
     fun temperature(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—°C"
-    fun batteryStatus(s: WidgetTelemetrySnapshot): String {
-        val level=s.batteryPercent?.let { "$it%" } ?: "--%"
-        val status=if(!s.isChargingStatusAvailable) "Unknown" else when(s.batteryChargeStatus) {
-            BatteryChargeStatus.CHARGING -> "Charging"; BatteryChargeStatus.DISCHARGING -> "Discharging"
-            BatteryChargeStatus.FULL -> "Full"; BatteryChargeStatus.NOT_CHARGING -> "Not Charging"
+    fun batteryChargeLabel(s: WidgetTelemetrySnapshot): String =
+        if (!s.isChargingStatusAvailable) "Unknown" else when (s.batteryChargeStatus) {
+            BatteryChargeStatus.CHARGING -> "Charging"
+            BatteryChargeStatus.DISCHARGING -> "Discharging"
+            BatteryChargeStatus.FULL -> "Full"
+            BatteryChargeStatus.NOT_CHARGING -> "Not Charging"
             BatteryChargeStatus.UNKNOWN -> "Unknown"
         }
-        return "$level · $status"
+    fun batteryStatus(s: WidgetTelemetrySnapshot): String {
+        val level = s.batteryPercent?.let { "$it%" } ?: "--%"
+        return level + " · " + batteryChargeLabel(s)
     }
     fun metricValue(metric: WidgetMetric, s: WidgetTelemetrySnapshot): String = when(metric) {
         WidgetMetric.BATTERY_STATUS -> batteryStatus(s)
