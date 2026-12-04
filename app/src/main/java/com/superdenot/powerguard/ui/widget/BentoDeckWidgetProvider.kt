@@ -34,7 +34,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         val accessories = bluetooth.accessories
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, telemetry.temperatureCelsius).palette
         val phoneColor = when {
-            telemetry.isCharging -> WidgetStyleResolver.ELECTRIC_CYAN
+            telemetry.batteryChargeStatus == com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> WidgetStyleResolver.ELECTRIC_CYAN
             (telemetry.temperatureCelsius ?: 0f) >= 40f -> WidgetStyleResolver.THERMAL_AMBER
             else -> palette.accent
         }
