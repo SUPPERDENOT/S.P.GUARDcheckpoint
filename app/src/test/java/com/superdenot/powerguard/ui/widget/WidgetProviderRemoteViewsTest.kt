@@ -141,6 +141,21 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.GONE, view.findViewById<View>(R.id.matrix_selection_hint).visibility)
     }
 
+    @Test fun telemetryMatrixKeepsNegativeValuesWholeAtCompactTwoByTwoSize() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W)
+        )
+        val compactSnapshot = snapshot.copy(
+            telemetry = snapshot.telemetry.copy(currentMa = -460, powerWatt = -2.0f)
+        )
+        val view = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, compactSnapshot, AppWidgetManager.INVALID_APPWIDGET_ID, config)
+            .apply(context, FrameLayout(context))
+        assertEquals("-460 mA", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("-2.0 W", view.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+    }
+
     @Test fun cardTapUsesConfiguredDestinationAndGearRemainsSeparate() {
         val view = render(PrecisionTelemetryWidgetProvider(), 77, WidgetConfig(cardTapAction = WidgetCardTapAction.ANALYSIS))
         assertTrue(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
