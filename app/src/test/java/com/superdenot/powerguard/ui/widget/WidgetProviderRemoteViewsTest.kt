@@ -585,7 +585,7 @@ class WidgetProviderRemoteViewsTest {
                 WidgetConfig(primarySparklineMetric = metric)
             ).apply(context, FrameLayout(context))
             assertEquals(metric.label, view.findViewById<TextView>(R.id.sparkline_metric_label).text.toString())
-            assertEquals(samples.getValue(metric.name), WidgetStyleResolver.sparklineSamples(metric, snapshot))
+            assertEquals(samples.getValue(metric.name), WidgetStyleResolver.sparklineSamples(metric, snapshot.telemetry))
             assertNotNull(view.findViewById<ImageView>(R.id.current_sparkline).drawable)
             assertEquals(View.VISIBLE, view.findViewById<View>(R.id.soh_panel).visibility)
         }
