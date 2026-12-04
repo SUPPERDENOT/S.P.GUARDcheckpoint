@@ -103,6 +103,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("84%", view.findViewById<TextView>(R.id.hub_phone_percent).text.toString())
         assertTrue(view.findViewById<TextView>(R.id.hub_accessory_count).text.toString().contains("Izinkan Bluetooth"))
         assertTrue(view.findViewById<TextView>(R.id.hub_empty_state).text.toString().contains("Izinkan Bluetooth"))
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_count).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_list).visibility)
     }
 
