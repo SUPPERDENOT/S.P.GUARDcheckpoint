@@ -2,8 +2,6 @@ package com.superdenot.powerguard.ui.widget
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.bluetooth.BluetoothA2dp
-import android.bluetooth.BluetoothHeadset
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.Context
