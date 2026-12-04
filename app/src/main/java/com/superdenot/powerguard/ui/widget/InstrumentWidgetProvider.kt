@@ -23,6 +23,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 WidgetTelemetryObserver.ensureStarted(context)
+                beforeRender(context)
                 val snapshot = WidgetSnapshotStore(context).readSnapshot()
                 val configs = WidgetConfigStore(context)
                 appWidgetIds.forEach { id ->
@@ -37,6 +38,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
+                beforeRender(context)
                 val snapshot = WidgetSnapshotStore(context).readSnapshot()
                 val config = WidgetConfigStore(context).read(appWidgetId)
                 val views = createRemoteViews(context, snapshot, appWidgetId, config)
@@ -46,6 +48,8 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             } finally { pending.finish() }
         }
     }
+
+    protected open fun beforeRender(context: Context) = Unit
 
     protected open fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) = Unit
 
