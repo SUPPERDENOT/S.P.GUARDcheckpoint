@@ -30,6 +30,7 @@ class WidgetSnapshotStore(context: Context) {
             .putBoolean(KEY_IS_CHARGING, snapshot.isCharging)
             .putString(KEY_BATTERY_STATUS, snapshot.batteryChargeStatus.name)
             .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, snapshot.isChargingStatusAvailable)
+            .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
         editor.putString(KEY_SPARKLINE, appendSparkline(KEY_SPARKLINE, snapshot.currentMa?.toFloat()).joinToString(","))
         editor.putString(KEY_POWER_SPARKLINE, appendSparkline(KEY_POWER_SPARKLINE, snapshot.powerWatt).joinToString(","))
         editor.putString(KEY_TEMPERATURE_SPARKLINE, appendSparkline(KEY_TEMPERATURE_SPARKLINE, snapshot.temperatureCelsius).joinToString(","))
@@ -113,7 +114,8 @@ class WidgetSnapshotStore(context: Context) {
                 anomaly = preferences.getInt(KEY_PALETTE_ANOMALY, fallback.anomaly),
                 outline = preferences.getInt(KEY_PALETTE_OUTLINE, fallback.outline),
                 isDark = preferences.getBoolean(KEY_PALETTE_DARK, fallback.isDark)
-            )
+            ),
+            updatedAtMillis = preferences.getLong(KEY_UPDATED_AT, 0L)
         )
     }
 
@@ -177,6 +179,7 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_TOP_CHARGER_NAME = "top_charger_name"
         private const val KEY_TOP_CHARGER_POWER_W = "top_charger_power_w"
         private const val KEY_TOP_CHARGER_STABILITY = "top_charger_stability"
+        private const val KEY_UPDATED_AT = "snapshot_updated_at"
         private const val KEY_PALETTE_BACKGROUND = "palette_background"
         private const val KEY_PALETTE_SURFACE = "palette_surface"
         private const val KEY_PALETTE_FOREGROUND = "palette_foreground"
@@ -194,5 +197,6 @@ class WidgetSnapshotStore(context: Context) {
 data class StoredWidgetSnapshot(
     val telemetry: WidgetTelemetrySnapshot,
     val benchmark: WidgetBenchmarkSnapshot,
-    val palette: WidgetPalette
+    val palette: WidgetPalette,
+    val updatedAtMillis: Long = 0L
 )
