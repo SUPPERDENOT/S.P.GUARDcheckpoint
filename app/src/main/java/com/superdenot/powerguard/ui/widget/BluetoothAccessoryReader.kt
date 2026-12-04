@@ -22,6 +22,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -214,11 +216,13 @@ private object BluetoothGattBatteryReader {
 
 internal object BluetoothWidgetSync {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val refreshMutex = Mutex()
 
     fun refresh(context: Context, onComplete: (() -> Unit)? = null) {
         val app = context.applicationContext
         scope.launch {
             try {
+                refreshMutex.withLock {
                 val sticky = app.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
                 if (sticky != null) {
                     val rawLevel = sticky.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
@@ -245,6 +249,7 @@ internal object BluetoothWidgetSync {
                     WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging,
                     forceImmediate = true
                 )
+                }
             } finally {
                 if (onComplete != null) withContext(Dispatchers.Main) { onComplete() }
             }
