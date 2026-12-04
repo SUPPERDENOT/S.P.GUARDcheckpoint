@@ -2,13 +2,14 @@ package com.superdenot.powerguard.ui.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import com.superdenot.powerguard.R
 
 /** 2×2 custom-metric matrix. Values come only from the persisted telemetry snapshot. */
-class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {\n    override val resizeBaseWidthDp = 180\n    override val resizeBaseHeightDp = 140
+class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
+    override val resizeBaseWidthDp = 180
+    override val resizeBaseHeightDp = 140
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
         createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
 
