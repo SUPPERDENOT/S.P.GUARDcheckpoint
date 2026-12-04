@@ -39,7 +39,7 @@ class WidgetConfigStoreTest {
 
             assertEquals(first.normalized(), store.read(101))
             assertTrue(store.read(101).visibleMetrics.contains(WidgetMetric.PEAK_SESSION))
-            assertEquals(listOf(WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA), store.read(101).orderedVisibleMetrics())
+            assertEquals(listOf(WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_STATUS), store.read(101).orderedVisibleMetrics())
             assertEquals(second.normalized(), store.read(202))
 
             store.delete(intArrayOf(101))

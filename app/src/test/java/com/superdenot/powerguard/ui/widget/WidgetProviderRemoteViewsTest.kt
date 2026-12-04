@@ -403,7 +403,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(1, telemetryLine.maxLines)
         assertEquals(10f, telemetryLine.textSize / context.resources.displayMetrics.scaledDensity, 0.1f)
         assertEquals(
-            0,
+            10,
             (view.findViewById<TextView>(R.id.action_popup_label).paddingStart /
                 context.resources.displayMetrics.density).toInt()
         )
@@ -616,10 +616,19 @@ class WidgetProviderRemoteViewsTest {
             context, populatedSnapshot, AppWidgetManager.INVALID_APPWIDGET_ID,
             WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, accentPalette = WidgetAccentPalette.SPG_CYAN)
         ).apply(context, FrameLayout(context))
-        val lightPill = light.findViewById<ImageView>(R.id.action_popup_background).drawable as BitmapDrawable
-        val darkPill = dark.findViewById<ImageView>(R.id.action_popup_background).drawable as BitmapDrawable
-        assertNotEquals(lightPill.bitmap.getPixel(lightPill.bitmap.width / 2, lightPill.bitmap.height / 2),
-            darkPill.bitmap.getPixel(darkPill.bitmap.width / 2, darkPill.bitmap.height / 2))
+        assertEquals(0xFF1D4ED8.toInt(), light.findViewById<TextView>(R.id.action_popup_label).currentTextColor)
+        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, dark.findViewById<TextView>(R.id.action_popup_label).currentTextColor)
+        val lightStyle = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.ELECTRIC_COBALT),
+            populatedSnapshot.palette, null
+        )
+        val darkStyle = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, accentPalette = WidgetAccentPalette.SPG_CYAN),
+            populatedSnapshot.palette, null
+        )
+        val lightPill = WidgetActionPillRenderer.render(120, 28, lightStyle, 1f)
+        val darkPill = WidgetActionPillRenderer.render(120, 28, darkStyle, 1f)
+        assertNotEquals(lightPill.getPixel(60, 14), darkPill.getPixel(60, 14))
         assertEquals("Uji 30d", BentoDeckWidgetProvider().createRemoteViews(
             context, populatedSnapshot.copy(telemetry = populatedSnapshot.telemetry.copy(isCharging = false)),
             AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()
