@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.util.TypedValue
 import android.widget.RemoteViews
 
-internal object WidgetResizeScale {
+object WidgetResizeScale {
     data class Scale(val horizontal: Float, val vertical: Float, val compact: Boolean)
     fun from(options: Bundle, baseWidthDp: Int, baseHeightDp: Int): Scale {
         val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, baseWidthDp).coerceAtLeast(1)
