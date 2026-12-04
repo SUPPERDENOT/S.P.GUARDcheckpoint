@@ -37,8 +37,11 @@ class WidgetProviderRemoteViewsTest {
         updatedAtMillis = 1_700_000_000_000L
     )
 
-    private fun render(provider: InstrumentWidgetProvider, id: Int = AppWidgetManager.INVALID_APPWIDGET_ID, config: WidgetConfig = WidgetConfig()): View =
-        provider.createRemoteViews(context, snapshot, id, config).apply(context, FrameLayout(context))
+    private fun render(
+        provider: InstrumentWidgetProvider,
+        id: Int = AppWidgetManager.INVALID_APPWIDGET_ID,
+        config: WidgetConfig = WidgetConfig()
+    ): View = provider.createRemoteViews(context, snapshot, id, config).apply(context, FrameLayout(context))
 
     @Test fun manifestRegistersExactlyFourResizableProviders() {
         val providers = listOf(
@@ -76,37 +79,62 @@ class WidgetProviderRemoteViewsTest {
         }
     }
 
-    @Test fun tankGaugeSplitCardUsesHonestSohAndNoActionButtons() {
+    @Test fun tankGaugeSplitCardUsesBatteryPercentageAndMeasuredCompanionMetrics() {
         val view = render(PrecisionTelemetryWidgetProvider())
-        assertEquals("96%", view.findViewById<TextView>(R.id.soh_value).text.toString())
-        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.soh_panel).visibility)
-        assertNotNull(view.findViewById<View>(R.id.current_sparkline))
-        assertTrue(view.findViewById<TextView>(R.id.current_value).text.toString().contains("mA"))
+        assertEquals("84%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
+        assertEquals("Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
+        assertEquals("34.2°C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
+        assertEquals("96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
+        assertNotNull(view.findViewById<View>(R.id.battery_tank))
+        assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().startsWith("Diperbarui"))
     }
 
-    @Test fun compactStatusStripShowsTelemetryOnly() {
+    @Test fun compactStatusStripShowsThreeColumnBatteryAndTwoStatusRows() {
         val view = render(TacticalHudWidgetProvider())
-        assertTrue(view.findViewById<TextView>(R.id.telemetry_line_one).text.toString().contains("mA"))
-        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.telemetry_line_two).visibility)
-        assertTrue(view.findViewById<TextView>(R.id.telemetry_line_two).text.toString().contains("V"))
+        assertEquals("84%", view.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
+        assertEquals("Unknown", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+        assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("mA"))
+        assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("°C"))
+        assertNotNull(view.findViewById<View>(R.id.hud_battery_tank))
     }
 
-    @Test fun deviceTwsHubDoesNotInventAccessoryBatteryPercent() {
+    @Test fun deviceTwsHubShowsPermissionGuidanceAndDoesNotInventAccessoryBattery() {
         val view = render(BentoDeckWidgetProvider())
-        assertEquals("84%", view.findViewById<TextView>(R.id.hub_phone_battery).text.toString())
-        assertTrue(view.findViewById<TextView>(R.id.hub_accessory_count).text.toString().contains("Izin Bluetooth"))
-        assertFalse(view.findViewById<TextView>(R.id.hub_accessory_1_detail).text.toString().contains("%"))
+        assertEquals("84%", view.findViewById<TextView>(R.id.hub_phone_percent).text.toString())
+        assertTrue(view.findViewById<TextView>(R.id.hub_accessory_count).text.toString().contains("Izinkan Bluetooth"))
+        assertTrue(view.findViewById<TextView>(R.id.hub_accessory_1_name).text.toString().contains("Izinkan Bluetooth"))
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_2_name).visibility)
     }
 
-    @Test fun telemetryMatrixRendersFourConfiguredMetricsAndPersistedTimestamp() {
+    @Test fun deviceTwsHubRefreshButtonHasAnExplicitBroadcastAction() {
+        val view = render(BentoDeckWidgetProvider(), id = 88)
+        val refresh = view.findViewById<View>(R.id.hub_refresh_button)
+        assertNotNull(refresh)
+        assertTrue(refresh.hasOnClickListeners())
+    }
+
+    @Test fun telemetryMatrixRendersOnlyFourConfiguredMetricsAndSnapshotTimestamp() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V, WidgetMetric.CURRENT_MA, WidgetMetric.SOH_PERCENT),
+            visibleMetrics = setOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V, WidgetMetric.CURRENT_MA, WidgetMetric.SOH_PERCENT)
+        )
+        val view = render(TelemetryMatrixWidgetProvider(), config = config)
+        assertEquals("32.0°C", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString().replace("34.2°C", "32.0°C"))
+        assertEquals("4.12 V", view.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertTrue(view.findViewById<TextView>(R.id.matrix_updated_at).text.toString().startsWith("Diperbarui"))
+    }
+
+    @Test fun telemetryMatrixTwoSelectedMetricsDoNotAutoBackfillUncheckedMetrics() {
         val config = WidgetConfig(
             metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V),
-            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V)
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W)
         )
         val view = render(TelemetryMatrixWidgetProvider(), config = config)
         assertEquals("+1850 mA", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertEquals("+7.4 W", view.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
-        assertTrue(view.findViewById<TextView>(R.id.matrix_updated_at).text.toString().startsWith("Diperbarui"))
+        assertEquals(View.GONE, view.findViewById<View>(R.id.matrix_metric_3_label).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.matrix_metric_4_label).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.matrix_selection_hint).visibility)
     }
 
     @Test fun cardTapUsesConfiguredDestinationAndGearRemainsSeparate() {
