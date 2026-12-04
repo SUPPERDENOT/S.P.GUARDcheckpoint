@@ -9,7 +9,11 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.os.BatteryManager
+import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -214,6 +218,25 @@ internal object BluetoothWidgetSync {
         val app = context.applicationContext
         scope.launch {
             try {
+                val sticky = app.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                if (sticky != null) {
+                    val rawLevel = sticky.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+                    val scale = sticky.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+                    val level = if (rawLevel >= 0 && scale > 0) (rawLevel * 100) / scale else null
+                    val rawStatus = sticky.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
+                    val status = when (rawStatus) {
+                        BatteryManager.BATTERY_STATUS_CHARGING -> BatteryChargeStatus.CHARGING
+                        BatteryManager.BATTERY_STATUS_DISCHARGING -> BatteryChargeStatus.DISCHARGING
+                        BatteryManager.BATTERY_STATUS_FULL -> BatteryChargeStatus.FULL
+                        BatteryManager.BATTERY_STATUS_NOT_CHARGING -> BatteryChargeStatus.NOT_CHARGING
+                        else -> BatteryChargeStatus.UNKNOWN
+                    }
+                    WidgetSnapshotStore(app).updateBatteryStatus(
+                        level,
+                        status,
+                        rawStatus in BatteryManager.BATTERY_STATUS_CHARGING..BatteryManager.BATTERY_STATUS_FULL
+                    )
+                }
                 val snapshot = BluetoothAccessoryReader(app).readConnectedDevices()
                 BluetoothAccessorySnapshotStore(app).write(snapshot)
                 WidgetRefreshDispatcher.requestRefresh(
