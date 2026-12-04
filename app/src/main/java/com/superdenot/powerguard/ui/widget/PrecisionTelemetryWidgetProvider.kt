@@ -30,7 +30,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             .filterNot { it == WidgetMetric.BATTERY_STATUS }
             .take(2)
         val gaugeColor = when {
-            telemetry.isCharging -> WidgetStyleResolver.ELECTRIC_CYAN
+            telemetry.batteryChargeStatus == com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> WidgetStyleResolver.ELECTRIC_CYAN
             (telemetry.temperatureCelsius ?: 0f) >= 40f -> WidgetStyleResolver.THERMAL_AMBER
             else -> palette.accent
         }
