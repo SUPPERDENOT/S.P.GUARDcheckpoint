@@ -29,7 +29,7 @@ class WidgetConfigStoreTest {
                 accentPalette = WidgetAccentPalette.ELECTRIC_COBALT,
                 backgroundOpacityPercent = 37,
                 metricOrder = listOf(WidgetMetric.PEAK_SESSION, WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA, WidgetMetric.POPUP_GUARD_STATUS),
-                visibleMetrics = setOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.SOH_PERCENT, WidgetMetric.PEAK_SESSION, WidgetMetric.POPUP_GUARD_STATUS),
+                visibleMetrics = setOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA, WidgetMetric.PEAK_SESSION, WidgetMetric.POPUP_GUARD_STATUS),
                 primarySparklineMetric = WidgetMetric.POWER_W,
                 cardTapAction = WidgetCardTapAction.ANALYSIS
             )
