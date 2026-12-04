@@ -39,7 +39,7 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         listOf(BluetoothProfile.HEADSET, BluetoothProfile.A2DP).forEach { profile ->
             val proxy = runCatching { manager.getConnectedDevices(profile) }.getOrNull().orEmpty()
             proxy.forEach { device ->
-                val label = runCatching { device.alias ?: device.name }.getOrNull()
+                val label = runCatching { (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) device.alias else null) ?: device.name }.getOrNull()
                     ?.takeIf { it.isNotBlank() } ?: "Bluetooth device"
                 val key = runCatching { device.address }.getOrNull() ?: label
                 val profileName = if (profile == BluetoothProfile.HEADSET) "Headset" else "Audio"
