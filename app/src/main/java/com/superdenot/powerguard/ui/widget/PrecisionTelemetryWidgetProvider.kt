@@ -22,6 +22,8 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         }
         val showBatteryStatus = WidgetMetric.BATTERY_STATUS in config.visibleMetrics
         return baseViews(context, R.layout.widget_precision_telemetry, snapshot, 180f / 140f, appWidgetId, config).apply {
+            setImageViewResource(R.id.widget_inner_tile, R.drawable.bg_widget_inner_tile)
+            applyBackgroundAlpha(this, config, R.id.widget_inner_tile)
             setViewVisibility(R.id.soh_panel, View.VISIBLE)
             setImageViewBitmap(R.id.soh_arc, WidgetTankGaugeRenderer.render(72, 72, telemetry.sohPercent, palette.accent, palette.outline))
             setTextViewText(R.id.soh_value, WidgetTelemetryFormatter.sohValue(telemetry.sohPercent))
