@@ -14,7 +14,9 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
 
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot, appWidgetId: Int, config: WidgetConfig): RemoteViews {
-        val metrics = config.orderedVisibleMetrics().filterNot { it == WidgetMetric.SOH_PERCENT || it == WidgetMetric.DEEP_SLEEP_PERCENT }.take(4)
+        val selected = config.orderedVisibleMetrics().filterNot { it == WidgetMetric.SOH_PERCENT || it == WidgetMetric.DEEP_SLEEP_PERCENT }
+        val fallback = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V)
+        val metrics = (selected + fallback.filterNot { it in selected }).take(4)
         val palette = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius).palette
         val values = metrics.map { it.label to WidgetTelemetryFormatter.metricValue(it, snapshot.telemetry) }
         return baseViews(context, R.layout.widget_telemetry_matrix, snapshot, 180f / 140f, appWidgetId, config).apply {
