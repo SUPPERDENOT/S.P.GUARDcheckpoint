@@ -10,7 +10,7 @@ internal object WidgetTextShadowRenderer {
     fun render(width: Int, height: Int, darkSurface: Boolean): Bitmap {
         val bitmap = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val color = if (darkSurface) 0x99000000.toInt() else 0x66FFFFFF
+        val color = if (darkSurface) 0x55000000.toInt() else 0x44FFFFFF
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val spots = listOf(
             width * 0.58f to height * 0.28f,
