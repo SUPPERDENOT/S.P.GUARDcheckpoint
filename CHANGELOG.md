@@ -1,3 +1,24 @@
+## 2026-12-04 — PR #24 four-provider instrument widget implementation
+
+### Implemented
+- Reassigned `BentoDeckWidgetProvider` to the 4×2 Device & TWS Battery Hub, retaining the established class name. Phone battery percentage/status comes from the existing Android battery snapshot; connected audio accessories are enumerated through public `BluetoothManager` / `BluetoothProfile` APIs.
+- Added `BLUETOOTH_CONNECT` permission handling in the widget configuration activity. Accessory battery percentage is not inferred: unavailable levels are labelled `Baterai tidak diekspos`.
+- Reworked `TacticalHudWidgetProvider` as the 4×1 Compact Status Strip and `PrecisionTelemetryWidgetProvider` as the 2×2 / 3×2 Tank Gauge Split Card using the new dedicated tank gauge renderer.
+- Added `TelemetryMatrixWidgetProvider` as the fourth 2×2 provider, with two to four configured metrics and the persisted telemetry snapshot timestamp. No raw charge-counter value is introduced.
+- Centralized launcher resize handling in `InstrumentWidgetProvider`; scale factors are bounded and applied on `onAppWidgetOptionsChanged`.
+- Removed inline action pills. The widget card is the single configured Card Tap Action target; the separate gear control remains a 48dp target with a 14sp glyph.
+- Enforced deterministic text polarity: primary and secondary text are both `#F8FAFC` on dark surfaces (including dark Follow App) and both `#0F172A` on light surfaces (including light Follow App).
+- Added Bluetooth/resize and four-provider regression coverage. Updated design and widget documentation.
+
+### Guardrails and verification status
+- `namespace = com.superdenot.powerguard` and `applicationId = com.superdenot.superdguard` remain unchanged.
+- Protected P0 source paths are outside the intended change set: `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, and `WidgetCanvasRenderer.kt`.
+- Unit tests, Android build, Anti-Slop UI Audit Gate, and final-head GitHub Actions: **PENDING** — do not treat successful Contents API writes as verification.
+- Physical itel P55 / HiOS widget-picker QA: **NOT RUN**. Issue #23 remains OPEN pending physical verification.
+- PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-04 — PR #24 itel P55 widget polish and bugfix
 
 ### Fixed
