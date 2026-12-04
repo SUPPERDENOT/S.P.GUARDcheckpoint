@@ -17,6 +17,7 @@ import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -137,6 +138,7 @@ internal object BluetoothBatteryLevelCache {
 /** Best-effort Battery Service read for already-connected GATT devices; no scanning or polling. */
 private object BluetoothGattBatteryReader {
     private val activeAddresses = ConcurrentHashMap.newKeySet<String>()
+    private val lastAttemptAt = ConcurrentHashMap<String, Long>()
     private val handler = Handler(Looper.getMainLooper())
     private val serviceUuid = UUID.fromString("0000180f-0000-1000-8000-00805f9b34fb")
     private val levelUuid = UUID.fromString("00002a19-0000-1000-8000-00805f9b34fb")
@@ -145,6 +147,9 @@ private object BluetoothGattBatteryReader {
     fun request(context: Context, device: BluetoothDevice) {
         val app = context.applicationContext
         val address = runCatching { device.address }.getOrNull() ?: return
+        val now = SystemClock.elapsedRealtime()
+        val previous = lastAttemptAt.put(address, now)
+        if (previous != null && now - previous < 120_000L) return
         if (!activeAddresses.add(address)) return
         var gatt: BluetoothGatt? = null
         var timeout: Runnable? = null
