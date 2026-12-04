@@ -10,8 +10,10 @@
 - Updated primary/secondary contrast tokens, dark-wallpaper preview polarity, and the below-40% opacity scrim. Updated runtime layouts, picker previews, and regression tests.
 
 ### Verification
-- Source changes are written to feat/home-screen-instrument-widgets-part-2-final; final-head CI is **PENDING**.
-- scripts/ui-audit.sh, testDebugUnitTest, and assembleDebug: **PENDING final-head CI**.
+- Implementation HEAD `5b41f49bc6b5e1bafc2fedebf87fc4c4d5e19638`, GitHub Actions Run #1413 (ID `47405100768`): both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` **SUCCESS**.
+- `testDebugUnitTest`: **625 passed / 0 failed / 0 skipped** (89 suites). `assembleDebug`: **SUCCESS** (`BUILD SUCCESSFUL`).
+- Debug APK artifact ID `15879042363` (17.9 MB); unit-test report artifact ID `15879961907`.
+- A documentation-only follow-up commit will trigger a final verification run on the updated documentation HEAD.
 - Physical itel P55 / HiOS picker and runtime QA: **NOT RUN**. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
 
 ---
