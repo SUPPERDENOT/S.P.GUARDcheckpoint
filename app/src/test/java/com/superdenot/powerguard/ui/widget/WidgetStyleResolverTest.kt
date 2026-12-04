@@ -78,7 +78,7 @@ class WidgetStyleResolverTest {
         )
         assertEquals(0xFF0369A1.toInt(), lightCyan.actionPillBorder)
         assertEquals(0xFF0369A1.toInt(), lightCyan.actionPillContent)
-        assertEquals(0xFFEBF3F7.toInt(), lightCyan.actionPillFill)
+        assertEquals(0xFFEAF3F7.toInt(), lightCyan.actionPillFill)
 
         val lightCobalt = WidgetStyleResolver.resolve(
             WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.ELECTRIC_COBALT),
