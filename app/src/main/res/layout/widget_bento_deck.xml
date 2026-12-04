@@ -24,7 +24,7 @@
                 <TextView android:id="@+id/hub_phone_metrics" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="SOH 95% · 32.0°C" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" />
             </LinearLayout>
         </LinearLayout>
-        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#6634465A" />
+        <ImageView android:layout_width="match_parent" android:layout_height="1dp" android:background="#6634465A" android:contentDescription="@null" />
         <TextView android:id="@+id/hub_empty_state" android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical" android:text="Tidak ada perangkat Bluetooth terkoneksi" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" />
         <LinearLayout android:id="@+id/hub_accessory_list" android:layout_width="match_parent" android:layout_height="40dp" android:orientation="horizontal" android:visibility="gone">
             <LinearLayout android:id="@+id/hub_accessory_1_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
