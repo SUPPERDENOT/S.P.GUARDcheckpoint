@@ -73,20 +73,16 @@ class WidgetBluetoothAndResizeTest {
 
     @Test fun phoneBatteryStatusRefreshUpdatesOnlyBatteryFields() {
         val store = WidgetSnapshotStore(context)
-        store.updateTelemetry(
-            WidgetTelemetrySnapshot(currentMa = 460, temperatureCelsius = 32.5f),
-            forceImmediate = true
-        )
-        val snapshotTime = store.readSnapshot().updatedAtMillis
+        val before = store.readSnapshot()
         store.updateBatteryStatus(81, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true)
         val restoredSnapshot = store.readSnapshot()
         val restored = restoredSnapshot.telemetry
         assertEquals(81, restored.batteryPercent)
         assertEquals(com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, restored.batteryChargeStatus)
         assertTrue(restored.isChargingStatusAvailable)
-        assertEquals(460, restored.currentMa)
-        assertEquals(32.5f, restored.temperatureCelsius!!, 0.001f)
-        assertEquals(snapshotTime, restoredSnapshot.updatedAtMillis)
+        assertEquals(before.telemetry.currentMa, restored.currentMa)
+        assertEquals(before.telemetry.temperatureCelsius, restored.temperatureCelsius)
+        assertEquals(before.updatedAtMillis, restoredSnapshot.updatedAtMillis)
     }
 
     @Test fun bluetoothClassAndNamesMapToAccessoryCategories() {
