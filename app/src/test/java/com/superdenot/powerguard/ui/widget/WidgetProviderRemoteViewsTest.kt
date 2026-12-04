@@ -87,7 +87,8 @@ class WidgetProviderRemoteViewsTest {
     @Test fun compactStatusStripShowsTelemetryOnly() {
         val view = render(TacticalHudWidgetProvider())
         assertTrue(view.findViewById<TextView>(R.id.telemetry_line_one).text.toString().contains("mA"))
-        assertEquals(View.GONE, view.findViewById<View>(R.id.telemetry_line_two).visibility)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.telemetry_line_two).visibility)
+        assertTrue(view.findViewById<TextView>(R.id.telemetry_line_two).text.toString().contains("V"))
     }
 
     @Test fun deviceTwsHubDoesNotInventAccessoryBatteryPercent() {
