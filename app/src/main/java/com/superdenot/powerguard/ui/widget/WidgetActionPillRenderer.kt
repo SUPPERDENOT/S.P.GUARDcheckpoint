@@ -16,7 +16,7 @@ internal object WidgetActionPillRenderer {
             setShadowLayer(3f * density, 0f, 1.5f * density, 0x55000000)
         }
         canvas.drawRoundRect(bounds, radius, radius, shadow)
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.actionPillFill }
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = resolvedStyle.actionPillFill }
         canvas.drawRoundRect(bounds, radius, radius, fill)
         val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0x44FFFFFF
