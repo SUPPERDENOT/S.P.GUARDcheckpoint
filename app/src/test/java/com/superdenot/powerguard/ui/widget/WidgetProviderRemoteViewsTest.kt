@@ -1,5 +1,6 @@
 package com.superdenot.powerguard.ui.widget
 
+import android.Manifest
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -99,6 +100,8 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test fun deviceTwsHubShowsPermissionGuidanceAndDoesNotInventAccessoryBattery() {
+        shadowOf(context.applicationContext as Application).denyPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted = false))
         val view = render(BentoDeckWidgetProvider())
         assertEquals("84%", view.findViewById<TextView>(R.id.hub_phone_percent).text.toString())
         assertTrue(view.findViewById<TextView>(R.id.hub_accessory_count).text.toString().contains("Izinkan Bluetooth"))
