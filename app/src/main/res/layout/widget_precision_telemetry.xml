@@ -105,12 +105,39 @@
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
-                <ImageView
-                    android:id="@+id/current_sparkline"
+                <TextView
+                    android:id="@+id/battery_status_line"
                     android:layout_width="match_parent"
-                    android:layout_height="27dp"
-                    android:contentDescription="@null"
-                    android:scaleType="fitCenter" />
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:text="Status Baterai · --% · Unknown"
+                    android:textSize="8sp" />
+
+                <TextView
+                    android:id="@+id/sparkline_metric_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:text="Arus mA"
+                    android:textSize="8sp"
+                    android:textStyle="bold" />
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="27dp">
+                    <ImageView
+                        android:id="@+id/sparkline_texture"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:scaleType="fitXY" />
+                    <ImageView
+                        android:id="@+id/current_sparkline"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:scaleType="fitCenter" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/power_temperature"
@@ -138,12 +165,22 @@
                 android:contentDescription="@null"
                 android:scaleType="fitXY" />
 
+            <ImageView
+                android:id="@+id/action_popup_icon"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_gravity="center_vertical|start"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_widget_action_status" />
+
             <TextView
                 android:id="@+id/action_popup_label"
                 android:layout_width="match_parent"
                 android:layout_height="28dp"
                     android:layout_gravity="center"
                 android:gravity="center"
+                android:paddingStart="12dp"
                 android:maxLines="1"
                 android:text="Cek Pop-Up"
                 android:textSize="11sp"

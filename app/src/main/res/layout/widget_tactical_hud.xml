@@ -90,12 +90,22 @@
                     android:contentDescription="@null"
                     android:scaleType="fitXY" />
 
+                <ImageView
+                    android:id="@+id/action_popup_icon"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_gravity="center_vertical|start"
+                    android:layout_marginStart="3dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_widget_action_status" />
+
                 <TextView
                     android:id="@+id/action_popup_label"
                     android:layout_width="match_parent"
                     android:layout_height="28dp"
                     android:layout_gravity="center"
                     android:gravity="center"
+                    android:paddingStart="10dp"
                     android:fontFamily="sans-serif-condensed"
                     
                     
@@ -119,6 +129,15 @@
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:scaleType="fitXY" />
+
+                <ImageView
+                    android:id="@+id/action_benchmark_icon"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_gravity="center_vertical|start"
+                    android:layout_marginStart="3dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_widget_action_status" />
 
                 <TextView
                     android:id="@+id/action_benchmark_label"

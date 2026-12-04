@@ -208,12 +208,22 @@
                             android:contentDescription="@null"
                             android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/action_popup_icon"
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_gravity="center_vertical|start"
+                            android:layout_marginStart="8dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_widget_action_status" />
+
                         <TextView
                             android:id="@+id/action_popup_label"
                             android:layout_width="match_parent"
                             android:layout_height="28dp"
                     android:layout_gravity="center"
                             android:gravity="center"
+                            android:paddingStart="12dp"
                             android:maxLines="1"
                             android:text="Cek Pop-Up"
                             android:textSize="11sp"
@@ -234,12 +244,22 @@
                             android:contentDescription="@null"
                             android:scaleType="fitXY" />
 
+                        <ImageView
+                            android:id="@+id/action_charger_icon"
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_gravity="center_vertical|start"
+                            android:layout_marginStart="8dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_widget_action_status" />
+
                         <TextView
                             android:id="@+id/action_charger_label"
                             android:layout_width="match_parent"
                             android:layout_height="28dp"
                     android:layout_gravity="center"
                             android:gravity="center"
+                            android:paddingStart="12dp"
                             android:maxLines="1"
                             android:text="Uji Charger"
                             android:textSize="11sp"
