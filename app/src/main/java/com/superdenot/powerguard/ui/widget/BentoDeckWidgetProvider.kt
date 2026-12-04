@@ -1,51 +1,141 @@
 package com.superdenot.powerguard.ui.widget
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
 import com.superdenot.powerguard.R
 
-/** 4×2 Device & TWS Battery Hub. Accessory battery levels remain unknown unless a public API exposes them. */
+/** 4×2 Device & TWS Battery Hub. Accessory battery is shown only when a source exposes it. */
 class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
     override val resizeBaseWidthDp = 280
     override val resizeBaseHeightDp = 164
+
     override fun beforeRender(context: Context) {
         BluetoothAccessorySnapshotStore(context).write(BluetoothAccessoryReader(context).readConnectedDevices())
     }
 
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
         createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
-    override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot, appWidgetId: Int, config: WidgetConfig): RemoteViews {
+
+    override fun createRemoteViews(
+        context: Context,
+        snapshot: StoredWidgetSnapshot,
+        appWidgetId: Int,
+        config: WidgetConfig
+    ): RemoteViews {
+        val effective = config.forProvider(javaClass.name)
         val telemetry = snapshot.telemetry
         val reader = BluetoothAccessoryReader(context)
-        val accessories = BluetoothAccessorySnapshotStore(context).read().accessories
-        val palette = WidgetStyleResolver.resolve(config, snapshot.palette, telemetry.temperatureCelsius).palette
-        val permissionMissing = !reader.hasConnectPermission()
-        return baseViews(context, R.layout.widget_bento_deck, snapshot, 280f / 164f, appWidgetId, config).apply {
-            setTextViewText(R.id.hub_phone_battery, telemetry.batteryPercent?.let { "${it}%" } ?: "Baterai tidak diekspos")
-            setTextViewText(R.id.hub_phone_status, WidgetTelemetryFormatter.batteryStatus(telemetry))
-            setTextViewText(R.id.hub_accessory_count, if (permissionMissing) "Izin Bluetooth diperlukan" else "${accessories.size} perangkat terhubung")
-            val slots = listOf(
-                Triple(R.id.hub_accessory_1_name, R.id.hub_accessory_1_detail, accessories.getOrNull(0)),
-                Triple(R.id.hub_accessory_2_name, R.id.hub_accessory_2_detail, accessories.getOrNull(1))
+        val bluetooth = BluetoothAccessorySnapshotStore(context).read()
+        val permissionMissing = !reader.hasConnectPermission() || !bluetooth.permissionGranted
+        val accessories = bluetooth.accessories
+        val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, telemetry.temperatureCelsius).palette
+        val phoneColor = when {
+            telemetry.isCharging -> WidgetStyleResolver.ELECTRIC_CYAN
+            (telemetry.temperatureCelsius ?: 0f) >= 40f -> WidgetStyleResolver.THERMAL_AMBER
+            else -> palette.accent
+        }
+        val companionMetrics = effective.orderedVisibleMetrics()
+            .filterNot { it == WidgetMetric.BATTERY_STATUS }
+            .take(2)
+        val density = context.resources.displayMetrics.density
+        fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
+        val accessorySlots = listOf(
+            Triple(R.id.hub_accessory_1_ring, R.id.hub_accessory_1_percent, R.id.hub_accessory_1_icon),
+            Triple(R.id.hub_accessory_2_ring, R.id.hub_accessory_2_percent, R.id.hub_accessory_2_icon)
+        )
+        val rowSlots = listOf(
+            Triple(R.id.hub_accessory_1_name, R.id.hub_accessory_1_detail, accessories.getOrNull(0)),
+            Triple(R.id.hub_accessory_2_name, R.id.hub_accessory_2_detail, accessories.getOrNull(1))
+        )
+        return baseViews(context, R.layout.widget_bento_deck, snapshot, 280f / 164f, appWidgetId, effective).apply {
+            setImageViewResource(R.id.hub_inner_tile, R.drawable.bg_widget_inner_tile)
+            applyBackgroundAlpha(this, effective, R.id.hub_inner_tile)
+            setImageViewBitmap(
+                R.id.hub_phone_ring,
+                WidgetBatteryRingRenderer.render(px(60), telemetry.batteryPercent, phoneColor, palette.outline)
             )
-            slots.forEach { (nameId, detailId, accessory) ->
-                setTextViewText(nameId, accessory?.name ?: if (permissionMissing) "Bluetooth belum diizinkan" else "Tidak ada aksesori aktif")
-                setTextViewText(detailId, accessory?.let { "${it.profile} · Baterai tidak diekspos" } ?: "")
-                setViewVisibility(detailId, if (accessory == null) View.GONE else View.VISIBLE)
+            setTextViewText(R.id.hub_phone_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
+            setTextViewText(R.id.hub_phone_status, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
+            setTextViewText(
+                R.id.hub_phone_metrics,
+                companionMetrics.joinToString(" · ") { WidgetTelemetryFormatter.metricValue(it, telemetry) }
+                    .ifBlank { "Pilih maksimal 2 metrik" }
+            )
+            val accessoryCountText = when {
+                permissionMissing -> "Izinkan Bluetooth untuk memantau TWS"
+                accessories.isEmpty() -> "Perangkat Terkoneksi · 0 perangkat"
+                accessories.size > 2 -> "Perangkat Terkoneksi · " + accessories.size + " perangkat (+" + (accessories.size - 2) + " lainnya)"
+                else -> "Perangkat Terkoneksi · " + accessories.size + " perangkat"
             }
-            setTextColor(R.id.hub_phone_battery, palette.foreground)
+            setTextViewText(R.id.hub_accessory_count, accessoryCountText)
+            accessorySlots.forEachIndexed { index, slot ->
+                val accessory = accessories.getOrNull(index)
+                val batteryColor = if ((accessory?.batteryPercent ?: 100) <= 20) palette.caution else palette.accent
+                setImageViewBitmap(
+                    slot.first,
+                    WidgetBatteryRingRenderer.render(px(36), accessory?.batteryPercent, batteryColor, palette.outline)
+                )
+                setTextViewText(slot.second, accessory?.batteryPercent?.let { "$it%" } ?: "—")
+                setTextViewText(slot.third, accessory?.let { iconFor(it.iconKey) }.orEmpty())
+                setViewVisibility(slot.first, if (accessory == null) View.GONE else View.VISIBLE)
+                setViewVisibility(slot.second, if (accessory == null) View.GONE else View.VISIBLE)
+                setViewVisibility(slot.third, if (accessory == null) View.GONE else View.VISIBLE)
+            }
+            rowSlots.forEachIndexed { index, slot ->
+                val (nameId, detailId, accessory) = slot
+                val emptyMessage = if (permissionMissing) "Izinkan Bluetooth untuk memantau TWS"
+                    else "Tidak ada perangkat Bluetooth terkoneksi"
+                setTextViewText(nameId, accessory?.name ?: if (index == 0) emptyMessage else "")
+                setTextViewText(
+                    detailId,
+                    accessory?.let { it.batteryPercent?.let { level -> "Baterai " + level + "%" } ?: "Baterai tidak diekspos" }.orEmpty()
+                )
+                setViewVisibility(nameId, if (accessory != null || index == 0) View.VISIBLE else View.GONE)
+                setViewVisibility(detailId, if (accessory != null) View.VISIBLE else View.GONE)
+            }
+            setTextColor(R.id.hub_header, palette.foreground)
+            setTextColor(R.id.hub_phone_percent, palette.foreground)
             setTextColor(R.id.hub_phone_status, palette.secondary)
+            setTextColor(R.id.hub_phone_metrics, palette.foreground)
             setTextColor(R.id.hub_accessory_count, palette.secondary)
-            bindTextColors(this, palette, R.id.hub_accessory_1_name, R.id.hub_accessory_2_name)
+            setTextColor(R.id.hub_accessory_1_percent, palette.foreground)
+            setTextColor(R.id.hub_accessory_2_percent, palette.foreground)
+            setTextColor(R.id.hub_accessory_1_name, palette.foreground)
+            setTextColor(R.id.hub_accessory_2_name, palette.foreground)
             setTextColor(R.id.hub_accessory_1_detail, palette.secondary)
             setTextColor(R.id.hub_accessory_2_detail, palette.secondary)
+            if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                val refresh = Intent(context, BluetoothWidgetEventReceiver::class.java)
+                    .setAction(BluetoothWidgetEventReceiver.ACTION_REFRESH)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                val pending = PendingIntent.getBroadcast(
+                    context, 540000 + appWidgetId, refresh,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                setOnClickPendingIntent(R.id.hub_refresh_button, pending)
+                setContentDescription(R.id.hub_refresh_button, "Refresh perangkat Bluetooth")
+            }
         }
     }
+
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) {
-        WidgetResizeScale.applyTextScale(views, scale, 15f, R.id.hub_phone_battery)
-        WidgetResizeScale.applyTextScale(views, scale, 11f, R.id.hub_phone_status, R.id.hub_accessory_count,
-            R.id.hub_accessory_1_name, R.id.hub_accessory_2_name)
+        WidgetResizeScale.applyTextScale(views, scale, 16f, R.id.hub_phone_percent)
+        WidgetResizeScale.applyTextScale(
+            views, scale, 9f,
+            R.id.hub_phone_status, R.id.hub_phone_metrics, R.id.hub_accessory_count,
+            R.id.hub_accessory_1_name, R.id.hub_accessory_2_name,
+            R.id.hub_accessory_1_detail, R.id.hub_accessory_2_detail
+        )
+    }
+
+    private fun iconFor(key: String): String = when (key) {
+        "HEADSET" -> "🎧"
+        "WATCH" -> "⌚"
+        "SPEAKER" -> "🔊"
+        else -> "ᛒ"
     }
 }
