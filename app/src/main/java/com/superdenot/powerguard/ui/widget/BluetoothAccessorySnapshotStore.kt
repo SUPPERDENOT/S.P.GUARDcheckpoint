@@ -1,28 +1,57 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
 
 internal class BluetoothAccessorySnapshotStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("spg_widget_bluetooth", Context.MODE_PRIVATE)
 
     fun write(snapshot: BluetoothAccessorySnapshot) {
-        val names = snapshot.accessories.map { listOf(it.name, it.profile).joinToString("|") }.toSet()
+        val items = JSONArray()
+        snapshot.accessories.forEach { item ->
+            items.put(JSONObject()
+                .put("name", item.name)
+                .put("profile", item.profile)
+                .put("icon", item.iconKey)
+                .put("battery", item.batteryPercent ?: -1))
+        }
         prefs.edit()
-            .putStringSet(KEY_ITEMS, names)
+            .putString(KEY_ITEMS, items.toString())
+            .putBoolean(KEY_PERMISSION, snapshot.permissionGranted)
             .putLong(KEY_UPDATED, snapshot.updatedAtMillis)
             .apply()
     }
 
     fun read(): BluetoothAccessorySnapshot {
-        val items = prefs.getStringSet(KEY_ITEMS, emptySet()).orEmpty().mapNotNull { raw ->
-            val parts = raw.split("|", limit = 2)
-            if (parts.size != 2) null else BluetoothAccessory(parts[0], parts[1], null)
-        }.sortedBy { it.name.lowercase() }
-        return BluetoothAccessorySnapshot(items, prefs.getLong(KEY_UPDATED, 0L))
+        val raw = prefs.getString(KEY_ITEMS, "[]").orEmpty()
+        val items = runCatching {
+            val array = JSONArray(raw)
+            buildList {
+                for (index in 0 until array.length()) {
+                    val item = array.optJSONObject(index) ?: continue
+                    val battery = item.optInt("battery", -1).takeIf { it in 0..100 }
+                    add(
+                        BluetoothAccessory(
+                            name = item.optString("name", "Bluetooth device"),
+                            profile = item.optString("profile", "Bluetooth"),
+                            batteryPercent = battery,
+                            iconKey = item.optString("icon", "GENERIC")
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
+        return BluetoothAccessorySnapshot(
+            accessories = items.sortedBy { it.name.lowercase() },
+            updatedAtMillis = prefs.getLong(KEY_UPDATED, 0L),
+            permissionGranted = prefs.getBoolean(KEY_PERMISSION, true)
+        )
     }
 
     companion object {
         private const val KEY_ITEMS = "connected_accessories"
+        private const val KEY_PERMISSION = "permission_granted"
         private const val KEY_UPDATED = "updated_at"
     }
 }
