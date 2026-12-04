@@ -30,20 +30,19 @@ A precise, calm battery diagnostic instrument. The interface should feel enginee
 
 ## Home-Screen Instrument Widgets
 
-Home-screen widgets are supported surfaces within the Industrial Instrument design system. The first supported skin is `MINIMAL_PRECISION`, with three launcher footprints: `2×2`, `4×1`, and `4×2`.
+Home-screen widgets are supported Industrial Instrument surfaces with four distinct roles: 2×2 Precision Telemetry, 4×1 Tactical HUD, 4×2 Device & TWS Battery Hub, and 2×2 Telemetry Matrix.
 
-- Widgets retain the native SPG instrument identity: dark graphite surfaces, restrained electric-blue/cyan instrument accents, precise numeric hierarchy, and no copied third-party branding or generic Material You/Battery Blue card styling. `System Dynamic` follows the active `ThemePreferences` / `ThemePack`; optional `SPG Cyan` and `Electric Cobalt` palettes are explicit user choices. Brightness/text polarity is independently selectable (`Ikuti Aplikasi`, `Light`, `Dark`, `True Black OLED`).
-- Telemetry readouts, metric labels, and charts remain passive and non-clickable. The widget card may use one configured tap destination; the gear reopens settings for that exact `appWidgetId`. Values preserve sensor availability and provenance; unavailable values remain unavailable and must never be rendered as zero or inferred.
-- Explicit action buttons (`Cek Pop-Up`, `Uji 30d`, `Uji Charger`), the 48dp gear target, and the configured card-tap destination are interactive. Each uses a real destination and immutable explicit PendingIntent. Metric labels, charts, and decorative tiles are never independently clickable.
-- Widget snapshots are passive cached state. Refresh only when foreground UI telemetry, benchmark leaderboard, standby audit, or active theme state changes. Do not introduce a widget polling service, periodic worker, AlarmManager schedule, receiver-driven polling, or wake lock.
-- Bitmap drawing and caching must be bounded; each cached bitmap must remain below 1 MiB so widget updates stay within Binder transaction limits. Keep the cache LRU-bounded and avoid rendering work when its key is unchanged.
-- Widgets are compact instrument readouts, not miniature app screens. Preserve clear numeric hierarchy, readable units, independent text polarity, and wallpaper readability. When opacity is below 100%, configuration preview must show the same native widget over both light `#E5E9F0` and dark `#111820` backdrops.
-- 2×2 Precision Telemetry: place the SOH arc at left, current / sparkline / power-temperature readouts at right, and a centered Cek Pop-Up action dock below.
-- 4×1 Tactical HUD: keep the two-line telemetry block at left and the Cek Pop-Up / Uji 30d action dock at right.
-- 4×2 Bento Diagnostic Deck: use four purpose-led tiles for live telemetry, the top charger benchmark, SOH / Sleep, and the two stacked Cek Pop-Up / Uji Charger actions.
-- Keep each action/gear touch target at least 48dp even when the visible outlined pill is 28dp high. Telemetry text and chart images remain non-clickable; root card tap is limited to the configured destination.
-- All three existing providers declare `WidgetConfigActivity` as their configuration activity and keep `updatePeriodMillis=0`. Per-widget settings are keyed by `appWidgetId` in the dedicated `spg_widget_configs.preferences_pb` DataStore, excluded from cloud/device backup, and deleted in `onDeleted`. The app requests ACTION_APPWIDGET_UPDATE only after observed foreground/UI snapshot changes or an explicit user save; providers must not poll or schedule their own refresh.
-- Charger leaderboard ranking is based on the existing sustained-power ordering. The current ChargerProfile model exposes `stabilityPercent`, not a measured efficiency field; label that value as stability and never rename it to efficiency without a verified source. Bento switches between `Siaga Benchmark · Uji 30d` and an active charging profile only when charging is true and battery-side current is positive.
+- Preserve a single 20dp outer instrument shell with a 12dp recessed inner surface. Keep the 8dp inset consistent across runtime layouts.
+- Use the deterministic widget text polarity contract: primary and secondary text are both `#F8FAFC` on dark surfaces (including dark `Follow App`) and both `#0F172A` on light surfaces (including light `Follow App`). Opacity must not change text polarity.
+- Telemetry labels and values are passive. The widget root has one configured Card Tap Action; the separate 14dp gear icon remains a 48dp touch target and reopens settings for the exact `appWidgetId`. Do not add inline action pills or duplicate destination controls.
+- Keep `updatePeriodMillis=0`. Refresh only from existing observed snapshot changes or explicit Bluetooth connection events. Do not add a polling service, periodic worker, AlarmManager schedule, or wake lock.
+- **2×2 / 3×2 Precision Telemetry — Tank Gauge Split Card:** SOH tank gauge and live telemetry/sparkline are shown together. Missing values remain unavailable; SOH is never derived from charge-counter ratio.
+- **4×1 Tactical HUD — Compact Status Strip:** render only the concise two-line telemetry strip and gear/card actions; no inline action buttons.
+- **4×2 Bento — Device & TWS Battery Hub:** show the Android battery percentage/status and connected Bluetooth accessories discovered through public `BluetoothManager` / `BluetoothProfile` APIs. Require `BLUETOOTH_CONNECT` where Android requires it. Accessory battery is shown as `Baterai tidak diekspos` unless a public API actually provides a valid level; do not use hidden APIs or reflection.
+- **2×2 Telemetry Matrix:** show two to four user-selected metrics and the timestamp of the persisted telemetry snapshot. Do not display raw `chargeCounter` values or substitute zero for unavailable data.
+- Launcher resize callbacks must derive bounded text scaling from the reported widget dimensions. Preserve the provider-specific minimum footprint and keep the gear target at 48dp.
+- Static picker previews remain separate from runtime `RemoteViews` layouts. Every provider declares `previewLayout`, keeps `updatePeriodMillis=0`, and has a valid configuration activity.
+- Widget snapshots are passive cached state. Preserve sensor provenance and source availability. A CI pass is not physical launcher validation; HiOS/itel P55 picker behavior remains open until device QA is performed.
 
 ## Typography
 - Use Material typography roles consistently.
