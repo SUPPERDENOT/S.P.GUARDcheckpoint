@@ -2,6 +2,7 @@ package com.superdenot.powerguard.ui.widget
 
 import com.superdenot.powerguard.R
 import android.app.PendingIntent
+import android.content.res.ColorStateList
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
@@ -79,21 +80,26 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     protected fun baseViews(context: Context, layoutId: Int, snapshot: StoredWidgetSnapshot, aspectRatio: Float,
         appWidgetId: Int, config: WidgetConfig): RemoteViews {
         val style = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius)
-        val height = (256f / aspectRatio.coerceAtLeast(1f)).toInt().coerceIn(64, 256)
+        aspectRatio.coerceAtLeast(1f)
         return RemoteViews(context.packageName, layoutId).apply {
             setImageViewResource(R.id.widget_surface, R.drawable.bg_widget_outer_shell)
+            setInt(R.id.widget_surface, "setColorFilter", style.palette.background)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
-            setImageViewBitmap(R.id.widget_bezel, WidgetBezelRenderer.render(256, height, style.bezelColor, context.resources.displayMetrics.density))
-            setViewVisibility(R.id.widget_bezel, if (style.showOuterBezel) View.VISIBLE else View.GONE)
-            setImageViewBitmap(R.id.widget_text_shadow, WidgetTextShadowRenderer.render(256, height, style.palette.isDark))
-            setViewVisibility(R.id.widget_text_shadow, if (config.backgroundOpacityPercent < 40) View.VISIBLE else View.GONE)
+            setImageViewResource(R.id.widget_rim, R.drawable.bg_widget_rim)
+            setImageViewTintList(R.id.widget_rim, ColorStateList.valueOf(style.bezelColor))
+            setViewVisibility(R.id.widget_rim, if (style.showThemeRim) View.VISIBLE else View.GONE)
             setTextViewText(R.id.widget_settings_button, "⚙")
             setTextViewTextSize(R.id.widget_settings_button, android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
             setContentDescription(R.id.widget_settings_button, "Pengaturan widget")
             setOnClickPendingIntent(R.id.widget_settings_button, createConfigPendingIntent(context, appWidgetId))
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                setOnClickPendingIntent(R.id.widget_root,
-                    WidgetDeepLinkContract.createPendingIntent(context, config.cardTapAction.toAction(), REQUEST_CARD_TAP_BASE + appWidgetId))
+                val cardAction = config.cardTapAction.toAction()
+                if (cardAction == null) {
+                    setOnClickPendingIntent(R.id.widget_root, null)
+                } else {
+                    setOnClickPendingIntent(R.id.widget_root,
+                        WidgetDeepLinkContract.createPendingIntent(context, cardAction, REQUEST_CARD_TAP_BASE + appWidgetId))
+                }
             }
         }
     }
@@ -121,10 +127,11 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     }
 }
 
-private fun WidgetCardTapAction.toAction(): WidgetDeepLinkContract.Action = when (this) {
+private fun WidgetCardTapAction.toAction(): WidgetDeepLinkContract.Action? = when (this) {
     WidgetCardTapAction.OVERVIEW -> WidgetDeepLinkContract.Action.OVERVIEW
     WidgetCardTapAction.CHARGING -> WidgetDeepLinkContract.Action.CHARGING
     WidgetCardTapAction.ANALYSIS -> WidgetDeepLinkContract.Action.ANALYSIS
     WidgetCardTapAction.POPUP_CHECK -> WidgetDeepLinkContract.Action.POPUP_DETECTOR
     WidgetCardTapAction.CHARGER_30D -> WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D
+    WidgetCardTapAction.OFF -> null
 }
