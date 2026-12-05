@@ -32,9 +32,15 @@ import kotlinx.coroutines.launch
 internal data class WidgetTelemetryEvent(val state: LiveBatteryState, val forceImmediate: Boolean)
 
 internal object WidgetStandbyEtaReader {
+    @Volatile private var repository: BatteryRepository? = null
+
+    private fun repository(context: Context): BatteryRepository = repository ?: synchronized(this) {
+        repository ?: BatteryRepository(context.applicationContext).also { repository = it }
+    }
+
     suspend fun read(context: Context): Pair<Double?, Long?> {
         val stored = try {
-            BatteryRepository(context.applicationContext).getStandbyAuditStoredState()
+            repository(context).getStandbyAuditStoredState()
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (_: Exception) {
