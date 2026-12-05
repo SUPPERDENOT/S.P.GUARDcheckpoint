@@ -6,7 +6,8 @@ data class ResolvedWidgetStyle(
     val backgroundAlpha: Int,
     val bezelColor: Int,
     val showOuterBezel: Boolean,
-    val requiresDualWallpaperPreview: Boolean
+    val requiresDualWallpaperPreview: Boolean,
+    val showThemeRim: Boolean
 )
 
 object WidgetStyleResolver {
@@ -57,7 +58,7 @@ object WidgetStyleResolver {
         }
         val foreground = if (base.isDark) TEXT_LIGHT else TEXT_DARK
         val secondary = if (base.isDark) TEXT_SECONDARY else TEXT_SECONDARY_LIGHT
-        val effectiveAccent = if (normalized.backgroundOpacityPercent <= LOW_OPACITY_THRESHOLD_PERCENT) {
+        val effectiveAccent = if (normalized.backgroundOpacityPercent < LOW_OPACITY_THRESHOLD_PERCENT) {
             if (base.isDark) LOW_OPACITY_ACCENT_DARK else LOW_OPACITY_ACCENT_LIGHT
         } else accent
         val resolved = base.copy(accent = effectiveAccent, foreground = foreground, secondary = secondary)
@@ -65,8 +66,9 @@ object WidgetStyleResolver {
             palette = resolved,
             backgroundAlpha = (normalized.backgroundOpacityPercent * 255 / 100).coerceIn(0, 255),
             bezelColor = effectiveAccent,
-            showOuterBezel = normalized.backgroundOpacityPercent > BEZEL_VISIBILITY_THRESHOLD_PERCENT,
-            requiresDualWallpaperPreview = normalized.backgroundOpacityPercent < 100
+            showOuterBezel = normalized.frameStyle == WidgetFrameStyle.THEME_RIM,
+            requiresDualWallpaperPreview = normalized.backgroundOpacityPercent < 100,
+            showThemeRim = normalized.frameStyle == WidgetFrameStyle.THEME_RIM
         )
     }
 
