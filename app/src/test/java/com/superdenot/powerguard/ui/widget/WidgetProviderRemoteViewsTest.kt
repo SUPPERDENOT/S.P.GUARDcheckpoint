@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.superdenot.powerguard.PowerGuardTestApplication
@@ -96,13 +97,13 @@ class WidgetProviderRemoteViewsTest {
     @Test fun compactStatusStripShowsThreeColumnBatteryAndTwoStatusRows() {
         val view = render(TacticalHudWidgetProvider())
         assertEquals("84%", view.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
-        assertEquals("Unknown", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+        assertEquals("Belum tersedia", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("mA"))
-        assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("°C"))
+        assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("W"))
         val tank = view.findViewById<View>(R.id.hud_battery_tank)
         assertNotNull(tank)
-        assertEquals(28f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-        assertEquals(48f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(24f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(42f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
     }
 
     @Test fun deviceTwsHubShowsPermissionGuidanceAndDoesNotInventAccessoryBattery() {
@@ -168,6 +169,14 @@ class WidgetProviderRemoteViewsTest {
         val refresh = view.findViewById<View>(R.id.hub_refresh_button)
         assertNotNull(refresh)
         assertTrue(refresh.hasOnClickListeners())
+    }
+
+    @Test fun cardTapOffRemovesSurfacePendingIntentButKeepsGearAndRefreshActions() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        val view = render(BentoDeckWidgetProvider(), id = 89, config = WidgetConfig(cardTapAction = WidgetCardTapAction.OFF))
+        assertFalse(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertTrue(view.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
+        assertTrue(view.findViewById<View>(R.id.hub_refresh_button).hasOnClickListeners())
     }
 
     @Test fun telemetryMatrixRendersOnlyFourConfiguredMetricsAndSnapshotTimestamp() {
@@ -245,17 +254,27 @@ class WidgetProviderRemoteViewsTest {
         )
     }
 
-    @Test fun lowOpacityWidgetUsesGlyphShadowAndContrastScrim() {
-        val view = render(
-            PrecisionTelemetryWidgetProvider(),
-            config = WidgetConfig(backgroundOpacityPercent = 20)
-        )
-        val percent = view.findViewById<TextView>(R.id.battery_percent)
-        assertTrue(percent.shadowRadius > 0f)
-        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_text_shadow).visibility)
+    @Test fun zeroOpacityUsesTransparentSurfaceAndSharpVectorRimWithoutRasterDots() {
+        val view = render(PrecisionTelemetryWidgetProvider(), config = WidgetConfig(backgroundOpacityPercent = 0))
+        val surface = view.findViewById<ImageView>(R.id.widget_surface)
+        val rim = view.findViewById<ImageView>(R.id.widget_rim)
+        assertEquals(0, surface.imageAlpha)
+        assertEquals(View.VISIBLE, rim.visibility)
+        assertEquals(WidgetStyleResolver.LOW_OPACITY_ACCENT_LIGHT, rim.imageTintList?.defaultColor)
+        assertEquals(null, view.findViewById<View>(R.id.widget_bezel))
+        assertEquals(null, view.findViewById<View>(R.id.widget_text_shadow))
+        assertEquals(0f, view.findViewById<TextView>(R.id.battery_percent).shadowRadius, 0f)
     }
 
-    @Test fun twoMetricTelemetryMatrixAppliesGlyphShadowToVisibleTextAtLowOpacity() {
+    @Test fun noRimOptionHidesVectorOutlineWithoutAffectingGear() {
+        val view = render(PrecisionTelemetryWidgetProvider(), id = 90,
+            config = WidgetConfig(frameStyle = WidgetFrameStyle.NONE, cardTapAction = WidgetCardTapAction.OFF))
+        assertEquals(View.GONE, view.findViewById<View>(R.id.widget_rim).visibility)
+        assertFalse(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertTrue(view.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
+    }
+
+    @Test fun twoMetricTelemetryMatrixKeepsLowOpacityTextSharpWithoutRasterShadow() {
         val config = WidgetConfig(
             metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W),
             visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W),
@@ -273,9 +292,10 @@ class WidgetProviderRemoteViewsTest {
             R.id.widget_settings_button
         )
         visibleTextIds.forEach { id ->
-            assertTrue("Visible Matrix text $id must retain glyph shadow", view.findViewById<TextView>(id).shadowRadius > 0f)
+            assertEquals("Visible Matrix text $id must not use glyph shadow", 0f, view.findViewById<TextView>(id).shadowRadius, 0f)
         }
-        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_text_shadow).visibility)
+        assertEquals(null, view.findViewById<View>(R.id.widget_text_shadow))
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_rim).visibility)
     }
 
     @Test fun dispatcherIncludesFourProviders() {
