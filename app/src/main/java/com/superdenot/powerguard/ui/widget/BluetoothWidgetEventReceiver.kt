@@ -32,7 +32,8 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
             if (action == BluetoothAdapter.ACTION_STATE_CHANGED && adapterState == BluetoothAdapter.STATE_OFF) {
                 clearAllAccessories(context)
             } else {
-                clearDisconnectedDevice(context, address)
+                removeDisconnectedDeviceSnapshot(context, address)
+                WidgetRefreshDispatcher.refreshAll(context)
             }
             pending.finish()
             return
@@ -74,9 +75,8 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
             else -> false
         }
 
-        internal fun clearDisconnectedDevice(context: Context, address: String?) {
+        internal fun removeDisconnectedDeviceSnapshot(context: Context, address: String?) {
             if (!address.isNullOrBlank()) BluetoothAccessorySnapshotStore(context).removeDevice(address)
-            WidgetRefreshDispatcher.refreshAll(context)
         }
 
         internal fun clearAllAccessories(context: Context) {
