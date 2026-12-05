@@ -33,11 +33,9 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         val permissionMissing = !reader.hasConnectPermission() || !bluetooth.permissionGranted
         val accessories = bluetooth.accessories
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, telemetry.temperatureCelsius).palette
-        val phoneColor = when {
-            telemetry.batteryChargeStatus == com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> WidgetStyleResolver.ELECTRIC_CYAN
-            (telemetry.temperatureCelsius ?: 0f) >= 40f -> WidgetStyleResolver.THERMAL_AMBER
-            else -> palette.accent
-        }
+        val phoneColor = resolveWidgetBatteryRingColor(
+            telemetry.temperatureCelsius, telemetry.batteryChargeStatus, palette.accent
+        )
         val companionMetrics = effective.orderedVisibleMetrics()
             .filterNot { it == WidgetMetric.BATTERY_STATUS }
             .take(2)
@@ -62,7 +60,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.hub_phone_status, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
             setTextViewText(
                 R.id.hub_phone_metrics,
-                companionMetrics.joinToString(" · ") { WidgetTelemetryFormatter.metricValue(it, telemetry) }
+                companionMetrics.joinToString(" · ") { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) }
                     .ifBlank { "Pilih maksimal 2 metrik" }
             )
             val accessoryCountText = when {
