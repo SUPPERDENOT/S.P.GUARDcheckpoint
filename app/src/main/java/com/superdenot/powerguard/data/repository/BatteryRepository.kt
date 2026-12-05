@@ -46,10 +46,12 @@ private val KEY_STANDBY_LAST_CURRENT = doublePreferencesKey("standby_last_averag
 private val KEY_STANDBY_LAST_DURATION = longPreferencesKey("standby_last_window_duration_ms")
 private val KEY_STANDBY_LAST_DEEP_SLEEP = doublePreferencesKey("standby_last_deep_sleep_percent")
 private val KEY_STANDBY_LAST_PRECISION = intPreferencesKey("standby_last_precision")
+private val KEY_STANDBY_LAST_WINDOW_AT = longPreferencesKey("standby_last_window_at_ms")
 
 data class StandbyAuditStoredState(
     val checkpoint: StandbyCheckpoint?,
-    val summary: StandbyDrainSummary
+    val summary: StandbyDrainSummary,
+    val lastWindowTimestampMs: Long? = null
 )
 
 class BatteryRepository(private val context: Context) {
@@ -231,7 +233,8 @@ class BatteryRepository(private val context: Context) {
                 worstDrainPctPerHour = prefs[KEY_STANDBY_WORST_DRAIN],
                 completedWindowCount = (prefs[KEY_STANDBY_WINDOW_COUNT] ?: 0).coerceAtLeast(0),
                 lastWindow = lastWindow
-            )
+            ),
+            lastWindowTimestampMs = prefs[KEY_STANDBY_LAST_WINDOW_AT]
         )
     }
 
@@ -264,6 +267,7 @@ class BatteryRepository(private val context: Context) {
                 ?: prefs.remove(KEY_STANDBY_BEST_DRAIN)
             summary.worstDrainPctPerHour?.let { prefs[KEY_STANDBY_WORST_DRAIN] = it }
                 ?: prefs.remove(KEY_STANDBY_WORST_DRAIN)
+            val previousWindowCount = prefs[KEY_STANDBY_WINDOW_COUNT] ?: 0
             prefs[KEY_STANDBY_WINDOW_COUNT] = summary.completedWindowCount.coerceAtLeast(0)
             val last = summary.lastWindow
             if (last == null) {
@@ -272,6 +276,7 @@ class BatteryRepository(private val context: Context) {
                 prefs.remove(KEY_STANDBY_LAST_DURATION)
                 prefs.remove(KEY_STANDBY_LAST_DEEP_SLEEP)
                 prefs.remove(KEY_STANDBY_LAST_PRECISION)
+                prefs.remove(KEY_STANDBY_LAST_WINDOW_AT)
             } else {
                 prefs[KEY_STANDBY_LAST_DRAIN] = last.drainPercentPerHour
                 last.averageCurrentMa?.let { prefs[KEY_STANDBY_LAST_CURRENT] = it }
@@ -282,6 +287,9 @@ class BatteryRepository(private val context: Context) {
                 prefs[KEY_STANDBY_LAST_PRECISION] = when (last.precision) {
                     StandbyDrainPrecision.CHARGE_COUNTER -> 0
                     StandbyDrainPrecision.BATTERY_LEVEL -> 1
+                }
+                if (summary.completedWindowCount > previousWindowCount || KEY_STANDBY_LAST_WINDOW_AT !in prefs) {
+                    prefs[KEY_STANDBY_LAST_WINDOW_AT] = System.currentTimeMillis()
                 }
             }
         }
