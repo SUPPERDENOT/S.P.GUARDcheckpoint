@@ -2,7 +2,6 @@ package com.superdenot.powerguard.ui.widget
 
 import com.superdenot.powerguard.R
 import android.app.PendingIntent
-import android.content.res.ColorStateList
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
@@ -87,7 +86,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setInt(R.id.widget_surface, "setColorFilter", style.palette.background)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
             setImageViewResource(R.id.widget_rim, R.drawable.bg_widget_rim)
-            setImageViewTintList(R.id.widget_rim, ColorStateList.valueOf(style.rimColor))
+            setInt(R.id.widget_rim, "setColorFilter", style.rimColor)
             setViewVisibility(R.id.widget_rim, if (style.showThemeRim) View.VISIBLE else View.GONE)
             setTextViewText(R.id.widget_settings_button, "⚙")
             setTextViewTextSize(R.id.widget_settings_button, android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
