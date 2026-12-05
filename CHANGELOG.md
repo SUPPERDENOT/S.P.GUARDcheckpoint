@@ -9,6 +9,7 @@
 ### Regression coverage
 - Added assertions for the Bento phone glyph, visible Refresh label, and low-opacity glyph shadow / contrast scrim.
 - GitHub Actions Run #1417 (ID `47471986934`) on the pre-fix PR head: **FAIL** — `assembleDebug` completed, but `testDebugUnitTest` reported 628 tests completed / 1 failed. The failing assertion was `WidgetProviderRemoteViewsTest.kt:88`; this was a stale expected value, not a production-code failure.
+- Follow-up Run #1418 (ID `47479636691`): **FAIL before unit-test execution** — Android resource linking rejected `dp` values for TextView shadow float attributes. Corrected `android:shadowDx`, `shadowDy`, and `shadowRadius` to float values in `widget_styles.xml`; no unit tests ran in that attempt.
 - CI for the corrected final head: **PENDING** — both required jobs must succeed before claiming final verification.
 - Physical itel P55 / HiOS picker and runtime QA: **NOT RUN**. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
 
