@@ -1,3 +1,13 @@
+## 2026-12-05 — PR #24 CI correction after Run #1429
+
+- [x] Run #1429 / ID 47526291921: Anti-Slop UI Audit Gate SUCCESS; compileDebugKotlin and assembleDebug SUCCESS; test compilation FAILED before unit-test execution.
+- [x] Failure cause: the Bento divider was still a plain View without the hub_section_divider resource ID expected by the new layout regression test.
+- [x] Replaced the divider with a RemoteViews-safe ImageView, assigned hub_section_divider, retained its 1dp / 15%-alpha appearance, and kept it as a separate row between phone and accessory sections.
+- [ ] Re-run both required jobs on the corrected HEAD; unit-test totals and APK artifact remain pending.
+- [ ] Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-05 — PR #24 CI correction after Run #1428
 
 - [x] Run #1428 / ID 47526124438: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests FAILED at compileDebugKotlin before unit-test execution.
