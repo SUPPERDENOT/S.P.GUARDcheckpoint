@@ -58,6 +58,15 @@ class WidgetStyleResolverTest {
         assertEquals(15, stealth.backgroundOpacityPercent)
     }
 
+    @Test fun thermalRingColorOverridesChargingAccentAtFortyDegrees() {
+        val charging = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING
+        val discharging = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING
+        assertEquals(WidgetStyleResolver.THERMAL_AMBER, resolveWidgetBatteryRingColor(40f, charging, appPalette.accent))
+        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, resolveWidgetBatteryRingColor(39.9f, charging, appPalette.accent))
+        assertEquals(WidgetStyleResolver.THERMAL_AMBER, resolveWidgetBatteryRingColor(40f, discharging, appPalette.accent))
+        assertEquals(appPalette.accent, resolveWidgetBatteryRingColor(39.9f, discharging, appPalette.accent))
+    }
+
     @Test fun providerDefaultsRespectEachWidgetMetricQuota() {
         val hub = WidgetConfig().forProvider(BentoDeckWidgetProvider::class.java.name)
         val strip = WidgetConfig().forProvider(TacticalHudWidgetProvider::class.java.name)
