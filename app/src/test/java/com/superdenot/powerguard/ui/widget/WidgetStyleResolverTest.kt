@@ -8,15 +8,15 @@ import org.junit.Test
 class WidgetStyleResolverTest {
     private val appPalette = WidgetPalette.fallback()
 
-    @Test fun opacityControlsAlphaBezelAndDualPreviewBoundaries() {
+    @Test fun opacityControlsSurfaceAlphaAndVectorRimPreviewBoundaries() {
         val transparent = WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 0), appPalette, null)
         assertEquals(0, transparent.backgroundAlpha)
-        assertTrue(transparent.showOuterBezel)
+        assertTrue(transparent.showThemeRim)
         assertTrue(transparent.showThemeRim)
         assertTrue(transparent.requiresDualWallpaperPreview)
         val opaque = WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 100), appPalette, null)
         assertEquals(255, opaque.backgroundAlpha)
-        assertTrue(opaque.showOuterBezel)
+        assertTrue(opaque.showThemeRim)
         assertTrue(opaque.showThemeRim)
         assertFalse(opaque.requiresDualWallpaperPreview)
     }
@@ -58,8 +58,8 @@ class WidgetStyleResolverTest {
             assertEquals(0xFF0F172A.toInt(), it.palette.foreground)
             assertEquals(0xFF334155.toInt(), it.palette.secondary)
             assertEquals(0xFF0369A1.toInt(), it.palette.accent)
-            assertEquals(0xFF0369A1.toInt(), it.bezelColor)
-            assertTrue(it.showOuterBezel)
+            assertEquals(0xFF0369A1.toInt(), it.rimColor)
+            assertTrue(it.showThemeRim)
         }
     }
 
@@ -96,18 +96,18 @@ class WidgetStyleResolverTest {
         assertEquals(0xFF1D4ED8.toInt(), WidgetStyleResolver.resolve(
             WidgetConfig(accentPalette = WidgetAccentPalette.ELECTRIC_COBALT, brightnessMode = WidgetBrightnessMode.LIGHT, backgroundOpacityPercent = 15),
             light, null
-        ).bezelColor)
+        ).rimColor)
         assertEquals(0xFF60A5FA.toInt(), WidgetStyleResolver.resolve(
             WidgetConfig(accentPalette = WidgetAccentPalette.ELECTRIC_COBALT, brightnessMode = WidgetBrightnessMode.DARK, backgroundOpacityPercent = 15),
             dark, null
-        ).bezelColor)
+        ).rimColor)
     }
 
-    @Test fun bezelAccentTracksSelectedPaletteWithoutThermalInference() {
+    @Test fun rimAccentTracksSelectedPaletteWithoutThermalInference() {
         val below = WidgetStyleResolver.resolve(WidgetConfig(), appPalette, 39.9f)
         val atThreshold = WidgetStyleResolver.resolve(WidgetConfig(), appPalette, 40f)
-        assertEquals(appPalette.accent, below.bezelColor)
-        assertEquals(appPalette.accent, atThreshold.bezelColor)
+        assertEquals(appPalette.accent, below.rimColor)
+        assertEquals(appPalette.accent, atThreshold.rimColor)
     }
 
     @Test fun quickSkinPresetsPreserveUnrelatedCardTapConfiguration() {
