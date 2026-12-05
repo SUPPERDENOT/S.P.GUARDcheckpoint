@@ -77,6 +77,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     protected fun baseViews(context: Context, layoutId: Int, snapshot: StoredWidgetSnapshot, aspectRatio: Float): RemoteViews =
         baseViews(context, layoutId, snapshot, aspectRatio, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
 
+    @Suppress("UNUSED_PARAMETER")
     protected fun baseViews(context: Context, layoutId: Int, snapshot: StoredWidgetSnapshot, aspectRatio: Float,
         appWidgetId: Int, config: WidgetConfig): RemoteViews {
         val style = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius)
