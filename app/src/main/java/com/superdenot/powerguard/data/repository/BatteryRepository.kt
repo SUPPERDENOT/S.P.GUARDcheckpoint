@@ -288,7 +288,7 @@ class BatteryRepository(private val context: Context) {
                     StandbyDrainPrecision.CHARGE_COUNTER -> 0
                     StandbyDrainPrecision.BATTERY_LEVEL -> 1
                 }
-                if (summary.completedWindowCount > previousWindowCount || KEY_STANDBY_LAST_WINDOW_AT !in prefs) {
+                if (summary.completedWindowCount > previousWindowCount) {
                     prefs[KEY_STANDBY_LAST_WINDOW_AT] = System.currentTimeMillis()
                 }
             }
