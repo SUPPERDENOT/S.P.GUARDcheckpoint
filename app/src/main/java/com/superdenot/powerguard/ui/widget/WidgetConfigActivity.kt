@@ -303,6 +303,21 @@ private fun WidgetConfigScreen(
                 }
             }
             item {
+                ConfigSection("BINGKAI") {
+                    ChoiceGrid(
+                        items = listOf(
+                            "List Tema" to (config.frameStyle == WidgetFrameStyle.THEME_RIM),
+                            "Tanpa List" to (config.frameStyle == WidgetFrameStyle.NONE)
+                        ),
+                        onSelect = { index ->
+                            onConfigChange(config.copy(
+                                frameStyle = if (index == 0) WidgetFrameStyle.THEME_RIM else WidgetFrameStyle.NONE
+                            ))
+                        }
+                    )
+                }
+            }
+            item {
                 ConfigSection("CARD TAP ACTION") {
                     ChoiceGrid(
                         items = WidgetCardTapAction.values().map { it.label to (config.cardTapAction == it) },
