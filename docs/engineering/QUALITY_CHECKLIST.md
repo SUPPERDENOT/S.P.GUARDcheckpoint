@@ -1,3 +1,24 @@
+## 2026-12-05 — PR #24 14-point diff audit and final residual verification
+
+- [x] Audited the requested `60ff3dcc52ee4d4fa7069d5353af2df73298cd29..b06ddc9e8b571900c16cf102eeed5c15b09fd55f` range by file content and method, not provider names alone; GitHub comparison reports 34 changed paths in this range. Current PR-wide diff against `main` contains 57 files.
+- [x] At `b06ddc9`, Bento items 1–4 were partial: accessory count was in the header, Refresh was icon-only, phone glyph was missing, and the lower connected-device section lacked its own count heading. Follow-up commits already on this branch corrected the vertical order, visible phone glyph, visible Refresh label, and lower-section count; regression assertions cover the glyph and label.
+- [x] Verified Bento phone ring/thermal/charging colors, proportional accessory battery rings, category classification, single-line empty state, Bluetooth permission, all requested Bluetooth broadcasts, explicit refresh, app-resume sync, and configuration-open sync.
+- [x] Verified Tactical three-column layout and two bounded information rows; Precision Tank Gauge split layout and unavailable-temperature formatting; Matrix selected-metric-only rendering, dedicated two-metric layout, and negative-value formatting.
+- [x] Verified hidden future metrics, absence of a primary-sparkline selector, contextual 1–2 / 2–4 metric limits, deterministic dark/light primary and secondary text colors, dark-wallpaper preview polarity, and 84dp bottom content padding.
+- [x] Applied `WidgetTextShadow` to every TextView in `widget_telemetry_matrix_two.xml` (the remaining glyph-shadow gap); added a low-opacity Matrix regression test.
+- [x] Added a Precision Telemetry regression test for unavailable temperature (`—°C`) and extended compact Matrix negative-value coverage to assert zero text ellipsis after measuring the 180×140dp layout.
+- [x] Preserved the `runCatching` fallbacks for `BluetoothDevice.getBatteryLevel()` and `isConnected()`; did not replace the user's reported itel P55 TWS battery result with a guessed value.
+- [x] Verified Android identity: namespace `com.superdenot.powerguard`, applicationId `com.superdenot.superdguard`, compile/target SDK 35, min SDK 26.
+- [x] PR-wide protected-path review: **0 changes** to `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, or `WidgetCanvasRenderer.kt`.
+- [x] Run #1422 (ID `47480653153`) on prior HEAD `409e8b917957d0adaf2afb9e7747965331f283ed`: Anti-Slop UI Audit Gate **SUCCESS**; `assembleDebug` completed, but `testDebugUnitTest` was cancelled at the 30-minute job timeout. No final test totals or Debug APK artifact were produced.
+- [ ] Final-head GitHub Actions on the HEAD created by this checklist update: NOT RUN at commit time; verify both required jobs and record the resulting artifact/test report in the delivery report.
+- [ ] Physical itel P55 / HiOS widget-picker and full runtime QA: NOT RUN. Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; no merge to `main` was performed.
+
+Scope note: the PR-wide diff also includes the intended integration points `MainActivity.kt`, `BatteryMonitorEngine.kt`, and `LiveBatteryState.kt` for app-resume widget sync and battery charge-status exposure. These are not P0-protected paths; their changes do not alter BatteryMonitorService lifecycle, sensor sampling cadence, persistence schema, or background-worker behavior.
+
+---
+
 ## 2026-12-05 — PR #24 final preview regression resolved
 
 - [x] Run #1421 (ID `47480337795`) on implementation HEAD `363459108d5f8fa6fc387697bc0236054bc5f893`: `Anti-Slop UI Audit Gate` **SUCCESS**.
