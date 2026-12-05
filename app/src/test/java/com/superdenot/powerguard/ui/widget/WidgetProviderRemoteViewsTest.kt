@@ -309,7 +309,7 @@ class WidgetProviderRemoteViewsTest {
         visibleTextIds.forEach { id ->
             assertEquals("Visible Matrix text $id must not use glyph shadow", 0f, view.findViewById<TextView>(id).shadowRadius, 0f)
         }
-        assertEquals(null, view.findViewById<View>(R.id.widget_text_shadow))
+        assertEquals(0, context.resources.getIdentifier("widget_text_shadow", "id", context.packageName))
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_rim).visibility)
     }
 
