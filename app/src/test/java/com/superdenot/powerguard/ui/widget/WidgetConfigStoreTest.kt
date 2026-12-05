@@ -31,13 +31,16 @@ class WidgetConfigStoreTest {
                 metricOrder = listOf(WidgetMetric.PEAK_SESSION, WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA, WidgetMetric.POPUP_GUARD_STATUS),
                 visibleMetrics = setOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA, WidgetMetric.PEAK_SESSION, WidgetMetric.POPUP_GUARD_STATUS),
                 primarySparklineMetric = WidgetMetric.POWER_W,
-                cardTapAction = WidgetCardTapAction.ANALYSIS
+                cardTapAction = WidgetCardTapAction.OFF,
+                frameStyle = WidgetFrameStyle.NONE
             )
             val second = WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT)
             store.save(101, first)
             store.save(202, second)
 
             assertEquals(first.normalized(), store.read(101))
+            assertEquals(WidgetCardTapAction.OFF, store.read(101).cardTapAction)
+            assertEquals(WidgetFrameStyle.NONE, store.read(101).frameStyle)
             assertTrue(store.read(101).visibleMetrics.contains(WidgetMetric.PEAK_SESSION))
             assertEquals(listOf(WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_STATUS), store.read(101).orderedVisibleMetrics())
             assertEquals(second.normalized(), store.read(202))
