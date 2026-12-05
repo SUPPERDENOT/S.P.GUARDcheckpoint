@@ -389,7 +389,8 @@ class BatteryMonitorService : Service() {
             addAction(BluetoothWidgetEventReceiver.ACTION_REFRESH)
         }
         bluetoothWidgetEventReceiverRegistered = runCatching {
-            ContextCompat.registerReceiver(this, bluetoothWidgetEventReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            // Bluetooth broadcasts can originate from the privileged Bluetooth system app, not only system_server.
+            ContextCompat.registerReceiver(this, bluetoothWidgetEventReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
             true
         }.onFailure { error ->
             Log.w("PowerGuard", "Gagal mendaftarkan listener Bluetooth widget", error)
