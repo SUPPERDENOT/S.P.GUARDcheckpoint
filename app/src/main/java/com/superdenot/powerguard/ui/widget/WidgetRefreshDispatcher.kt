@@ -34,6 +34,12 @@ internal object WidgetRefreshDispatcher {
         val manager = AppWidgetManager.getInstance(app)
         return providerClasses.any { manager.getAppWidgetIds(ComponentName(app, it)).isNotEmpty() }
     }
+    fun refreshAll(context: Context) {
+        val app = context.applicationContext
+        val isCharging = WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
+        requestRefresh(app, isCharging, forceImmediate = true)
+    }
+
     fun requestRefresh(context: Context, isCharging: Boolean, forceImmediate: Boolean = false) {
         if (!throttle.shouldDispatch(SystemClock.elapsedRealtime(), isCharging, forceImmediate)) return
         val app = context.applicationContext
