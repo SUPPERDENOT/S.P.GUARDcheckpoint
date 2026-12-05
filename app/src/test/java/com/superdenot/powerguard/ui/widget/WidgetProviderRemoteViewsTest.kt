@@ -255,7 +255,7 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test fun zeroOpacityUsesTransparentSurfaceAndSharpVectorRimWithoutRasterDots() {
-        val view = render(PrecisionTelemetryWidgetProvider(), config = WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, backgroundOpacityPercent = 0))
+        val view = render(PrecisionTelemetryWidgetProvider(), config = WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.SPG_CYAN, backgroundOpacityPercent = 0))
         val surface = view.findViewById<ImageView>(R.id.widget_surface)
         val rim = view.findViewById<ImageView>(R.id.widget_rim)
         assertEquals(0, surface.imageAlpha)
