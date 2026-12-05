@@ -45,7 +45,7 @@ data class WidgetTelemetrySnapshot(
                 ?: state.osChargingEtaMillis?.takeIf { it > 0L }?.let { ceil(it / 60_000.0).toLong().coerceAtLeast(1L) },
             isChargingEtaTracking = state.isChargingEtaTracking || (state.osChargingEtaMillis ?: 0L) > 0L,
             averageDischargeCurrentMa = averageDischargeCurrentMa?.takeIf { it.isFinite() && it > 50.0 },
-            averageDischargeCurrentUpdatedAtMillis = averageDischargeCurrentUpdatedAtMillis?.takeIf { it > 0L }
+            averageDischargeCurrentUpdatedAtMillis = averageDischargeCurrentUpdatedAtMillis
         )
     }
 }
