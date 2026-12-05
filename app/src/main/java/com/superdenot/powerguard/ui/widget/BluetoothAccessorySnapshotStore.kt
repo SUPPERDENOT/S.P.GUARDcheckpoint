@@ -14,6 +14,7 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
                 .put("name", item.name)
                 .put("profile", item.profile)
                 .put("icon", item.iconKey)
+                .put("address", item.address.orEmpty())
                 .put("battery", item.batteryPercent ?: -1))
         }
         prefs.edit()
@@ -21,6 +22,19 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
             .putBoolean(KEY_PERMISSION, snapshot.permissionGranted)
             .putLong(KEY_UPDATED, snapshot.updatedAtMillis)
             .apply()
+    }
+
+    fun removeDevice(address: String) {
+        val current = read()
+        write(current.copy(
+            accessories = current.accessories.filterNot { it.address == address },
+            updatedAtMillis = System.currentTimeMillis()
+        ))
+    }
+
+    fun clear() {
+        val current = read()
+        write(BluetoothAccessorySnapshot(updatedAtMillis = System.currentTimeMillis(), permissionGranted = current.permissionGranted))
     }
 
     fun read(): BluetoothAccessorySnapshot {
@@ -36,7 +50,8 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
                             name = item.optString("name", "Bluetooth device"),
                             profile = item.optString("profile", "Bluetooth"),
                             batteryPercent = battery,
-                            iconKey = item.optString("icon", "GENERIC")
+                            iconKey = item.optString("icon", "GENERIC"),
+                            address = item.optString("address", "").takeIf { it.isNotBlank() }
                         )
                     )
                 }
