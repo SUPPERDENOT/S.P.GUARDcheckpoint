@@ -28,12 +28,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 internal data class BluetoothAccessory(
     val name: String,
     val profile: String,
     val batteryPercent: Int? = null,
-    val iconKey: String = "GENERIC"
+    val iconKey: String = "GENERIC",
+    val address: String? = null
 )
 
 internal data class BluetoothAccessorySnapshot(
@@ -92,6 +94,77 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         )
     }
 
+    /** One-shot HEADSET/A2DP profile-proxy read, in addition to the synchronous manager snapshot. */
+    @SuppressLint("MissingPermission")
+    fun requestProfileProxySnapshot(onSnapshot: (BluetoothAccessorySnapshot) -> Unit) {
+        if (!hasConnectPermission()) {
+            onSnapshot(BluetoothAccessorySnapshot(updatedAtMillis = System.currentTimeMillis(), permissionGranted = false))
+            return
+        }
+        val app = context.applicationContext
+        val manager = app.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager ?: return
+        val adapter = manager.adapter ?: return
+        if (!profileProxyReadInFlight.compareAndSet(false, true)) return
+
+        val initial = readConnectedDevices()
+        val merged = linkedMapOf<String, BluetoothAccessory>()
+        initial.accessories.forEach { item -> item.address?.let { merged[it] = item } }
+        val pendingProfiles = mutableSetOf(BluetoothProfile.HEADSET, BluetoothProfile.A2DP)
+        val lock = Any()
+        val completed = AtomicBoolean(false)
+        val handler = Handler(Looper.getMainLooper())
+        var timeout: Runnable? = null
+
+        fun complete() {
+            if (!completed.compareAndSet(false, true)) return
+            timeout?.let(handler::removeCallbacks)
+            profileProxyReadInFlight.set(false)
+            val result = synchronized(lock) {
+                BluetoothAccessorySnapshot(merged.values.sortedBy { it.name.lowercase() }, System.currentTimeMillis(), true)
+            }
+            onSnapshot(result)
+        }
+
+        timeout = Runnable { complete() }
+        handler.postDelayed(timeout!!, PROFILE_PROXY_TIMEOUT_MS)
+        val listener = object : BluetoothProfile.ServiceListener {
+            override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+                if (completed.get()) {
+                    runCatching { adapter.closeProfileProxy(profile, proxy) }
+                    return
+                }
+                val shouldComplete = synchronized(lock) {
+                    val profileName = when (profile) {
+                        BluetoothProfile.HEADSET -> "Headset"
+                        BluetoothProfile.A2DP -> "Audio"
+                        else -> "Bluetooth"
+                    }
+                    runCatching { proxy.connectedDevices }.getOrNull().orEmpty().forEach { device ->
+                        addDevice(merged, device, profileName, gattConnected = false)
+                    }
+                    pendingProfiles.remove(profile)
+                    pendingProfiles.isEmpty()
+                }
+                runCatching { adapter.closeProfileProxy(profile, proxy) }
+                if (shouldComplete) complete()
+            }
+
+            override fun onServiceDisconnected(profile: Int) {
+                val shouldComplete = synchronized(lock) {
+                    pendingProfiles.remove(profile)
+                    pendingProfiles.isEmpty()
+                }
+                if (shouldComplete) complete()
+            }
+        }
+
+        pendingProfiles.toList().forEach { profile ->
+            val accepted = runCatching { adapter.getProfileProxy(app, listener, profile) }.getOrDefault(false)
+            if (!accepted) synchronized(lock) { pendingProfiles.remove(profile) }
+        }
+        if (synchronized(lock) { pendingProfiles.isEmpty() }) complete()
+    }
+
     @SuppressLint("MissingPermission")
     private fun addDevice(
         target: MutableMap<String, BluetoothAccessory>,
@@ -105,7 +178,7 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         }.getOrNull()?.takeIf { it.isNotBlank() } ?: "Bluetooth device"
         val icon = classify(device, name)
         val battery = reflectedBatteryLevel(device) ?: BluetoothBatteryLevelCache.read(context, address)
-        target[address] = BluetoothAccessory(name, profileName, battery, icon)
+        target[address] = BluetoothAccessory(name, profileName, battery, icon, address)
         if (battery == null && gattConnected) {
             BluetoothGattBatteryReader.request(context, device)
         }
@@ -122,6 +195,11 @@ internal class BluetoothAccessoryReader(private val context: Context) {
     private fun classify(device: BluetoothDevice, name: String): String {
         val deviceClass = runCatching { device.bluetoothClass?.deviceClass ?: 0 }.getOrDefault(0)
         return classifyBluetoothAccessory(name, deviceClass)
+    }
+
+    companion object {
+        private const val PROFILE_PROXY_TIMEOUT_MS = 1_800L
+        private val profileProxyReadInFlight = AtomicBoolean(false)
     }
 }
 
@@ -225,6 +303,12 @@ private object BluetoothGattBatteryReader {
 internal object BluetoothWidgetSync {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val refreshMutex = Mutex()
+    private val burstHandler = Handler(Looper.getMainLooper())
+
+    fun refreshBurst(context: Context, onComplete: (() -> Unit)? = null) {
+        refresh(context, onComplete)
+        listOf(800L, 2_500L).forEach { delayMs -> burstHandler.postDelayed({ refresh(context) }, delayMs) }
+    }
 
     fun refresh(context: Context, onComplete: (() -> Unit)? = null) {
         val app = context.applicationContext
@@ -250,13 +334,13 @@ internal object BluetoothWidgetSync {
                         rawStatus in BatteryManager.BATTERY_STATUS_CHARGING..BatteryManager.BATTERY_STATUS_FULL
                     )
                 }
-                val snapshot = BluetoothAccessoryReader(app).readConnectedDevices()
-                BluetoothAccessorySnapshotStore(app).write(snapshot)
-                WidgetRefreshDispatcher.requestRefresh(
-                    app,
-                    WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging,
-                    forceImmediate = true
-                )
+                val reader = BluetoothAccessoryReader(app)
+                BluetoothAccessorySnapshotStore(app).write(reader.readConnectedDevices())
+                WidgetRefreshDispatcher.refreshAll(app)
+                reader.requestProfileProxySnapshot { profileSnapshot ->
+                    BluetoothAccessorySnapshotStore(app).write(profileSnapshot)
+                    WidgetRefreshDispatcher.refreshAll(app)
+                }
                 }
             } finally {
                 if (onComplete != null) withContext(Dispatchers.Main) { onComplete() }
