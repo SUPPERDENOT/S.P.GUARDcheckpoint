@@ -1,3 +1,18 @@
+## 2026-12-05 — PR #24 final audit residual: Telemetry Matrix glyph contrast
+
+### Fixed
+- Applied the shared `WidgetTextShadow` TextView style to every text element in the dedicated two-metric Telemetry Matrix layout. The 2-metric variant now has the same glyph-shadow treatment as the other widget layouts; the existing under-40% contrast scrim remains controlled by the shared provider renderer.
+- Kept the change limited to the widget layout and regression tests. No battery-monitoring lifecycle, sensor sampling, persistence, Room, worker, or protected P0 path was changed.
+
+### Regression coverage
+- Added a low-opacity two-metric Matrix test that checks glyph shadow on visible labels, values, timestamp, header, and settings action.
+- Extended the compact negative-value test to measure/layout the 180×140dp widget and assert zero text ellipsis for `-460 mA` and `-2.0 W`.
+- Added a Precision Telemetry unavailable-temperature test asserting `—°C` is shown instead of the literal metric label.
+- Final-head CI is triggered by the accompanying checklist update; the exact result is reported against that resulting HEAD.
+- Physical itel P55 / HiOS widget-picker and runtime QA: **NOT RUN**. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-05 — PR #24 final preview regression resolved
 
 ### Verification
