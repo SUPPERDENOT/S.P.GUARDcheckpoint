@@ -16,7 +16,7 @@
             <TextView style="@style/WidgetTextShadow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="SOH 96% · 32.5°C" android:textColor="#FFCBD5E1" android:textSize="9sp" />
         </LinearLayout>
     </LinearLayout>
-    <ImageView android:layout_width="match_parent" android:layout_height="1dp" android:background="#6634465A" android:contentDescription="@null" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="1dp" android:background="#6634465A" />
     <TextView style="@style/WidgetTextShadow" android:layout_width="match_parent" android:layout_height="12dp" android:gravity="center_vertical" android:text="Perangkat Terkoneksi · 2 perangkat" android:textColor="#FFCBD5E1" android:textSize="8sp" />
     <TextView style="@style/WidgetTextShadow" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="◉  🎧  Wireless Earbuds       ◉  ⌚  Smart Watch" android:textColor="#FFF8FAFC" android:textSize="9sp" />
 </LinearLayout>
