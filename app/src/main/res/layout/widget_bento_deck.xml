@@ -27,7 +27,7 @@
         <TextView style="@style/WidgetTextShadow" android:id="@+id/hub_accessory_count" android:layout_width="match_parent" android:layout_height="11dp" android:gravity="center_vertical" android:text="Perangkat Terkoneksi · 0 perangkat" android:textSize="8sp" android:maxLines="1" />
         <TextView style="@style/WidgetTextShadow" android:id="@+id/hub_empty_state" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="Tidak ada perangkat Bluetooth terkoneksi" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" />
         <LinearLayout android:id="@+id/hub_accessory_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
-            <LinearLayout android:id="@+id/hub_accessory_1_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/hub_accessory_1_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:clipChildren="false" android:gravity="center_vertical" android:orientation="horizontal">
                 <FrameLayout android:layout_width="44dp" android:layout_height="44dp">
                     <ImageView android:id="@+id/hub_accessory_1_ring" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" android:contentDescription="@null" />
                     <TextView style="@style/WidgetTextShadow" android:id="@+id/hub_accessory_1_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="7sp" android:textStyle="bold" />
@@ -38,7 +38,7 @@
                     <TextView style="@style/WidgetTextShadow" android:id="@+id/hub_accessory_1_detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Baterai tidak diekspos" android:textSize="7sp" android:maxLines="1" android:ellipsize="end" />
                 </LinearLayout>
             </LinearLayout>
-            <LinearLayout android:id="@+id/hub_accessory_2_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/hub_accessory_2_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:clipChildren="false" android:gravity="center_vertical" android:orientation="horizontal">
                 <FrameLayout android:layout_width="44dp" android:layout_height="44dp">
                     <ImageView android:id="@+id/hub_accessory_2_ring" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" android:contentDescription="@null" />
                     <TextView style="@style/WidgetTextShadow" android:id="@+id/hub_accessory_2_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="7sp" android:textStyle="bold" />
