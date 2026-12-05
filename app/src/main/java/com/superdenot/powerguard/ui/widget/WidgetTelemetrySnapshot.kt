@@ -56,6 +56,10 @@ object WidgetTelemetryFormatter {
         val level = s.batteryPercent?.let { "$it%" } ?: "--%"
         return level + " · " + batteryChargeLabel(s)
     }
+    fun companionMetricValue(metric: WidgetMetric, s: WidgetTelemetrySnapshot): String = when (metric) {
+        WidgetMetric.SOH_PERCENT -> "SOH ${sohValue(s.sohPercent)}"
+        else -> metricValue(metric, s)
+    }
     fun metricValue(metric: WidgetMetric, s: WidgetTelemetrySnapshot): String = when(metric) {
         WidgetMetric.BATTERY_STATUS -> batteryStatus(s)
         WidgetMetric.CURRENT_MA -> current(s.currentMa)
@@ -79,4 +83,15 @@ class WidgetSparklineBuffer(private val capacity: Int=WidgetTelemetrySnapshot.MA
     init { require(capacity>0) { "Sparkline capacity must be positive" } }
     fun append(value: Float): List<Float> { if(value.isFinite()){ if(values.size==capacity) values.removeFirst(); values.addLast(value) }; return snapshot() }
     fun snapshot(): List<Float> = values.toList()
+}
+
+
+internal fun resolveWidgetBatteryRingColor(
+    temperatureCelsius: Float?,
+    chargeStatus: BatteryChargeStatus,
+    normalAccent: Int
+): Int = when {
+    temperatureCelsius?.let { it.isFinite() && it >= 40f } == true -> WidgetStyleResolver.THERMAL_AMBER
+    chargeStatus == BatteryChargeStatus.CHARGING -> WidgetStyleResolver.ELECTRIC_CYAN
+    else -> normalAccent
 }
