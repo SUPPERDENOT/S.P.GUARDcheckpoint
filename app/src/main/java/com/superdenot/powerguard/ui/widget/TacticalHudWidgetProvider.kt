@@ -23,11 +23,9 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val telemetry = snapshot.telemetry
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, telemetry.temperatureCelsius).palette
         val metrics = effective.orderedVisibleMetrics().filterNot { it == WidgetMetric.BATTERY_STATUS }.take(2)
-        val gaugeColor = when {
-            telemetry.batteryChargeStatus == com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> WidgetStyleResolver.ELECTRIC_CYAN
-            (telemetry.temperatureCelsius ?: 0f) >= 40f -> WidgetStyleResolver.THERMAL_AMBER
-            else -> palette.accent
-        }
+        val gaugeColor = resolveWidgetBatteryRingColor(
+            telemetry.temperatureCelsius, telemetry.batteryChargeStatus, palette.accent
+        )
         return baseViews(context, R.layout.widget_tactical_hud, snapshot, 280f / 72f, appWidgetId, effective).apply {
             setImageViewResource(R.id.widget_inner_tile, R.drawable.bg_widget_inner_tile)
             applyBackgroundAlpha(this, effective, R.id.widget_inner_tile)
@@ -39,7 +37,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.hud_battery_status, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
             setTextViewText(
                 R.id.hud_metric_line,
-                metrics.joinToString(" · ") { WidgetTelemetryFormatter.metricValue(it, telemetry) }
+                metrics.joinToString(" · ") { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) }
                     .ifBlank { "Pilih metrik" }
             )
             setTextColor(R.id.hud_battery_percent, palette.foreground)
