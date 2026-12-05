@@ -1,3 +1,14 @@
+## 2026-12-05 — PR #24 ETA assertion correction after Run #1430
+
+- [x] Run #1430 / ID 47526626755: Anti-Slop UI Audit Gate SUCCESS; compileDebugKotlin, compileDebugUnitTestKotlin and assembleDebug SUCCESS; 651 unit tests executed, 650 passed / 1 failed / 0 skipped.
+- [x] The sole failure was the battery ETA fixture: 2,500mAh remaining ÷ 293mA gives 511.95 minutes, rounded up to 512 minutes (8h32m), not 513 minutes (8h33m). The formatter calculation was correct.
+- [x] Corrected the regression fixture to 292.5mA, for which the specified ceiling calculation yields 513 minutes (8h33m). No production ETA calculation was changed.
+- [x] Unit-test report artifact ID 15935114697 (261,497 bytes) retained the Run #1430 failure evidence; APK upload was skipped because the test task failed.
+- [ ] Re-run both required jobs on the corrected HEAD; final unit-test totals and APK artifact remain pending.
+- [ ] Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-05 — PR #24 CI correction after Run #1429
 
 - [x] Run #1429 / ID 47526291921: Anti-Slop UI Audit Gate SUCCESS; compileDebugKotlin and assembleDebug SUCCESS; test compilation FAILED before unit-test execution.
