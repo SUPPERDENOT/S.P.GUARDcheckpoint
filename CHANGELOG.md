@@ -1,3 +1,11 @@
+## 2026-12-05 — PR #24 Run #1429 test-compilation correction
+
+- Run #1429 (ID 47526291921): Anti-Slop UI Audit Gate SUCCESS; production compileDebugKotlin and assembleDebug SUCCESS. Build and Unit Tests failed at compileDebugUnitTestKotlin because the test referenced hub_section_divider but the Bento XML still contained an un-IDed plain View. Unit tests did not execute; APK upload was skipped.
+- Corrected the Bento separator to a RemoteViews-safe ImageView with the expected ID, preserving the 1dp / 15%-alpha divider as a separate element between the weighted rows.
+- CI must be rerun on the corrected branch HEAD. Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 and PR #24 remain OPEN, PR unmerged.
+
+---
+
 ## 2026-12-05 — PR #24 Run #1428 compile correction
 
 - Run #1428 (ID 47526124438): Anti-Slop UI Audit Gate SUCCESS. Build and Unit Tests failed at compileDebugKotlin because RemoteViews.setImageViewTintList was not available in the project's API surface; no unit tests executed and no Debug APK was uploaded.
