@@ -1,3 +1,12 @@
+## 2026-12-05 — PR #24 correction after Run #1424
+
+### Verification result
+- Run #1424 (ID `47503198248`) on interim merge HEAD `9f4de1ba6b0cb5d3a90489c544e466a6a12ef596`: Anti-Slop UI Audit Gate **SUCCESS**; Build and Unit Tests **FAIL** at test compilation. Errors were a missing density argument in `WidgetBluetoothAndResizeTest.kt` and direct access to protected `MainActivity.onNewIntent()` from the test. Production Kotlin compilation and `assembleDebug` completed; test execution did not start.
+- Corrected both test compile errors, and isolated snapshot-removal testing from asynchronous widget broadcasts. Final-head CI must verify these corrections.
+- Physical itel P55 / HiOS widget runtime QA remains NOT RUN; Issue #23 remains OPEN and PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-05 — PR #24 final CI trigger after Bluetooth receiver flag review
 
 - Confirmed the dynamic Bluetooth widget listener uses `ContextCompat.RECEIVER_EXPORTED` because Bluetooth broadcasts may originate from the separate privileged Bluetooth system app. Its actions only update the widget snapshot and refresh widgets; it does not control battery monitoring.
