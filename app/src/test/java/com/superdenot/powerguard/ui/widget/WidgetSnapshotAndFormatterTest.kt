@@ -473,6 +473,14 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
+    fun companionSohMetricIncludesItsDiagnosticLabel() {
+        val snapshot = WidgetTelemetrySnapshot(sohPercent = 95f, temperatureCelsius = 32.5f)
+        assertEquals("SOH 95%", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.SOH_PERCENT, snapshot))
+        assertEquals("32.5°C", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.TEMPERATURE_C, snapshot))
+        assertEquals("95%", WidgetTelemetryFormatter.metricValue(WidgetMetric.SOH_PERCENT, snapshot))
+    }
+
+    @Test
     fun benchmarkFallbackUsesStandbyLabelAndThirtyDayAction() {
         val empty = WidgetBenchmarkSnapshot()
         assertEquals("Siaga Benchmark", WidgetTelemetryFormatter.chargerRank(empty))
