@@ -1,12 +1,12 @@
 ## 2026-12-05 — PR #24 post-review corrections
 
 ### Fixed
-- Restricted the BLE Battery Service fallback to devices enumerated through the GATT profile. A bonded-device `isConnected()` result does not identify transport, so classic/unknown bonded devices no longer trigger speculative LE GATT connections.
+- Restricted the BLE Battery Service fallback to devices enumerated through the GATT profile or bonded devices whose public device type is LE/dual. A bonded-device `isConnected()` result alone does not identify transport, so classic/unknown bonded devices no longer trigger speculative LE GATT connections.
 - Added an explicit `SOH` label to companion metric values in Bento Hub, Precision Telemetry, and Tactical HUD; Telemetry Matrix retains its separate label/value presentation.
 - Centralized battery ring color priority so temperature `≥ 40.0°C` uses thermal amber even while charging; charging cyan applies below the thermal threshold.
 
 ### Regression coverage
-- Added tests proving GATT fallback is limited to the GATT profile, thermal amber overrides charging cyan at the threshold, and SOH companion values retain an explicit label without changing matrix numeric values.
+- Added tests proving GATT fallback is limited to GATT/LE-capable devices, thermal amber overrides charging cyan at the threshold, and SOH companion values retain an explicit label without changing matrix numeric values.
 - Final-head CI for these corrections: **PENDING**.
 
 ---
