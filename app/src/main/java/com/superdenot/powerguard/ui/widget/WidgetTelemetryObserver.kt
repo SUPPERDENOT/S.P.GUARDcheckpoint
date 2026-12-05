@@ -39,7 +39,9 @@ internal object WidgetStandbyEtaReader {
             return null to null
         }
         val timestamp = stored.lastWindowTimestampMs
-        val current = stored.summary.lastWindow?.averageCurrentMa?.takeIf { it.isFinite() && it > 50.0 }
+        val lastWindow = stored.summary.lastWindow
+        if (lastWindow == null || timestamp == null) return null to 0L
+        val current = lastWindow.averageCurrentMa?.takeIf { it.isFinite() && it > 50.0 }
         return current to timestamp
     }
 }
