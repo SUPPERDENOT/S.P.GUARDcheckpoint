@@ -1,5 +1,6 @@
 package com.superdenot.powerguard.ui.widget
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -8,6 +9,7 @@ import com.superdenot.powerguard.data.repository.BatteryRepository
 import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import com.superdenot.powerguard.domain.model.LiveBatteryState
 import com.superdenot.powerguard.service.BatteryMonitorService
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -96,12 +98,14 @@ internal object WidgetTelemetryObserver {
     private val lock = Any()
     private var job: Job? = null
     private var scope: CoroutineScope? = null
+    private var batteryStatusReceiver: BroadcastReceiver? = null
 
     fun ensureStarted(context: Context) {
         val app = context.applicationContext
         if (!WidgetRefreshDispatcher.hasPinnedWidgets(app)) return
         synchronized(lock) {
             if (job?.isActive == true) return
+            registerBatteryStatusReceiver(app)
             val owner = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             scope = owner
             job = owner.launch {
@@ -129,11 +133,48 @@ internal object WidgetTelemetryObserver {
         }
     }
 
+    private fun registerBatteryStatusReceiver(app: Context) {
+        if (batteryStatusReceiver != null) return
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (intent.action != Intent.ACTION_BATTERY_CHANGED) return
+                val rawStatus = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
+                val rawLevel = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+                val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+                val level = if (rawLevel >= 0 && scale > 0) (rawLevel * 100) / scale else null
+                val status = when (rawStatus) {
+                    BatteryManager.BATTERY_STATUS_CHARGING -> BatteryChargeStatus.CHARGING
+                    BatteryManager.BATTERY_STATUS_DISCHARGING -> BatteryChargeStatus.DISCHARGING
+                    BatteryManager.BATTERY_STATUS_FULL -> BatteryChargeStatus.FULL
+                    BatteryManager.BATTERY_STATUS_NOT_CHARGING -> BatteryChargeStatus.NOT_CHARGING
+                    else -> BatteryChargeStatus.UNKNOWN
+                }
+                WidgetSnapshotStore(app).updateBatteryStatus(
+                    level,
+                    status,
+                    rawStatus in BatteryManager.BATTERY_STATUS_CHARGING..BatteryManager.BATTERY_STATUS_FULL
+                )
+            }
+        }
+        val sticky = runCatching {
+            ContextCompat.registerReceiver(
+                app,
+                receiver,
+                IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+        }.getOrNull() ?: return
+        batteryStatusReceiver = receiver
+        receiver.onReceive(app, sticky)
+    }
+
     fun stopIfNoWidgets(context: Context) {
         if (WidgetRefreshDispatcher.hasPinnedWidgets(context)) return
         synchronized(lock) {
             job?.cancel()
             job = null
+            batteryStatusReceiver?.let { receiver -> runCatching { context.applicationContext.unregisterReceiver(receiver) } }
+            batteryStatusReceiver = null
             scope?.cancel()
             scope = null
         }
