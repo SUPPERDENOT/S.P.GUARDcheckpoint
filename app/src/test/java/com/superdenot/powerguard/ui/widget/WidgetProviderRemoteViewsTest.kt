@@ -175,6 +175,31 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         assertEquals("-460 mA", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertEquals("-2.0 W", view.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        val widthPx = (180f * context.resources.displayMetrics.density).toInt()
+        val heightPx = (140f * context.resources.displayMetrics.density).toInt()
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY)
+        )
+        view.layout(0, 0, widthPx, heightPx)
+        assertEquals(0, view.findViewById<TextView>(R.id.matrix_metric_1_value).layout.getEllipsisCount(0))
+        assertEquals(0, view.findViewById<TextView>(R.id.matrix_metric_2_value).layout.getEllipsisCount(0))
+    }
+
+    @Test fun precisionWidgetShowsUnavailableTemperatureValueInsteadOfMetricLabel() {
+        val missingTemperature = snapshot.copy(
+            telemetry = snapshot.telemetry.copy(temperatureCelsius = null)
+        )
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.SOH_PERCENT),
+            visibleMetrics = setOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.SOH_PERCENT)
+        )
+        val view = PrecisionTelemetryWidgetProvider()
+            .createRemoteViews(context, missingTemperature, AppWidgetManager.INVALID_APPWIDGET_ID, config)
+            .apply(context, FrameLayout(context))
+        val temperatureValue = view.findViewById<TextView>(R.id.metric_line_one).text.toString()
+        assertEquals("—°C", temperatureValue)
+        assertFalse(temperatureValue.contains("Suhu"))
     }
 
     @Test fun cardTapUsesConfiguredDestinationAndGearRemainsSeparate() {
