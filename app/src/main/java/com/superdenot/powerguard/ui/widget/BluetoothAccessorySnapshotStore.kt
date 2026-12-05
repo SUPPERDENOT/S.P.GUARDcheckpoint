@@ -7,8 +7,8 @@ import org.json.JSONObject
 internal class BluetoothAccessorySnapshotStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("spg_widget_bluetooth", Context.MODE_PRIVATE)
 
-    fun write(snapshot: BluetoothAccessorySnapshot) = synchronized(LOCK) {
-        val now = System.currentTimeMillis()
+    fun write(snapshot: BluetoothAccessorySnapshot, nowMillis: Long = System.currentTimeMillis()) = synchronized(LOCK) {
+        val now = nowMillis
         val blocked = activeDisconnects(now).keys
         val items = JSONArray()
         snapshot.accessories.filterNot { it.address != null && it.address in blocked }.forEach { item ->
@@ -27,11 +27,12 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
     }
 
     fun removeDevice(address: String) = synchronized(LOCK) {
-        val current = readLocked(System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        val current = readLocked(now)
         writeLocked(current.copy(
             accessories = current.accessories.filterNot { it.address == address },
-            updatedAtMillis = System.currentTimeMillis()
-        ))
+            updatedAtMillis = now
+        ), now)
     }
 
     fun markRecentlyDisconnected(address: String, nowMillis: Long = System.currentTimeMillis()) = synchronized(LOCK) {
@@ -57,11 +58,11 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
         writeLocked(BluetoothAccessorySnapshot(
             updatedAtMillis = System.currentTimeMillis(),
             permissionGranted = current.permissionGranted
-        ))
+        ), System.currentTimeMillis())
     }
 
-    fun read(): BluetoothAccessorySnapshot = synchronized(LOCK) {
-        readLocked(System.currentTimeMillis())
+    fun read(nowMillis: Long = System.currentTimeMillis()): BluetoothAccessorySnapshot = synchronized(LOCK) {
+        readLocked(nowMillis)
     }
 
     private fun readLocked(nowMillis: Long): BluetoothAccessorySnapshot {
@@ -92,8 +93,8 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
         )
     }
 
-    private fun writeLocked(snapshot: BluetoothAccessorySnapshot) {
-        val blocked = activeDisconnects(System.currentTimeMillis()).keys
+    private fun writeLocked(snapshot: BluetoothAccessorySnapshot, nowMillis: Long) {
+        val blocked = activeDisconnects(nowMillis).keys
         val items = JSONArray()
         snapshot.accessories.filterNot { it.address != null && it.address in blocked }.forEach { item ->
             items.put(JSONObject()
