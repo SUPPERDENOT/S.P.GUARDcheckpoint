@@ -3,12 +3,10 @@
     android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:minWidth="180dp" android:minHeight="140dp">
     <ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
-    <ImageView android:id="@+id/widget_bezel" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
-    <ImageView android:id="@+id/widget_inner_tile" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="8dp" android:scaleType="fitXY" android:contentDescription="@null" />
-    <ImageView android:id="@+id/widget_text_shadow" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
+    <ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="8dp" android:orientation="horizontal" android:padding="10dp">
         <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:paddingEnd="4dp">
-            <TextView style="@style/WidgetTextShadow" android:id="@+id/precision_header" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingEnd="34dp" android:text="▣ SPG BATERAI" android:textSize="9sp" android:textStyle="bold" android:maxLines="1" />
+            <TextView android:id="@+id/precision_header" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingEnd="34dp" android:text="▣ SPG BATERAI" android:textSize="9sp" android:textStyle="bold" android:maxLines="1" />
             <TextView style="@style/WidgetTextShadow" android:id="@+id/battery_percent" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="--%" android:textSize="32sp" android:textStyle="bold" android:maxLines="1" />
             <TextView style="@style/WidgetTextShadow" android:id="@+id/battery_status_line" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Unknown" android:textSize="9sp" android:maxLines="1" />
             <TextView style="@style/WidgetTextShadow" android:id="@+id/metric_line_one" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="sans-serif-condensed" android:text="32.5°C" android:textSize="11sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
