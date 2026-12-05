@@ -1,3 +1,20 @@
+## 2026-12-05 — PR #24 physical QA follow-up implementation
+
+- [x] Confirmed branch `feat/home-screen-instrument-widgets-part-2-final` was identical to requested base `5da35f8f6811a8b36e6c18bb1717952d0670b151` before edits.
+- [x] Added dynamic Bluetooth event registration/unregistration only in BatteryMonitorService `onCreate` / `onDestroy`; no monitoring actor, sensor cadence, session lifecycle, persistence or recovery logic changed.
+- [x] Added address-keyed snapshot removal for ACL/profile disconnect, forced widget refresh, one-shot HEADSET/A2DP profile proxies and bounded 0/800/2500ms event-driven re-poll.
+- [x] Preserved `runCatching` around hidden `BluetoothDevice.getBatteryLevel()` and `isConnected()` reflection fallbacks.
+- [x] Removed the independent runtime inner-tile alpha layer; low-opacity bezel is hidden through 30%; added 15% light/dark contrast and accent regression tests.
+- [x] Set Precision tank view to 54×90dp with dp-based rounded frame/terminal rendering; Tactical remains 28×48dp with matching bitmap sizing.
+- [x] Updated Bento phone/TWS rings to 60dp/44dp, always shows the connection-count row (unknown when permission is missing), displays `Tersambung · <profile>`, uses contrasting Refresh text, and weights lower content for vertical resize.
+- [x] Added regression coverage for ACL/profile disconnect removal, empty/permission Bento states, widget dimensions, low-opacity polarity and existing-Activity `onNewIntent()` dispatch.
+- [ ] Local `scripts/ui-audit.sh`: NOT RUN; repository CI gate must execute the script on the final commit.
+- [ ] Android unit tests / assembleDebug / final GitHub Actions jobs: PENDING.
+- [ ] Physical itel P55 / HiOS widget runtime QA: NOT RUN. Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; no operation against `main`.
+
+---
+
 ## 2026-12-05 — PR #24 14-point diff audit and final residual verification
 
 - [x] Audited the requested `60ff3dcc52ee4d4fa7069d5353af2df73298cd29..b06ddc9e8b571900c16cf102eeed5c15b09fd55f` range by file content and method, not provider names alone; GitHub comparison reports 34 changed paths in this range. Current PR-wide diff against `main` contains 57 files.
