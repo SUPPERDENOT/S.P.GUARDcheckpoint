@@ -60,6 +60,12 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             )
             setTextViewText(R.id.hub_phone_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
             setTextViewText(R.id.hub_phone_status, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
+            setTextViewText(R.id.hub_phone_badge, when (telemetry.batteryChargeStatus) {
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> "CHG"
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL -> "FULL"
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING -> "DRAIN"
+                else -> "—"
+            })
             setTextViewText(
                 R.id.hub_phone_metrics,
                 companionMetrics.joinToString(" · ") { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) }
@@ -73,6 +79,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             }
             setTextViewText(R.id.hub_accessory_count, accessoryCountText)
             setViewVisibility(R.id.hub_accessory_count, View.VISIBLE)
+            setViewVisibility(R.id.hub_accessory_status_badge, if (accessories.isNotEmpty() && !permissionMissing) View.VISIBLE else View.GONE)
+            setTextViewText(R.id.hub_accessory_status_badge, if (accessories.isNotEmpty() && !permissionMissing) "Tersambung" else "")
             accessorySlots.forEachIndexed { index, slot ->
                 val accessory = accessories.getOrNull(index)
                 val batteryColor = if ((accessory?.batteryPercent ?: 100) <= 20) palette.caution else palette.accent
@@ -113,6 +121,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             )
             setTextColor(R.id.hub_empty_state, palette.secondary)
             setTextColor(R.id.hub_phone_icon, palette.secondary)
+            setTextColor(R.id.hub_phone_badge, palette.accent)
+            setTextColor(R.id.hub_accessory_status_badge, palette.accent)
             setTextColor(R.id.hub_phone_percent, palette.foreground)
             setTextColor(R.id.hub_phone_status, palette.secondary)
             setTextColor(R.id.hub_phone_metrics, palette.foreground)
