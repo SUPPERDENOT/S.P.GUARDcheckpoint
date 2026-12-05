@@ -1,3 +1,19 @@
+## 2026-12-05 — PR #24 final diff audit follow-up
+
+### Fixed
+- Reordered the Bento 4×2 Hub content into header, phone battery section, divider, and connected-accessory section. The connected-device count now belongs to the lower section; the empty/permission state remains a single line.
+- Added a visible phone glyph beside the 56dp phone battery ring and changed the 48dp explicit action from an icon-only affordance to a visible **Refresh** label. The separate 48dp settings target is retained.
+- Added a subtle glyph shadow to widget TextViews; the existing contrast scrim remains conditional on opacity below 40%.
+- Corrected a stale Precision Telemetry test expectation from `96%` to `SOH 96%`, matching the formatter's explicit companion-metric label.
+
+### Regression coverage
+- Added assertions for the Bento phone glyph, visible Refresh label, and low-opacity glyph shadow / contrast scrim.
+- GitHub Actions Run #1417 (ID `47471986934`) on the pre-fix PR head: **FAIL** — `assembleDebug` completed, but `testDebugUnitTest` reported 628 tests completed / 1 failed. The failing assertion was `WidgetProviderRemoteViewsTest.kt:88`; this was a stale expected value, not a production-code failure.
+- CI for the corrected final head: **PENDING** — both required jobs must succeed before claiming final verification.
+- Physical itel P55 / HiOS picker and runtime QA: **NOT RUN**. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-05 — PR #24 post-review corrections
 
 ### Fixed
