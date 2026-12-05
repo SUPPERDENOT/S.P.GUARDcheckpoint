@@ -311,6 +311,55 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
+    fun chargingEtaFormatsCompactlyAndUsesStatusFallbacks() {
+        val charging = WidgetTelemetrySnapshot(
+            batteryPercent = 55,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true,
+            chargingEtaMinutes = 45,
+            isChargingEtaTracking = true
+        )
+        assertEquals("~45m penuh", WidgetTelemetryFormatter.chargingEta(charging))
+        assertEquals("~1j 20m", WidgetTelemetryFormatter.chargingEta(charging.copy(chargingEtaMinutes = 80)))
+        assertEquals("Mengisi daya", WidgetTelemetryFormatter.batteryEta(charging))
+        assertEquals("Menunggu data", WidgetTelemetryFormatter.chargingEta(charging.copy(chargingEtaMinutes = null)))
+        val full = charging.copy(
+            batteryPercent = 100,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL
+        )
+        assertEquals("Penuh", WidgetTelemetryFormatter.chargingEta(full))
+        assertEquals("Penuh", WidgetTelemetryFormatter.batteryEta(full))
+        val discharging = charging.copy(
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            chargingEtaMinutes = null
+        )
+        assertEquals("Tidak mengisi", WidgetTelemetryFormatter.chargingEta(discharging))
+        assertEquals("Belum tersedia", WidgetTelemetryFormatter.batteryEta(discharging))
+    }
+
+    @Test
+    fun batteryEtaUsesRecentCalibratedDischargeAverageAndRejectsStaleEvidence() {
+        val now = 1_700_000_000_000L
+        val discharging = WidgetTelemetrySnapshot(
+            batteryPercent = 50,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true,
+            designCapacityMah = 5_000,
+            averageDischargeCurrentMa = 293.0,
+            averageDischargeCurrentUpdatedAtMillis = now
+        )
+        assertEquals("~8j 33m", WidgetTelemetryFormatter.batteryEta(discharging, now))
+        assertEquals(
+            "Belum tersedia",
+            WidgetTelemetryFormatter.batteryEta(discharging, now + WidgetTelemetryFormatter.MAX_DISCHARGE_AVERAGE_AGE_MS + 1L)
+        )
+        assertEquals(
+            "Belum tersedia",
+            WidgetTelemetryFormatter.batteryEta(discharging.copy(averageDischargeCurrentMa = null), now)
+        )
+    }
+
+    @Test
     fun preservesNegativeDischargingPowerAndDerivesPowerWhenRawValueIsZero() {
         val discharge = WidgetTelemetrySnapshot.from(
             LiveBatteryState(
