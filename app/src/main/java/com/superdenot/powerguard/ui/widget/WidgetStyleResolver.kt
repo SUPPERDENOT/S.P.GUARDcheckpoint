@@ -1,5 +1,7 @@
 package com.superdenot.powerguard.ui.widget
 
+import kotlin.math.pow
+
 /** Pure customization resolver. Foreground polarity is deterministic for the resolved surface. */
 data class ResolvedWidgetStyle(
     val palette: WidgetPalette,
@@ -83,11 +85,43 @@ object WidgetStyleResolver {
     }
 
     private fun contrastAdjustedAccent(color: Int, darkSurface: Boolean): Int {
-        val factor = if (darkSurface) 1.35 else 0.58
-        val red = (((color ushr 16) and 0xFF) * factor).toInt().coerceIn(0, 255)
-        val green = (((color ushr 8) and 0xFF) * factor).toInt().coerceIn(0, 255)
-        val blue = ((color and 0xFF) * factor).toInt().coerceIn(0, 255)
-        return (0xFF shl 24) or (red shl 16) or (green shl 8) or blue
+        val backdrop = if (darkSurface) DARK_WALLPAPER_BACKDROP else LIGHT_WALLPAPER_BACKDROP
+        val backdropLuminance = relativeLuminance(backdrop)
+        var red = (color ushr 16) and 0xFF
+        var green = (color ushr 8) and 0xFF
+        var blue = color and 0xFF
+        repeat(40) {
+            val candidate = (0xFF shl 24) or (red shl 16) or (green shl 8) or blue
+            if (contrastRatio(relativeLuminance(candidate), backdropLuminance) >= 3.0) return candidate
+            val step = 0.08
+            if (darkSurface) {
+                red = (red + (255 - red) * step).toInt().coerceIn(0, 255)
+                green = (green + (255 - green) * step).toInt().coerceIn(0, 255)
+                blue = (blue + (255 - blue) * step).toInt().coerceIn(0, 255)
+            } else {
+                red = (red * (1.0 - step)).toInt().coerceIn(0, 255)
+                green = (green * (1.0 - step)).toInt().coerceIn(0, 255)
+                blue = (blue * (1.0 - step)).toInt().coerceIn(0, 255)
+            }
+        }
+        return if (darkSurface) LOW_OPACITY_ACCENT_DARK else LOW_OPACITY_ACCENT_LIGHT
+    }
+
+    private fun relativeLuminance(color: Int): Double {
+        fun channel(value: Int): Double {
+            val srgb = value / 255.0
+            return if (srgb <= 0.04045) srgb / 12.92 else ((srgb + 0.055) / 1.055).pow(2.4)
+        }
+        val red = channel((color ushr 16) and 0xFF)
+        val green = channel((color ushr 8) and 0xFF)
+        val blue = channel(color and 0xFF)
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    }
+
+    private fun contrastRatio(first: Double, second: Double): Double {
+        val lighter = maxOf(first, second)
+        val darker = minOf(first, second)
+        return (lighter + 0.05) / (darker + 0.05)
     }
 
     fun sparklineSamples(metric: WidgetMetric, snapshot: WidgetTelemetrySnapshot): List<Float> =
