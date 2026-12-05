@@ -1,3 +1,14 @@
+## 2026-12-05 — PR #24 final preview regression resolved
+
+### Verification
+- Run #1421 (ID `47480337795`) on implementation HEAD `363459108d5f8fa6fc387697bc0236054bc5f893`: **SUCCESS** — `Anti-Slop UI Audit Gate` and `Build and Unit Tests` both succeeded.
+- `assembleDebug` and `testDebugUnitTest`: **BUILD SUCCESSFUL**; 629 test cases completed with no reported failures. The workflow log does not print a separate skipped-test total.
+- Debug APK artifact ID `15916500093` (17,970,170 bytes; expires 2026-12-19 04:47 UTC); unit-test report artifact ID `15914814638` (expires 2027-03-05 04:45 UTC).
+- Final documentation synchronization below triggers a new CI run on its resulting HEAD; that run remains pending until both required jobs succeed.
+- Physical itel P55 / HiOS widget-picker and runtime QA: **NOT RUN**. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-05 — PR #24 final diff audit follow-up
 
 ### Fixed
