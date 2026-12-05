@@ -261,8 +261,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(0, surface.imageAlpha)
         assertEquals(View.VISIBLE, rim.visibility)
         assertEquals(WidgetStyleResolver.LOW_OPACITY_ACCENT_LIGHT, rim.imageTintList?.defaultColor)
-        assertEquals(null, view.findViewById<View>(R.id.widget_bezel))
-        assertEquals(null, view.findViewById<View>(R.id.widget_text_shadow))
+        assertEquals(0, context.resources.getIdentifier("widget_bezel", "id", context.packageName))
+        assertEquals(0, context.resources.getIdentifier("widget_text_shadow", "id", context.packageName))
         assertEquals(0f, view.findViewById<TextView>(R.id.battery_percent).shadowRadius, 0f)
     }
 
