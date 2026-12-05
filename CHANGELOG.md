@@ -1,3 +1,11 @@
+## 2026-12-05 — PR #24 final CI trigger after Bluetooth receiver flag review
+
+- Confirmed the dynamic Bluetooth widget listener uses `ContextCompat.RECEIVER_EXPORTED` because Bluetooth broadcasts may originate from the separate privileged Bluetooth system app. Its actions only update the widget snapshot and refresh widgets; it does not control battery monitoring.
+- The final CI trigger is this documentation commit. Report the resulting final HEAD, both job conclusions, test totals and APK artifact in the delivery summary.
+- Physical itel P55 / HiOS widget runtime QA is still NOT RUN; Issue #23 stays OPEN and PR #24 stays OPEN / UNMERGED.
+
+---
+
 ## 2026-12-05 — PR #24 physical QA follow-up: Bluetooth listener, unified opacity, tank and deep-link
 
 ### Implemented
