@@ -35,9 +35,10 @@ class WidgetSnapshotStore(context: Context) {
             .putNullableLong(KEY_CHARGING_ETA_MINUTES, snapshot.chargingEtaMinutes)
             .putBoolean(KEY_CHARGING_ETA_TRACKING, snapshot.isChargingEtaTracking)
             .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
-        if (snapshot.averageDischargeCurrentMa != null && snapshot.averageDischargeCurrentUpdatedAtMillis != null) {
-            editor.putString(KEY_AVERAGE_DISCHARGE_CURRENT_MA, snapshot.averageDischargeCurrentMa.toString())
-                .putLong(KEY_AVERAGE_DISCHARGE_CURRENT_AT, snapshot.averageDischargeCurrentUpdatedAtMillis)
+        if (snapshot.averageDischargeCurrentUpdatedAtMillis != null) {
+            snapshot.averageDischargeCurrentMa?.let { editor.putString(KEY_AVERAGE_DISCHARGE_CURRENT_MA, it.toString()) }
+                ?: editor.remove(KEY_AVERAGE_DISCHARGE_CURRENT_MA)
+            editor.putLong(KEY_AVERAGE_DISCHARGE_CURRENT_AT, snapshot.averageDischargeCurrentUpdatedAtMillis)
         }
         editor.putString(KEY_SPARKLINE, appendSparkline(KEY_SPARKLINE, snapshot.currentMa?.toFloat()).joinToString(","))
         editor.putString(KEY_POWER_SPARKLINE, appendSparkline(KEY_POWER_SPARKLINE, snapshot.powerWatt).joinToString(","))
