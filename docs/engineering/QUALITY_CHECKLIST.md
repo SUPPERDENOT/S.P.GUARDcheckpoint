@@ -1,3 +1,16 @@
+## 2026-12-05 — PR #24 final preview regression resolved
+
+- [x] Run #1421 (ID `47480337795`) on implementation HEAD `363459108d5f8fa6fc387697bc0236054bc5f893`: `Anti-Slop UI Audit Gate` **SUCCESS**.
+- [x] Run #1421: `Build and Unit Tests` **SUCCESS**; `assembleDebug` and `testDebugUnitTest` both completed with `BUILD SUCCESSFUL`.
+- [x] 629 test cases completed with no reported failures; separate skipped-test total is not exposed in the workflow log.
+- [x] Debug APK artifact `15916500093` (17,970,170 bytes; expires 2026-12-19 04:47 UTC); unit-test report artifact `15914814638` (expires 2027-03-05 04:45 UTC).
+- [x] Bento picker preview divider now uses a platform `LinearLayout` with a color background, satisfying the preview-tree test contract.
+- [ ] CI on the final documentation HEAD: PENDING — both required jobs must succeed on the resulting HEAD.
+- [ ] Physical itel P55 / HiOS widget-picker and runtime QA: NOT RUN; Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; `main` untouched.
+
+---
+
 ## 2026-12-05 — PR #24 final diff audit & CI failure correction
 
 - [x] Compared `60ff3dcc52ee4d4fa7069d5353af2df73298cd29..b06ddc9e8b571900c16cf102eeed5c15b09fd55f` through GitHub's commit comparison; 34 paths changed in this commit range. The PR-wide diff against `main` is a separate 56-file view.
