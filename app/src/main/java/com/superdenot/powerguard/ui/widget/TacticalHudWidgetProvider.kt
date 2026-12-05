@@ -1,31 +1,83 @@
 package com.superdenot.powerguard.ui.widget
 
-import com.superdenot.powerguard.R
-
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.widget.RemoteViews
+import com.superdenot.powerguard.R
 
+/** 4×1 Compact Status Strip: battery icon, dominant percentage, and two concise status rows. */
 class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
-    override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews {
+    override val resizeBaseWidthDp = 280
+    override val resizeBaseHeightDp = 72
+
+    override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
+        createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
+
+    override fun createRemoteViews(
+        context: Context,
+        snapshot: StoredWidgetSnapshot,
+        appWidgetId: Int,
+        config: WidgetConfig
+    ): RemoteViews {
+        val effective = config.forProvider(javaClass.name)
         val telemetry = snapshot.telemetry
-        val palette = snapshot.palette
-        return baseViews(context, R.layout.widget_tactical_hud, snapshot, aspectRatio = 280f / 72f).apply {
-            setTextViewText(
-                R.id.telemetry_line_one,
-                WidgetTelemetryFormatter.compactTelemetryLine(
-                    telemetry.currentMa, telemetry.powerWatt, telemetry.temperatureCelsius
-                )
+        val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, telemetry.temperatureCelsius).palette
+        val metrics = effective.orderedVisibleMetrics().filterNot { it == WidgetMetric.BATTERY_STATUS }.take(2)
+        val selectedEtas = metrics.filter { it == WidgetMetric.CHARGING_ETA || it == WidgetMetric.BATTERY_ETA }
+        val secondaryMetrics = metrics.filterNot { it == WidgetMetric.CHARGING_ETA || it == WidgetMetric.BATTERY_ETA }
+        val gaugeColor = resolveWidgetBatteryRingColor(
+            telemetry.temperatureCelsius, telemetry.batteryChargeStatus, palette.accent
+        )
+        val density = context.resources.displayMetrics.density
+        fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
+        val widthDp = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+                .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, resizeBaseWidthDp)
+        } else resizeBaseWidthDp
+        val compactWidth = widthDp < 240
+        return baseViews(context, R.layout.widget_tactical_hud, snapshot, 280f / 72f, appWidgetId, effective).apply {
+            setImageViewBitmap(
+                R.id.hud_battery_tank,
+                WidgetTankGaugeRenderer.render(px(24), px(42), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density)
             )
-            setTextViewText(R.id.telemetry_line_two, WidgetTelemetryFormatter.sleep(telemetry.sleepPercent))
-            bindTextColors(this, palette, R.id.telemetry_line_one, R.id.telemetry_line_two)
-            action(
-                this, context, R.id.action_popup_button, R.id.action_popup_background, R.id.action_popup_label,
-                "Cek Pop-Up", WidgetDeepLinkContract.Action.POPUP_DETECTOR, REQUEST_POPUP_4X1, palette, pillAspectRatio = 64f / 48f
-            )
-            action(
-                this, context, R.id.action_benchmark_button, R.id.action_benchmark_background, R.id.action_benchmark_label,
-                "Uji 30d", WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D, REQUEST_BENCHMARK_4X1, palette, pillAspectRatio = 64f / 48f
-            )
+            setTextViewText(R.id.hud_battery_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
+            val etaMetric = when (telemetry.batteryChargeStatus) {
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING ->
+                    WidgetMetric.CHARGING_ETA.takeIf { it in selectedEtas } ?: selectedEtas.firstOrNull()
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING ->
+                    WidgetMetric.BATTERY_ETA.takeIf { it in selectedEtas } ?: selectedEtas.firstOrNull()
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL ->
+                    WidgetMetric.CHARGING_ETA.takeIf { it in selectedEtas } ?: selectedEtas.firstOrNull()
+                else -> selectedEtas.firstOrNull()
+            }
+            val etaText = etaMetric?.let { WidgetTelemetryFormatter.metricValue(it, telemetry) }
+                ?: WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
+            val compactStatus = when (telemetry.batteryChargeStatus) {
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> "Charge"
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING -> "Drain"
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL -> "Full"
+                else -> "—"
+            }
+            val wideMetricLine = if (secondaryMetrics.isEmpty() || secondaryMetrics == listOf(WidgetMetric.CURRENT_MA)) {
+                "${WidgetTelemetryFormatter.current(telemetry.currentMa)} · ${WidgetTelemetryFormatter.power(telemetry.powerWatt)}"
+            } else {
+                secondaryMetrics.joinToString(" · ") { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) }
+            }
+            val compactMetric = when {
+                secondaryMetrics.isEmpty() || WidgetMetric.CURRENT_MA in secondaryMetrics ->
+                    WidgetTelemetryFormatter.current(telemetry.currentMa)
+                else -> WidgetTelemetryFormatter.companionMetricValue(secondaryMetrics.first(), telemetry)
+            }
+            setTextViewText(R.id.hud_battery_status, if (compactWidth) compactStatus else etaText)
+            setTextViewText(R.id.hud_metric_line, if (compactWidth) compactMetric else wideMetricLine)
+            setTextColor(R.id.hud_battery_percent, palette.foreground)
+            setTextColor(R.id.hud_battery_status, palette.secondary)
+            setTextColor(R.id.hud_metric_line, palette.foreground)
         }
+    }
+
+    override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) {
+        WidgetResizeScale.applyTextScale(views, scale, 29f, R.id.hud_battery_percent)
+        WidgetResizeScale.applyTextScale(views, scale, 10f, R.id.hud_battery_status, R.id.hud_metric_line)
     }
 }

@@ -1,6 +1,8 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
+import androidx.compose.runtime.MutableState
+import com.superdenot.powerguard.MainActivity
 import com.superdenot.powerguard.PowerGuardTestApplication
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -29,6 +31,29 @@ class WidgetDeepLinkIntentTest {
         assertTrue(WidgetDeepLinkContract.Action.POPUP_DETECTOR.opensPopupDetector)
         assertEquals(WidgetDeepLinkContract.Action.POPUP_DETECTOR, WidgetDeepLinkContract.consumeAction(intent))
         assertEquals(null, WidgetDeepLinkContract.consumeAction(intent))
+    }
+
+    @Test
+    fun onNewIntentDispatchesOverviewToAnAlreadyExistingActivityInstance() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val activity = MainActivity()
+        val intent = WidgetDeepLinkContract.createIntent(context, WidgetDeepLinkContract.Action.OVERVIEW)
+
+        val onNewIntent = MainActivity::class.java
+            .getDeclaredMethod("onNewIntent", android.content.Intent::class.java)
+            .apply { isAccessible = true }
+        onNewIntent.invoke(activity, intent)
+
+        val actionField = MainActivity::class.java.getDeclaredField("lastWidgetAction").apply { isAccessible = true }
+        val requestField = MainActivity::class.java.getDeclaredField("widgetActionRequest").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val actionState = actionField.get(activity) as MutableState<WidgetDeepLinkContract.Action?>
+        @Suppress("UNCHECKED_CAST")
+        val requestState = requestField.get(activity) as MutableState<Int>
+
+        assertEquals(WidgetDeepLinkContract.Action.OVERVIEW, actionState.value)
+        assertEquals(1, requestState.value)
+        assertEquals(null, activity.intent.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION))
     }
 
     @Test

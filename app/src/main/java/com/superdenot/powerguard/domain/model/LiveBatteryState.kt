@@ -1,5 +1,7 @@
 package com.superdenot.powerguard.domain.model
 
+enum class BatteryChargeStatus { CHARGING, DISCHARGING, FULL, NOT_CHARGING, UNKNOWN }
+
 data class LiveBatteryState(
     val level: Int = 0,
     val currentMa: Int = 0,
@@ -7,6 +9,7 @@ data class LiveBatteryState(
     val powerWatt: Float = 0f,
     val tempCelsius: Float = 0f,
     val isCharging: Boolean = false,
+    val batteryChargeStatus: BatteryChargeStatus = BatteryChargeStatus.UNKNOWN,
     val isPowerConnected: Boolean = false,
     val chargeSource: String = "Discharging",
     // Explicit sysfs/HAL protocol when available; otherwise a conservative source-capability label.

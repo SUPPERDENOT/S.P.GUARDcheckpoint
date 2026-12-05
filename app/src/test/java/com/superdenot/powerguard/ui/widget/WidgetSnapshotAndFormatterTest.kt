@@ -21,6 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import com.superdenot.powerguard.domain.analytics.BatteryHealthSummaryMapper
 import com.superdenot.powerguard.domain.model.LiveBatteryState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -158,18 +159,20 @@ class WidgetSnapshotAndFormatterTest {
 
 
     @Test
-    fun tacticalHudPreviewAndProviderDeclareStaticGraphiteImageAndLayout() {
+    fun tacticalHudPreviewAndProviderDeclareCompactStatusStripImageAndLayout() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val previewParser = context.resources.getLayout(R.layout.widget_tactical_hud_preview)
         val tags = mutableListOf<String>()
         var textNodeCount = 0
+        var imageNodeCount = 0
         while (previewParser.eventType != XmlPullParser.END_DOCUMENT) {
             if (previewParser.eventType == XmlPullParser.START_TAG) {
                 tags += previewParser.name
                 if (previewParser.name == "TextView") textNodeCount++
+                if (previewParser.name == "ImageView") imageNodeCount++
                 assertTrue(
-                    "Tactical preview may use only platform LinearLayout and TextView nodes",
-                    previewParser.name == "LinearLayout" || previewParser.name == "TextView"
+                    "Tactical preview may use only platform LinearLayout, TextView and ImageView nodes",
+                    previewParser.name == "LinearLayout" || previewParser.name == "TextView" || previewParser.name == "ImageView"
                 )
                 for (index in 0 until previewParser.attributeCount) {
                     val value = previewParser.getAttributeValue(index).orEmpty()
@@ -180,16 +183,14 @@ class WidgetSnapshotAndFormatterTest {
             previewParser.next()
         }
         previewParser.close()
-        assertEquals(
-            listOf("LinearLayout", "LinearLayout", "TextView", "TextView", "TextView", "LinearLayout", "TextView", "TextView"),
-            tags
-        )
-        assertEquals(5, textNodeCount)
+        assertEquals(2, tags.count { it == "LinearLayout" })
+        assertEquals(3, textNodeCount)
+        assertEquals(1, imageNodeCount)
 
         val root = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud_preview, null, false)
-        assertTrue(root.background is ColorDrawable)
-        assertEquals(Color.parseColor("#FF12161F"), (root.background as ColorDrawable).color)
-        assertEquals(2, (root as LinearLayout).childCount)
+        assertTrue("Compact Status Strip preview must have its static graphite surface", root.background != null)
+        assertTrue(root.background is android.graphics.drawable.GradientDrawable)
+        assertEquals(3, (root as LinearLayout).childCount)
 
         val receiver = context.packageManager.getReceiverInfo(
             ComponentName(context, TacticalHudWidgetProvider::class.java),
@@ -242,22 +243,23 @@ class WidgetSnapshotAndFormatterTest {
             source.widgetTelemetryEvents(sampleIntervalMs = 2_500L).collect(events::add)
         }
         runCurrent()
-        assertTrue(events.isEmpty())
+        assertEquals("Initial idle state emits one status snapshot", 1, events.size)
+        assertTrue(!events.last().state.isCharging)
         advanceTimeBy(10_000L)
-        assertTrue("Unplugged state must not schedule sample ticks", events.isEmpty())
+        assertEquals("Idle state must not schedule sample ticks", 1, events.size)
 
         source.value = LiveBatteryState(isCharging = true, currentMa = 100)
         runCurrent()
-        assertEquals(1, events.size)
+        assertEquals(2, events.size)
         assertTrue(!events.last().forceImmediate)
         assertEquals(100, events.last().state.currentMa)
 
         source.value = LiveBatteryState(isCharging = true, currentMa = 200)
         advanceTimeBy(2_499L)
-        assertEquals(1, events.size)
+        assertEquals(2, events.size)
         advanceTimeBy(1L)
         runCurrent()
-        assertEquals(2, events.size)
+        assertEquals(3, events.size)
         assertTrue(!events.last().forceImmediate)
         assertEquals(200, events.last().state.currentMa)
 
@@ -265,9 +267,9 @@ class WidgetSnapshotAndFormatterTest {
         runCurrent()
         source.value = LiveBatteryState(isCharging = false, currentMa = 999, voltageMv = 4_200)
         runCurrent()
-        assertEquals("Unplugged sensor changes must not enter the widget sample flow", 2, events.size)
+        assertEquals("Disconnect emits one final battery-status snapshot", 4, events.size)
         advanceTimeBy(10_000L)
-        assertEquals("Sampling must stop after unplug", 2, events.size)
+        assertEquals("Sampling must stop after unplug", 4, events.size)
         job.cancel()
     }
 
@@ -309,6 +311,100 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("Sleep --", WidgetTelemetryFormatter.sleep(null))
         assertEquals("— mA", WidgetTelemetryFormatter.current(null))
         assertEquals("— V", WidgetTelemetryFormatter.voltage(null))
+    }
+
+    @Test
+    fun chargingEtaFormatsCompactlyAndUsesStatusFallbacks() {
+        val charging = WidgetTelemetrySnapshot(
+            batteryPercent = 55,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true,
+            chargingEtaMinutes = 45,
+            isChargingEtaTracking = true
+        )
+        assertEquals("~45m penuh", WidgetTelemetryFormatter.chargingEta(charging))
+        assertEquals("~1j 20m", WidgetTelemetryFormatter.chargingEta(charging.copy(chargingEtaMinutes = 80)))
+        assertEquals("Mengisi daya", WidgetTelemetryFormatter.batteryEta(charging))
+        assertEquals("Menunggu data", WidgetTelemetryFormatter.chargingEta(charging.copy(chargingEtaMinutes = null)))
+        val full = charging.copy(
+            batteryPercent = 100,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL
+        )
+        assertEquals("Penuh", WidgetTelemetryFormatter.chargingEta(full))
+        assertEquals("Penuh", WidgetTelemetryFormatter.batteryEta(full))
+        val discharging = charging.copy(
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            chargingEtaMinutes = null
+        )
+        assertEquals("Tidak mengisi", WidgetTelemetryFormatter.chargingEta(discharging))
+        assertEquals("Belum tersedia", WidgetTelemetryFormatter.batteryEta(discharging))
+    }
+
+    @Test
+    fun batteryEtaUsesRecentCalibratedDischargeAverageAndRejectsStaleEvidence() {
+        val now = 1_700_000_000_000L
+        val discharging = WidgetTelemetrySnapshot(
+            batteryPercent = 50,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true,
+            designCapacityMah = 5_000,
+            averageDischargeCurrentMa = 292.5,
+            averageDischargeCurrentUpdatedAtMillis = now
+        )
+        assertEquals("~8j 33m", WidgetTelemetryFormatter.batteryEta(discharging, now))
+        assertEquals(
+            "Belum tersedia",
+            WidgetTelemetryFormatter.batteryEta(discharging, now + WidgetTelemetryFormatter.MAX_DISCHARGE_AVERAGE_AGE_MS + 1L)
+        )
+        assertEquals(
+            "Belum tersedia",
+            WidgetTelemetryFormatter.batteryEta(discharging.copy(averageDischargeCurrentMa = null), now)
+        )
+    }
+
+    @Test
+    fun snapshotCarriesChargingEtaDesignCapacityAndStandbyCalibration() {
+        val now = 1_700_000_000_000L
+        val state = LiveBatteryState(
+            level = 65,
+            designCapacityMah = 5_000,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            osChargingEtaMillis = 45L * 60L * 1_000L,
+            isChargingStatusAvailable = true
+        )
+        val snapshot = WidgetTelemetrySnapshot.from(state, null, 293.0, now)
+        assertEquals(5_000, snapshot.designCapacityMah)
+        assertEquals(45L, snapshot.chargingEtaMinutes)
+        assertTrue(snapshot.isChargingEtaTracking)
+        assertEquals(293.0, snapshot.averageDischargeCurrentMa!!, 0.0)
+        assertEquals(now, snapshot.averageDischargeCurrentUpdatedAtMillis)
+
+        val estimatorState = state.copy(
+            osChargingEtaMillis = null,
+            chargingEtaMinutes = 80L,
+            isChargingEtaTracking = true
+        )
+        assertEquals(80L, WidgetTelemetrySnapshot.from(estimatorState, null).chargingEtaMinutes)
+        assertNull(WidgetTelemetrySnapshot.from(estimatorState.copy(isChargingEtaTracking = false), null).chargingEtaMinutes)
+    }
+
+    @Test
+    fun widgetSnapshotStorePersistsEtaAndCalibratedDischargeFields() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val snapshot = WidgetTelemetrySnapshot(
+            batteryPercent = 65,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true,
+            designCapacityMah = 5_000,
+            chargingEtaMinutes = null,
+            averageDischargeCurrentMa = 293.0,
+            averageDischargeCurrentUpdatedAtMillis = System.currentTimeMillis()
+        )
+        WidgetSnapshotStore(context).updateTelemetry(snapshot, forceImmediate = true)
+        val stored = WidgetSnapshotStore(context).readSnapshot().telemetry
+        assertEquals(5_000, stored.designCapacityMah)
+        assertEquals(293.0, stored.averageDischargeCurrentMa!!, 0.0)
+        assertEquals(snapshot.averageDischargeCurrentUpdatedAtMillis, stored.averageDischargeCurrentUpdatedAtMillis)
     }
 
     @Test
@@ -460,6 +556,28 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
+    fun sohFormattingUsesCalibratedSummaryAndShowsUnavailableWithoutSamples() {
+        val calibrated = BatteryHealthSummaryMapper.map(
+            estimatedCapacityMah = 4_300,
+            healthPercentage = 86f,
+            designCapacityMah = 5_000
+        )
+        assertEquals("86%", WidgetTelemetryFormatter.sohValue(calibrated?.healthPercentage))
+        assertEquals("--%", WidgetTelemetryFormatter.sohValue(null))
+        assertEquals("--%", WidgetTelemetryFormatter.sohValue(
+            BatteryHealthSummaryMapper.map(0, 0f, 5_000)?.healthPercentage
+        ))
+    }
+
+    @Test
+    fun companionSohMetricIncludesItsDiagnosticLabel() {
+        val snapshot = WidgetTelemetrySnapshot(sohPercent = 95f, temperatureCelsius = 32.5f)
+        assertEquals("SOH 95%", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.SOH_PERCENT, snapshot))
+        assertEquals("32.5°C", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.TEMPERATURE_C, snapshot))
+        assertEquals("95%", WidgetTelemetryFormatter.metricValue(WidgetMetric.SOH_PERCENT, snapshot))
+    }
+
+    @Test
     fun benchmarkFallbackUsesStandbyLabelAndThirtyDayAction() {
         val empty = WidgetBenchmarkSnapshot()
         assertEquals("Siaga Benchmark", WidgetTelemetryFormatter.chargerRank(empty))
@@ -467,4 +585,53 @@ class WidgetSnapshotAndFormatterTest {
         assertNull(empty.topChargerName)
         assertEquals("#1 Profile 1", WidgetTelemetryFormatter.chargerRank(WidgetBenchmarkSnapshot("Profile 1")))
     }
+    @Test
+    fun batteryStatusMetricUsesAndroidStatusAndDoesNotInferFullFromPercentage() {
+        val charging = WidgetTelemetrySnapshot(
+            batteryPercent = 84,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true
+        )
+        val discharging = charging.copy(
+            batteryPercent = 27,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING
+        )
+        val full = charging.copy(
+            batteryPercent = 100,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL
+        )
+        val unavailable = charging.copy(isChargingStatusAvailable = false)
+        assertEquals("84% · Charging", WidgetTelemetryFormatter.metricValue(WidgetMetric.BATTERY_STATUS, charging))
+        assertEquals("27% · Discharging", WidgetTelemetryFormatter.metricValue(WidgetMetric.BATTERY_STATUS, discharging))
+        assertEquals("100% · Full", WidgetTelemetryFormatter.metricValue(WidgetMetric.BATTERY_STATUS, full))
+        assertEquals("84% · Unknown", WidgetTelemetryFormatter.metricValue(WidgetMetric.BATTERY_STATUS, unavailable))
+    }
+
+    @Test
+    fun widgetTelemetryEventsEmitsDischargingTransitionAndStopsChargingSamples() = runTest {
+        val source = MutableStateFlow(
+            LiveBatteryState(
+                isCharging = true,
+                batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING
+            )
+        )
+        val received = mutableListOf<WidgetTelemetryEvent>()
+        val job = launch { source.widgetTelemetryEvents(sampleIntervalMs = 100L).collect { received += it } }
+        runCurrent()
+        assertEquals(1, received.size)
+
+        source.value = source.value.copy(
+            isCharging = false,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING
+        )
+        runCurrent()
+        assertEquals(2, received.size)
+        assertEquals(com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, received.last().state.batteryChargeStatus)
+
+        advanceTimeBy(500L)
+        runCurrent()
+        assertEquals("No charging samples should continue after disconnect", 2, received.size)
+        job.cancel()
+    }
+
 }

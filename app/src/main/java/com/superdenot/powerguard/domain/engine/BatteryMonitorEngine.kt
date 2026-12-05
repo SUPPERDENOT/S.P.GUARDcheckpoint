@@ -126,6 +126,13 @@ class BatteryMonitorEngine(private val context: Context, private val currentScal
             powerWatt = powerWatt,
             tempCelsius = tempCelsius,
             isCharging = isCharging,
+            batteryChargeStatus = when (status) {
+                BatteryManager.BATTERY_STATUS_CHARGING -> com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING
+                BatteryManager.BATTERY_STATUS_DISCHARGING -> com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING
+                BatteryManager.BATTERY_STATUS_FULL -> com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL
+                BatteryManager.BATTERY_STATUS_NOT_CHARGING -> com.superdenot.powerguard.domain.model.BatteryChargeStatus.NOT_CHARGING
+                else -> com.superdenot.powerguard.domain.model.BatteryChargeStatus.UNKNOWN
+            },
             isPowerConnected = isPowerConnected,
             chargeSource = chargeSource,
             chargingProtocol = chargingProtocol,

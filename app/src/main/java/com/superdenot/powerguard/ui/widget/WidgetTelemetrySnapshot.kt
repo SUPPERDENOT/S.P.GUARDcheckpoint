@@ -1,121 +1,149 @@
 package com.superdenot.powerguard.ui.widget
-
+import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import com.superdenot.powerguard.domain.model.LiveBatteryState
 import java.util.Locale
 import kotlin.math.roundToInt
-
+import kotlin.math.ceil
 /** Immutable, sensor-provenance-preserving data consumed by launcher widgets. */
 data class WidgetTelemetrySnapshot(
-    val batteryPercent: Int? = null,
-    val currentMa: Int? = null,
-    val voltageMv: Int? = null,
-    val powerWatt: Float? = null,
-    val temperatureCelsius: Float? = null,
-    val sohPercent: Float? = null,
-    val sleepPercent: Float? = null,
-    val currentSparklineMa: List<Float> = emptyList(),
-    val isCharging: Boolean = false
+    val batteryPercent: Int? = null, val currentMa: Int? = null, val voltageMv: Int? = null,
+    val powerWatt: Float? = null, val temperatureCelsius: Float? = null, val sohPercent: Float? = null,
+    val sleepPercent: Float? = null, val currentSparklineMa: List<Float> = emptyList(),
+    val sparklineSamples: Map<String, List<Float>> = emptyMap(), val isCharging: Boolean = false,
+    val batteryChargeStatus: BatteryChargeStatus = BatteryChargeStatus.UNKNOWN,
+    val isChargingStatusAvailable: Boolean = false,
+    val designCapacityMah: Int? = null,
+    val chargingEtaMinutes: Long? = null,
+    val isChargingEtaTracking: Boolean = false,
+    val averageDischargeCurrentMa: Double? = null,
+    val averageDischargeCurrentUpdatedAtMillis: Long? = null
 ) {
     companion object {
         const val MAX_SPARKLINE_SAMPLES = 24
-
-        /**
-         * Keeps battery-side power signed: positive while charging, negative while discharging.
-         * The engine normally supplies signed power; current × voltage is a fallback when that
-         * reading is unavailable or zero but both source measurements are valid.
-         */
         private fun resolvedPowerWatt(state: LiveBatteryState): Float? {
-            val rawPower = state.powerWatt.takeIf {
-                state.isPowerAvailable && it.isFinite() && it != 0f
-            }
-            if (rawPower != null) return rawPower
-
-            if (!state.isCurrentAvailable || !state.isVoltageAvailable ||
-                state.currentMa == 0 || state.voltageMv <= 0
-            ) return null
-
-            return (state.currentMa.toDouble() * state.voltageMv.toDouble() / 1_000_000.0)
-                .toFloat()
-                .takeIf { it.isFinite() && it != 0f }
+            val raw = state.powerWatt.takeIf { state.isPowerAvailable && it.isFinite() && it != 0f }
+            if (raw != null) return raw
+            if (!state.isCurrentAvailable || !state.isVoltageAvailable || state.currentMa == 0 || state.voltageMv <= 0) return null
+            return (state.currentMa.toDouble() * state.voltageMv.toDouble() / 1_000_000.0).toFloat().takeIf { it.isFinite() && it != 0f }
         }
-
-        fun from(state: LiveBatteryState, sohPercent: Float?): WidgetTelemetrySnapshot =
-            WidgetTelemetrySnapshot(
-                batteryPercent = state.level.takeIf { state.isLevelAvailable && it in 0..100 },
-                currentMa = state.currentMa.takeIf { state.isCurrentAvailable },
-                voltageMv = state.voltageMv.takeIf { state.isVoltageAvailable },
-                powerWatt = resolvedPowerWatt(state),
-                temperatureCelsius = state.tempCelsius.takeIf { state.isTemperatureAvailable && it.isFinite() },
-                sohPercent = sohPercent?.takeIf { it.isFinite() && it in 0f..200f },
-                isCharging = state.isCharging
-            )
+        fun from(
+            state: LiveBatteryState,
+            sohPercent: Float?,
+            averageDischargeCurrentMa: Double? = null,
+            averageDischargeCurrentUpdatedAtMillis: Long? = null
+        ): WidgetTelemetrySnapshot = WidgetTelemetrySnapshot(
+            batteryPercent = state.level.takeIf { state.isLevelAvailable && it in 0..100 },
+            currentMa = state.currentMa.takeIf { state.isCurrentAvailable },
+            voltageMv = state.voltageMv.takeIf { state.isVoltageAvailable },
+            powerWatt = resolvedPowerWatt(state),
+            temperatureCelsius = state.tempCelsius.takeIf { state.isTemperatureAvailable && it.isFinite() },
+            sohPercent = sohPercent?.takeIf { it.isFinite() && it in 0f..200f },
+            isCharging = state.isCharging, batteryChargeStatus = state.batteryChargeStatus,
+            isChargingStatusAvailable = state.isChargingStatusAvailable,
+            designCapacityMah = state.designCapacityMah.takeIf { it in 1_000..20_000 },
+            chargingEtaMinutes = state.chargingEtaMinutes?.takeIf { it > 0L && state.isChargingEtaTracking }
+                ?: state.osChargingEtaMillis?.takeIf { it > 0L }?.let { ceil(it / 60_000.0).toLong().coerceAtLeast(1L) },
+            isChargingEtaTracking = state.isChargingEtaTracking || (state.osChargingEtaMillis ?: 0L) > 0L,
+            averageDischargeCurrentMa = averageDischargeCurrentMa?.takeIf { it.isFinite() && it > 50.0 },
+            averageDischargeCurrentUpdatedAtMillis = averageDischargeCurrentUpdatedAtMillis
+        )
     }
 }
-
-data class WidgetBenchmarkSnapshot(
-    val topChargerName: String? = null,
-    val topSustainedPowerW: Double? = null,
-    val stabilityPercent: Int? = null
-)
-
+data class WidgetBenchmarkSnapshot(val topChargerName: String? = null, val topSustainedPowerW: Double? = null, val stabilityPercent: Int? = null)
 object WidgetTelemetryFormatter {
-    fun current(valueMa: Int?): String = valueMa?.let { String.format(Locale.US, "%+d mA", it) } ?: "— mA"
-    fun power(valueWatt: Float?): String = valueWatt?.takeIf { it.isFinite() }
-        ?.let { String.format(Locale.US, "%+.1f W", it) } ?: "— W"
-
-    /** Single-line telemetry tuned for narrow launcher cells; no optional spaces inside units. */
+    fun current(v: Int?): String = v?.let { String.format(Locale.US, "%+d mA", it) } ?: "— mA"
+    fun power(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%+.1f W", it) } ?: "— W"
     fun compactTelemetryLine(currentMa: Int?, powerWatt: Float?, temperatureCelsius: Float?): String {
-        val current = currentMa?.let { (if (it >= 0) "+" else "") + it + "mA" } ?: "—mA"
-        val power = powerWatt?.takeIf { it.isFinite() }
-            ?.let { String.format(Locale.US, "%+.1fW", it) } ?: "—W"
-        val temperature = temperatureCelsius?.takeIf { it.isFinite() }
-            ?.let { String.format(Locale.US, "%.1f°C", it) } ?: "—°C"
-        return "$current · $power · $temperature"
+        val a=currentMa?.let { (if(it>=0) "+" else "")+it+"mA" } ?: "—mA"
+        val b=powerWatt?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%+.1fW",it) } ?: "—W"
+        val c=temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—°C"
+        return "$a · $b · $c"
     }
-    fun voltage(valueMv: Int?): String = valueMv?.takeIf { it > 0 }
-        ?.let { String.format(Locale.US, "%.2f V", it / 1000f) } ?: "— V"
-    fun temperature(valueCelsius: Float?): String = valueCelsius?.takeIf { it.isFinite() }
-        ?.let { String.format(Locale.US, "%.1f°C", it) } ?: "—°C"
-    fun soh(valuePercent: Float?): String = percentage(valuePercent, "SOH")
-    fun sohValue(valuePercent: Float?): String = valuePercent
-        ?.takeIf { it.isFinite() && it in 0f..200f }
-        ?.let { "${it.roundToInt()}%" } ?: "--%"
-    fun sleep(valuePercent: Float?): String = valuePercent?.takeIf { it.isFinite() && it in 0f..100f }
-        ?.let { "Sleep ${it.roundToInt()}%" } ?: "Sleep --"
+    fun voltage(v: Int?): String = v?.takeIf { it>0 }?.let { String.format(Locale.US,"%.2f V",it/1000f) } ?: "— V"
+    fun temperature(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—°C"
+    fun batteryChargeLabel(s: WidgetTelemetrySnapshot): String =
+        if (!s.isChargingStatusAvailable) "Unknown" else when (s.batteryChargeStatus) {
+            BatteryChargeStatus.CHARGING -> "Charging"
+            BatteryChargeStatus.DISCHARGING -> "Discharging"
+            BatteryChargeStatus.FULL -> "Full"
+            BatteryChargeStatus.NOT_CHARGING -> "Not Charging"
+            BatteryChargeStatus.UNKNOWN -> "Unknown"
+        }
+    fun batteryStatus(s: WidgetTelemetrySnapshot): String {
+        val level = s.batteryPercent?.let { "$it%" } ?: "--%"
+        return level + " · " + batteryChargeLabel(s)
+    }
+    fun chargingEta(s: WidgetTelemetrySnapshot): String = when {
+        s.batteryChargeStatus == BatteryChargeStatus.FULL || s.batteryPercent == 100 -> "Penuh"
+        s.batteryChargeStatus == BatteryChargeStatus.DISCHARGING || s.batteryChargeStatus == BatteryChargeStatus.NOT_CHARGING -> "Tidak mengisi"
+        s.batteryChargeStatus == BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.let { formatCompactEta(it, charging = true) } ?: "Menunggu data"
+        else -> "Belum tersedia"
+    }
+    fun batteryEta(s: WidgetTelemetrySnapshot, nowMillis: Long = System.currentTimeMillis()): String {
+        return when (s.batteryChargeStatus) {
+            BatteryChargeStatus.FULL -> "Penuh"
+            BatteryChargeStatus.CHARGING -> "Mengisi daya"
+            BatteryChargeStatus.DISCHARGING -> {
+                val level = s.batteryPercent ?: return "Belum tersedia"
+                val capacity = s.designCapacityMah ?: return "Belum tersedia"
+                val current = s.averageDischargeCurrentMa ?: return "Belum tersedia"
+                val timestamp = s.averageDischargeCurrentUpdatedAtMillis ?: return "Belum tersedia"
+                if (nowMillis - timestamp !in 0L..MAX_DISCHARGE_AVERAGE_AGE_MS || current <= 50.0 ||
+                    capacity !in 1_000..20_000 || level !in 0..100
+                ) return "Belum tersedia"
+                val remainingMah = capacity.toDouble() * level / 100.0
+                val minutes = if (remainingMah <= 0.0) 0L else ceil(remainingMah * 60.0 / current).toLong().coerceAtLeast(1L)
+                formatCompactEta(minutes, charging = false)
+            }
+            BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN -> "Belum tersedia"
+        }
+    }
+    private fun formatCompactEta(minutes: Long, charging: Boolean): String {
+        if (minutes <= 0L) return if (charging) "Penuh" else "~0m"
+        val hours = minutes / 60L
+        val remaining = minutes % 60L
+        return if (hours > 0L) "~${hours}j ${remaining}m" else if (charging) "~${minutes}m penuh" else "~${minutes}m"
+    }
+    const val MAX_DISCHARGE_AVERAGE_AGE_MS = 24L * 60L * 60L * 1_000L
 
-    fun percentage(value: Float?, prefix: String): String = value
-        ?.takeIf { it.isFinite() && it in 0f..200f }
-        ?.let { "$prefix ${String.format(Locale.US, "%.1f", it)}%" }
-        ?: "$prefix --"
-
-    fun chargerRank(snapshot: WidgetBenchmarkSnapshot): String =
-        snapshot.topChargerName?.takeIf { it.isNotBlank() }?.let { "#1 $it" } ?: "Siaga Benchmark"
-
-    fun benchmarkStability(snapshot: WidgetBenchmarkSnapshot): String =
-        snapshot.stabilityPercent?.takeIf { it in 0..100 }?.let { "$it% Stabilitas" } ?: "Uji 30d"
-
-    fun benchmarkActionLabel(snapshot: WidgetBenchmarkSnapshot): String =
-        if (snapshot.topChargerName.isNullOrBlank()) "Uji 30d" else "Uji Charger"
+    fun companionMetricValue(metric: WidgetMetric, s: WidgetTelemetrySnapshot): String = when (metric) {
+        WidgetMetric.SOH_PERCENT -> "SOH ${sohValue(s.sohPercent)}"
+        else -> metricValue(metric, s)
+    }
+    fun metricValue(metric: WidgetMetric, s: WidgetTelemetrySnapshot): String = when(metric) {
+        WidgetMetric.BATTERY_STATUS -> batteryStatus(s)
+        WidgetMetric.CURRENT_MA -> current(s.currentMa)
+        WidgetMetric.POWER_W -> power(s.powerWatt)
+        WidgetMetric.TEMPERATURE_C -> temperature(s.temperatureCelsius)
+        WidgetMetric.VOLTAGE_V -> voltage(s.voltageMv)
+        WidgetMetric.SOH_PERCENT -> sohValue(s.sohPercent)
+        WidgetMetric.DEEP_SLEEP_PERCENT -> s.sleepPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "Sleep ${it.roundToInt()}%" } ?: "Sleep --"
+        WidgetMetric.CHARGING_ETA -> chargingEta(s)
+        WidgetMetric.BATTERY_ETA -> batteryEta(s)
+        WidgetMetric.TIME_REMAINING, WidgetMetric.PEAK_SESSION, WidgetMetric.POPUP_GUARD_STATUS -> ""
+    }
+    fun soh(v: Float?): String = percentage(v,"SOH")
+    fun sohValue(v: Float?): String = v?.takeIf { it.isFinite() && it in 0f..200f }?.let { "${it.roundToInt()}%" } ?: "--%"
+    fun sleep(v: Float?): String = v?.takeIf { it.isFinite() && it in 0f..100f }?.let { "Sleep ${it.roundToInt()}%" } ?: "Sleep --"
+    fun percentage(v: Float?, prefix: String): String = v?.takeIf { it.isFinite() && it in 0f..200f }?.let { "$prefix ${String.format(Locale.US,"%.1f",it)}%" } ?: "$prefix --"
+    fun chargerRank(s: WidgetBenchmarkSnapshot): String = s.topChargerName?.takeIf { it.isNotBlank() }?.let { "#1 $it" } ?: "Siaga Benchmark"
+    fun benchmarkStability(s: WidgetBenchmarkSnapshot): String = s.stabilityPercent?.takeIf { it in 0..100 }?.let { "$it% Stabilitas" } ?: "Uji 30d"
+    fun benchmarkActionLabel(s: WidgetBenchmarkSnapshot): String = if(s.topChargerName.isNullOrBlank()) "Uji 30d" else "Uji Charger"
+}
+class WidgetSparklineBuffer(private val capacity: Int=WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES, initialValues: List<Float> = emptyList()) {
+    private val values=ArrayDeque<Float>(capacity.coerceAtLeast(1)).apply { initialValues.filter { it.isFinite() }.takeLast(capacity.coerceAtLeast(1)).forEach(::addLast) }
+    init { require(capacity>0) { "Sparkline capacity must be positive" } }
+    fun append(value: Float): List<Float> { if(value.isFinite()){ if(values.size==capacity) values.removeFirst(); values.addLast(value) }; return snapshot() }
+    fun snapshot(): List<Float> = values.toList()
 }
 
-/** Fixed-capacity rolling window; the oldest sample is evicted on overflow. */
-class WidgetSparklineBuffer(
-    private val capacity: Int = WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES,
-    initialValues: List<Float> = emptyList()
-) {
-    private val values = ArrayDeque<Float>(capacity.coerceAtLeast(1)).apply {
-        initialValues.filter { it.isFinite() }.takeLast(capacity.coerceAtLeast(1)).forEach(::addLast)
-    }
 
-    init { require(capacity > 0) { "Sparkline capacity must be positive" } }
-
-    fun append(value: Float): List<Float> {
-        if (value.isFinite()) {
-            if (values.size == capacity) values.removeFirst()
-            values.addLast(value)
-        }
-        return snapshot()
-    }
-
-    fun snapshot(): List<Float> = values.toList()
+internal fun resolveWidgetBatteryRingColor(
+    temperatureCelsius: Float?,
+    chargeStatus: BatteryChargeStatus,
+    normalAccent: Int
+): Int = when {
+    temperatureCelsius?.let { it.isFinite() && it >= 40f } == true -> WidgetStyleResolver.THERMAL_AMBER
+    chargeStatus == BatteryChargeStatus.CHARGING -> WidgetStyleResolver.ELECTRIC_CYAN
+    else -> normalAccent
 }

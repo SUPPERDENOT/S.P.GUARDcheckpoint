@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:minWidth="180dp" android:minHeight="140dp">
+    <ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
+    <ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="8dp" android:orientation="vertical" android:padding="8dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="24dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="48dp">
+            <TextView android:id="@+id/matrix_pulse_icon" android:layout_width="22dp" android:layout_height="match_parent" android:gravity="center_vertical" android:text="∿" android:textSize="18sp" android:textStyle="bold" />
+            <TextView android:id="@+id/matrix_header" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center_vertical" android:text="DIAGNOSTIK" android:textSize="10sp" android:textStyle="bold" />
+            <TextView android:id="@+id/matrix_updated_at" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical|end" android:paddingEnd="2dp" android:text="Menunggu data" android:textSize="8sp" android:maxLines="1" />
+            </LinearLayout>
+        <TextView android:id="@+id/matrix_selection_hint" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="Pilih minimal 2 metrik" android:textSize="11sp" android:visibility="gone" />
+        <LinearLayout android:id="@+id/matrix_row_top" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:padding="6dp">
+                <TextView android:id="@+id/matrix_metric_1_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Suhu °C" android:textSize="9sp" android:maxLines="1" />
+                <TextView android:id="@+id/matrix_metric_1_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="—°C" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:padding="6dp">
+                <TextView android:id="@+id/matrix_metric_2_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tegangan V" android:textSize="9sp" android:maxLines="1" />
+                <TextView android:id="@+id/matrix_metric_2_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="— V" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/matrix_row_bottom" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:padding="6dp">
+                <TextView android:id="@+id/matrix_metric_3_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Arus mA" android:textSize="9sp" android:maxLines="1" />
+                <TextView android:id="@+id/matrix_metric_3_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="— mA" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:padding="6dp">
+                <TextView android:id="@+id/matrix_metric_4_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="SOH %" android:textSize="9sp" android:maxLines="1" />
+                <TextView android:id="@+id/matrix_metric_4_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="—%" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/widget_settings_button" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end" android:gravity="center" android:contentDescription="Pengaturan widget" android:text="⚙" android:textSize="14sp" />
+</FrameLayout>
