@@ -23,7 +23,7 @@
             <TextView android:id="@+id/hub_phone_badge" android:layout_width="42dp" android:layout_height="24dp" android:gravity="center" android:text="DRAIN" android:textSize="7sp" android:textStyle="bold" android:maxLines="1" />
         </LinearLayout>
 
-        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#2634465A" />
+        <ImageView android:id="@+id/hub_section_divider" android:layout_width="match_parent" android:layout_height="1dp" android:background="#2634465A" android:contentDescription="@null" />
 
         <LinearLayout android:id="@+id/hub_accessory_section" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical">
             <LinearLayout android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center_vertical" android:orientation="horizontal">
