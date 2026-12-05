@@ -107,6 +107,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.hub_header, palette.foreground)
             setTextColor(R.id.hub_refresh_button, palette.accent)
             setTextColor(R.id.hub_empty_state, palette.secondary)
+            setTextColor(R.id.hub_phone_icon, palette.secondary)
             setTextColor(R.id.hub_phone_percent, palette.foreground)
             setTextColor(R.id.hub_phone_status, palette.secondary)
             setTextColor(R.id.hub_phone_metrics, palette.foreground)
