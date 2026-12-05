@@ -1,3 +1,13 @@
+## 2026-12-05 — PR #24 Run #1430 battery ETA fixture correction
+
+- Run #1430 (ID 47526626755): Anti-Slop UI Audit Gate SUCCESS; production Kotlin compilation, test Kotlin compilation and assembleDebug SUCCESS. testDebugUnitTest executed 651 tests: 650 passed, 1 failed, 0 skipped.
+- The only failure was an incorrect expected value in the new ETA test. With 2,500mAh remaining and 293mA average discharge current, 150,000 / 293 = 511.95 minutes; ceiling produces 512 minutes (8h32m), not 513 minutes. The formatter implementation was correct.
+- Corrected the test fixture to 292.5mA, for which ceiling produces 513 minutes (8h33m), preserving the requested example. No production calculation was changed.
+- Unit-test report artifact ID 15935114697, size 261,497 bytes. APK upload was skipped because the test task failed.
+- Re-run on the corrected HEAD is pending. Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 and PR #24 remain OPEN, PR unmerged.
+
+---
+
 ## 2026-12-05 — PR #24 Run #1429 test-compilation correction
 
 - Run #1429 (ID 47526291921): Anti-Slop UI Audit Gate SUCCESS; production compileDebugKotlin and assembleDebug SUCCESS. Build and Unit Tests failed at compileDebugUnitTestKotlin because the test referenced hub_section_divider but the Bento XML still contained an un-IDed plain View. Unit tests did not execute; APK upload was skipped.
