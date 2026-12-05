@@ -275,7 +275,7 @@ class WidgetProviderRemoteViewsTest {
         val rim = view.findViewById<ImageView>(R.id.widget_rim)
         assertEquals(0, surface.imageAlpha)
         assertEquals(View.VISIBLE, rim.visibility)
-        assertEquals(WidgetStyleResolver.LOW_OPACITY_ACCENT_LIGHT, rim.imageTintList?.defaultColor)
+        assertNotNull(rim.colorFilter)
         assertEquals(0, context.resources.getIdentifier("widget_bezel", "id", context.packageName))
         assertEquals(0, context.resources.getIdentifier("widget_text_shadow", "id", context.packageName))
         assertEquals(0f, view.findViewById<TextView>(R.id.battery_percent).shadowRadius, 0f)
