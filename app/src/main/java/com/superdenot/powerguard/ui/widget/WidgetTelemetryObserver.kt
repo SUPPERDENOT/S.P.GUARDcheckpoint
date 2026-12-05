@@ -135,7 +135,7 @@ internal object WidgetTelemetryObserver {
 
     private fun registerBatteryStatusReceiver(app: Context) {
         if (batteryStatusReceiver != null) return
-        val receiver = object : android.content.BroadcastReceiver() {
+        val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 if (intent.action != Intent.ACTION_BATTERY_CHANGED) return
                 val rawStatus = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
