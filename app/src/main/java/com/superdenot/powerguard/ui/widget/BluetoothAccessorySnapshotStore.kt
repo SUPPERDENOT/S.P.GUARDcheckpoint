@@ -9,7 +9,7 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
 
     fun write(snapshot: BluetoothAccessorySnapshot, nowMillis: Long = System.currentTimeMillis()) = synchronized(LOCK) {
         val now = nowMillis
-        val blocked = activeDisconnects(now).keys
+        val blocked = recentlyDisconnectedAddresses(now).keys
         val items = JSONArray()
         snapshot.accessories.filterNot { it.address != null && it.address in blocked }.forEach { item ->
             items.put(JSONObject()
@@ -37,20 +37,20 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
 
     fun markRecentlyDisconnected(address: String, nowMillis: Long = System.currentTimeMillis()) = synchronized(LOCK) {
         if (address.isBlank()) return@synchronized
-        val active = activeDisconnects(nowMillis).toMutableMap()
+        val active = recentlyDisconnectedAddresses(nowMillis).toMutableMap()
         active[address] = nowMillis + RECENT_DISCONNECT_TTL_MS
         persistDisconnects(active)
     }
 
     fun clearRecentlyDisconnected(address: String, nowMillis: Long = System.currentTimeMillis()) = synchronized(LOCK) {
         if (address.isBlank()) return@synchronized
-        val active = activeDisconnects(nowMillis).toMutableMap()
+        val active = recentlyDisconnectedAddresses(nowMillis).toMutableMap()
         active.remove(address)
         persistDisconnects(active)
     }
 
     fun isRecentlyDisconnected(address: String, nowMillis: Long = System.currentTimeMillis()): Boolean = synchronized(LOCK) {
-        activeDisconnects(nowMillis).containsKey(address)
+        recentlyDisconnectedAddresses(nowMillis).containsKey(address)
     }
 
     fun clear() = synchronized(LOCK) {
@@ -66,7 +66,7 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
     }
 
     private fun readLocked(nowMillis: Long): BluetoothAccessorySnapshot {
-        val blocked = activeDisconnects(nowMillis).keys
+        val blocked = recentlyDisconnectedAddresses(nowMillis).keys
         val raw = prefs.getString(KEY_ITEMS, "[]").orEmpty()
         val items = runCatching {
             val array = JSONArray(raw)
@@ -94,7 +94,7 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
     }
 
     private fun writeLocked(snapshot: BluetoothAccessorySnapshot, nowMillis: Long) {
-        val blocked = activeDisconnects(nowMillis).keys
+        val blocked = recentlyDisconnectedAddresses(nowMillis).keys
         val items = JSONArray()
         snapshot.accessories.filterNot { it.address != null && it.address in blocked }.forEach { item ->
             items.put(JSONObject()
@@ -111,7 +111,7 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
             .apply()
     }
 
-    private fun activeDisconnects(nowMillis: Long): Map<String, Long> {
+    private fun recentlyDisconnectedAddresses(nowMillis: Long): Map<String, Long> {
         val raw = prefs.getString(KEY_RECENT_DISCONNECTS, "{}").orEmpty()
         val active = runCatching {
             val json = JSONObject(raw)
