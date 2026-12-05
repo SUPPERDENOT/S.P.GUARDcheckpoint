@@ -35,9 +35,9 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val updated = if (snapshot.updatedAtMillis <= 0L) "Menunggu data"
         else "Diperbarui " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis))
 
+        val density = context.resources.displayMetrics.density
+        fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         return baseViews(context, R.layout.widget_precision_telemetry, snapshot, 180f / 140f, appWidgetId, effective).apply {
-            setImageViewResource(R.id.widget_inner_tile, R.drawable.bg_widget_inner_tile)
-            applyBackgroundAlpha(this, effective, R.id.widget_inner_tile)
             setTextViewText(R.id.battery_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
             setTextViewText(R.id.battery_status_line, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
             setTextViewText(R.id.metric_line_one, metrics.getOrNull(0)?.let { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) } ?: "Pilih metrik")
@@ -46,7 +46,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.battery_updated_at, updated)
             setImageViewBitmap(
                 R.id.battery_tank,
-                WidgetTankGaugeRenderer.render(52, 112, telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline)
+                WidgetTankGaugeRenderer.render(px(54), px(90), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density)
             )
             setTextColor(R.id.battery_percent, palette.foreground)
             setTextColor(R.id.battery_status_line, palette.secondary)
