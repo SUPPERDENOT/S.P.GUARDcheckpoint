@@ -6,8 +6,7 @@ import kotlin.math.pow
 data class ResolvedWidgetStyle(
     val palette: WidgetPalette,
     val backgroundAlpha: Int,
-    val bezelColor: Int,
-    val showOuterBezel: Boolean,
+    val rimColor: Int,
     val requiresDualWallpaperPreview: Boolean,
     val showThemeRim: Boolean
 )
@@ -30,7 +29,6 @@ object WidgetStyleResolver {
     const val LOW_OPACITY_ACCENT_LIGHT = 0xFF0369A1.toInt()
     const val LOW_OPACITY_ACCENT_DARK = 0xFF38BDF8.toInt()
     const val LOW_OPACITY_THRESHOLD_PERCENT = 45
-    const val BEZEL_VISIBILITY_THRESHOLD_PERCENT = 30
     const val OUTLINE_GRAPHITE = 0xFF34465A.toInt()
 
     fun resolve(config: WidgetConfig, appPalette: WidgetPalette, temperatureCelsius: Float?): ResolvedWidgetStyle {
@@ -77,8 +75,7 @@ object WidgetStyleResolver {
         return ResolvedWidgetStyle(
             palette = resolved,
             backgroundAlpha = (normalized.backgroundOpacityPercent * 255 / 100).coerceIn(0, 255),
-            bezelColor = effectiveAccent,
-            showOuterBezel = normalized.frameStyle == WidgetFrameStyle.THEME_RIM,
+            rimColor = effectiveAccent,
             requiresDualWallpaperPreview = normalized.backgroundOpacityPercent < 100,
             showThemeRim = normalized.frameStyle == WidgetFrameStyle.THEME_RIM
         )
