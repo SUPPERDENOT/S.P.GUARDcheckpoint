@@ -14,7 +14,11 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
     override val resizeBaseHeightDp = 164
 
     override fun beforeRender(context: Context) {
-        BluetoothAccessorySnapshotStore(context).write(BluetoothAccessoryReader(context).readConnectedDevices())
+        val store = BluetoothAccessorySnapshotStore(context)
+        val cached = store.read()
+        // Preserve a fresh event/profile-proxy snapshot during its immediate RemoteViews refresh.
+        if (cached.updatedAtMillis > 0L && System.currentTimeMillis() - cached.updatedAtMillis < 5_000L) return
+        store.write(BluetoothAccessoryReader(context).readConnectedDevices())
     }
 
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
@@ -50,11 +54,9 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             Triple(R.id.hub_accessory_2_name, R.id.hub_accessory_2_detail, accessories.getOrNull(1))
         )
         return baseViews(context, R.layout.widget_bento_deck, snapshot, 280f / 164f, appWidgetId, effective).apply {
-            setImageViewResource(R.id.hub_inner_tile, R.drawable.bg_widget_inner_tile)
-            applyBackgroundAlpha(this, effective, R.id.hub_inner_tile)
             setImageViewBitmap(
                 R.id.hub_phone_ring,
-                WidgetBatteryRingRenderer.render(px(56), telemetry.batteryPercent, phoneColor, palette.outline)
+                WidgetBatteryRingRenderer.render(px(60), telemetry.batteryPercent, phoneColor, palette.outline)
             )
             setTextViewText(R.id.hub_phone_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
             setTextViewText(R.id.hub_phone_status, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
@@ -64,19 +66,19 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                     .ifBlank { "Pilih maksimal 2 metrik" }
             )
             val accessoryCountText = when {
-                permissionMissing -> "Izinkan Bluetooth untuk memantau TWS"
+                permissionMissing -> "Perangkat Terkoneksi · status tidak tersedia"
                 accessories.isEmpty() -> "Perangkat Terkoneksi · 0 perangkat"
                 accessories.size > 2 -> "Perangkat Terkoneksi · " + accessories.size + " perangkat (+" + (accessories.size - 2) + " lainnya)"
                 else -> "Perangkat Terkoneksi · " + accessories.size + " perangkat"
             }
             setTextViewText(R.id.hub_accessory_count, accessoryCountText)
-            setViewVisibility(R.id.hub_accessory_count, if (permissionMissing || accessories.isEmpty()) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.hub_accessory_count, View.VISIBLE)
             accessorySlots.forEachIndexed { index, slot ->
                 val accessory = accessories.getOrNull(index)
                 val batteryColor = if ((accessory?.batteryPercent ?: 100) <= 20) palette.caution else palette.accent
                 setImageViewBitmap(
                     slot.first,
-                    WidgetBatteryRingRenderer.render(px(40), accessory?.batteryPercent, batteryColor, palette.outline)
+                    WidgetBatteryRingRenderer.render(px(44), accessory?.batteryPercent, batteryColor, palette.outline)
                 )
                 setTextViewText(slot.second, accessory?.batteryPercent?.let { "$it%" } ?: "—")
                 setTextViewText(slot.third, accessory?.let { iconFor(it.iconKey) }.orEmpty())
@@ -89,7 +91,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 setTextViewText(nameId, accessory?.name.orEmpty())
                 setTextViewText(
                     detailId,
-                    accessory?.let { if (it.batteryPercent == null) "Baterai tidak diekspos" else it.profile }.orEmpty()
+                    accessory?.let { "Tersambung · " + it.profile }.orEmpty()
                 )
                 setViewVisibility(nameId, if (accessory != null) View.VISIBLE else View.GONE)
                 setViewVisibility(detailId, if (accessory != null) View.VISIBLE else View.GONE)
@@ -105,7 +107,10 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 else "Tidak ada perangkat Bluetooth terkoneksi"
             )
             setTextColor(R.id.hub_header, palette.foreground)
-            setTextColor(R.id.hub_refresh_button, palette.accent)
+            setTextColor(
+                R.id.hub_refresh_button,
+                if (palette.isDark) 0xFF38BDF8.toInt() else 0xFF0284C7.toInt()
+            )
             setTextColor(R.id.hub_empty_state, palette.secondary)
             setTextColor(R.id.hub_phone_icon, palette.secondary)
             setTextColor(R.id.hub_phone_percent, palette.foreground)
