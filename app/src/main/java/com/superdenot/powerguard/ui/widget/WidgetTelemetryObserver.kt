@@ -110,7 +110,10 @@ internal object WidgetTelemetryObserver {
         val app = context.applicationContext
         if (!WidgetRefreshDispatcher.hasPinnedWidgets(app)) return
         synchronized(lock) {
-            if (job?.isActive == true) return
+            if (job?.isActive == true) {
+                if (batteryStatusReceiver == null) registerBatteryStatusReceiver(app)
+                return
+            }
             registerBatteryStatusReceiver(app)
             val owner = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             scope = owner
