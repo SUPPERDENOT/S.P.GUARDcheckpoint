@@ -8,7 +8,8 @@
 - Added a low-opacity two-metric Matrix test that checks glyph shadow on visible labels, values, timestamp, header, and settings action.
 - Extended the compact negative-value test to measure/layout the 180×140dp widget and assert zero text ellipsis for `-460 mA` and `-2.0 W`.
 - Added a Precision Telemetry unavailable-temperature test asserting `—°C` is shown instead of the literal metric label.
-- Final-head CI is triggered by the accompanying checklist update; the exact result is reported against that resulting HEAD.
+- Run #1422 (ID `47480653153`) on pre-residual-fix HEAD `409e8b917957d0adaf2afb9e7747965331f283ed`: `Anti-Slop UI Audit Gate` **SUCCESS**; `assembleDebug` completed, but `testDebugUnitTest` remained in progress until the 30-minute job timeout cancelled the job. No final test totals or Debug APK artifact were produced; the 1,472-byte report artifact contains only Gradle binary output, not XML test results. This is a timeout/cancellation, not a recorded assertion failure.
+- The final verification run is triggered by the accompanying checklist commit on the updated branch HEAD; its result is reported against that resulting HEAD.
 - Physical itel P55 / HiOS widget-picker and runtime QA: **NOT RUN**. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
 
 ---
