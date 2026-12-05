@@ -58,6 +58,47 @@ class BluetoothWidgetEventReceiverTest {
     }
 
     @Test
+    fun disconnectingProfileStateIsTreatedAsDisconnectAndAddressIsBlockedForEightSeconds() {
+        val address = "AA:BB:CC:DD:EE:04"
+        val now = 10_000L
+        val store = BluetoothAccessorySnapshotStore(context)
+        assertTrue(BluetoothWidgetEventReceiver.isDisconnectEvent(
+            BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED,
+            BluetoothProfile.STATE_DISCONNECTING,
+            -1,
+            -1
+        ))
+        store.markRecentlyDisconnected(address, now)
+        store.write(BluetoothAccessorySnapshot(
+            accessories = listOf(BluetoothAccessory("TWS", "Audio", 100, "HEADSET", address)),
+            updatedAtMillis = now,
+            permissionGranted = true
+        ))
+        assertTrue(store.isRecentlyDisconnected(address, now + 7_999L))
+        assertTrue(store.read().accessories.isEmpty())
+        assertFalse(store.isRecentlyDisconnected(address, now + BluetoothAccessorySnapshotStore.RECENT_DISCONNECT_TTL_MS))
+        store.write(BluetoothAccessorySnapshot(
+            accessories = listOf(BluetoothAccessory("TWS", "Audio", 100, "HEADSET", address)),
+            updatedAtMillis = now + BluetoothAccessorySnapshotStore.RECENT_DISCONNECT_TTL_MS,
+            permissionGranted = true
+        ))
+        assertEquals(listOf(address), store.read().accessories.mapNotNull { it.address })
+    }
+
+    @Test
+    fun disconnectHelperMarksAddressAndReconnectClearsTheTemporaryBlock() {
+        val address = "AA:BB:CC:DD:EE:05"
+        val store = BluetoothAccessorySnapshotStore(context)
+        BluetoothWidgetEventReceiver.removeDisconnectedDeviceSnapshot(context, address)
+        assertTrue(store.isRecentlyDisconnected(address))
+        assertTrue(BluetoothWidgetEventReceiver.isConnectEvent(
+            BluetoothDevice.ACTION_ACL_CONNECTED, -1, -1, -1
+        ))
+        BluetoothWidgetEventReceiver.clearRecentlyDisconnectedAddress(context, address)
+        assertFalse(store.isRecentlyDisconnected(address))
+    }
+
+    @Test
     fun connectedProfileEventsAreNotClassifiedAsDisconnects() {
         assertFalse(BluetoothWidgetEventReceiver.isDisconnectEvent(
             BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED,
