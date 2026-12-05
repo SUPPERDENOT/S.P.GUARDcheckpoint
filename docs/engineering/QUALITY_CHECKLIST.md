@@ -1,3 +1,23 @@
+## 2026-12-05 — PR #24 final diff audit & CI failure correction
+
+- [x] Compared `60ff3dcc52ee4d4fa7069d5353af2df73298cd29..b06ddc9e8b571900c16cf102eeed5c15b09fd55f` through GitHub's commit comparison; 34 paths changed in this commit range. The PR-wide diff against `main` is a separate 56-file view.
+- [x] Re-audited the four provider implementations, runtime XML layouts, provider metadata, manifest, config screen, style resolver, formatter, tests, and event-driven refresh flow.
+- [x] Confirmed `MainActivity` calls `BluetoothWidgetSync.refresh(context)` from `Lifecycle.Event.ON_RESUME`; `WidgetConfigActivity.onCreate()` also requests synchronization.
+- [x] Preserved the optional `runCatching` reflection fallbacks for `BluetoothDevice.getBatteryLevel()` and `isConnected()`; cached broadcast and bounded GATT Battery Service fallback remain in place.
+- [x] Reordered the Bento 4×2 runtime content so the accessory count is below the phone section and divider; empty/permission messaging remains a single line. Preserved the 164dp minimum height, 56dp phone ring, 40dp accessory rings, and 48dp Refresh / gear targets.
+- [x] Added a visible phone glyph and visible Refresh label; updated the Bento picker preview to match.
+- [x] Added subtle glyph shadow styling to widget text; the existing contrast scrim remains visible only when opacity is below 40%.
+- [x] Corrected the stale SOH companion assertion to expect `SOH 96%`; added RemoteViews regression assertions for the phone glyph, Refresh label, and low-opacity text shadow/scrim.
+- [x] Verified app identity/build configuration at the audited source: namespace `com.superdenot.powerguard`, applicationId `com.superdenot.superdguard`, compile/target SDK 35, min SDK 26.
+- [x] Guardrail diff review: no P0 protected path is present in the `60ff3dc..b06ddc9` comparison. The follow-up commits in this branch touch widget layouts/styles, widget tests, and widget documentation only.
+- [ ] Final-head GitHub Actions: PENDING — `Anti-Slop UI Audit Gate` and `Build and Unit Tests` must both succeed on the final documentation HEAD.
+- [ ] Physical itel P55 / HiOS widget-picker and runtime QA: NOT RUN; Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; no merge to `main` was performed.
+
+Scope boundary: no `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, or `WidgetCanvasRenderer.kt` were changed.
+
+---
+
 ## 2026-12-05 — PR #24 post-review corrections
 
 - [x] Restricted BLE Battery Service fallback to the `BluetoothProfile.GATT` connection list; bonded-device hidden `isConnected()` results no longer imply LE transport.
