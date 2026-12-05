@@ -1,3 +1,16 @@
+## 2026-12-05 — PR #24 post-review corrections
+
+- [x] Restricted BLE Battery Service fallback to the `BluetoothProfile.GATT` connection list; bonded-device hidden `isConnected()` results no longer imply LE transport.
+- [x] Added explicit `SOH` labeling for companion metrics in Bento Hub, Precision Telemetry, and Tactical HUD; Telemetry Matrix keeps its own label/value format.
+- [x] Prioritized thermal amber at `temperature ≥ 40.0°C` over charging cyan consistently across phone battery rings/tanks.
+- [x] Added regression tests for GATT-only fallback, SOH companion labels, and thermal color priority.
+- [ ] Final-head CI for this correction set: PENDING — both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` must succeed on the resulting documentation HEAD.
+- [ ] Physical itel P55 / HiOS picker and runtime QA: NOT RUN; Issue #23 remains OPEN.
+
+Scope boundary: only widget package source/tests and widget documentation were updated. No protected P0 path, battery monitoring lifecycle, sensor acquisition, persistence schema, background worker, app identity, SDK, dependency, app version, or build number was changed.
+
+---
+
 ## 2026-12-05 — PR #24 physical QA follow-up
 
 - [x] Re-read the current Android Engineering Guide, Android Skills Index, ChatGPT Workflow, Anti-Slop Policy, DESIGN.md, and current widget source/layout/test contracts before editing.
