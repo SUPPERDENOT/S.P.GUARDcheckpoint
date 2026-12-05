@@ -86,7 +86,10 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("34.2°C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
-        assertNotNull(view.findViewById<View>(R.id.battery_tank))
+        val tank = view.findViewById<View>(R.id.battery_tank)
+        assertNotNull(tank)
+        assertEquals(54f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(90f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
         assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().startsWith("Diperbarui"))
     }
 
@@ -96,7 +99,10 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("Unknown", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("mA"))
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("°C"))
-        assertNotNull(view.findViewById<View>(R.id.hud_battery_tank))
+        val tank = view.findViewById<View>(R.id.hud_battery_tank)
+        assertNotNull(tank)
+        assertEquals(28f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(48f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
     }
 
     @Test fun deviceTwsHubShowsPermissionGuidanceAndDoesNotInventAccessoryBattery() {
@@ -106,9 +112,11 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("84%", view.findViewById<TextView>(R.id.hub_phone_percent).text.toString())
         assertEquals("▯", view.findViewById<TextView>(R.id.hub_phone_icon).text.toString())
         assertEquals("Refresh", view.findViewById<TextView>(R.id.hub_refresh_button).text.toString())
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_count).visibility)
+        assertEquals("Perangkat Terkoneksi · status tidak tersedia", view.findViewById<TextView>(R.id.hub_accessory_count).text.toString())
         assertTrue(view.findViewById<TextView>(R.id.hub_accessory_count).text.toString().contains("Izinkan Bluetooth"))
         assertTrue(view.findViewById<TextView>(R.id.hub_empty_state).text.toString().contains("Izinkan Bluetooth"))
-        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_count).visibility)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_count).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_list).visibility)
     }
 
@@ -126,9 +134,25 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("75%", view.findViewById<TextView>(R.id.hub_accessory_1_percent).text.toString())
         assertEquals("🎧", view.findViewById<TextView>(R.id.hub_accessory_1_icon).text.toString())
         assertEquals("Wireless Earbuds", view.findViewById<TextView>(R.id.hub_accessory_1_name).text.toString())
-        assertEquals("Audio", view.findViewById<TextView>(R.id.hub_accessory_1_detail).text.toString())
+        assertEquals("Tersambung · Audio", view.findViewById<TextView>(R.id.hub_accessory_1_detail).text.toString())
         assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_2_container).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.hub_empty_state).visibility)
+    }
+
+    @Test fun deviceTwsHubUsesSixtyDpPhoneRingAndFortyFourDpAccessoryRings() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(
+            BluetoothAccessorySnapshot(
+                accessories = listOf(BluetoothAccessory("TWS", "Audio", 100, "HEADSET")),
+                updatedAtMillis = System.currentTimeMillis(),
+                permissionGranted = true
+            )
+        )
+        val view = render(BentoDeckWidgetProvider())
+        val phoneRing = view.findViewById<View>(R.id.hub_phone_ring)
+        val accessoryRing = view.findViewById<View>(R.id.hub_accessory_1_ring)
+        assertEquals(60f, phoneRing.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(44f, accessoryRing.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
     }
 
     @Test fun deviceTwsHubRefreshButtonHasAnExplicitBroadcastAction() {
