@@ -33,7 +33,7 @@ class BluetoothWidgetEventReceiverTest {
             )
         )
         assertTrue(BluetoothWidgetEventReceiver.isDisconnectEvent(BluetoothDevice.ACTION_ACL_DISCONNECTED, -1, -1, -1))
-        BluetoothWidgetEventReceiver.clearDisconnectedDevice(context, "AA:BB:CC:DD:EE:01")
+        BluetoothWidgetEventReceiver.removeDisconnectedDeviceSnapshot(context, "AA:BB:CC:DD:EE:01")
         assertEquals(listOf("AA:BB:CC:DD:EE:02"), store.read().accessories.mapNotNull { it.address })
     }
 
@@ -53,7 +53,7 @@ class BluetoothWidgetEventReceiverTest {
             -1,
             -1
         ))
-        BluetoothWidgetEventReceiver.clearDisconnectedDevice(context, "AA:BB:CC:DD:EE:03")
+        BluetoothWidgetEventReceiver.removeDisconnectedDeviceSnapshot(context, "AA:BB:CC:DD:EE:03")
         assertTrue(store.read().accessories.isEmpty())
     }
 
