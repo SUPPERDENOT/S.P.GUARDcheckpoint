@@ -12,11 +12,9 @@ class WidgetStyleResolverTest {
         val transparent = WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 0), appPalette, null)
         assertEquals(0, transparent.backgroundAlpha)
         assertTrue(transparent.showThemeRim)
-        assertTrue(transparent.showThemeRim)
         assertTrue(transparent.requiresDualWallpaperPreview)
         val opaque = WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 100), appPalette, null)
         assertEquals(255, opaque.backgroundAlpha)
-        assertTrue(opaque.showThemeRim)
         assertTrue(opaque.showThemeRim)
         assertFalse(opaque.requiresDualWallpaperPreview)
     }
