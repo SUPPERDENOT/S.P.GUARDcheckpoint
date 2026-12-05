@@ -59,7 +59,17 @@ object WidgetStyleResolver {
         val foreground = if (base.isDark) TEXT_LIGHT else TEXT_DARK
         val secondary = if (base.isDark) TEXT_SECONDARY else TEXT_SECONDARY_LIGHT
         val effectiveAccent = if (normalized.backgroundOpacityPercent < LOW_OPACITY_THRESHOLD_PERCENT) {
-            if (base.isDark) LOW_OPACITY_ACCENT_DARK else LOW_OPACITY_ACCENT_LIGHT
+            when (normalized.accentPalette) {
+                WidgetAccentPalette.SPG_CYAN -> if (base.isDark) LOW_OPACITY_ACCENT_DARK else LOW_OPACITY_ACCENT_LIGHT
+                WidgetAccentPalette.ELECTRIC_COBALT -> if (base.isDark) 0xFF60A5FA.toInt() else 0xFF1D4ED8.toInt()
+                WidgetAccentPalette.SYSTEM_DYNAMIC -> {
+                    if (accent == ELECTRIC_CYAN) {
+                        if (base.isDark) LOW_OPACITY_ACCENT_DARK else LOW_OPACITY_ACCENT_LIGHT
+                    } else {
+                        contrastAdjustedAccent(accent, base.isDark)
+                    }
+                }
+            }
         } else accent
         val resolved = base.copy(accent = effectiveAccent, foreground = foreground, secondary = secondary)
         return ResolvedWidgetStyle(
@@ -70,6 +80,14 @@ object WidgetStyleResolver {
             requiresDualWallpaperPreview = normalized.backgroundOpacityPercent < 100,
             showThemeRim = normalized.frameStyle == WidgetFrameStyle.THEME_RIM
         )
+    }
+
+    private fun contrastAdjustedAccent(color: Int, darkSurface: Boolean): Int {
+        val factor = if (darkSurface) 1.35 else 0.58
+        val red = (((color ushr 16) and 0xFF) * factor).toInt().coerceIn(0, 255)
+        val green = (((color ushr 8) and 0xFF) * factor).toInt().coerceIn(0, 255)
+        val blue = ((color and 0xFF) * factor).toInt().coerceIn(0, 255)
+        return (0xFF shl 24) or (red shl 16) or (green shl 8) or blue
     }
 
     fun sparklineSamples(metric: WidgetMetric, snapshot: WidgetTelemetrySnapshot): List<Float> =
