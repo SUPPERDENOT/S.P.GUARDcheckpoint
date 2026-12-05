@@ -41,7 +41,7 @@ data class WidgetTelemetrySnapshot(
             isCharging = state.isCharging, batteryChargeStatus = state.batteryChargeStatus,
             isChargingStatusAvailable = state.isChargingStatusAvailable,
             designCapacityMah = state.designCapacityMah.takeIf { it in 1_000..20_000 },
-            chargingEtaMinutes = state.chargingEtaMinutes?.takeIf { it > 0L }
+            chargingEtaMinutes = state.chargingEtaMinutes?.takeIf { it > 0L && state.isChargingEtaTracking }
                 ?: state.osChargingEtaMillis?.takeIf { it > 0L }?.let { ceil(it / 60_000.0).toLong().coerceAtLeast(1L) },
             isChargingEtaTracking = state.isChargingEtaTracking || (state.osChargingEtaMillis ?: 0L) > 0L,
             averageDischargeCurrentMa = averageDischargeCurrentMa?.takeIf { it.isFinite() && it > 50.0 },
