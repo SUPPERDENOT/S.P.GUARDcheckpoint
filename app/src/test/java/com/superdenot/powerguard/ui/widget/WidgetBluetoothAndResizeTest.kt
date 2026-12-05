@@ -113,7 +113,7 @@ class WidgetBluetoothAndResizeTest {
     }
 
     @Test fun tankGaugeRendererReturnsRequestedBitmapDimensions() {
-        val bitmap = WidgetTankGaugeRenderer.render(72, 48, 94f, 0xFF22D3EE.toInt(), 0xFF34465A.toInt())
+        val bitmap = WidgetTankGaugeRenderer.render(72, 48, 94f, 0xFF22D3EE.toInt(), 0xFF34465A.toInt(), density = 1f)
         assertEquals(72, bitmap.width)
         assertEquals(48, bitmap.height)
         assertEquals(Bitmap.Config.ARGB_8888, bitmap.config)
