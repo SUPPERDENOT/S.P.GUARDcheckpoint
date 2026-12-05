@@ -26,12 +26,12 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val gaugeColor = resolveWidgetBatteryRingColor(
             telemetry.temperatureCelsius, telemetry.batteryChargeStatus, palette.accent
         )
+        val density = context.resources.displayMetrics.density
+        fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         return baseViews(context, R.layout.widget_tactical_hud, snapshot, 280f / 72f, appWidgetId, effective).apply {
-            setImageViewResource(R.id.widget_inner_tile, R.drawable.bg_widget_inner_tile)
-            applyBackgroundAlpha(this, effective, R.id.widget_inner_tile)
             setImageViewBitmap(
                 R.id.hud_battery_tank,
-                WidgetTankGaugeRenderer.render(32, 56, telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline)
+                WidgetTankGaugeRenderer.render(px(28), px(48), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density)
             )
             setTextViewText(R.id.hud_battery_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
             setTextViewText(R.id.hud_battery_status, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
