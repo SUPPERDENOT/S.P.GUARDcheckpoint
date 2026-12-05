@@ -56,6 +56,7 @@ class WidgetSnapshotStore(context: Context) {
             .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, statusAvailable)
         levelPercent?.takeIf { it in 0..100 }?.let { editor.putInt(KEY_BATTERY_PERCENT, it) }
         editor.apply()
+        WidgetRefreshDispatcher.requestRefresh(appContext, status == BatteryChargeStatus.CHARGING)
     }
 
     @Synchronized
