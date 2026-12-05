@@ -2,6 +2,7 @@ package com.superdenot.powerguard.ui.widget
 
 import android.appwidget.AppWidgetManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothDevice
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Bundle
@@ -90,6 +91,10 @@ class WidgetBluetoothAndResizeTest {
         assertTrue(shouldAttemptGattBatteryRead(BluetoothProfile.GATT))
         assertTrue(!shouldAttemptGattBatteryRead(BluetoothProfile.HEADSET))
         assertTrue(!shouldAttemptGattBatteryRead(BluetoothProfile.A2DP))
+        assertTrue(supportsGattBatteryService(BluetoothDevice.DEVICE_TYPE_LE))
+        assertTrue(supportsGattBatteryService(BluetoothDevice.DEVICE_TYPE_DUAL))
+        assertTrue(!supportsGattBatteryService(BluetoothDevice.DEVICE_TYPE_CLASSIC))
+        assertTrue(!supportsGattBatteryService(BluetoothDevice.DEVICE_TYPE_UNKNOWN))
     }
 
     @Test fun bluetoothClassAndNamesMapToAccessoryCategories() {
