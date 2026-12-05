@@ -1,6 +1,7 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.appwidget.AppWidgetManager
+import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Bundle
@@ -83,6 +84,12 @@ class WidgetBluetoothAndResizeTest {
         assertEquals(before.telemetry.currentMa, restored.currentMa)
         assertEquals(before.telemetry.temperatureCelsius, restored.temperatureCelsius)
         assertEquals(before.updatedAtMillis, restoredSnapshot.updatedAtMillis)
+    }
+
+    @Test fun onlyGattProfileRequestsBleBatteryFallback() {
+        assertTrue(shouldAttemptGattBatteryRead(BluetoothProfile.GATT))
+        assertTrue(!shouldAttemptGattBatteryRead(BluetoothProfile.HEADSET))
+        assertTrue(!shouldAttemptGattBatteryRead(BluetoothProfile.A2DP))
     }
 
     @Test fun bluetoothClassAndNamesMapToAccessoryCategories() {
