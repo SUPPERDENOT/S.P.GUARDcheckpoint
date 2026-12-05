@@ -39,7 +39,10 @@ class WidgetDeepLinkIntentTest {
         val activity = MainActivity()
         val intent = WidgetDeepLinkContract.createIntent(context, WidgetDeepLinkContract.Action.OVERVIEW)
 
-        activity.onNewIntent(intent)
+        val onNewIntent = MainActivity::class.java
+            .getDeclaredMethod("onNewIntent", android.content.Intent::class.java)
+            .apply { isAccessible = true }
+        onNewIntent.invoke(activity, intent)
 
         val actionField = MainActivity::class.java.getDeclaredField("lastWidgetAction").apply { isAccessible = true }
         val requestField = MainActivity::class.java.getDeclaredField("widgetActionRequest").apply { isAccessible = true }
