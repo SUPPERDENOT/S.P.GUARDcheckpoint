@@ -1,3 +1,11 @@
+## 2026-12-05 — PR #24 Run #1428 compile correction
+
+- Run #1428 (ID 47526124438): Anti-Slop UI Audit Gate SUCCESS. Build and Unit Tests failed at compileDebugKotlin because RemoteViews.setImageViewTintList was not available in the project's API surface; no unit tests executed and no Debug APK was uploaded.
+- Corrected rim tint application to use RemoteViews.setInt(..., "setColorFilter", ...), matching the existing surface color-filter mechanism. Updated the test to assert that the rim ImageView receives a color filter.
+- CI must be rerun on the corrected branch HEAD. Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 and PR #24 remain OPEN, PR unmerged.
+
+---
+
 ## 2026-12-05 — PR #24 final update: vector rim, ETA metrics, Off tap, and TWS disconnect
 
 ### Added
