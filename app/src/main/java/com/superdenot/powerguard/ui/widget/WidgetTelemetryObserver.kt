@@ -156,16 +156,17 @@ internal object WidgetTelemetryObserver {
                 )
             }
         }
-        val sticky = runCatching {
+        val registration = runCatching {
             ContextCompat.registerReceiver(
                 app,
                 receiver,
                 IntentFilter(Intent.ACTION_BATTERY_CHANGED),
                 ContextCompat.RECEIVER_NOT_EXPORTED
             )
-        }.getOrNull() ?: return
+        }
+        if (registration.isFailure) return
         batteryStatusReceiver = receiver
-        receiver.onReceive(app, sticky)
+        registration.getOrNull()?.let { receiver.onReceive(app, it) }
     }
 
     fun stopIfNoWidgets(context: Context) {
