@@ -11,11 +11,13 @@ class WidgetStyleResolverTest {
     @Test fun opacityControlsAlphaBezelAndDualPreviewBoundaries() {
         val transparent = WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 0), appPalette, null)
         assertEquals(0, transparent.backgroundAlpha)
-        assertFalse(transparent.showOuterBezel)
+        assertTrue(transparent.showOuterBezel)
+        assertTrue(transparent.showThemeRim)
         assertTrue(transparent.requiresDualWallpaperPreview)
         val opaque = WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 100), appPalette, null)
         assertEquals(255, opaque.backgroundAlpha)
         assertTrue(opaque.showOuterBezel)
+        assertTrue(opaque.showThemeRim)
         assertFalse(opaque.requiresDualWallpaperPreview)
     }
 
@@ -57,7 +59,7 @@ class WidgetStyleResolverTest {
             assertEquals(0xFF334155.toInt(), it.palette.secondary)
             assertEquals(0xFF0369A1.toInt(), it.palette.accent)
             assertEquals(0xFF0369A1.toInt(), it.bezelColor)
-            assertFalse(it.showOuterBezel)
+            assertTrue(it.showOuterBezel)
         }
     }
 
@@ -72,10 +74,20 @@ class WidgetStyleResolverTest {
         assertEquals(0xFF38BDF8.toInt(), resolved.palette.accent)
     }
 
-    @Test fun bezelDisappearsAtThirtyPercentOpacityAndBelow() {
-        assertFalse(WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 30), appPalette, null).showOuterBezel)
-        assertFalse(WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 15), appPalette, null).showOuterBezel)
-        assertTrue(WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 31), appPalette, null).showOuterBezel)
+    @Test fun themeRimIsIndependentOfOpacityAndCanBeDisabledExplicitly() {
+        assertTrue(WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 0), appPalette, null).showThemeRim)
+        assertTrue(WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 15), appPalette, null).showThemeRim)
+        assertFalse(WidgetStyleResolver.resolve(
+            WidgetConfig(backgroundOpacityPercent = 0, frameStyle = WidgetFrameStyle.NONE), appPalette, null
+        ).showThemeRim)
+    }
+
+    @Test fun lowOpacityAccentThresholdIsStrictlyBelowFortyFivePercent() {
+        val light = appPalette.copy(isDark = false)
+        assertEquals(WidgetStyleResolver.LOW_OPACITY_ACCENT_LIGHT,
+            WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 44), light, null).palette.accent)
+        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN,
+            WidgetStyleResolver.resolve(WidgetConfig(accentPalette = WidgetAccentPalette.SPG_CYAN, backgroundOpacityPercent = 45), light, null).palette.accent)
     }
 
     @Test fun bezelAccentTracksSelectedPaletteWithoutThermalInference() {
