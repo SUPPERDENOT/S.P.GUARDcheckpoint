@@ -188,6 +188,16 @@ class WidgetProviderRemoteViewsTest {
         )
     }
 
+    @Test fun lowOpacityWidgetUsesGlyphShadowAndContrastScrim() {
+        val view = render(
+            PrecisionTelemetryWidgetProvider(),
+            config = WidgetConfig(backgroundOpacityPercent = 20)
+        )
+        val percent = view.findViewById<TextView>(R.id.battery_percent)
+        assertTrue(percent.shadowRadius > 0f)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_text_shadow).visibility)
+    }
+
     @Test fun dispatcherIncludesFourProviders() {
         assertEquals(4, WidgetRefreshDispatcher.providerClasses.size)
         assertTrue(WidgetRefreshDispatcher.providerClasses.contains(TelemetryMatrixWidgetProvider::class.java))
