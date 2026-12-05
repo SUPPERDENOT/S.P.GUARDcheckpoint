@@ -164,13 +164,15 @@ class WidgetSnapshotAndFormatterTest {
         val previewParser = context.resources.getLayout(R.layout.widget_tactical_hud_preview)
         val tags = mutableListOf<String>()
         var textNodeCount = 0
+        var imageNodeCount = 0
         while (previewParser.eventType != XmlPullParser.END_DOCUMENT) {
             if (previewParser.eventType == XmlPullParser.START_TAG) {
                 tags += previewParser.name
                 if (previewParser.name == "TextView") textNodeCount++
+                if (previewParser.name == "ImageView") imageNodeCount++
                 assertTrue(
-                    "Tactical preview may use only platform LinearLayout and TextView nodes",
-                    previewParser.name == "LinearLayout" || previewParser.name == "TextView"
+                    "Tactical preview may use only platform LinearLayout, TextView and ImageView nodes",
+                    previewParser.name == "LinearLayout" || previewParser.name == "TextView" || previewParser.name == "ImageView"
                 )
                 for (index in 0 until previewParser.attributeCount) {
                     val value = previewParser.getAttributeValue(index).orEmpty()
@@ -182,7 +184,8 @@ class WidgetSnapshotAndFormatterTest {
         }
         previewParser.close()
         assertEquals(2, tags.count { it == "LinearLayout" })
-        assertEquals(4, textNodeCount)
+        assertEquals(3, textNodeCount)
+        assertEquals(1, imageNodeCount)
 
         val root = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud_preview, null, false)
         assertTrue("Compact Status Strip preview must have its static graphite surface", root.background != null)
