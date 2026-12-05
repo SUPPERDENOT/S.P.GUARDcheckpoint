@@ -1,3 +1,22 @@
+## 2026-12-05 — PR #24 physical QA follow-up: Bluetooth listener, unified opacity, tank and deep-link
+
+### Implemented
+- Added a dynamically registered Bluetooth widget receiver for BatteryMonitorService lifetime; registration/unregistration are limited to `onCreate` / `onDestroy`. The existing manifest receiver remains as fallback.
+- Added immediate address-keyed snapshot removal on ACL/profile disconnect and forced widget refresh. Bluetooth accessory snapshots now retain the device address needed for precise removal.
+- Added one-shot HEADSET/A2DP profile-proxy reads, closing each returned proxy after copying its connected-device list. Connection events trigger bounded refreshes at 0ms, +800ms and +2500ms; no periodic polling, alarm, worker or wake lock was introduced.
+- Preserved the existing `runCatching` reflection fallbacks around `BluetoothDevice.getBatteryLevel()` and `isConnected()`.
+- Removed independent inner-tile fills from runtime widget layouts so the outer shell is the only alpha-controlled background surface. The corner/bezel overlay is hidden at opacity ≤30%; low-opacity text polarity and accents use the requested high-contrast colors.
+- Resized the Precision tank to 54×90dp with dp-based rounded frame/terminal rendering; aligned the Tactical tank renderer to its existing 28×48dp layout.
+- Updated Bento phone/TWS rings to 60dp/44dp, kept the connected-device count visible (using an honest unavailable state when permission is missing), displayed connected profile labels, improved Refresh contrast, and made lower content absorb vertical resize height.
+- Kept MainActivity's existing `onNewIntent()` dispatch path and added an Activity-instance regression test for the existing-Activity widget deep-link case.
+
+### Regression coverage
+- Added disconnect snapshot-removal tests for ACL and profile `STATE_DISCONNECTED`, light-polarity/accent tests at 15% opacity, onNewIntent dispatch coverage, empty/permission state assertions and widget-size assertions.
+- Local `scripts/ui-audit.sh`, Android unit tests and final-head CI: pending verification. Both required GitHub Actions jobs must pass on the resulting final HEAD before delivery.
+- Physical itel P55 / HiOS runtime QA: NOT RUN in this session. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-05 — PR #24 final audit residual: Telemetry Matrix glyph contrast
 
 ### Fixed
