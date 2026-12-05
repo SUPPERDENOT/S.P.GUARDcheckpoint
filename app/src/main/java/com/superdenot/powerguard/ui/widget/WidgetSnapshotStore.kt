@@ -31,7 +31,14 @@ class WidgetSnapshotStore(context: Context) {
             .putBoolean(KEY_IS_CHARGING, snapshot.isCharging)
             .putString(KEY_BATTERY_STATUS, snapshot.batteryChargeStatus.name)
             .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, snapshot.isChargingStatusAvailable)
+            .putNullableInt(KEY_DESIGN_CAPACITY_MAH, snapshot.designCapacityMah)
+            .putNullableLong(KEY_CHARGING_ETA_MINUTES, snapshot.chargingEtaMinutes)
+            .putBoolean(KEY_CHARGING_ETA_TRACKING, snapshot.isChargingEtaTracking)
             .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
+        if (snapshot.averageDischargeCurrentMa != null && snapshot.averageDischargeCurrentUpdatedAtMillis != null) {
+            editor.putString(KEY_AVERAGE_DISCHARGE_CURRENT_MA, snapshot.averageDischargeCurrentMa.toString())
+                .putLong(KEY_AVERAGE_DISCHARGE_CURRENT_AT, snapshot.averageDischargeCurrentUpdatedAtMillis)
+        }
         editor.putString(KEY_SPARKLINE, appendSparkline(KEY_SPARKLINE, snapshot.currentMa?.toFloat()).joinToString(","))
         editor.putString(KEY_POWER_SPARKLINE, appendSparkline(KEY_POWER_SPARKLINE, snapshot.powerWatt).joinToString(","))
         editor.putString(KEY_TEMPERATURE_SPARKLINE, appendSparkline(KEY_TEMPERATURE_SPARKLINE, snapshot.temperatureCelsius).joinToString(","))
@@ -99,6 +106,11 @@ class WidgetSnapshotStore(context: Context) {
                 isCharging = preferences.getBoolean(KEY_IS_CHARGING, false),
                 batteryChargeStatus = preferences.getString(KEY_BATTERY_STATUS, null)?.let { runCatching { com.superdenot.powerguard.domain.model.BatteryChargeStatus.valueOf(it) }.getOrNull() } ?: com.superdenot.powerguard.domain.model.BatteryChargeStatus.UNKNOWN,
                 isChargingStatusAvailable = preferences.getBoolean(KEY_CHARGING_STATUS_AVAILABLE, false),
+                designCapacityMah = preferences.getIntOrNull(KEY_DESIGN_CAPACITY_MAH),
+                chargingEtaMinutes = preferences.getLongOrNull(KEY_CHARGING_ETA_MINUTES),
+                isChargingEtaTracking = preferences.getBoolean(KEY_CHARGING_ETA_TRACKING, false),
+                averageDischargeCurrentMa = preferences.getDoubleOrNull(KEY_AVERAGE_DISCHARGE_CURRENT_MA),
+                averageDischargeCurrentUpdatedAtMillis = preferences.getLongOrNull(KEY_AVERAGE_DISCHARGE_CURRENT_AT),
                 sleepPercent = preferences.getFloatOrNull(KEY_SLEEP_PERCENT),
                 currentSparklineMa = readSparkline(KEY_SPARKLINE),
                 sparklineSamples = mapOf(
@@ -159,6 +171,9 @@ class WidgetSnapshotStore(context: Context) {
     private fun SharedPreferences.Editor.putNullableFloat(key: String, value: Float?) =
         if (value == null) remove(key) else putFloat(key, value)
 
+    private fun SharedPreferences.Editor.putNullableLong(key: String, value: Long?) =
+        if (value == null) remove(key) else putLong(key, value)
+
     private fun SharedPreferences.Editor.putNullableDouble(key: String, value: Double?) =
         if (value == null || !value.isFinite()) remove(key) else putString(key, value.toString())
 
@@ -167,6 +182,9 @@ class WidgetSnapshotStore(context: Context) {
 
     private fun SharedPreferences.getFloatOrNull(key: String): Float? =
         if (contains(key)) getFloat(key, 0f) else null
+
+    private fun SharedPreferences.getLongOrNull(key: String): Long? =
+        if (contains(key)) getLong(key, 0L) else null
 
     private fun SharedPreferences.getDoubleOrNull(key: String): Double? =
         getString(key, null)?.toDoubleOrNull()?.takeIf(Double::isFinite)
@@ -182,6 +200,11 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_IS_CHARGING = "is_charging"
         private const val KEY_BATTERY_STATUS = "battery_status"
         private const val KEY_CHARGING_STATUS_AVAILABLE = "charging_status_available"
+        private const val KEY_DESIGN_CAPACITY_MAH = "design_capacity_mah"
+        private const val KEY_CHARGING_ETA_MINUTES = "charging_eta_minutes"
+        private const val KEY_CHARGING_ETA_TRACKING = "charging_eta_tracking"
+        private const val KEY_AVERAGE_DISCHARGE_CURRENT_MA = "average_discharge_current_ma"
+        private const val KEY_AVERAGE_DISCHARGE_CURRENT_AT = "average_discharge_current_at"
         private const val KEY_SLEEP_PERCENT = "sleep_percent"
         private const val KEY_SPARKLINE = "current_sparkline"
         private const val KEY_POWER_SPARKLINE = "power_sparkline"
