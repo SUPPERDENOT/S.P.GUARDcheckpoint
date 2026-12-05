@@ -20,7 +20,7 @@ internal object WidgetTankGaugeRenderer {
         val height = heightPx.coerceIn(1, 512)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val stroke = min(2.5f * density, width * 0.09f).coerceAtLeast(1f)
+        val stroke = min(2f * density, width * 0.09f).coerceAtLeast(1f)
         val radius = min(12f * density, min(width, height) * 0.22f)
         val terminalWidth = width * 0.36f
         val terminalHeight = min(7f * density, height * 0.14f)
@@ -34,9 +34,8 @@ internal object WidgetTankGaugeRenderer {
         )
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL
-            color = track
+            color = (track and 0x00FFFFFF) or (0x24 shl 24) // 14% inner track
         }
-        canvas.drawRoundRect(terminal, stroke, stroke, paint)
         canvas.drawRoundRect(body, radius, radius, paint)
 
         paint.style = Paint.Style.STROKE
@@ -57,6 +56,16 @@ internal object WidgetTankGaugeRenderer {
             canvas.clipRect(inner)
             canvas.drawRoundRect(liquid, radius * 0.55f, radius * 0.55f, paint)
             canvas.restore()
+        }
+        val innerInset = stroke * 1.6f
+        val scaleLeft = body.left + innerInset
+        val scaleRight = body.right - innerInset
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = (0.75f * density).coerceAtLeast(1f)
+        paint.color = (track and 0x00FFFFFF) or (0xAA shl 24)
+        listOf(0.25f, 0.50f, 0.75f).forEach { fraction ->
+            val y = body.bottom - innerInset - (body.height() - innerInset * 2f) * fraction
+            canvas.drawLine(scaleLeft, y, scaleRight, y, paint)
         }
         return bitmap
     }
