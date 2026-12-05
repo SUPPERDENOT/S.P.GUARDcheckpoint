@@ -3,13 +3,12 @@
     android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:minWidth="180dp" android:minHeight="140dp">
     <ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
-    <ImageView android:id="@+id/widget_bezel" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
-    <ImageView android:id="@+id/widget_text_shadow" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
+    <ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="8dp" android:orientation="vertical" android:padding="8dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="24dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="38dp">
-            <TextView style="@style/WidgetTextShadow" android:id="@+id/matrix_pulse_icon" android:layout_width="22dp" android:layout_height="match_parent" android:gravity="center_vertical" android:text="∿" android:textSize="18sp" android:textStyle="bold" />
-            <TextView style="@style/WidgetTextShadow" android:id="@+id/matrix_header" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:text="DIAGNOSTIK" android:textSize="10sp" android:textStyle="bold" />
-        </LinearLayout>
+            <TextView android:id="@+id/matrix_pulse_icon" android:layout_width="22dp" android:layout_height="match_parent" android:gravity="center_vertical" android:text="∿" android:textSize="18sp" android:textStyle="bold" />
+            <TextView style="@style/WidgetTextShadow" android:id="@+id/matrix_header" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center_vertical" android:text="DIAGNOSTIK" android:textSize="10sp" android:textStyle="bold" />
+            </LinearLayout>
         <TextView style="@style/WidgetTextShadow" android:id="@+id/matrix_selection_hint" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="Pilih minimal 2 metrik" android:textSize="11sp" android:visibility="gone" />
         <LinearLayout android:id="@+id/matrix_two_metric_rows" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical">
             <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:paddingHorizontal="10dp">
@@ -25,7 +24,6 @@
         <TextView style="@style/WidgetTextShadow" android:id="@+id/matrix_metric_3_value" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
         <TextView style="@style/WidgetTextShadow" android:id="@+id/matrix_metric_4_label" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
         <TextView style="@style/WidgetTextShadow" android:id="@+id/matrix_metric_4_value" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-        <TextView style="@style/WidgetTextShadow" android:id="@+id/matrix_updated_at" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:text="Menunggu data" android:textSize="8sp" />
     </LinearLayout>
     <TextView style="@style/WidgetTextShadow" android:id="@+id/widget_settings_button" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end" android:gravity="center" android:contentDescription="Pengaturan widget" android:text="⚙" android:textSize="14sp" />
 </FrameLayout>
