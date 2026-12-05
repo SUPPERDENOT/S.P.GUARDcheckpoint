@@ -82,7 +82,10 @@ private fun LiveBatteryState.withCurrentBatteryStatus(context: Context): LiveBat
         // Keep service/benchmark activity semantics separate from the Android battery status.
         isCharging = false,
         batteryChargeStatus = status,
-        isChargingStatusAvailable = rawStatus in BatteryManager.BATTERY_STATUS_CHARGING..BatteryManager.BATTERY_STATUS_FULL
+        isChargingStatusAvailable = rawStatus in BatteryManager.BATTERY_STATUS_CHARGING..BatteryManager.BATTERY_STATUS_FULL,
+        chargingEtaMinutes = null,
+        isChargingEtaTracking = false,
+        osChargingEtaMillis = null
     )
 }
 
