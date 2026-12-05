@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="WidgetTextShadow">
-        <item name="android:shadowColor">#88000000</item>
-        <item name="android:shadowDx">0</item>
-        <item name="android:shadowDy">1</item>
-        <item name="android:shadowRadius">1.5</item>
-    </style>
+    <!-- Native text remains crisp on both wallpaper polarities; no glyph shadow. -->
+    <style name="WidgetTextShadow" />
 </resources>
