@@ -1,3 +1,13 @@
+## 2026-12-05 — PR #24 final verification gate
+
+- [x] Dynamic Bluetooth listener uses the exported runtime receiver flag so broadcasts originating from the Bluetooth system app can be delivered; receiver behavior is limited to accessory snapshot refresh/removal.
+- [x] The only BatteryMonitorService change remains dynamic receiver registration in `onCreate` and unregistration in `onDestroy`; no monitoring/session code was altered.
+- [ ] Final-head `scripts/ui-audit.sh`, `testDebugUnitTest`, and `assembleDebug`: verify GitHub Actions on this documentation HEAD before delivery.
+- [ ] Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-05 — PR #24 physical QA follow-up implementation
 
 - [x] Confirmed branch `feat/home-screen-instrument-widgets-part-2-final` was identical to requested base `5da35f8f6811a8b36e6c18bb1717952d0670b151` before edits.
