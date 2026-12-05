@@ -375,6 +375,14 @@ class WidgetSnapshotAndFormatterTest {
         assertTrue(snapshot.isChargingEtaTracking)
         assertEquals(293.0, snapshot.averageDischargeCurrentMa!!, 0.0)
         assertEquals(now, snapshot.averageDischargeCurrentUpdatedAtMillis)
+
+        val estimatorState = state.copy(
+            osChargingEtaMillis = null,
+            chargingEtaMinutes = 80L,
+            isChargingEtaTracking = true
+        )
+        assertEquals(80L, WidgetTelemetrySnapshot.from(estimatorState, null).chargingEtaMinutes)
+        assertNull(WidgetTelemetrySnapshot.from(estimatorState.copy(isChargingEtaTracking = false), null).chargingEtaMinutes)
     }
 
     @Test
