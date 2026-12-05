@@ -40,6 +40,44 @@ class WidgetStyleResolverTest {
         }
     }
 
+    @Test fun lowOpacityLightWallpaperKeepsDarkTextAndHighContrastAccentAtFifteenPercent() {
+        val lightPalette = appPalette.copy(isDark = false, foreground = 0xFFFFFFFF.toInt(), secondary = 0xFFAAAAAA.toInt())
+        val followApp = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.FOLLOW_APP, backgroundOpacityPercent = 15),
+            lightPalette,
+            null
+        )
+        val explicitLight = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, backgroundOpacityPercent = 15),
+            appPalette,
+            null
+        )
+        listOf(followApp, explicitLight).forEach {
+            assertEquals(0xFF0F172A.toInt(), it.palette.foreground)
+            assertEquals(0xFF334155.toInt(), it.palette.secondary)
+            assertEquals(0xFF0369A1.toInt(), it.palette.accent)
+            assertEquals(0xFF0369A1.toInt(), it.bezelColor)
+            assertFalse(it.showOuterBezel)
+        }
+    }
+
+    @Test fun lowOpacityDarkWallpaperUsesHighContrastLightAccent() {
+        val resolved = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.FOLLOW_APP, backgroundOpacityPercent = 15),
+            appPalette.copy(isDark = true),
+            null
+        )
+        assertEquals(0xFFF8FAFC.toInt(), resolved.palette.foreground)
+        assertEquals(0xFFCBD5E1.toInt(), resolved.palette.secondary)
+        assertEquals(0xFF38BDF8.toInt(), resolved.palette.accent)
+    }
+
+    @Test fun bezelDisappearsAtThirtyPercentOpacityAndBelow() {
+        assertFalse(WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 30), appPalette, null).showOuterBezel)
+        assertFalse(WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 15), appPalette, null).showOuterBezel)
+        assertTrue(WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 31), appPalette, null).showOuterBezel)
+    }
+
     @Test fun bezelAccentTracksSelectedPaletteWithoutThermalInference() {
         val below = WidgetStyleResolver.resolve(WidgetConfig(), appPalette, 39.9f)
         val atThreshold = WidgetStyleResolver.resolve(WidgetConfig(), appPalette, 40f)
