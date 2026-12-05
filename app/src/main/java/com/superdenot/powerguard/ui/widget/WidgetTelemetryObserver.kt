@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import com.superdenot.powerguard.data.repository.BatteryRepository
 import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import com.superdenot.powerguard.domain.model.LiveBatteryState
 import com.superdenot.powerguard.service.BatteryMonitorService
@@ -27,6 +28,21 @@ import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 
 internal data class WidgetTelemetryEvent(val state: LiveBatteryState, val forceImmediate: Boolean)
+
+internal object WidgetStandbyEtaReader {
+    suspend fun read(context: Context): Pair<Double?, Long?> {
+        val stored = try {
+            BatteryRepository(context.applicationContext).getStandbyAuditStoredState()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            return null to null
+        }
+        val timestamp = stored.lastWindowTimestampMs
+        val current = stored.summary.lastWindow?.averageCurrentMa?.takeIf { it.isFinite() && it > 50.0 }
+        return current to timestamp
+    }
+}
 
 /** Samples the existing StateFlow while charging and emits one terminal snapshot on disconnect. */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -97,8 +113,9 @@ internal object WidgetTelemetryObserver {
                         return@collect
                     }
                     val soh = store.readSnapshot().telemetry.sohPercent
+                    val (averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis) = WidgetStandbyEtaReader.read(app)
                     store.updateTelemetry(
-                        WidgetTelemetrySnapshot.from(event.state, soh),
+                        WidgetTelemetrySnapshot.from(event.state, soh, averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis),
                         forceImmediate = event.forceImmediate
                     )
                 }
