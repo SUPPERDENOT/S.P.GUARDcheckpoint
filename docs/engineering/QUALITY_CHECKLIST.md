@@ -1,3 +1,13 @@
+## 2026-12-05 — PR #24 CI correction after Run #1428
+
+- [x] Run #1428 / ID 47526124438: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests FAILED at compileDebugKotlin before unit-test execution.
+- [x] Failure cause: RemoteViews.setImageViewTintList was unresolved in the project's RemoteViews API surface.
+- [x] Replaced rim tint with ImageView.setColorFilter through RemoteViews.setInt, matching the already-used surface color-filter path; updated the regression assertion to verify a non-null color filter.
+- [ ] Re-run both required jobs on the resulting HEAD; unit-test totals and APK remain pending.
+- [ ] Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-05 — PR #24 final update: ETA, vector rim, Off tap, and TWS disconnect guard
 
 - [x] Added WidgetCardTapAction.OFF / Nonaktif; the widget root receives no card-tap PendingIntent while gear and Bento Refresh targets remain independent.
