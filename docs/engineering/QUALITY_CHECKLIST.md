@@ -10,6 +10,7 @@
 - [x] Corrected the stale SOH companion assertion to expect `SOH 96%`; added RemoteViews regression assertions for the phone glyph, Refresh label, and low-opacity text shadow/scrim.
 - [x] Verified app identity/build configuration at the audited source: namespace `com.superdenot.powerguard`, applicationId `com.superdenot.superdguard`, compile/target SDK 35, min SDK 26.
 - [x] Guardrail diff review: no P0 protected path is present in the `60ff3dc..b06ddc9` comparison. The follow-up commits in this branch touch widget layouts/styles, widget tests, and widget documentation only.
+- [x] Diagnosed Run #1418 resource-link failure: TextView shadow attributes require float values, not `dp` dimensions; corrected `widget_styles.xml` (`0`, `1`, `1.5`). No test task ran in that failed attempt.
 - [ ] Final-head GitHub Actions: PENDING — `Anti-Slop UI Audit Gate` and `Build and Unit Tests` must both succeed on the final documentation HEAD.
 - [ ] Physical itel P55 / HiOS widget-picker and runtime QA: NOT RUN; Issue #23 remains OPEN.
 - [x] PR #24 remains OPEN / UNMERGED; no merge to `main` was performed.
