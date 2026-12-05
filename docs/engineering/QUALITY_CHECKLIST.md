@@ -12,6 +12,7 @@
 - [x] Guardrail diff review: no P0 protected path is present in the `60ff3dc..b06ddc9` comparison. The follow-up commits in this branch touch widget layouts/styles, widget tests, and widget documentation only.
 - [x] Diagnosed Run #1418 resource-link failure: TextView shadow attributes require float values, not `dp` dimensions; corrected `widget_styles.xml` (`0`, `1`, `1.5`). No test task ran in that failed attempt.
 - [x] Diagnosed Run #1419 preview regression: `WidgetSnapshotAndFormatterTest.kt:133` allows only platform `FrameLayout`, `LinearLayout`, `ImageView`, and `TextView`; replaced the new Bento preview divider's generic `View` with `ImageView`.
+- [x] Diagnosed Run #1420 preview regression: `WidgetSnapshotAndFormatterTest.kt:148` requires static drawables for `ImageView`; changed the divider to a plain `LinearLayout` with a color background, satisfying the existing preview-tree contract without adding a drawable dependency.
 - [ ] Final-head GitHub Actions: PENDING — `Anti-Slop UI Audit Gate` and `Build and Unit Tests` must both succeed on the final documentation HEAD.
 - [ ] Physical itel P55 / HiOS widget-picker and runtime QA: NOT RUN; Issue #23 remains OPEN.
 - [x] PR #24 remains OPEN / UNMERGED; no merge to `main` was performed.
