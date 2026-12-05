@@ -85,7 +85,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("84%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
         assertEquals("Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("34.2°C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
-        assertEquals("96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
+        assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertNotNull(view.findViewById<View>(R.id.battery_tank))
         assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().startsWith("Diperbarui"))
     }
