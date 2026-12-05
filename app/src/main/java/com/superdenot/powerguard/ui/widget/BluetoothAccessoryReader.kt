@@ -173,6 +173,7 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         gattConnected: Boolean
     ) {
         val address = runCatching { device.address }.getOrNull() ?: return
+        if (BluetoothAccessorySnapshotStore(context).isRecentlyDisconnected(address)) return
         val name = runCatching {
             (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) device.alias else null) ?: device.name
         }.getOrNull()?.takeIf { it.isNotBlank() } ?: "Bluetooth device"
