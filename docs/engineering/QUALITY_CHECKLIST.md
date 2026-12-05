@@ -1,3 +1,23 @@
+## 2026-12-05 — PR #24 final update: ETA, vector rim, Off tap, and TWS disconnect guard
+
+- [x] Added WidgetCardTapAction.OFF / Nonaktif; the widget root receives no card-tap PendingIntent while gear and Bento Refresh targets remain independent.
+- [x] Added active WidgetMetric.CHARGING_ETA and BATTERY_ETA companion metrics. Charging ETA uses the active ChargingEtaEstimator result or a positive OS estimate; battery ETA uses design capacity × level / 100 and the latest dated standby-audit average discharge current. Missing/stale evidence renders Belum tersedia; instantaneous current is not substituted.
+- [x] Persisted ETA inputs in WidgetSnapshotStore; added a timestamp to the existing standby-audit DataStore summary. Added a process-scoped ACTION_BATTERY_CHANGED listener only while widgets are pinned so battery level changes refresh the cached ETA without starting the monitoring service or adding polling.
+- [x] Replaced bitmap bezel/shadow rendering with one alpha-controlled outer surface and optional 1.5dp theme-tinted XML shape rim (List Tema / Tanpa List). Opacity 0 produces zero fill alpha; raster corner/handle/shadow renderers and the obsolete inner-tile drawable are removed.
+- [x] Low-opacity (<45%) light polarity keeps primary #0F172A and secondary #334155; glyph shadows are removed. Rim accent follows SPG Cyan / Electric Cobalt / System Dynamic with polarity-aware contrast adjustment.
+- [x] Added the eight-second recentlyDisconnectedAddresses TTL. ACL/profile DISCONNECTING and DISCONNECTED events synchronously mark and remove the address; scans and snapshot writes filter it until expiry; a new ACL/profile connection clears the block.
+- [x] Rebalanced Bento 4×2 with weighted phone/accessory rows, separate 1dp / 15%-alpha divider, 60dp phone ring, 44dp TWS rings, right-side state badges, persistent connected-device count, and non-ellipsized Refresh.
+- [x] Moved Matrix update timestamp to the header and retained 50:50 weighted metric columns. Tactical HUD uses the 24×42dp capsule battery gauge and state-aware ETA/current/power lines, with compact status + one metric below 240dp. Precision tank uses 54×90dp, 2dp frame, 14%-alpha track, and 25/50/75% ticks.
+- [x] Added regression tests for Off tap PendingIntent behavior, ETA formats/fallbacks and persisted inputs, disconnect TTL/reconnect, zero-opacity/vector rim, palette polarity, Bento row geometry, and Tactical preview capsule.
+- [x] Compared PR #24 against base c7348eb5b6f758d58c190beaf49a0d4b149264fa: 37 changed paths; 0 P0 protected-path hits. BatteryMonitorService.kt is unchanged relative to this base; no Room schema/DAO/entity/migration, worker, RECOVERY_HOLD, or WidgetCanvasRenderer.kt change.
+- [x] Android identity remains namespace com.superdenot.powerguard, applicationId com.superdenot.superdguard, compile/target SDK 35, minSdk 26.
+- [ ] Final-head CI: Anti-Slop UI Audit Gate (executes bash scripts/ui-audit.sh) and Build and Unit Tests are pending.
+- [ ] Final unit-test totals and Debug APK artifact: pending CI.
+- [ ] Physical itel P55 / HiOS runtime QA: NOT RUN. The <1s Bluetooth target, launcher opacity rendering, and physical card-tap routing remain unverified; Issue #23 stays OPEN.
+- [x] PR #24 remains OPEN / UNMERGED. No merge or changes to main.
+
+---
+
 ## 2026-12-05 — PR #24 verification result on code HEAD 688b8ff
 
 - [x] Run #1426 / ID `47503489915` on code HEAD `688b8ff6fbd8e4c2e9658fd66c9feb7296256943`: both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` SUCCESS.
