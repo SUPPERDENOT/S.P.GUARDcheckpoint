@@ -24,6 +24,10 @@ object WidgetStyleResolver {
     const val TEXT_SECONDARY = 0xFFCBD5E1.toInt()
     const val TEXT_SECONDARY_LIGHT = 0xFF334155.toInt()
     const val TEXT_SLATE = 0xFF64748B.toInt()
+    const val LOW_OPACITY_ACCENT_LIGHT = 0xFF0369A1.toInt()
+    const val LOW_OPACITY_ACCENT_DARK = 0xFF38BDF8.toInt()
+    const val LOW_OPACITY_THRESHOLD_PERCENT = 45
+    const val BEZEL_VISIBILITY_THRESHOLD_PERCENT = 30
     const val OUTLINE_GRAPHITE = 0xFF34465A.toInt()
 
     fun resolve(config: WidgetConfig, appPalette: WidgetPalette, temperatureCelsius: Float?): ResolvedWidgetStyle {
@@ -53,12 +57,15 @@ object WidgetStyleResolver {
         }
         val foreground = if (base.isDark) TEXT_LIGHT else TEXT_DARK
         val secondary = if (base.isDark) TEXT_SECONDARY else TEXT_SECONDARY_LIGHT
-        val resolved = base.copy(accent = accent, foreground = foreground, secondary = secondary)
+        val effectiveAccent = if (normalized.backgroundOpacityPercent <= LOW_OPACITY_THRESHOLD_PERCENT) {
+            if (base.isDark) LOW_OPACITY_ACCENT_DARK else LOW_OPACITY_ACCENT_LIGHT
+        } else accent
+        val resolved = base.copy(accent = effectiveAccent, foreground = foreground, secondary = secondary)
         return ResolvedWidgetStyle(
             palette = resolved,
             backgroundAlpha = (normalized.backgroundOpacityPercent * 255 / 100).coerceIn(0, 255),
-            bezelColor = accent,
-            showOuterBezel = normalized.backgroundOpacityPercent > 10,
+            bezelColor = effectiveAccent,
+            showOuterBezel = normalized.backgroundOpacityPercent > BEZEL_VISIBILITY_THRESHOLD_PERCENT,
             requiresDualWallpaperPreview = normalized.backgroundOpacityPercent < 100
         )
     }
