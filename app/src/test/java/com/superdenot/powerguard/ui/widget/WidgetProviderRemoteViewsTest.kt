@@ -198,6 +198,29 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_text_shadow).visibility)
     }
 
+    @Test fun twoMetricTelemetryMatrixAppliesGlyphShadowToVisibleTextAtLowOpacity() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W),
+            backgroundOpacityPercent = 20
+        )
+        val view = render(TelemetryMatrixWidgetProvider(), config = config)
+        val visibleTextIds = listOf(
+            R.id.matrix_pulse_icon,
+            R.id.matrix_header,
+            R.id.matrix_metric_1_label,
+            R.id.matrix_metric_1_value,
+            R.id.matrix_metric_2_label,
+            R.id.matrix_metric_2_value,
+            R.id.matrix_updated_at,
+            R.id.widget_settings_button
+        )
+        visibleTextIds.forEach { id ->
+            assertTrue("Visible Matrix text $id must retain glyph shadow", view.findViewById<TextView>(id).shadowRadius > 0f)
+        }
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_text_shadow).visibility)
+    }
+
     @Test fun dispatcherIncludesFourProviders() {
         assertEquals(4, WidgetRefreshDispatcher.providerClasses.size)
         assertTrue(WidgetRefreshDispatcher.providerClasses.contains(TelemetryMatrixWidgetProvider::class.java))
