@@ -21,7 +21,7 @@ internal object WidgetTankGaugeRenderer {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val stroke = min(2f * density, width * 0.09f).coerceAtLeast(1f)
-        val radius = min(12f * density, min(width, height) * 0.22f)
+        val radius = min(12f * density, min(width, height) * 0.22f).coerceAtLeast(6f * density)
         val terminalWidth = width * 0.36f
         val terminalHeight = min(7f * density, height * 0.14f)
         val terminalBottom = 8f * density
