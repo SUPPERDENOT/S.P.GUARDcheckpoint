@@ -45,6 +45,7 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
         }
 
         if (isConnectEvent(action, profileState, adapterState, connectionState)) {
+            if (!address.isNullOrBlank()) clearRecentlyDisconnectedAddress(context, address)
             BluetoothWidgetSync.refreshBurst(context) { pending.finish() }
         } else {
             BluetoothWidgetSync.refresh(context) { pending.finish() }
@@ -60,8 +61,8 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
         internal fun isDisconnectEvent(action: String?, profileState: Int, adapterState: Int, connectionState: Int): Boolean = when {
             action == BluetoothDevice.ACTION_ACL_DISCONNECTED -> true
             action == BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED ||
-                action == BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED -> profileState == BluetoothProfile.STATE_DISCONNECTED
-            action == BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED -> connectionState == BluetoothProfile.STATE_DISCONNECTED
+                action == BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED -> profileState == BluetoothProfile.STATE_DISCONNECTING || profileState == BluetoothProfile.STATE_DISCONNECTED
+            action == BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED -> connectionState == BluetoothProfile.STATE_DISCONNECTING || connectionState == BluetoothProfile.STATE_DISCONNECTED
             action == BluetoothAdapter.ACTION_STATE_CHANGED -> adapterState == BluetoothAdapter.STATE_OFF
             else -> false
         }
@@ -76,7 +77,15 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
         }
 
         internal fun removeDisconnectedDeviceSnapshot(context: Context, address: String?) {
-            if (!address.isNullOrBlank()) BluetoothAccessorySnapshotStore(context).removeDevice(address)
+            if (!address.isNullOrBlank()) {
+                val store = BluetoothAccessorySnapshotStore(context)
+                store.markRecentlyDisconnected(address)
+                store.removeDevice(address)
+            }
+        }
+
+        internal fun clearRecentlyDisconnectedAddress(context: Context, address: String?) {
+            if (!address.isNullOrBlank()) BluetoothAccessorySnapshotStore(context).clearRecentlyDisconnected(address)
         }
 
         internal fun clearAllAccessories(context: Context) {
