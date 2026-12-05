@@ -77,7 +77,7 @@ object WidgetTelemetryFormatter {
         s.batteryChargeStatus == BatteryChargeStatus.FULL || s.batteryPercent == 100 -> "Penuh"
         s.batteryChargeStatus == BatteryChargeStatus.DISCHARGING || s.batteryChargeStatus == BatteryChargeStatus.NOT_CHARGING -> "Tidak mengisi"
         s.batteryChargeStatus == BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.let { formatCompactEta(it, charging = true) } ?: "Menunggu data"
-        else -> "—"
+        else -> "Belum tersedia"
     }
     fun batteryEta(s: WidgetTelemetrySnapshot, nowMillis: Long = System.currentTimeMillis()): String {
         return when (s.batteryChargeStatus) {
