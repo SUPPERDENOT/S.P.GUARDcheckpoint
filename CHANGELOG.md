@@ -1,3 +1,26 @@
+## 2026-12-05 — PR #24 final update: vector rim, ETA metrics, Off tap, and TWS disconnect
+
+### Added
+- Added Nonaktif to Card Tap Action. In Off mode the root card has no tap PendingIntent; the 48dp gear and Bento Refresh actions remain active.
+- Added Estimasi Pengisian and Estimasi Baterai to the existing WidgetMetric catalog and companion-metric configuration. Charging ETA uses the existing charging estimator or Android's positive OS ETA. Battery ETA uses designCapacityMah × level / 100 divided by the most recent dated standby-audit average discharge current. Missing or stale calibration is shown as Belum tersedia.
+- Added persistence for ETA inputs and a timestamp for the existing standby-audit summary. A process-scoped ACTION_BATTERY_CHANGED listener updates the widget snapshot only while widgets are pinned; it does not start Battery Monitoring or add a polling loop.
+- Added the optional 1.5dp theme-colored List Tema vector shape rim and Tanpa List option.
+
+### Fixed
+- Removed bitmap corner-bracket / top-handle / shadow renderers and the inner-tile drawable. Runtime widgets now use one alpha-controlled outer surface; 0% opacity sets its image alpha to zero. No glyph shadow is used.
+- Fixed light-polarity text at opacity below 45% and added accent contrast handling for SPG Cyan, Electric Cobalt and System Dynamic.
+- Added an eight-second recently-disconnected Bluetooth address block for ACL/profile disconnecting/disconnected events. Snapshot removal is immediate, scans/writes suppress the address during teardown, and reconnect clears the block.
+- Rebalanced Bento phone/accessory sections and the separate divider; retained 60dp / 44dp rings, added phone/TWS status badges, and kept Refresh text untruncated.
+- Moved Matrix update time into its header. Tactical HUD defaults to state-aware ETA with current/power, uses a 24×42dp capsule tank, and switches to a compact status + one metric below 240dp. Precision tank is 54×90dp with a 14%-alpha inner track and 25/50/75% scale ticks.
+
+### Regression coverage
+- Added tests for Off root PendingIntent and retained gear/Refresh actions; charging/battery ETA formatting, fallback and snapshot persistence; eight-second disconnect TTL and reconnect unblock; zero-opacity fill, vector rim color, low-opacity polarity/no-shadow; Bento weighted rows and divider; and the capsule picker preview.
+- No changes relative to base c7348eb5b6f758d58c190beaf49a0d4b149264fa in BatteryMonitorService.kt, PowerGuardApp.kt, AccessoryBenchmarkCalculator.kt, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, background workers or WidgetCanvasRenderer.kt.
+- CI on the resulting documentation HEAD is pending. The required Anti-Slop UI Audit Gate runs bash scripts/ui-audit.sh; Build and Unit Tests runs testDebugUnitTest assembleDebug.
+- Physical itel P55 / HiOS QA is NOT RUN; the <1s connection/disconnection target and physical launcher rendering are not claimed as verified. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-05 — PR #24 code verification: Run #1426 SUCCESS
 
 - Run #1426 (ID `47503489915`) on code HEAD `688b8ff6fbd8e4c2e9658fd66c9feb7296256943`: both required jobs **SUCCESS**.
