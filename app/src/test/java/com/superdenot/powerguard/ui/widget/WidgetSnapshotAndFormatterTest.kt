@@ -360,6 +360,43 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
+    fun snapshotCarriesChargingEtaDesignCapacityAndStandbyCalibration() {
+        val now = 1_700_000_000_000L
+        val state = LiveBatteryState(
+            level = 65,
+            designCapacityMah = 5_000,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            osChargingEtaMillis = 45L * 60L * 1_000L,
+            isChargingStatusAvailable = true
+        )
+        val snapshot = WidgetTelemetrySnapshot.from(state, null, 293.0, now)
+        assertEquals(5_000, snapshot.designCapacityMah)
+        assertEquals(45L, snapshot.chargingEtaMinutes)
+        assertTrue(snapshot.isChargingEtaTracking)
+        assertEquals(293.0, snapshot.averageDischargeCurrentMa!!, 0.0)
+        assertEquals(now, snapshot.averageDischargeCurrentUpdatedAtMillis)
+    }
+
+    @Test
+    fun widgetSnapshotStorePersistsEtaAndCalibratedDischargeFields() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val snapshot = WidgetTelemetrySnapshot(
+            batteryPercent = 65,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true,
+            designCapacityMah = 5_000,
+            chargingEtaMinutes = null,
+            averageDischargeCurrentMa = 293.0,
+            averageDischargeCurrentUpdatedAtMillis = System.currentTimeMillis()
+        )
+        WidgetSnapshotStore(context).updateTelemetry(snapshot, forceImmediate = true)
+        val stored = WidgetSnapshotStore(context).readSnapshot().telemetry
+        assertEquals(5_000, stored.designCapacityMah)
+        assertEquals(293.0, stored.averageDischargeCurrentMa!!, 0.0)
+        assertEquals(snapshot.averageDischargeCurrentUpdatedAtMillis, stored.averageDischargeCurrentUpdatedAtMillis)
+    }
+
+    @Test
     fun preservesNegativeDischargingPowerAndDerivesPowerWhenRawValueIsZero() {
         val discharge = WidgetTelemetrySnapshot.from(
             LiveBatteryState(
