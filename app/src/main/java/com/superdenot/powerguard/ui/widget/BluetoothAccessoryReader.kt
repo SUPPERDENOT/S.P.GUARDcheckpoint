@@ -79,9 +79,10 @@ internal class BluetoothAccessoryReader(private val context: Context) {
             val connected = runCatching {
                 BluetoothDevice::class.java.getMethod("isConnected").invoke(device) as? Boolean
             }.getOrNull() == true
-            // The hidden isConnected() result does not identify the transport/profile.
-            // Do not open a speculative LE GATT connection for classic bonded devices.
-            if (connected) addDevice(devices, device, "Bluetooth", false)
+            // The hidden isConnected() result does not identify the profile. Use the
+            // public device type only to allow GATT fallback for LE-capable devices.
+            val gattCapable = runCatching { supportsGattBatteryService(device.type) }.getOrDefault(false)
+            if (connected) addDevice(devices, device, "Bluetooth", gattCapable)
         }
 
         return BluetoothAccessorySnapshot(
@@ -266,6 +267,9 @@ internal object BluetoothWidgetSync {
 
 
 internal fun shouldAttemptGattBatteryRead(profile: Int): Boolean = profile == BluetoothProfile.GATT
+
+internal fun supportsGattBatteryService(deviceType: Int): Boolean =
+    deviceType == BluetoothDevice.DEVICE_TYPE_LE || deviceType == BluetoothDevice.DEVICE_TYPE_DUAL
 
 internal fun normalizeBluetoothBatteryLevel(level: Int?): Int? = level?.takeIf { it in 0..100 }
 
