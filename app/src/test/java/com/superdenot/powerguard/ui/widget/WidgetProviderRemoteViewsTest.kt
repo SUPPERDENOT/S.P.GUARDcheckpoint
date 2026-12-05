@@ -104,6 +104,8 @@ class WidgetProviderRemoteViewsTest {
         BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted = false))
         val view = render(BentoDeckWidgetProvider())
         assertEquals("84%", view.findViewById<TextView>(R.id.hub_phone_percent).text.toString())
+        assertEquals("▯", view.findViewById<TextView>(R.id.hub_phone_icon).text.toString())
+        assertEquals("Refresh", view.findViewById<TextView>(R.id.hub_refresh_button).text.toString())
         assertTrue(view.findViewById<TextView>(R.id.hub_accessory_count).text.toString().contains("Izinkan Bluetooth"))
         assertTrue(view.findViewById<TextView>(R.id.hub_empty_state).text.toString().contains("Izinkan Bluetooth"))
         assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_count).visibility)
