@@ -113,7 +113,8 @@ internal object WidgetTelemetryObserver {
                         return@collect
                     }
                     val soh = store.readSnapshot().telemetry.sohPercent
-                    val (averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis) = WidgetStandbyEtaReader.read(app)
+                    val (averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis) =
+                        if (event.state.batteryChargeStatus == BatteryChargeStatus.DISCHARGING) WidgetStandbyEtaReader.read(app) else null to null
                     store.updateTelemetry(
                         WidgetTelemetrySnapshot.from(event.state, soh, averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis),
                         forceImmediate = event.forceImmediate
