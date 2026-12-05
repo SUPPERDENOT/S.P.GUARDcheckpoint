@@ -4,8 +4,8 @@
     android:minWidth="280dp" android:minHeight="164dp">
     <ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
     <ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="8dp" android:orientation="vertical" android:clipChildren="false" android:paddingStart="8dp" android:paddingEnd="4dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:clipChildren="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="48dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="4dp" android:orientation="vertical" android:clipChildren="false" android:paddingStart="8dp" android:paddingEnd="4dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="32dp" android:clipChildren="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="48dp">
             <TextView android:id="@+id/hub_header" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="PERANGKAT &amp; AKSESORIS" android:textSize="9sp" android:textStyle="bold" android:maxLines="1" />
             <TextView android:id="@+id/hub_refresh_button" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:contentDescription="Refresh perangkat Bluetooth" android:text="Refresh" android:textSize="8sp" android:singleLine="true" android:includeFontPadding="false" android:ellipsize="none" />
         </LinearLayout>
