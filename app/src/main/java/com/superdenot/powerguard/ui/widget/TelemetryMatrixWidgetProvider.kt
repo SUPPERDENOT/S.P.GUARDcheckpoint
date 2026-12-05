@@ -25,9 +25,6 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, snapshot.telemetry.temperatureCelsius).palette
         val layout = if (metrics.size == 2) R.layout.widget_telemetry_matrix_two else R.layout.widget_telemetry_matrix
         return baseViews(context, layout, snapshot, 180f / 140f, appWidgetId, effective).apply {
-            val tileId = R.id.widget_matrix_inner_tile
-            setImageViewResource(tileId, R.drawable.bg_widget_inner_tile)
-            applyBackgroundAlpha(this, effective, tileId)
             val slots = listOf(
                 R.id.matrix_metric_1_label to R.id.matrix_metric_1_value,
                 R.id.matrix_metric_2_label to R.id.matrix_metric_2_value,
