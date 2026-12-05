@@ -144,8 +144,22 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("🎧", view.findViewById<TextView>(R.id.hub_accessory_1_icon).text.toString())
         assertEquals("Wireless Earbuds", view.findViewById<TextView>(R.id.hub_accessory_1_name).text.toString())
         assertEquals("Tersambung · Audio", view.findViewById<TextView>(R.id.hub_accessory_1_detail).text.toString())
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_status_badge).visibility)
+        assertEquals("Tersambung", view.findViewById<TextView>(R.id.hub_accessory_status_badge).text.toString())
         assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_2_container).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.hub_empty_state).visibility)
+    }
+
+    @Test fun bentoHubUsesWeightedRowsAndASeparateDividerForVerticalResize() {
+        val view = render(BentoDeckWidgetProvider())
+        val phone = view.findViewById<View>(R.id.hub_phone_section)
+        val accessory = view.findViewById<View>(R.id.hub_accessory_section)
+        val phoneParams = phone.layoutParams as android.widget.LinearLayout.LayoutParams
+        val accessoryParams = accessory.layoutParams as android.widget.LinearLayout.LayoutParams
+        assertEquals(1f, phoneParams.weight, 0f)
+        assertEquals(1f, accessoryParams.weight, 0f)
+        assertEquals(1f, view.findViewById<View>(R.id.hub_section_divider).layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+        assertNull(view.findViewById<TextView>(R.id.hub_refresh_button).ellipsize)
     }
 
     @Test fun deviceTwsHubUsesSixtyDpPhoneRingAndFortyFourDpAccessoryRings() {
