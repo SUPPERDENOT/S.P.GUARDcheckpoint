@@ -73,16 +73,16 @@ class BluetoothWidgetEventReceiverTest {
             accessories = listOf(BluetoothAccessory("TWS", "Audio", 100, "HEADSET", address)),
             updatedAtMillis = now,
             permissionGranted = true
-        ))
+        ), now)
         assertTrue(store.isRecentlyDisconnected(address, now + 7_999L))
-        assertTrue(store.read().accessories.isEmpty())
+        assertTrue(store.read(now + 7_999L).accessories.isEmpty())
         assertFalse(store.isRecentlyDisconnected(address, now + BluetoothAccessorySnapshotStore.RECENT_DISCONNECT_TTL_MS))
         store.write(BluetoothAccessorySnapshot(
             accessories = listOf(BluetoothAccessory("TWS", "Audio", 100, "HEADSET", address)),
             updatedAtMillis = now + BluetoothAccessorySnapshotStore.RECENT_DISCONNECT_TTL_MS,
             permissionGranted = true
-        ))
-        assertEquals(listOf(address), store.read().accessories.mapNotNull { it.address })
+        ), now + BluetoothAccessorySnapshotStore.RECENT_DISCONNECT_TTL_MS)
+        assertEquals(listOf(address), store.read(now + BluetoothAccessorySnapshotStore.RECENT_DISCONNECT_TTL_MS).accessories.mapNotNull { it.address })
     }
 
     @Test
