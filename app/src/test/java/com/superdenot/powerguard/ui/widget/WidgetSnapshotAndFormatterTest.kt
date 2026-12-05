@@ -348,7 +348,7 @@ class WidgetSnapshotAndFormatterTest {
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
             isChargingStatusAvailable = true,
             designCapacityMah = 5_000,
-            averageDischargeCurrentMa = 293.0,
+            averageDischargeCurrentMa = 292.5,
             averageDischargeCurrentUpdatedAtMillis = now
         )
         assertEquals("~8j 33m", WidgetTelemetryFormatter.batteryEta(discharging, now))
