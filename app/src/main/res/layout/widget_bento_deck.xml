@@ -28,7 +28,6 @@
         <LinearLayout android:id="@+id/hub_accessory_section" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical">
             <LinearLayout android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center_vertical" android:orientation="horizontal">
                 <TextView android:id="@+id/hub_accessory_count" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="Perangkat Terkoneksi · 0 perangkat" android:textSize="8sp" android:maxLines="1" />
-                <TextView android:id="@+id/hub_accessory_status_badge" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical|end" android:paddingStart="4dp" android:text="Tersambung" android:textSize="7sp" android:textStyle="bold" android:visibility="gone" />
             </LinearLayout>
             <TextView android:id="@+id/hub_empty_state" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="Tidak ada perangkat Bluetooth terkoneksi" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" />
             <LinearLayout android:id="@+id/hub_accessory_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
@@ -54,6 +53,7 @@
                         <TextView android:id="@+id/hub_accessory_2_detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tersambung · Audio" android:textSize="7sp" android:maxLines="1" android:ellipsize="end" />
                     </LinearLayout>
                 </LinearLayout>
+                <TextView android:id="@+id/hub_accessory_status_badge" android:layout_width="54dp" android:layout_height="match_parent" android:gravity="center" android:paddingStart="2dp" android:text="Tersambung" android:textSize="7sp" android:textStyle="bold" android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
