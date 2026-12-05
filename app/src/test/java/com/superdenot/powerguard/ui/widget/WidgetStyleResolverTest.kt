@@ -45,12 +45,12 @@ class WidgetStyleResolverTest {
     @Test fun lowOpacityLightWallpaperKeepsDarkTextAndHighContrastAccentAtFifteenPercent() {
         val lightPalette = appPalette.copy(isDark = false, foreground = 0xFFFFFFFF.toInt(), secondary = 0xFFAAAAAA.toInt())
         val followApp = WidgetStyleResolver.resolve(
-            WidgetConfig(brightnessMode = WidgetBrightnessMode.FOLLOW_APP, backgroundOpacityPercent = 15),
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.FOLLOW_APP, accentPalette = WidgetAccentPalette.SPG_CYAN, backgroundOpacityPercent = 15),
             lightPalette,
             null
         )
         val explicitLight = WidgetStyleResolver.resolve(
-            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, backgroundOpacityPercent = 15),
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.SPG_CYAN, backgroundOpacityPercent = 15),
             appPalette,
             null
         )
@@ -65,7 +65,7 @@ class WidgetStyleResolverTest {
 
     @Test fun lowOpacityDarkWallpaperUsesHighContrastLightAccent() {
         val resolved = WidgetStyleResolver.resolve(
-            WidgetConfig(brightnessMode = WidgetBrightnessMode.FOLLOW_APP, backgroundOpacityPercent = 15),
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.FOLLOW_APP, accentPalette = WidgetAccentPalette.SPG_CYAN, backgroundOpacityPercent = 15),
             appPalette.copy(isDark = true),
             null
         )
@@ -85,7 +85,7 @@ class WidgetStyleResolverTest {
     @Test fun lowOpacityAccentThresholdIsStrictlyBelowFortyFivePercent() {
         val light = appPalette.copy(isDark = false)
         assertEquals(WidgetStyleResolver.LOW_OPACITY_ACCENT_LIGHT,
-            WidgetStyleResolver.resolve(WidgetConfig(backgroundOpacityPercent = 44), light, null).palette.accent)
+            WidgetStyleResolver.resolve(WidgetConfig(accentPalette = WidgetAccentPalette.SPG_CYAN, backgroundOpacityPercent = 44), light, null).palette.accent)
         assertEquals(WidgetStyleResolver.ELECTRIC_CYAN,
             WidgetStyleResolver.resolve(WidgetConfig(accentPalette = WidgetAccentPalette.SPG_CYAN, backgroundOpacityPercent = 45), light, null).palette.accent)
     }
