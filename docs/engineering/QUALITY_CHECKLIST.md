@@ -1,3 +1,14 @@
+## 2026-12-05 — PR #24 test-compile correction before final CI
+
+- [x] Corrected the tank-renderer unit-test call to pass the new density parameter.
+- [x] Corrected the existing-Activity deep-link test to invoke the protected `onNewIntent(Intent)` lifecycle method reflectively, then assert the Activity's dispatched widget action/request state.
+- [x] Separated the immediate Bluetooth snapshot-removal helper from widget broadcast dispatch so the snapshot unit test is deterministic; production receiver still forces refresh immediately after the synchronous removal.
+- [x] Recorded Run #1424 accurately: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests FAILED during `compileDebugUnitTestKotlin` due to the two test compile errors above. Production `compileDebugKotlin` and `assembleDebug` completed successfully; unit tests did not execute.
+- [ ] Final-head CI after these corrections: PENDING.
+- [ ] Physical itel P55 / HiOS runtime QA: NOT RUN; Issue #23 remains OPEN.
+
+---
+
 ## 2026-12-05 — PR #24 final verification gate
 
 - [x] Dynamic Bluetooth listener uses the exported runtime receiver flag so broadcasts originating from the Bluetooth system app can be delivered; receiver behavior is limited to accessory snapshot refresh/removal.
