@@ -114,10 +114,18 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("Refresh", view.findViewById<TextView>(R.id.hub_refresh_button).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_count).visibility)
         assertEquals("Perangkat Terkoneksi · status tidak tersedia", view.findViewById<TextView>(R.id.hub_accessory_count).text.toString())
-        assertTrue(view.findViewById<TextView>(R.id.hub_accessory_count).text.toString().contains("Izinkan Bluetooth"))
         assertTrue(view.findViewById<TextView>(R.id.hub_empty_state).text.toString().contains("Izinkan Bluetooth"))
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_count).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_list).visibility)
+    }
+
+    @Test fun deviceTwsHubShowsZeroCountWhenBluetoothPermissionIsGrantedAndNoAccessoriesExist() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted = true))
+        val view = render(BentoDeckWidgetProvider())
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_count).visibility)
+        assertEquals("Perangkat Terkoneksi · 0 perangkat", view.findViewById<TextView>(R.id.hub_accessory_count).text.toString())
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_empty_state).visibility)
     }
 
     @Test fun deviceTwsHubShowsCachedAccessoryBatteryAndCategory() {
