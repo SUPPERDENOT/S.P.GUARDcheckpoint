@@ -172,7 +172,6 @@ internal object WidgetTelemetryObserver {
         }
         if (registration.isFailure) return
         batteryStatusReceiver = receiver
-        registration.getOrNull()?.let { receiver.onReceive(app, it) }
     }
 
     fun stopIfNoWidgets(context: Context) {
