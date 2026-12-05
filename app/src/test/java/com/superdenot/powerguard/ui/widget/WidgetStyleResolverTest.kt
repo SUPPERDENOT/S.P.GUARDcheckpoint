@@ -90,6 +90,19 @@ class WidgetStyleResolverTest {
             WidgetStyleResolver.resolve(WidgetConfig(accentPalette = WidgetAccentPalette.SPG_CYAN, backgroundOpacityPercent = 45), light, null).palette.accent)
     }
 
+    @Test fun lowOpacityRimRetainsChosenAccentPaletteWithPolarityAdjustment() {
+        val light = appPalette.copy(isDark = false)
+        val dark = appPalette.copy(isDark = true)
+        assertEquals(0xFF1D4ED8.toInt(), WidgetStyleResolver.resolve(
+            WidgetConfig(accentPalette = WidgetAccentPalette.ELECTRIC_COBALT, brightnessMode = WidgetBrightnessMode.LIGHT, backgroundOpacityPercent = 15),
+            light, null
+        ).bezelColor)
+        assertEquals(0xFF60A5FA.toInt(), WidgetStyleResolver.resolve(
+            WidgetConfig(accentPalette = WidgetAccentPalette.ELECTRIC_COBALT, brightnessMode = WidgetBrightnessMode.DARK, backgroundOpacityPercent = 15),
+            dark, null
+        ).bezelColor)
+    }
+
     @Test fun bezelAccentTracksSelectedPaletteWithoutThermalInference() {
         val below = WidgetStyleResolver.resolve(WidgetConfig(), appPalette, 39.9f)
         val atThreshold = WidgetStyleResolver.resolve(WidgetConfig(), appPalette, 40f)
@@ -123,7 +136,7 @@ class WidgetStyleResolverTest {
         val tank = WidgetConfig().forProvider(PrecisionTelemetryWidgetProvider::class.java.name)
         val matrix = WidgetConfig().forProvider(TelemetryMatrixWidgetProvider::class.java.name)
         assertEquals(setOf(WidgetMetric.SOH_PERCENT, WidgetMetric.TEMPERATURE_C), hub.visibleMetrics)
-        assertEquals(setOf(WidgetMetric.CURRENT_MA, WidgetMetric.TEMPERATURE_C), strip.visibleMetrics)
+        assertEquals(setOf(WidgetMetric.CHARGING_ETA, WidgetMetric.BATTERY_ETA), strip.visibleMetrics)
         assertEquals(setOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.SOH_PERCENT), tank.visibleMetrics)
         assertEquals(4, matrix.visibleMetrics.size)
     }
