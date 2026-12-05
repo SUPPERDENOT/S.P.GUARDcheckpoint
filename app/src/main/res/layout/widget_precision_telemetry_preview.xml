@@ -10,5 +10,5 @@
         <TextView style="@style/WidgetTextShadow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="32.5°C · SOH 96%" android:textColor="#FFF8FAFC" android:textSize="10sp" />
         <TextView style="@style/WidgetTextShadow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Diperbarui 12:45" android:textColor="#FFCBD5E1" android:textSize="8sp" />
     </LinearLayout>
-    <TextView style="@style/WidgetTextShadow" android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center" android:text="▥" android:textColor="#FF22D3EE" android:textSize="42sp" />
+    <ImageView android:layout_width="54dp" android:layout_height="90dp" android:src="@drawable/ic_widget_battery_capsule" android:contentDescription="@null" />
 </LinearLayout>
