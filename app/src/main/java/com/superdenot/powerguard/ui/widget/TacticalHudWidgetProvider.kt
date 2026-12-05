@@ -23,23 +23,53 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val telemetry = snapshot.telemetry
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, telemetry.temperatureCelsius).palette
         val metrics = effective.orderedVisibleMetrics().filterNot { it == WidgetMetric.BATTERY_STATUS }.take(2)
+        val selectedEtas = metrics.filter { it == WidgetMetric.CHARGING_ETA || it == WidgetMetric.BATTERY_ETA }
+        val secondaryMetrics = metrics.filterNot { it == WidgetMetric.CHARGING_ETA || it == WidgetMetric.BATTERY_ETA }
         val gaugeColor = resolveWidgetBatteryRingColor(
             telemetry.temperatureCelsius, telemetry.batteryChargeStatus, palette.accent
         )
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
+        val widthDp = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+                .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, resizeBaseWidthDp)
+        } else resizeBaseWidthDp
+        val compactWidth = widthDp < 240
         return baseViews(context, R.layout.widget_tactical_hud, snapshot, 280f / 72f, appWidgetId, effective).apply {
             setImageViewBitmap(
                 R.id.hud_battery_tank,
-                WidgetTankGaugeRenderer.render(px(28), px(48), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density)
+                WidgetTankGaugeRenderer.render(px(24), px(42), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density)
             )
             setTextViewText(R.id.hud_battery_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
-            setTextViewText(R.id.hud_battery_status, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
-            setTextViewText(
-                R.id.hud_metric_line,
-                metrics.joinToString(" · ") { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) }
-                    .ifBlank { "Pilih metrik" }
-            )
+            val etaMetric = when (telemetry.batteryChargeStatus) {
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING ->
+                    WidgetMetric.CHARGING_ETA.takeIf { it in selectedEtas } ?: selectedEtas.firstOrNull()
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING ->
+                    WidgetMetric.BATTERY_ETA.takeIf { it in selectedEtas } ?: selectedEtas.firstOrNull()
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL ->
+                    WidgetMetric.CHARGING_ETA.takeIf { it in selectedEtas } ?: selectedEtas.firstOrNull()
+                else -> selectedEtas.firstOrNull()
+            }
+            val etaText = etaMetric?.let { WidgetTelemetryFormatter.metricValue(it, telemetry) }
+                ?: WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
+            val compactStatus = when (telemetry.batteryChargeStatus) {
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> "Charge"
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING -> "Drain"
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL -> "Full"
+                else -> "—"
+            }
+            val wideMetricLine = if (secondaryMetrics.isEmpty() || secondaryMetrics == listOf(WidgetMetric.CURRENT_MA)) {
+                "${WidgetTelemetryFormatter.current(telemetry.currentMa)} · ${WidgetTelemetryFormatter.power(telemetry.powerWatt)}"
+            } else {
+                secondaryMetrics.joinToString(" · ") { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) }
+            }
+            val compactMetric = when {
+                secondaryMetrics.isEmpty() || WidgetMetric.CURRENT_MA in secondaryMetrics ->
+                    WidgetTelemetryFormatter.current(telemetry.currentMa)
+                else -> WidgetTelemetryFormatter.companionMetricValue(secondaryMetrics.first(), telemetry)
+            }
+            setTextViewText(R.id.hud_battery_status, if (compactWidth) compactStatus else etaText)
+            setTextViewText(R.id.hud_metric_line, if (compactWidth) compactMetric else wideMetricLine)
             setTextColor(R.id.hud_battery_percent, palette.foreground)
             setTextColor(R.id.hud_battery_status, palette.secondary)
             setTextColor(R.id.hud_metric_line, palette.foreground)
