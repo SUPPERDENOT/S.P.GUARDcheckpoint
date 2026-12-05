@@ -41,7 +41,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.battery_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
             setTextViewText(R.id.battery_status_line, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
             setTextViewText(R.id.metric_line_one, metrics.getOrNull(0)?.let { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) } ?: "Pilih metrik")
-            setTextViewText(R.id.metric_line_two, metrics.getOrNull(1)?.let { WidgetTelemetryFormatter.metricValue(it, telemetry) }.orEmpty())
+            setTextViewText(R.id.metric_line_two, metrics.getOrNull(1)?.let { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) }.orEmpty())
             setViewVisibility(R.id.metric_line_two, if (metrics.size > 1) View.VISIBLE else View.GONE)
             setTextViewText(R.id.battery_updated_at, updated)
             setImageViewBitmap(
