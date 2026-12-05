@@ -27,12 +27,13 @@ class WidgetConfigStore private constructor(private val dataStore: DataStore<Pre
             p[stringPreferencesKey(key(appWidgetId, "visible_metrics"))] = value.visibleMetrics.joinToString(",") { it.name }
             p[stringPreferencesKey(key(appWidgetId, "sparkline"))] = value.primarySparklineMetric.name
             p[stringPreferencesKey(key(appWidgetId, "tap_action"))] = value.cardTapAction.name
+            p[stringPreferencesKey(key(appWidgetId, "frame_style"))] = value.frameStyle.name
         }
     }
     suspend fun delete(appWidgetIds: IntArray) {
         if (appWidgetIds.isEmpty()) return
         dataStore.edit { p -> appWidgetIds.forEach { id ->
-            listOf("brightness","accent","opacity","metrics","visible_metrics","sparkline","tap_action").forEach { suffix ->
+            listOf("brightness","accent","opacity","metrics","visible_metrics","sparkline","tap_action","frame_style").forEach { suffix ->
                 p.remove(stringPreferencesKey(key(id, suffix))); p.remove(intPreferencesKey(key(id, suffix)))
             }
         } }
@@ -46,7 +47,8 @@ class WidgetConfigStore private constructor(private val dataStore: DataStore<Pre
             metricOrder = string("metrics")?.split(',')?.mapNotNull { it.toEnumOrNull<WidgetMetric>() }?.takeIf { it.isNotEmpty() } ?: WidgetMetric.values().toList(),
             visibleMetrics = string("visible_metrics")?.split(',')?.mapNotNull { it.toEnumOrNull<WidgetMetric>() }?.toSet() ?: WidgetConfig().visibleMetrics,
             primarySparklineMetric = enumValueOrDefault(string("sparkline"), WidgetMetric.CURRENT_MA),
-            cardTapAction = enumValueOrDefault(string("tap_action"), WidgetCardTapAction.OVERVIEW)
+            cardTapAction = enumValueOrDefault(string("tap_action"), WidgetCardTapAction.OVERVIEW),
+            frameStyle = enumValueOrDefault(string("frame_style"), WidgetFrameStyle.THEME_RIM)
         ).normalized()
     }
     private inline fun <reified T : Enum<T>> enumValueOrDefault(value: String?, default: T): T = value?.toEnumOrNull<T>() ?: default
