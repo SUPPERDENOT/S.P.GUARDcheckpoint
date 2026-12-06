@@ -1,3 +1,14 @@
+## 2026-12-06 — Verification follow-up
+
+- [x] ETA freshness timestamp persisted with the widget snapshot; stale (>5 minutes) ETA is not presented as current.
+- [x] Thin rim remains a 1.5dp rounded resource drawable; double and gradient styles use the frame renderer.
+- [x] Light-surface status badges use a contrast-adjusted accent.
+- [x] Tests updated for compact strip sizing, compact Matrix timestamp, and shared ETA snapshot behavior.
+- [ ] Final-head Android CI and unit-test counts: pending.
+- [ ] Physical-device QA: NOT RUN.
+
+---
+
 ## 2026-12-06 — PR #24 final widget polish
 
 - [x] Pure discharging estimator consumes existing calibrated LiveBatteryState; no new sensor read or service lifecycle change.
