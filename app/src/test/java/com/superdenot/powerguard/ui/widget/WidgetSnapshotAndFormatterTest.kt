@@ -333,6 +333,7 @@ class WidgetSnapshotAndFormatterTest {
         )
         assertEquals("Penuh", WidgetTelemetryFormatter.chargingEta(full))
         assertEquals("Penuh", WidgetTelemetryFormatter.batteryEta(full))
+        assertEquals("Nonaktif", WidgetTelemetryFormatter.chargingEta(full.copy(isPowerConnected = false)))
         val discharging = charging.copy(
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
             chargingEtaMinutes = null

@@ -82,11 +82,17 @@ object WidgetTelemetryFormatter {
         compact && metric == WidgetMetric.BATTERY_ETA -> "Est. Pakai"
         else -> metric.label
     }
-    fun chargingEta(s: WidgetTelemetrySnapshot): String = when {
-        s.batteryChargeStatus == BatteryChargeStatus.FULL || s.batteryPercent == 100 -> "Penuh"
-        s.batteryChargeStatus == BatteryChargeStatus.DISCHARGING || s.batteryChargeStatus == BatteryChargeStatus.NOT_CHARGING -> "Nonaktif"
-        s.batteryChargeStatus == BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.let { formatCompactEta(it, charging = true) } ?: "Menunggu data"
-        else -> "Belum tersedia"
+    fun chargingEta(s: WidgetTelemetrySnapshot): String {
+        if (s.batteryChargeStatus == BatteryChargeStatus.FULL) {
+            return if (s.isPowerConnected) "Penuh" else "Nonaktif"
+        }
+        if (s.isPowerConnected && s.batteryPercent == 100) return "Penuh"
+        return when (s.batteryChargeStatus) {
+            BatteryChargeStatus.DISCHARGING, BatteryChargeStatus.NOT_CHARGING -> "Nonaktif"
+            BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.let { formatCompactEta(it, charging = true) } ?: "Menunggu data"
+            BatteryChargeStatus.FULL -> "Nonaktif"
+            BatteryChargeStatus.UNKNOWN -> "Belum tersedia"
+        }
     }
     fun batteryEta(s: WidgetTelemetrySnapshot, nowMillis: Long = System.currentTimeMillis()): String {
         if (s.isPowerConnected && s.batteryChargeStatus == BatteryChargeStatus.FULL) return "Penuh"
