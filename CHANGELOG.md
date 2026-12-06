@@ -1,3 +1,17 @@
+## 2026-12-06 — PR #24 final widget polish follow-up
+
+- Added the pure DischargingEtaEstimator using the existing calibrated LiveBatteryState stream, three-sample stability gate, 50–6000mA current bounds, and 1-minute–72-hour ETA bounds.
+- Ringkasan hero, Pengisian card, Overview summary, and widget BATTERY_ETA consume the same estimator output. Widget snapshot publication reuses the existing foreground fallback stream; no new sensor reads, worker, polling loop, or BatteryMonitorService changes.
+- Effective capacity is configured design capacity multiplied by stored SOH. If current samples or SOH evidence are unavailable, the app reports Menghitung...
+- Bento host glyph is inside the 60dp ring; a single connected accessory uses a detail card; 2–4 accessories use a horizontal ring grid; 5+ uses three devices plus +N.
+- Compact Status Strip minimum height is 40dp with a 20×34dp battery capsule and 26sp percentage.
+- Resize scaling now applies during update and launcher resize callbacks, including tank and circular ring dimensions.
+- Telemetry Matrix uses compact Est. Isi / Est. Pakai labels and HH:mm timestamps at widths <=230dp.
+- Added List Tipis, List Ganda, List Gradasi, and Tanpa List frame styles, selected-accent gear tint, and low-opacity LIGHT WALLPAPER dark-text preview.
+- CI and physical-device verification are tracked separately; this entry is not evidence of a passing build.
+
+---
+
 ## 2026-12-06 — Discharging ETA from existing calibrated foreground stream
 
 - Added a pure DischargingEtaEstimator with a three-sample stability gate, 50–6000mA current bounds, and 1-minute–72-hour output bounds.
