@@ -63,7 +63,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hub_accessory_status_badge, if (hasAccessories) View.VISIBLE else View.GONE)
             setTextViewText(R.id.hub_accessory_status_badge, if (hasAccessories) "Tersambung" else "")
             setViewVisibility(R.id.hub_empty_state, if (hasAccessories) View.GONE else View.VISIBLE)
-            setTextViewText(R.id.hub_empty_state, if (permissionMissing) "Izinkan Bluetooth untuk memantau TWS" else "Tidak ada perangkat Bluetooth terkoneksi")
+            setTextViewText(R.id.hub_empty_state, if (permissionMissing) "Izinkan Bluetooth untuk memantau TWS" else "ᛒ  Tidak ada perangkat Bluetooth terkoneksi")
             val single = accessories.firstOrNull().takeIf { hasAccessories && presentation.isSingle }
             setViewVisibility(R.id.hub_accessory_single, if (single != null) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.hub_accessory_list, if (hasAccessories && !presentation.isSingle) View.VISIBLE else View.GONE)

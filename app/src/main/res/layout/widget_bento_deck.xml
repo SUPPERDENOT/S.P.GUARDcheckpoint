@@ -43,30 +43,30 @@
                 <LinearLayout android:id="@+id/hub_accessory_1_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
                     <FrameLayout android:id="@+id/hub_accessory_1_ring_frame" android:layout_width="38dp" android:layout_height="38dp" android:clipChildren="false">
                         <ImageView android:id="@+id/hub_accessory_1_ring" android:layout_width="38dp" android:layout_height="38dp" android:scaleType="fitCenter" android:contentDescription="@null" />
-                        <TextView android:id="@+id/hub_accessory_1_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="9sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/hub_accessory_1_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="10sp" android:textStyle="bold" />
                     </FrameLayout>
-                    <TextView android:id="@+id/hub_accessory_1_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" />
+                    <TextView android:id="@+id/hub_accessory_1_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/hub_accessory_2_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
                     <FrameLayout android:id="@+id/hub_accessory_2_ring_frame" android:layout_width="38dp" android:layout_height="38dp" android:clipChildren="false">
                         <ImageView android:id="@+id/hub_accessory_2_ring" android:layout_width="38dp" android:layout_height="38dp" android:scaleType="fitCenter" android:contentDescription="@null" />
-                        <TextView android:id="@+id/hub_accessory_2_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="9sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/hub_accessory_2_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="10sp" android:textStyle="bold" />
                     </FrameLayout>
-                    <TextView android:id="@+id/hub_accessory_2_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" />
+                    <TextView android:id="@+id/hub_accessory_2_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/hub_accessory_3_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:visibility="gone">
                     <FrameLayout android:id="@+id/hub_accessory_3_ring_frame" android:layout_width="38dp" android:layout_height="38dp" android:clipChildren="false">
                         <ImageView android:id="@+id/hub_accessory_3_ring" android:layout_width="38dp" android:layout_height="38dp" android:scaleType="fitCenter" android:contentDescription="@null" />
-                        <TextView android:id="@+id/hub_accessory_3_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="9sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/hub_accessory_3_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="10sp" android:textStyle="bold" />
                     </FrameLayout>
-                    <TextView android:id="@+id/hub_accessory_3_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" />
+                    <TextView android:id="@+id/hub_accessory_3_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/hub_accessory_4_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:visibility="gone">
                     <FrameLayout android:id="@+id/hub_accessory_4_ring_frame" android:layout_width="38dp" android:layout_height="38dp" android:clipChildren="false">
                         <ImageView android:id="@+id/hub_accessory_4_ring" android:layout_width="38dp" android:layout_height="38dp" android:scaleType="fitCenter" android:contentDescription="@null" />
-                        <TextView android:id="@+id/hub_accessory_4_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="9sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/hub_accessory_4_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="10sp" android:textStyle="bold" />
                     </FrameLayout>
-                    <TextView android:id="@+id/hub_accessory_4_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" />
+                    <TextView android:id="@+id/hub_accessory_4_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

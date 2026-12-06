@@ -608,6 +608,21 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
+    fun compactEtaLabelsAndDischargingBatteryEtaShareTheStoredSnapshotValue() {
+        val discharging = WidgetTelemetrySnapshot(
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            dischargingEtaMinutes = 445L
+        )
+        assertEquals("Est. Isi", WidgetTelemetryFormatter.metricLabel(WidgetMetric.CHARGING_ETA, compact = true))
+        assertEquals("Est. Pakai", WidgetTelemetryFormatter.metricLabel(WidgetMetric.BATTERY_ETA, compact = true))
+        assertEquals("~7j 25m", WidgetTelemetryFormatter.batteryEta(discharging))
+        assertEquals("Nonaktif", WidgetTelemetryFormatter.chargingEta(discharging))
+        assertEquals("Nonaktif", WidgetTelemetryFormatter.chargingEta(
+            discharging.copy(batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.NOT_CHARGING)
+        ))
+    }
+
+    @Test
     fun widgetTelemetryEventsEmitsDischargingTransitionAndStopsChargingSamples() = runTest {
         val source = MutableStateFlow(
             LiveBatteryState(
