@@ -1,3 +1,11 @@
+## 2026-12-06 — ETA estimator coverage completion
+
+- Effective capacity calculation is now a pure helper: configured design capacity × stored SOH, rounded to mAh and range-validated.
+- Added explicit FULL-state rejection and design-capacity/SOH unit coverage.
+- Previous verification checkpoint (HEAD 96a4518): both CI jobs SUCCESS, 666/666 unit tests passed, zero failures/errors/skips. This checkpoint predates the latest test-coverage commit; final-head CI is pending.
+
+---
+
 ## 2026-12-06 — PR #24 verification follow-up
 
 - Discharging ETA now carries its sample timestamp in the widget snapshot and expires after five minutes without a fresh foreground sample; stale data returns to Menghitung...
