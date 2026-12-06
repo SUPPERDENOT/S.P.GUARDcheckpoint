@@ -103,8 +103,8 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("W"))
         val tank = view.findViewById<View>(R.id.hud_battery_tank)
         assertNotNull(tank)
-        assertEquals(24f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-        assertEquals(42f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(20f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(34f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
     }
 
     @Test fun deviceTwsHubShowsPermissionGuidanceAndDoesNotInventAccessoryBattery() {
@@ -242,7 +242,7 @@ class WidgetProviderRemoteViewsTest {
         val view = render(TelemetryMatrixWidgetProvider(), config = config)
         assertEquals("34.2°C", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertEquals("4.12 V", view.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
-        assertTrue(view.findViewById<TextView>(R.id.matrix_updated_at).text.toString().startsWith("Diperbarui"))
+        assertTrue(view.findViewById<TextView>(R.id.matrix_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}")))
     }
 
     @Test fun telemetryMatrixTwoSelectedMetricsDoNotAutoBackfillUncheckedMetrics() {

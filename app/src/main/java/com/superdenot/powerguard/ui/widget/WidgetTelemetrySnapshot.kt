@@ -17,7 +17,8 @@ data class WidgetTelemetrySnapshot(
     val isChargingEtaTracking: Boolean = false,
     val averageDischargeCurrentMa: Double? = null,
     val averageDischargeCurrentUpdatedAtMillis: Long? = null,
-    val dischargingEtaMinutes: Long? = null
+    val dischargingEtaMinutes: Long? = null,
+    val dischargingEtaUpdatedAtMillis: Long? = null
 ) {
     companion object {
         const val MAX_SPARKLINE_SAMPLES = 24
@@ -89,9 +90,12 @@ object WidgetTelemetryFormatter {
         when (s.batteryChargeStatus) {
             BatteryChargeStatus.FULL -> "Penuh"
             BatteryChargeStatus.CHARGING -> "Mengisi daya"
-            BatteryChargeStatus.DISCHARGING -> s.dischargingEtaMinutes?.let {
-                formatCompactEta(it, charging = false)
-            } ?: "Menghitung..."
+            BatteryChargeStatus.DISCHARGING -> {
+                val age = s.dischargingEtaUpdatedAtMillis?.let { nowMillis - it }
+                if (s.dischargingEtaMinutes != null && age != null && age in 0L..MAX_DISCHARGE_ETA_AGE_MS) {
+                    formatCompactEta(s.dischargingEtaMinutes, charging = false)
+                } else "Menghitung..."
+            }
             BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN -> "Belum tersedia"
         }
 
@@ -102,6 +106,7 @@ object WidgetTelemetryFormatter {
         return if (hours > 0L) "~${hours}j ${remaining}m" else if (charging) "~${minutes}m penuh" else "~${minutes}m"
     }
     const val MAX_DISCHARGE_AVERAGE_AGE_MS = 24L * 60L * 60L * 1_000L
+    const val MAX_DISCHARGE_ETA_AGE_MS = 5L * 60L * 1_000L
 
     fun companionMetricValue(metric: WidgetMetric, s: WidgetTelemetrySnapshot): String = when (metric) {
         WidgetMetric.SOH_PERCENT -> "SOH ${sohValue(s.sohPercent)}"

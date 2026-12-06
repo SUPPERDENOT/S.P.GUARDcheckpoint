@@ -69,7 +69,7 @@ internal class DischargingEtaEstimator(
         if (!remainingMah.isFinite() || remainingMah <= 0.0) return null
         val rawMinutes = remainingMah * 60.0 / safeCurrent
         if (!rawMinutes.isFinite()) return null
-        return ceil(rawMinutes).toLong().coerceIn(MINIMUM_ETA_MINUTES, MAXIMUM_ETA_MINUTES)
+        return ceil(rawMinutes - 1e-9).toLong().coerceIn(MINIMUM_ETA_MINUTES, MAXIMUM_ETA_MINUTES)
     }
 
     fun reset() = samples.clear()

@@ -336,29 +336,25 @@ class WidgetSnapshotAndFormatterTest {
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
             chargingEtaMinutes = null
         )
-        assertEquals("Tidak mengisi", WidgetTelemetryFormatter.chargingEta(discharging))
-        assertEquals("Belum tersedia", WidgetTelemetryFormatter.batteryEta(discharging))
+        assertEquals("Nonaktif", WidgetTelemetryFormatter.chargingEta(discharging))
+        assertEquals("Menghitung...", WidgetTelemetryFormatter.batteryEta(discharging))
     }
 
     @Test
-    fun batteryEtaUsesRecentCalibratedDischargeAverageAndRejectsStaleEvidence() {
+    @Test
+    fun batteryEtaUsesTheSharedEstimatorSnapshotAndRejectsStaleEvidence() {
         val now = 1_700_000_000_000L
         val discharging = WidgetTelemetrySnapshot(
             batteryPercent = 50,
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
             isChargingStatusAvailable = true,
-            designCapacityMah = 5_000,
-            averageDischargeCurrentMa = 292.5,
-            averageDischargeCurrentUpdatedAtMillis = now
+            dischargingEtaMinutes = 513L,
+            dischargingEtaUpdatedAtMillis = now
         )
         assertEquals("~8j 33m", WidgetTelemetryFormatter.batteryEta(discharging, now))
         assertEquals(
-            "Belum tersedia",
-            WidgetTelemetryFormatter.batteryEta(discharging, now + WidgetTelemetryFormatter.MAX_DISCHARGE_AVERAGE_AGE_MS + 1L)
-        )
-        assertEquals(
-            "Belum tersedia",
-            WidgetTelemetryFormatter.batteryEta(discharging.copy(averageDischargeCurrentMa = null), now)
+            "Menghitung...",
+            WidgetTelemetryFormatter.batteryEta(discharging, now + WidgetTelemetryFormatter.MAX_DISCHARGE_ETA_AGE_MS + 1L)
         )
     }
 
@@ -611,7 +607,8 @@ class WidgetSnapshotAndFormatterTest {
     fun compactEtaLabelsAndDischargingBatteryEtaShareTheStoredSnapshotValue() {
         val discharging = WidgetTelemetrySnapshot(
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
-            dischargingEtaMinutes = 445L
+            dischargingEtaMinutes = 445L,
+            dischargingEtaUpdatedAtMillis = System.currentTimeMillis()
         )
         assertEquals("Est. Isi", WidgetTelemetryFormatter.metricLabel(WidgetMetric.CHARGING_ETA, compact = true))
         assertEquals("Est. Pakai", WidgetTelemetryFormatter.metricLabel(WidgetMetric.BATTERY_ETA, compact = true))

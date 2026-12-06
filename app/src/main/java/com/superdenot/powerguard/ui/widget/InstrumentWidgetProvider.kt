@@ -89,17 +89,27 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setInt(R.id.widget_surface, "setColorFilter", style.palette.background)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
             val density = context.resources.displayMetrics.density
-            val options = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId) else Bundle.EMPTY
-            val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280).coerceAtLeast(1)
-            val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, (widthDp / aspectRatio.coerceAtLeast(1f)).toInt()).coerceAtLeast(1)
-            val frameWidthPx = (widthDp * density).toInt().coerceAtLeast(1)
-            val frameHeightPx = (heightDp * density).toInt().coerceAtLeast(1)
-            val frame = WidgetFrameRenderer.render(frameWidthPx, frameHeightPx, density, style.frameStyle, style.rimColor, style.rimSecondaryColor)
-            if (frame != null) {
-                frame.density = context.resources.displayMetrics.densityDpi
-                setImageViewBitmap(R.id.widget_rim, frame)
-                setViewVisibility(R.id.widget_rim, View.VISIBLE)
-            } else setViewVisibility(R.id.widget_rim, View.GONE)
+            when (style.frameStyle) {
+                WidgetFrameStyle.THEME_RIM -> {
+                    setImageViewResource(R.id.widget_rim, R.drawable.bg_widget_rim)
+                    setInt(R.id.widget_rim, "setColorFilter", style.rimColor)
+                    setViewVisibility(R.id.widget_rim, View.VISIBLE)
+                }
+                WidgetFrameStyle.DOUBLE_RIM, WidgetFrameStyle.GRADIENT_RIM -> {
+                    val options = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId) else Bundle.EMPTY
+                    val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280).coerceAtLeast(1)
+                    val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, (widthDp / aspectRatio.coerceAtLeast(1f)).toInt()).coerceAtLeast(1)
+                    val frameWidthPx = (widthDp * density).toInt().coerceAtLeast(1)
+                    val frameHeightPx = (heightDp * density).toInt().coerceAtLeast(1)
+                    val frame = WidgetFrameRenderer.render(frameWidthPx, frameHeightPx, density, style.frameStyle, style.rimColor, style.rimSecondaryColor)
+                    if (frame != null) {
+                        frame.density = context.resources.displayMetrics.densityDpi
+                        setImageViewBitmap(R.id.widget_rim, frame)
+                        setViewVisibility(R.id.widget_rim, View.VISIBLE)
+                    } else setViewVisibility(R.id.widget_rim, View.GONE)
+                }
+                WidgetFrameStyle.NONE -> setViewVisibility(R.id.widget_rim, View.GONE)
+            }
             setTextViewText(R.id.widget_settings_button, "⚙")
             setTextColor(R.id.widget_settings_button, style.palette.accent)
             setTextViewTextSize(R.id.widget_settings_button, android.util.TypedValue.COMPLEX_UNIT_SP, 14f)

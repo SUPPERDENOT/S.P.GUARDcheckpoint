@@ -53,6 +53,7 @@ class WidgetSnapshotStore(context: Context) {
     fun updateDischargingEta(minutes: Long?) {
         preferences.edit()
             .putNullableLong(KEY_DISCHARGING_ETA_MINUTES, minutes?.takeIf { it > 0L })
+            .putNullableLong(KEY_DISCHARGING_ETA_UPDATED_AT, minutes?.takeIf { it > 0L }?.let { System.currentTimeMillis() })
             .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
             .apply()
         if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
@@ -128,6 +129,7 @@ class WidgetSnapshotStore(context: Context) {
                 averageDischargeCurrentMa = preferences.getDoubleOrNull(KEY_AVERAGE_DISCHARGE_CURRENT_MA),
                 averageDischargeCurrentUpdatedAtMillis = preferences.getLongOrNull(KEY_AVERAGE_DISCHARGE_CURRENT_AT),
                 dischargingEtaMinutes = preferences.getLongOrNull(KEY_DISCHARGING_ETA_MINUTES),
+                dischargingEtaUpdatedAtMillis = preferences.getLongOrNull(KEY_DISCHARGING_ETA_UPDATED_AT),
                 sleepPercent = preferences.getFloatOrNull(KEY_SLEEP_PERCENT),
                 currentSparklineMa = readSparkline(KEY_SPARKLINE),
                 sparklineSamples = mapOf(
@@ -223,6 +225,7 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_AVERAGE_DISCHARGE_CURRENT_MA = "average_discharge_current_ma"
         private const val KEY_AVERAGE_DISCHARGE_CURRENT_AT = "average_discharge_current_at"
         private const val KEY_DISCHARGING_ETA_MINUTES = "discharging_eta_minutes"
+        private const val KEY_DISCHARGING_ETA_UPDATED_AT = "discharging_eta_updated_at"
         private const val KEY_SLEEP_PERCENT = "sleep_percent"
         private const val KEY_SPARKLINE = "current_sparkline"
         private const val KEY_POWER_SPARKLINE = "power_sparkline"
