@@ -50,8 +50,9 @@ class WidgetBatteryRingRendererTest {
         val center = size / 2f
         (0 until 8).forEach { step ->
             val angle = step * (2.0 * PI / 8.0)
-            val x = (center + radius * cos(angle)).roundToInt()
-            val y = (center + radius * sin(angle)).roundToInt()
+            // Bitmap pixel indices address pixel centres at index + 0.5f.
+            val x = (center + radius * cos(angle) - 0.5f).roundToInt()
+            val y = (center + radius * sin(angle) - 0.5f).roundToInt()
             assertTrue(
                 "Expected visible ring stroke at angle ${step * 45}° (pixel $x,$y)",
                 Color.alpha(bitmap.getPixel(x, y)) > 0

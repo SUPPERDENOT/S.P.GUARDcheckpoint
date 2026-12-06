@@ -1,3 +1,13 @@
+## 2026-12-06 — Run #1458 ring-test pixel-centre correction
+
+- Run #1458 / ID `47657961868`, HEAD `f84e116a0e615e1617f8e91f184fd83433aa2d5f`: Anti-Slop UI Audit Gate SUCCESS; production/test Kotlin compilation and `assembleDebug` SUCCESS.
+- `testDebugUnitTest`: 684 tests completed — 683 passed, 1 failed, 0 skipped. The sole failure was the new 360° ring test sampling pixel index (57,32); bitmap pixel centres are offset by 0.5px from integer indices, placing that sample outside the effective stroke band.
+- Updated the test to map geometric coordinates to bitmap pixel centres before rounding, retaining eight evenly spaced samples and full-circumference coverage. This changes test sampling only; the production ring renderer is unchanged.
+- Debug APK artifact was not uploaded because the unit-test task failed. Unit-test report artifact: `15990518883`.
+- Final-head CI after this correction is pending. Local Gradle remains waived by explicit user approval; no local test/build result is claimed.
+
+---
+
 ## 2026-12-06 — Run #1457 regression fixes and approved Bluetooth lifecycle exception
 
 ### Implemented

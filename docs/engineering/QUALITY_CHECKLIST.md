@@ -1,3 +1,17 @@
+## 2026-12-06 — Run #1458 follow-up
+
+- [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `f84e116a0e615e1617f8e91f184fd83433aa2d5f`.
+- [x] Kotlin production/test compilation and `assembleDebug`: SUCCESS.
+- [x] Run #1458 / ID `47657961868`: 684 tests completed — 683 passed / 1 failed / 0 skipped.
+- [x] Sole failure isolated to the new ring test's integer-index rounding at the rightmost circumference sample (57,32); the pixel centre is offset by 0.5px.
+- [x] Test sampling corrected to account for pixel-centre coordinates; eight angular samples still cover 360°. Production renderer unchanged.
+- [x] Unit-test report artifact `15990518883` retained; no Debug APK artifact was produced because `testDebugUnitTest` failed.
+- [ ] New final-head CI Run #1459+ — pending.
+- [ ] Debug APK artifact and final test counts — pending.
+- [ ] Physical-device HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
+
+---
+
 ## 2026-12-06 — Run #1457 regression follow-up / approved exception
 
 - [x] Root cause confirmed: `scaledDimensionDp()` previously raised `maxSizeDp` to at least `baseSizeDp`, allowing 200dp when the requested cap was 180dp.
