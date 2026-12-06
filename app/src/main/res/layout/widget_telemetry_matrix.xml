@@ -3,6 +3,7 @@
     android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:minWidth="180dp" android:minHeight="140dp">
     <ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
+    <ImageView android:id="@+id/widget_low_opacity_scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
     <ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="8dp" android:orientation="vertical" android:padding="8dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="24dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="48dp">
@@ -12,7 +13,7 @@
             </LinearLayout>
         <TextView android:id="@+id/matrix_selection_hint" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="Pilih minimal 2 metrik" android:textSize="11sp" android:visibility="gone" android:maxLines="1" android:ellipsize="end" />
         <LinearLayout android:id="@+id/matrix_row_top" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:padding="6dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:padding="4dp">
                 <TextView android:id="@+id/matrix_metric_1_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Suhu °C" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" />
                 <TextView android:id="@+id/matrix_metric_1_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="—°C" android:textSize="16sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
             </LinearLayout>
