@@ -1,3 +1,22 @@
+## 2026-12-06 — Final-head verification — PR #24 / Run #1462
+
+- [x] Final branch HEAD: `4ab8a72d9b67337b49b9659f338bf0c19180bfcd`.
+- [x] Android CI Run #1462 / ID `47659762347`: `Anti-Slop UI Audit Gate` SUCCESS.
+- [x] Android CI Run #1462 / ID `47659762347`: `Build and Unit Tests` SUCCESS.
+- [x] `bash scripts/ui-audit.sh`: SUCCESS in CI.
+- [x] Unit tests: 684 passed / 0 failed / 0 errors / 0 skipped (94 suites).
+- [x] `assembleDebug`: SUCCESS.
+- [x] Debug APK artifact ID `15991953058` (18,002,437 bytes).
+- [x] Unit-test report artifact ID `15992097545`.
+- [x] Resize cap regression covered; ring pixel test uses Robolectric NATIVE graphics and verifies eight 45° sectors across the 360° stroke.
+- [x] Official user-approved `BatteryMonitorService.kt` exception documented: dynamic Bluetooth widget event receiver registration/unregistration. Reported itel P55 / HiOS physical result is user-supplied and was not re-tested here.
+- [x] Protected P0 files `PowerGuardApp.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, `worker/*`, and `WidgetCanvasRenderer.kt` unchanged by the follow-up commits.
+- [x] Local Gradle verification waived by explicit user approval; no local test/build claim.
+- [ ] Physical-device HiOS / itel P55 widget-picker QA: NOT RUN; Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; `main` was not targeted by these pushes.
+
+---
+
 ## 2026-12-06 — Run #1461 Robolectric graphics-mode follow-up
 
 - [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `1933691d44d08a6046c575d282c5604392605f8e`.

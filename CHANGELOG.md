@@ -1,3 +1,18 @@
+## 2026-12-06 — Final verification PR #24 / Run #1462
+
+- Final HEAD: `4ab8a72d9b67337b49b9659f338bf0c19180bfcd`.
+- Android CI Run #1462 / ID `47659762347`: `Anti-Slop UI Audit Gate` SUCCESS and `Build and Unit Tests` SUCCESS.
+- `scripts/ui-audit.sh`: SUCCESS through the Anti-Slop UI Audit Gate.
+- `testDebugUnitTest`: 684 passed, 0 failed, 0 errors, 0 skipped (94 XML test suites).
+- `assembleDebug`: SUCCESS; Debug APK artifact ID `15991953058` (18,002,437 bytes).
+- Unit-test report artifact ID `15992097545`.
+- The resize-cap regression is fixed; the ring bitmap test runs in Robolectric NATIVE graphics mode and verifies all eight 45° sectors in the safe middle stroke band.
+- Official user-approved exception: retain dynamic `BluetoothWidgetEventReceiver` registration/unregistration in `BatteryMonitorService.kt`; user-reported itel P55 / HiOS TWS delay improved from 23–92s to under 2s. This device result was not independently re-run in this CI task.
+- `PowerGuardApp.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, `worker/*`, and `WidgetCanvasRenderer.kt` remain unchanged by the follow-up commits.
+- Local Gradle was explicitly waived by the user. CI is verified; physical-device QA is not claimed. PR #24 remains OPEN / UNMERGED; Issue #23 remains OPEN pending HiOS / itel P55 widget-picker verification.
+
+---
+
 ## 2026-12-06 — Run #1461 Robolectric graphics-mode correction
 
 - Run #1461 / ID `47659291034`, HEAD `1933691d44d08a6046c575d282c5604392605f8e`: Anti-Slop UI Audit Gate SUCCESS; Kotlin compilation and `assembleDebug` SUCCESS.
