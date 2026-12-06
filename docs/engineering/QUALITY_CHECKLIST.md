@@ -2714,3 +2714,14 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 **Verification boundary:** GitHub Actions verified the implementation and APK build. Local Gradle/UI audit was not run in this GitHub-connected session. Physical HiOS/itel P55 verification remains outstanding; Issue #23 is still OPEN.
 
 - Final documentation-only sync included in the final-head workflow rerun.
+
+
+## 2026-12-07 — PR #24 responsive widget layout / resize follow-up
+
+- [x] No black glyph shadows; deterministic text polarity retained per `DESIGN.md`.
+- [x] Resize reads `OPTION_APPWIDGET_MAX_HEIGHT` with `MIN_HEIGHT` fallback; text and physical-dimension scaling use separate axis policies.
+- [x] Added requested 2×1, 2×2, 3×2, 4×1, 4×2, 4×3, and 4×4 resize cases.
+- [x] Precision, Tactical HUD, Bento, Matrix, sticky preview, and low-opacity scrim source changes prepared.
+- [ ] Build and Unit Tests, `assembleDebug`, and Anti-Slop UI Audit Gate on final pushed HEAD.
+- [ ] Physical HiOS / itel P55 resize and visual QA.
+- [x] P0 protected paths excluded; PR #24 remains open and unmerged.
