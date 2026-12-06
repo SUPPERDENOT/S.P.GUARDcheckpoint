@@ -1,3 +1,20 @@
+## 2026-12-07 — PR #24 responsive widget layout and resize specification
+
+### Implemented
+- Resize prefers launcher `OPTION_APPWIDGET_MAX_HEIGHT` for vertical sizing and falls back to `MIN_HEIGHT`; text follows the smaller axis while physical tank/ring dimensions follow the larger axis with caps.
+- Precision Telemetry hero typography and percent glyph reduced; tank footprint and narrow-card padding tightened.
+- Tactical HUD compact state combines CHG/DSG with signed power; minimum resize width lowered to 110dp.
+- Bento title adapts below four-column width and displays snapshot HH:mm beside Refresh.
+- Matrix uses compact battery status on narrow layouts. Settings preview remains fixed outside scrolling content with explicit opaque graphite backing.
+- Added deterministic scrim at 1–39% opacity; text polarity is unchanged, no glyph shadow is used, and 0% remains transparent.
+- Added resize coverage for 2×1, 2×2, 3×2, 4×1, 4×2, 4×3, and 4×4.
+
+### Verification
+- CI pending final pushed HEAD; physical HiOS widget resize QA not run.
+- P0 protected paths excluded. PR #24 remains open and unmerged.
+
+---
+
 ## 2026-12-07 — PR #24 targeted widget reliability hardening
 
 - Sanitized persisted widget telemetry on both write and read boundaries: battery percentage, voltage, finite floating-point metrics, SOH/sleep percentages, effective capacity, sparkline samples, and positive ETA values.
