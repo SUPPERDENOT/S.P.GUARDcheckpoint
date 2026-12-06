@@ -1,3 +1,22 @@
+## 2026-12-07 — PR #24 targeted widget reliability hardening
+
+- [x] Target confirmed: `SUPPERDENOT/S.P.GUARDcheckpoint`, branch `feat/home-screen-instrument-widgets-part-2-final`; PR #24 and Issue #23 remain open.
+- [x] Audited existing snapshot, four providers, Bluetooth reader/store/event path, runtime RemoteViews XML, resize hooks, manifest, and existing Robolectric suites.
+- [x] Persisted telemetry values are sanitized on write/read; invalid battery percentage and non-finite/out-of-range optional values resolve to unavailable.
+- [x] Zero current remains representable; zero/negative ETA is rejected and widget ETA formatting performs no division by current.
+- [x] Bluetooth permission denial, adapter disabled/unavailable, and enabled-with-no-accessory states are distinct; no direct Bluetooth sensor reader was introduced.
+- [x] All TextViews in the five runtime widget layouts explicitly declare `maxLines="1"` and `ellipsize="end"`.
+- [x] Resize scaling, default widget dimensions, Card Tap Action, gear, Bento Refresh, and per-ID config deletion contract preserved.
+- [x] Existing `WidgetConfigStoreTest` covers per-ID deletion; a provider-level `onDeleted` broadcast test now verifies only the deleted instance is cleared. Targeted Robolectric edge-case coverage added.
+- [x] No P0-protected file is included in the intended change set.
+- [ ] `testDebugUnitTest` — pending CI for this commit.
+- [ ] `assembleDebug` — pending CI for this commit.
+- [ ] `Anti-Slop UI Audit Gate` — pending CI for this commit.
+- [ ] Physical HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; no operation against `main`.
+
+---
+
 ## 2026-12-06 — Final-head verification — PR #24 / Run #1462
 
 - [x] Final branch HEAD: `4ab8a72d9b67337b49b9659f338bf0c19180bfcd`.

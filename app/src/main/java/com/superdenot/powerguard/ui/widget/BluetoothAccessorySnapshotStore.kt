@@ -22,6 +22,7 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
         prefs.edit()
             .putString(KEY_ITEMS, items.toString())
             .putBoolean(KEY_PERMISSION, snapshot.permissionGranted)
+            .putInt(KEY_ADAPTER_ENABLED, snapshot.adapterEnabled?.let { if (it) 1 else 0 } ?: -1)
             .putLong(KEY_UPDATED, snapshot.updatedAtMillis)
             .apply()
     }
@@ -53,12 +54,14 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
         recentlyDisconnectedAddresses(nowMillis).containsKey(address)
     }
 
-    fun clear() = synchronized(LOCK) {
-        val current = readLocked(System.currentTimeMillis())
+    fun clear(adapterEnabled: Boolean? = false) = synchronized(LOCK) {
+        val now = System.currentTimeMillis()
+        val current = readLocked(now)
         writeLocked(BluetoothAccessorySnapshot(
-            updatedAtMillis = System.currentTimeMillis(),
-            permissionGranted = current.permissionGranted
-        ), System.currentTimeMillis())
+            updatedAtMillis = now,
+            permissionGranted = current.permissionGranted,
+            adapterEnabled = adapterEnabled ?: current.adapterEnabled
+        ), now)
     }
 
     fun read(nowMillis: Long = System.currentTimeMillis()): BluetoothAccessorySnapshot = synchronized(LOCK) {
@@ -89,7 +92,12 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
         return BluetoothAccessorySnapshot(
             accessories = items.sortedBy { it.name.lowercase() },
             updatedAtMillis = prefs.getLong(KEY_UPDATED, 0L),
-            permissionGranted = prefs.getBoolean(KEY_PERMISSION, true)
+            permissionGranted = prefs.getBoolean(KEY_PERMISSION, true),
+            adapterEnabled = when (prefs.getInt(KEY_ADAPTER_ENABLED, -1)) {
+                1 -> true
+                0 -> false
+                else -> null
+            }
         )
     }
 
@@ -107,6 +115,7 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
         prefs.edit()
             .putString(KEY_ITEMS, items.toString())
             .putBoolean(KEY_PERMISSION, snapshot.permissionGranted)
+            .putInt(KEY_ADAPTER_ENABLED, snapshot.adapterEnabled?.let { if (it) 1 else 0 } ?: -1)
             .putLong(KEY_UPDATED, snapshot.updatedAtMillis)
             .apply()
     }
@@ -139,6 +148,7 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
         private val LOCK = Any()
         private const val KEY_ITEMS = "connected_accessories"
         private const val KEY_PERMISSION = "permission_granted"
+        private const val KEY_ADAPTER_ENABLED = "adapter_enabled"
         private const val KEY_UPDATED = "updated_at"
         private const val KEY_RECENT_DISCONNECTS = "recently_disconnected_addresses"
     }

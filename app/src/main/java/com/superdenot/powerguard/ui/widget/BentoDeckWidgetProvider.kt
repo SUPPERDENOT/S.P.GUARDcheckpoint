@@ -26,6 +26,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot, appWidgetId: Int, config: WidgetConfig): RemoteViews {
         val effective = config.forProvider(javaClass.name)
         val telemetry = snapshot.telemetry
+        val safeBatteryPercent = telemetry.batteryPercent?.takeIf { it in 0..100 }
         val reader = BluetoothAccessoryReader(context)
         val bluetooth = BluetoothAccessorySnapshotStore(context).read()
         val permissionMissing = !reader.hasConnectPermission() || !bluetooth.permissionGranted
@@ -44,8 +45,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             Triple(R.id.hub_accessory_4_container, R.id.hub_accessory_4_ring, R.id.hub_accessory_4_percent) to R.id.hub_accessory_4_name
         )
         return baseViews(context, R.layout.widget_bento_deck, snapshot, 280f / 164f, appWidgetId, effective).apply {
-            setImageViewBitmap(R.id.hub_phone_ring, WidgetBatteryRingRenderer.render(px(62), telemetry.batteryPercent, phoneColor, palette.outline, density))
-            setTextViewText(R.id.hub_phone_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
+            setImageViewBitmap(R.id.hub_phone_ring, WidgetBatteryRingRenderer.render(px(62), safeBatteryPercent, phoneColor, palette.outline, density))
+            setTextViewText(R.id.hub_phone_percent, WidgetTelemetryFormatter.batteryPercentText(safeBatteryPercent))
             setTextViewText(R.id.hub_phone_status, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
             setTextViewText(R.id.hub_phone_badge, when (telemetry.batteryChargeStatus) {
                 com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> "CHG"
@@ -54,9 +55,11 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 else -> "—"
             })
             setTextViewText(R.id.hub_phone_metrics, companionMetrics.joinToString(" · ") { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) }.ifBlank { "Pilih maksimal 2 metrik" })
-            val hasAccessories = accessories.isNotEmpty() && !permissionMissing
+            val hasAccessories = accessories.isNotEmpty() && !permissionMissing && bluetooth.adapterEnabled == true
             val countText = when {
                 permissionMissing -> "Perangkat Terkoneksi · status tidak tersedia"
+                bluetooth.adapterEnabled == false -> "Bluetooth nonaktif"
+                bluetooth.adapterEnabled == null -> "Status Bluetooth tidak tersedia"
                 accessories.isEmpty() -> "Perangkat Terkoneksi · 0 perangkat"
                 else -> "Perangkat Terkoneksi · ${accessories.size} perangkat"
             }
@@ -64,7 +67,13 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hub_accessory_status_badge, if (hasAccessories) View.VISIBLE else View.GONE)
             setTextViewText(R.id.hub_accessory_status_badge, if (hasAccessories) "Tersambung" else "")
             setViewVisibility(R.id.hub_empty_state, if (hasAccessories) View.GONE else View.VISIBLE)
-            setTextViewText(R.id.hub_empty_state, if (permissionMissing) "Izinkan Bluetooth untuk memantau TWS" else "ᛒ  Tidak ada perangkat Bluetooth terkoneksi")
+            val emptyStateText = when {
+                permissionMissing -> "Izinkan Bluetooth untuk memantau TWS"
+                bluetooth.adapterEnabled == false -> "Aktifkan Bluetooth untuk melihat aksesori"
+                bluetooth.adapterEnabled == null -> "Status Bluetooth tidak tersedia"
+                else -> "ᛒ  Tidak ada perangkat Bluetooth terkoneksi"
+            }
+            setTextViewText(R.id.hub_empty_state, emptyStateText)
             val single = accessories.firstOrNull().takeIf { hasAccessories && presentation.isSingle }
             setViewVisibility(R.id.hub_accessory_single, if (single != null) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.hub_accessory_list, if (hasAccessories && !presentation.isSingle) View.VISIBLE else View.GONE)

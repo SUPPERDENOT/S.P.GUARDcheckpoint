@@ -1,3 +1,15 @@
+## 2026-12-07 — PR #24 targeted widget reliability hardening
+
+- Sanitized persisted widget telemetry on both write and read boundaries: battery percentage, voltage, finite floating-point metrics, SOH/sleep percentages, effective capacity, sparkline samples, and positive ETA values.
+- Hardened percentage and ETA formatting so invalid values render as unavailable instead of exposing negative/out-of-range percentages or zero-minute estimates. Zero current remains a valid measurement; widget ETA presentation does not divide by current.
+- Added an explicit persisted Bluetooth adapter state. Bento distinguishes permission denied, adapter disabled, adapter unavailable, and an enabled adapter with no connected accessories. Profile-proxy snapshots preserve the initial adapter state.
+- Enforced explicit `maxLines="1"` and `ellipsize="end"` on every TextView in all five runtime RemoteViews layouts; widget composition, default dimensions, configured Card Tap Action, gear and Refresh actions remain unchanged.
+- Added Robolectric regression coverage for malformed persisted snapshots, zero-rate/zero-ETA fallback, Bluetooth permission denial/adapter state, Bento disabled-adapter messaging, all-provider persisted-percentage rendering, and runtime XML clipping constraints. Existing per-widget configuration deletion coverage remains in `WidgetConfigStoreTest`; added a provider-level `onDeleted` broadcast regression test that verifies unrelated widget IDs are retained.
+- No P0-protected file, package/application ID, service lifecycle, Room schema, worker, RECOVERY_HOLD, or main branch was changed.
+- Verification for this follow-up commit: pending GitHub Actions. Local Gradle execution is unavailable in the connected GitHub-only workspace; physical HiOS / itel P55 picker QA remains NOT RUN. PR #24 and Issue #23 remain OPEN.
+
+---
+
 ## 2026-12-06 — Final verification PR #24 / Run #1462
 
 - Final HEAD: `4ab8a72d9b67337b49b9659f338bf0c19180bfcd`.

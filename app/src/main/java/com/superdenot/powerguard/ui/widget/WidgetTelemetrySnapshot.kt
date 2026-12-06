@@ -53,6 +53,24 @@ data class WidgetTelemetrySnapshot(
         )
     }
 }
+internal fun WidgetTelemetrySnapshot.sanitizedForWidget(): WidgetTelemetrySnapshot = copy(
+    batteryPercent = batteryPercent?.takeIf { it in 0..100 },
+    voltageMv = voltageMv?.takeIf { it > 0 },
+    powerWatt = powerWatt?.takeIf { it.isFinite() },
+    temperatureCelsius = temperatureCelsius?.takeIf { it.isFinite() },
+    sohPercent = sohPercent?.takeIf { it.isFinite() && it in 0f..200f },
+    sleepPercent = sleepPercent?.takeIf { it.isFinite() && it in 0f..100f },
+    designCapacityMah = designCapacityMah?.takeIf { it in 1_000..20_000 },
+    chargingEtaMinutes = chargingEtaMinutes?.takeIf { it > 0L },
+    averageDischargeCurrentMa = averageDischargeCurrentMa?.takeIf { it.isFinite() && it > 50.0 },
+    dischargingEtaMinutes = dischargingEtaMinutes?.takeIf { it > 0L },
+    currentSparklineMa = currentSparklineMa.filter { it.isFinite() }
+        .takeLast(WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES),
+    sparklineSamples = sparklineSamples.mapValues { (_, samples) ->
+        samples.filter { it.isFinite() }.takeLast(WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES)
+    }
+)
+
 data class WidgetBenchmarkSnapshot(val topChargerName: String? = null, val topSustainedPowerW: Double? = null, val stabilityPercent: Int? = null)
 object WidgetTelemetryFormatter {
     fun current(v: Int?): String = v?.let { String.format(Locale.US, "%+d mA", it) } ?: "— mA"
@@ -73,8 +91,11 @@ object WidgetTelemetryFormatter {
             BatteryChargeStatus.NOT_CHARGING -> "Not Charging"
             BatteryChargeStatus.UNKNOWN -> "Unknown"
         }
+    fun batteryPercentText(value: Int?): String =
+        value?.takeIf { it in 0..100 }?.let { "$it%" } ?: "--%"
+
     fun batteryStatus(s: WidgetTelemetrySnapshot): String {
-        val level = s.batteryPercent?.let { "$it%" } ?: "--%"
+        val level = batteryPercentText(s.batteryPercent)
         return level + " · " + batteryChargeLabel(s)
     }
     fun metricLabel(metric: WidgetMetric, compact: Boolean): String = when {
@@ -89,7 +110,7 @@ object WidgetTelemetryFormatter {
         if (s.isPowerConnected && s.batteryPercent == 100) return "Penuh"
         return when (s.batteryChargeStatus) {
             BatteryChargeStatus.DISCHARGING, BatteryChargeStatus.NOT_CHARGING -> "Nonaktif"
-            BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.let { formatCompactEta(it, charging = true) } ?: "Menunggu data"
+            BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.takeIf { it > 0L }?.let { formatCompactEta(it, charging = true) } ?: "Menunggu data"
             BatteryChargeStatus.FULL -> "Nonaktif"
             BatteryChargeStatus.UNKNOWN -> "Belum tersedia"
         }
@@ -100,7 +121,7 @@ object WidgetTelemetryFormatter {
             s.batteryChargeStatus != BatteryChargeStatus.CHARGING
         ) {
             val age = s.dischargingEtaUpdatedAtMillis?.let { nowMillis - it }
-            return if (s.dischargingEtaMinutes != null && age != null && age in 0L..MAX_DISCHARGE_ETA_AGE_MS) {
+            return if (s.dischargingEtaMinutes?.let { it > 0L } == true && age != null && age in 0L..MAX_DISCHARGE_ETA_AGE_MS) {
                 formatCompactEta(s.dischargingEtaMinutes, charging = false)
             } else "~..."
         }

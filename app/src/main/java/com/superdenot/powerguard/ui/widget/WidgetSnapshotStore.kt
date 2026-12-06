@@ -21,32 +21,33 @@ class WidgetSnapshotStore(context: Context) {
 
     @Synchronized
     fun updateTelemetry(snapshot: WidgetTelemetrySnapshot, forceImmediate: Boolean = false) {
+        val safeSnapshot = snapshot.sanitizedForWidget()
         val editor = preferences.edit()
-            .putNullableInt(KEY_BATTERY_PERCENT, snapshot.batteryPercent)
-            .putNullableInt(KEY_CURRENT_MA, snapshot.currentMa)
-            .putNullableInt(KEY_VOLTAGE_MV, snapshot.voltageMv)
-            .putNullableFloat(KEY_POWER_WATT, snapshot.powerWatt)
-            .putNullableFloat(KEY_TEMPERATURE_C, snapshot.temperatureCelsius)
-            .putNullableFloat(KEY_SOH_PERCENT, snapshot.sohPercent)
-            .putBoolean(KEY_IS_CHARGING, snapshot.isCharging)
-            .putBoolean(KEY_POWER_CONNECTED, snapshot.isPowerConnected)
-            .putString(KEY_BATTERY_STATUS, snapshot.batteryChargeStatus.name)
-            .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, snapshot.isChargingStatusAvailable)
-            .putNullableInt(KEY_DESIGN_CAPACITY_MAH, snapshot.designCapacityMah)
-            .putNullableLong(KEY_CHARGING_ETA_MINUTES, snapshot.chargingEtaMinutes)
-            .putBoolean(KEY_CHARGING_ETA_TRACKING, snapshot.isChargingEtaTracking)
+            .putNullableInt(KEY_BATTERY_PERCENT, safeSnapshot.batteryPercent)
+            .putNullableInt(KEY_CURRENT_MA, safeSnapshot.currentMa)
+            .putNullableInt(KEY_VOLTAGE_MV, safeSnapshot.voltageMv)
+            .putNullableFloat(KEY_POWER_WATT, safeSnapshot.powerWatt)
+            .putNullableFloat(KEY_TEMPERATURE_C, safeSnapshot.temperatureCelsius)
+            .putNullableFloat(KEY_SOH_PERCENT, safeSnapshot.sohPercent)
+            .putBoolean(KEY_IS_CHARGING, safeSnapshot.isCharging)
+            .putBoolean(KEY_POWER_CONNECTED, safeSnapshot.isPowerConnected)
+            .putString(KEY_BATTERY_STATUS, safeSnapshot.batteryChargeStatus.name)
+            .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, safeSnapshot.isChargingStatusAvailable)
+            .putNullableInt(KEY_DESIGN_CAPACITY_MAH, safeSnapshot.designCapacityMah)
+            .putNullableLong(KEY_CHARGING_ETA_MINUTES, safeSnapshot.chargingEtaMinutes)
+            .putBoolean(KEY_CHARGING_ETA_TRACKING, safeSnapshot.isChargingEtaTracking)
             .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
-        if (snapshot.averageDischargeCurrentUpdatedAtMillis != null) {
-            snapshot.averageDischargeCurrentMa?.let { editor.putString(KEY_AVERAGE_DISCHARGE_CURRENT_MA, it.toString()) }
+        if (safeSnapshot.averageDischargeCurrentUpdatedAtMillis != null) {
+            safeSnapshot.averageDischargeCurrentMa?.let { editor.putString(KEY_AVERAGE_DISCHARGE_CURRENT_MA, it.toString()) }
                 ?: editor.remove(KEY_AVERAGE_DISCHARGE_CURRENT_MA)
-            editor.putLong(KEY_AVERAGE_DISCHARGE_CURRENT_AT, snapshot.averageDischargeCurrentUpdatedAtMillis)
+            editor.putLong(KEY_AVERAGE_DISCHARGE_CURRENT_AT, safeSnapshot.averageDischargeCurrentUpdatedAtMillis)
         }
-        editor.putString(KEY_SPARKLINE, appendSparkline(KEY_SPARKLINE, snapshot.currentMa?.toFloat()).joinToString(","))
-        editor.putString(KEY_POWER_SPARKLINE, appendSparkline(KEY_POWER_SPARKLINE, snapshot.powerWatt).joinToString(","))
-        editor.putString(KEY_TEMPERATURE_SPARKLINE, appendSparkline(KEY_TEMPERATURE_SPARKLINE, snapshot.temperatureCelsius).joinToString(","))
-        editor.putString(KEY_VOLTAGE_SPARKLINE, appendSparkline(KEY_VOLTAGE_SPARKLINE, snapshot.voltageMv?.let { it / 1000f }).joinToString(","))
+        editor.putString(KEY_SPARKLINE, appendSparkline(KEY_SPARKLINE, safeSnapshot.currentMa?.toFloat()).joinToString(","))
+        editor.putString(KEY_POWER_SPARKLINE, appendSparkline(KEY_POWER_SPARKLINE, safeSnapshot.powerWatt).joinToString(","))
+        editor.putString(KEY_TEMPERATURE_SPARKLINE, appendSparkline(KEY_TEMPERATURE_SPARKLINE, safeSnapshot.temperatureCelsius).joinToString(","))
+        editor.putString(KEY_VOLTAGE_SPARKLINE, appendSparkline(KEY_VOLTAGE_SPARKLINE, safeSnapshot.voltageMv?.let { it / 1000f }).joinToString(","))
         editor.apply()
-        WidgetRefreshDispatcher.requestRefresh(appContext, snapshot.isCharging, forceImmediate)
+        WidgetRefreshDispatcher.requestRefresh(appContext, safeSnapshot.isCharging, forceImmediate)
     }
 
     /** Persists the latest stable ETA calculated from the existing foreground sensor stream. */
@@ -69,7 +70,7 @@ class WidgetSnapshotStore(context: Context) {
             .putString(KEY_BATTERY_STATUS, status.name)
             .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, statusAvailable)
         isPowerConnected?.let { editor.putBoolean(KEY_POWER_CONNECTED, it) }
-        levelPercent?.takeIf { it in 0..100 }?.let { editor.putInt(KEY_BATTERY_PERCENT, it) }
+        editor.putNullableInt(KEY_BATTERY_PERCENT, levelPercent?.takeIf { it in 0..100 })
         editor.apply()
         if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
             WidgetRefreshDispatcher.requestRefresh(appContext, status == BatteryChargeStatus.CHARGING)
@@ -141,7 +142,7 @@ class WidgetSnapshotStore(context: Context) {
                     WidgetMetric.TEMPERATURE_C.name to readSparkline(KEY_TEMPERATURE_SPARKLINE),
                     WidgetMetric.VOLTAGE_V.name to readSparkline(KEY_VOLTAGE_SPARKLINE)
                 )
-            ),
+            ).sanitizedForWidget(),
             benchmark = WidgetBenchmarkSnapshot(
                 topChargerName = preferences.getString(KEY_TOP_CHARGER_NAME, null)?.takeIf { it.isNotBlank() },
                 topSustainedPowerW = preferences.getDoubleOrNull(KEY_TOP_CHARGER_POWER_W),

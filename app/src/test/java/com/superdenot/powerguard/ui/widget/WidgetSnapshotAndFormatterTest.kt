@@ -494,6 +494,61 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
+    fun persistedWidgetSnapshotRejectsInvalidPercentNonFiniteMetricsAndZeroEta() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences(WidgetSnapshotStore.PREFERENCES_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .putInt("battery_percent", -1)
+            .putInt("voltage_mv", -1)
+            .putFloat("power_watt", Float.NaN)
+            .putFloat("temperature_c", Float.POSITIVE_INFINITY)
+            .putFloat("soh_percent", Float.NaN)
+            .putFloat("sleep_percent", 101f)
+            .putLong("charging_eta_minutes", 0L)
+            .putLong("discharging_eta_minutes", -1L)
+            .commit()
+        val telemetry = WidgetSnapshotStore(context).readSnapshot().telemetry
+        assertNull(telemetry.batteryPercent)
+        assertNull(telemetry.voltageMv)
+        assertNull(telemetry.powerWatt)
+        assertNull(telemetry.temperatureCelsius)
+        assertNull(telemetry.sohPercent)
+        assertNull(telemetry.sleepPercent)
+        assertNull(telemetry.chargingEtaMinutes)
+        assertNull(telemetry.dischargingEtaMinutes)
+        assertEquals("--%", WidgetTelemetryFormatter.batteryPercentText(telemetry.batteryPercent))
+        assertEquals("--% · Unknown", WidgetTelemetryFormatter.batteryStatus(telemetry))
+        assertEquals("— V", WidgetTelemetryFormatter.voltage(telemetry.voltageMv))
+        assertEquals("— W", WidgetTelemetryFormatter.power(telemetry.powerWatt))
+        assertEquals("—°C", WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius))
+        assertEquals("SOH --%", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.SOH_PERCENT, telemetry))
+        assertEquals("Sleep --", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.DEEP_SLEEP_PERCENT, telemetry))
+        val zeroRate = WidgetTelemetrySnapshot(
+            currentMa = 0,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true
+        )
+        assertEquals("+0 mA", WidgetTelemetryFormatter.current(zeroRate.currentMa))
+        assertEquals("~...", WidgetTelemetryFormatter.batteryEta(zeroRate))
+        val zeroEtaCharging = zeroRate.copy(
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            chargingEtaMinutes = 0L
+        )
+        assertEquals("Menunggu data", WidgetTelemetryFormatter.chargingEta(zeroEtaCharging))
+        val zeroEtaDischarging = zeroRate.copy(
+            dischargingEtaMinutes = 0L,
+            dischargingEtaUpdatedAtMillis = System.currentTimeMillis()
+        )
+        assertEquals("~...", WidgetTelemetryFormatter.batteryEta(zeroEtaDischarging))
+        val store = WidgetSnapshotStore(context)
+        store.updateBatteryStatus(84, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true)
+        assertEquals(84, store.readSnapshot().telemetry.batteryPercent)
+        store.updateBatteryStatus(101, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true)
+        assertNull(store.readSnapshot().telemetry.batteryPercent)
+    }
+
+    @Test
     fun minimalPrecisionSkinSupportsAllRequestedGridSizes() {
         assertEquals(
             setOf(WidgetGridSize.TWO_BY_TWO, WidgetGridSize.FOUR_BY_ONE, WidgetGridSize.FOUR_BY_TWO),

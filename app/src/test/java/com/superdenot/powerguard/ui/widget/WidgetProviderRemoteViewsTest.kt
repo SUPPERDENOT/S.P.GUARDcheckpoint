@@ -5,12 +5,18 @@ import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.view.View
+import android.view.ViewGroup
+import android.os.Looper
+import org.xmlpull.v1.XmlPullParser
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import com.superdenot.powerguard.PowerGuardTestApplication
 import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
@@ -46,6 +52,12 @@ class WidgetProviderRemoteViewsTest {
         config: WidgetConfig = WidgetConfig()
     ): View = provider.createRemoteViews(context, snapshot, id, config).apply(context, FrameLayout(context))
 
+    private fun collectTextValues(view: View): List<String> = when (view) {
+        is TextView -> listOf(view.text.toString())
+        is ViewGroup -> (0 until view.childCount).flatMap { collectTextValues(view.getChildAt(it)) }
+        else -> emptyList()
+    }
+
     @Test fun manifestRegistersExactlyFourResizableProviders() {
         val providers = listOf(
             Triple(PrecisionTelemetryWidgetProvider::class.java, 2, 2),
@@ -67,6 +79,80 @@ class WidgetProviderRemoteViewsTest {
             assertEquals("0", parser.getAttributeValue(ns, "updatePeriodMillis"))
             assertTrue(parser.getAttributeResourceValue(ns, "previewLayout", 0) != 0)
             parser.close()
+        }
+    }
+
+    @Test fun allRuntimeWidgetTextViewsUseSingleLineEndEllipsis() {
+        val layouts = listOf(
+            R.layout.widget_precision_telemetry,
+            R.layout.widget_tactical_hud,
+            R.layout.widget_bento_deck,
+            R.layout.widget_telemetry_matrix,
+            R.layout.widget_telemetry_matrix_two
+        )
+        val androidNs = "http://schemas.android.com/apk/res/android"
+        layouts.forEach { layoutId ->
+            val parser = context.resources.getLayout(layoutId)
+            try {
+                while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+                    if (parser.eventType == XmlPullParser.START_TAG && parser.name == "TextView") {
+                        assertEquals("Every runtime TextView must be single-line", "1", parser.getAttributeValue(androidNs, "maxLines"))
+                        assertEquals("Every runtime TextView must ellipsize at the end", "end", parser.getAttributeValue(androidNs, "ellipsize"))
+                    }
+                    parser.next()
+                }
+            } finally {
+                parser.close()
+            }
+        }
+    }
+
+    @Test fun bentoHubDistinguishesDisabledBluetoothFromAnEmptyConnectedDeviceList() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(
+            BluetoothAccessorySnapshot(
+                updatedAtMillis = System.currentTimeMillis(),
+                permissionGranted = true,
+                adapterEnabled = false
+            )
+        )
+        val view = render(BentoDeckWidgetProvider())
+        assertEquals("Bluetooth nonaktif", view.findViewById<TextView>(R.id.hub_accessory_count).text.toString())
+        assertEquals("Aktifkan Bluetooth untuk melihat aksesori", view.findViewById<TextView>(R.id.hub_empty_state).text.toString())
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_list).visibility)
+    }
+
+    @Test fun allProvidersRenderPersistedOutOfRangePercentAsUnavailable() {
+        WidgetSnapshotStore(context).updateTelemetry(
+            snapshot.telemetry.copy(
+                batteryPercent = 101,
+                powerWatt = Float.NaN,
+                temperatureCelsius = Float.POSITIVE_INFINITY,
+                sohPercent = Float.NaN
+            )
+        )
+        val safeSnapshot = WidgetSnapshotStore(context).readSnapshot()
+        val precision = PrecisionTelemetryWidgetProvider().createRemoteViews(context, safeSnapshot)
+            .apply(context, FrameLayout(context))
+        val tactical = TacticalHudWidgetProvider().createRemoteViews(context, safeSnapshot)
+            .apply(context, FrameLayout(context))
+        BluetoothAccessorySnapshotStore(context).write(
+            BluetoothAccessorySnapshot(permissionGranted = true, adapterEnabled = true)
+        )
+        val bento = BentoDeckWidgetProvider().createRemoteViews(context, safeSnapshot)
+            .apply(context, FrameLayout(context))
+        val matrix = TelemetryMatrixWidgetProvider().createRemoteViews(context, safeSnapshot)
+            .apply(context, FrameLayout(context))
+
+        assertEquals("--%", precision.findViewById<TextView>(R.id.battery_percent).text.toString())
+        assertEquals("--%", tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
+        assertEquals("--%", bento.findViewById<TextView>(R.id.hub_phone_percent).text.toString())
+        listOf(precision, tactical, bento, matrix).flatMap(::collectTextValues).forEach { value ->
+            assertFalse(value.contains("NaN"))
+            assertFalse(value.contains("Infinity"))
+            assertFalse(value.contains("-1%"))
+            assertFalse(value.contains("101%"))
+            assertFalse(value.contains("0 mAh"))
         }
     }
 
@@ -358,4 +444,33 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(4, WidgetRefreshDispatcher.providerClasses.size)
         assertTrue(WidgetRefreshDispatcher.providerClasses.contains(TelemetryMatrixWidgetProvider::class.java))
     }
+
+    @Test fun onDeletedRemovesOnlyTheDeletedWidgetInstanceConfiguration() = runBlocking {
+        val store = WidgetConfigStore(context)
+        val deletedConfig = WidgetConfig(
+            brightnessMode = WidgetBrightnessMode.DARK,
+            cardTapAction = WidgetCardTapAction.OFF
+        )
+        val retainedConfig = WidgetConfig(
+            brightnessMode = WidgetBrightnessMode.LIGHT,
+            cardTapAction = WidgetCardTapAction.OVERVIEW
+        )
+        store.save(901, deletedConfig)
+        store.save(902, retainedConfig)
+
+        val deleteIntent = Intent(AppWidgetManager.ACTION_APPWIDGET_DELETED)
+            .setComponent(ComponentName(context, PrecisionTelemetryWidgetProvider::class.java))
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(901))
+        context.sendBroadcast(deleteIntent)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val deadline = System.currentTimeMillis() + 5_000L
+        while (store.read(901) != WidgetConfig() && System.currentTimeMillis() < deadline) {
+            delay(25L)
+        }
+        assertEquals(WidgetConfig(), store.read(901))
+        assertEquals(retainedConfig.normalized(), store.read(902))
+    }
+
+
 }

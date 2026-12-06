@@ -1,8 +1,11 @@
 package com.superdenot.powerguard.ui.widget
 
+import android.Manifest
+import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -15,10 +18,13 @@ import androidx.test.core.app.ApplicationProvider
 import com.superdenot.powerguard.PowerGuardTestApplication
 import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -195,4 +201,38 @@ class WidgetBluetoothAndResizeTest {
         assertEquals(48, bitmap.height)
         assertEquals(Bitmap.Config.ARGB_8888, bitmap.config)
     }
+
+    @Test fun bluetoothReaderReturnsPermissionDeniedStateWithoutSecurityException() {
+        shadowOf(context.applicationContext as Application).denyPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        val reader = BluetoothAccessoryReader(context)
+        val snapshot = reader.readConnectedDevices()
+        assertFalse(snapshot.permissionGranted)
+        assertNull(snapshot.adapterEnabled)
+        assertTrue(snapshot.accessories.isEmpty())
+        var profileSnapshot: BluetoothAccessorySnapshot? = null
+        reader.requestProfileProxySnapshot { profileSnapshot = it }
+        assertFalse(profileSnapshot!!.permissionGranted)
+        assertNull(profileSnapshot!!.adapterEnabled)
+    }
+
+    @Test fun bluetoothReaderDistinguishesDisabledAdapterFromEnabledAdapterWithNoDevices() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+        val adapter = manager.adapter ?: error("Robolectric Bluetooth adapter unavailable")
+        val adapterShadow = shadowOf(adapter)
+        val reader = BluetoothAccessoryReader(context)
+        adapterShadow.setEnabled(false)
+        val disabled = reader.readConnectedDevices()
+        assertEquals(false, disabled.adapterEnabled)
+        assertTrue(disabled.accessories.isEmpty())
+        var profileSnapshot: BluetoothAccessorySnapshot? = null
+        reader.requestProfileProxySnapshot { profileSnapshot = it }
+        assertEquals(false, profileSnapshot?.adapterEnabled)
+        adapterShadow.setEnabled(true)
+        val enabled = reader.readConnectedDevices()
+        assertEquals(true, enabled.adapterEnabled)
+        assertTrue(enabled.accessories.isEmpty())
+    }
+
+
 }

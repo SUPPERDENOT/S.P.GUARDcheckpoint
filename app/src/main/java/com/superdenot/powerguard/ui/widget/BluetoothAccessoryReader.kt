@@ -41,7 +41,8 @@ internal data class BluetoothAccessory(
 internal data class BluetoothAccessorySnapshot(
     val accessories: List<BluetoothAccessory> = emptyList(),
     val updatedAtMillis: Long = 0L,
-    val permissionGranted: Boolean = true
+    val permissionGranted: Boolean = true,
+    val adapterEnabled: Boolean? = true
 )
 
 internal class BluetoothAccessoryReader(private val context: Context) {
@@ -53,13 +54,15 @@ internal class BluetoothAccessoryReader(private val context: Context) {
     fun readConnectedDevices(): BluetoothAccessorySnapshot {
         val now = System.currentTimeMillis()
         if (!hasConnectPermission()) {
-            return BluetoothAccessorySnapshot(updatedAtMillis = now, permissionGranted = false)
+            return BluetoothAccessorySnapshot(updatedAtMillis = now, permissionGranted = false, adapterEnabled = null)
         }
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-            ?: return BluetoothAccessorySnapshot(updatedAtMillis = now)
-        val adapter = manager.adapter ?: return BluetoothAccessorySnapshot(updatedAtMillis = now)
-        if (!runCatching { adapter.isEnabled }.getOrDefault(false)) {
-            return BluetoothAccessorySnapshot(updatedAtMillis = now)
+            ?: return BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = null)
+        val adapter = manager.adapter
+            ?: return BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = null)
+        val adapterEnabled = runCatching { adapter.isEnabled }.getOrNull()
+        if (adapterEnabled != true) {
+            return BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = adapterEnabled)
         }
 
         val devices = linkedMapOf<String, BluetoothAccessory>()
@@ -90,23 +93,24 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         return BluetoothAccessorySnapshot(
             accessories = devices.values.sortedBy { it.name.lowercase() },
             updatedAtMillis = now,
-            permissionGranted = true
+            permissionGranted = true,
+            adapterEnabled = true
         )
     }
 
     /** One-shot HEADSET/A2DP profile-proxy read, in addition to the synchronous manager snapshot. */
     @SuppressLint("MissingPermission")
     fun requestProfileProxySnapshot(onSnapshot: (BluetoothAccessorySnapshot) -> Unit) {
-        if (!hasConnectPermission()) {
-            onSnapshot(BluetoothAccessorySnapshot(updatedAtMillis = System.currentTimeMillis(), permissionGranted = false))
+        val initial = readConnectedDevices()
+        if (!initial.permissionGranted || initial.adapterEnabled != true) {
+            onSnapshot(initial)
             return
         }
         val app = context.applicationContext
-        val manager = app.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager ?: return
-        val adapter = manager.adapter ?: return
+        val manager = app.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
+            ?: run { onSnapshot(initial); return }
+        val adapter = manager.adapter ?: run { onSnapshot(initial); return }
         if (!profileProxyReadInFlight.compareAndSet(false, true)) return
-
-        val initial = readConnectedDevices()
         val merged = linkedMapOf<String, BluetoothAccessory>()
         initial.accessories.forEach { item -> item.address?.let { merged[it] = item } }
         val pendingProfiles = mutableSetOf(BluetoothProfile.HEADSET, BluetoothProfile.A2DP)
@@ -114,17 +118,20 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         val completed = AtomicBoolean(false)
         val handler = Handler(Looper.getMainLooper())
         var timeout: Runnable? = null
-
         fun complete() {
             if (!completed.compareAndSet(false, true)) return
             timeout?.let(handler::removeCallbacks)
             profileProxyReadInFlight.set(false)
             val result = synchronized(lock) {
-                BluetoothAccessorySnapshot(merged.values.sortedBy { it.name.lowercase() }, System.currentTimeMillis(), true)
+                BluetoothAccessorySnapshot(
+                    merged.values.sortedBy { it.name.lowercase() },
+                    System.currentTimeMillis(),
+                    permissionGranted = true,
+                    adapterEnabled = initial.adapterEnabled
+                )
             }
             onSnapshot(result)
         }
-
         timeout = Runnable { complete() }
         handler.postDelayed(timeout!!, PROFILE_PROXY_TIMEOUT_MS)
         val listener = object : BluetoothProfile.ServiceListener {
@@ -148,7 +155,6 @@ internal class BluetoothAccessoryReader(private val context: Context) {
                 runCatching { adapter.closeProfileProxy(profile, proxy) }
                 if (shouldComplete) complete()
             }
-
             override fun onServiceDisconnected(profile: Int) {
                 val shouldComplete = synchronized(lock) {
                     pendingProfiles.remove(profile)
@@ -157,7 +163,6 @@ internal class BluetoothAccessoryReader(private val context: Context) {
                 if (shouldComplete) complete()
             }
         }
-
         pendingProfiles.toList().forEach { profile ->
             val accepted = runCatching { adapter.getProfileProxy(app, listener, profile) }.getOrDefault(false)
             if (!accepted) synchronized(lock) { pendingProfiles.remove(profile) }
