@@ -45,7 +45,7 @@ class WidgetBluetoothAndResizeTest {
                 .removeSuffix("dip").removeSuffix("dp").toFloat()
             assertEquals(250f, dimensionDp("minWidth"), 0.01f)
             assertEquals(40f, dimensionDp("minHeight"), 0.01f)
-            assertEquals(180f, dimensionDp("minResizeWidth"), 0.01f)
+            assertEquals(110f, dimensionDp("minResizeWidth"), 0.01f)
             assertEquals(40f, dimensionDp("minResizeHeight"), 0.01f)
         } finally {
             parser.close()
@@ -61,9 +61,9 @@ class WidgetBluetoothAndResizeTest {
         assertEquals(31f * scaledDensity, tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize, 0.5f)
 
         val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
-        assertEquals((56f * density).toInt(), precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.width)
-        assertEquals((96f * density).toInt(), precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.height)
-        assertEquals(38f * scaledDensity, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
+        assertEquals((48f * density).toInt(), precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.width)
+        assertEquals((84f * density).toInt(), precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.height)
+        assertEquals(32f * scaledDensity, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
         assertEquals(precision, precision.findViewById<TextView>(R.id.battery_updated_at).parent)
     }
 
