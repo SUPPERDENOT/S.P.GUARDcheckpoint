@@ -10,7 +10,9 @@
 - Added resize coverage for 2×1, 2×2, 3×2, 4×1, 4×2, 4×3, and 4×4.
 
 ### Verification
-- CI pending final pushed HEAD; physical HiOS widget resize QA not run.
+- Android CI Run #1486 / ID `47695477628` on final code HEAD `941851cfdc48882a8d21c8ec5df57ad4857e79b3`: `Build and Unit Tests` SUCCESS, `testDebugUnitTest` SUCCESS, `assembleDebug` SUCCESS, and `Anti-Slop UI Audit Gate` SUCCESS.
+- Debug APK artifact ID `16006737008`; unit-test report artifact ID `16005958975`.
+- Physical HiOS / itel P55 resize QA NOT RUN; this remains separate from CI.
 - P0 protected paths excluded. PR #24 remains open and unmerged.
 
 ---

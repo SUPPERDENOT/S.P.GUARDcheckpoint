@@ -2722,6 +2722,6 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [x] Resize reads `OPTION_APPWIDGET_MAX_HEIGHT` with `MIN_HEIGHT` fallback; text and physical-dimension scaling use separate axis policies.
 - [x] Added requested 2×1, 2×2, 3×2, 4×1, 4×2, 4×3, and 4×4 resize cases.
 - [x] Precision, Tactical HUD, Bento, Matrix, sticky preview, and low-opacity scrim source changes prepared.
-- [ ] Build and Unit Tests, `assembleDebug`, and Anti-Slop UI Audit Gate on final pushed HEAD.
+- [x] Android CI Run #1486 / ID `47695477628`: Build and Unit Tests SUCCESS, `testDebugUnitTest` SUCCESS, `assembleDebug` SUCCESS, Anti-Slop UI Audit Gate SUCCESS.
 - [ ] Physical HiOS / itel P55 resize and visual QA.
 - [x] P0 protected paths excluded; PR #24 remains open and unmerged.
