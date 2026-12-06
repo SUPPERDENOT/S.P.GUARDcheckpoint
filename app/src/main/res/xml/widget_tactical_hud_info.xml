@@ -5,7 +5,7 @@
     android:initialLayout="@layout/widget_tactical_hud"
     android:minWidth="250dp"
     android:minHeight="40dp"
-    android:minResizeWidth="180dp"
+    android:minResizeWidth="110dp"
     android:minResizeHeight="40dp"
     android:previewImage="@drawable/full_widget_preview"
     android:previewLayout="@layout/widget_tactical_hud_preview"
