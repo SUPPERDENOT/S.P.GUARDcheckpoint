@@ -1,3 +1,15 @@
+## 2026-12-06 — Final PR #24 CI verification
+
+- [x] `bash scripts/ui-audit.sh` — SUCCESS (Anti-Slop UI Audit Gate).
+- [x] Android debug build — SUCCESS.
+- [x] Unit tests — 667 passed / 0 failed / 0 errors / 0 skipped across 91 suites.
+- [x] Discharging ETA normal/zero/extreme/stability/CHARGING/FULL/SOH-capacity test coverage.
+- [x] Bento device layout coverage for 0/1/2/3/4/5+ devices; resize, frame, tint, compact Matrix, and snapshot ETA tests.
+- [x] Debug APK artifact `15961679281`, CI Run ID `47589413573`.
+- [ ] Physical-device QA (launcher resize, HiOS picker, itel P55, and 4+ simultaneous Bluetooth accessories): NOT RUN.
+
+---
+
 ## 2026-12-06 — Verification follow-up
 
 - [x] ETA freshness timestamp persisted with the widget snapshot; stale (>5 minutes) ETA is not presented as current.
