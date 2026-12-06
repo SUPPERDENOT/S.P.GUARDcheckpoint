@@ -69,7 +69,14 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
                     WidgetTelemetryFormatter.current(telemetry.currentMa)
                 else -> WidgetTelemetryFormatter.companionMetricValue(secondaryMetrics.first(), telemetry)
             }
-            setTextViewText(R.id.hud_battery_status, if (compactWidth) compactStatus else etaText)
+            val compactPower = WidgetTelemetryFormatter.power(telemetry.powerWatt).replace(" ", "")
+            val compactState = when (telemetry.batteryChargeStatus) {
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> "CHG"
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING -> "DSG"
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL -> if (telemetry.isPowerConnected) "FULL" else "DSG"
+                else -> "—"
+            }
+            setTextViewText(R.id.hud_battery_status, if (compactWidth) "$compactState • $compactPower" else etaText)
             setTextViewText(R.id.hud_metric_line, if (compactWidth) compactMetric else wideMetricLine)
             setTextColor(R.id.hud_battery_percent, palette.foreground)
             setTextColor(R.id.hud_battery_status, if (!compactWidth && etaMetric != null) palette.accent else palette.secondary)
