@@ -13,7 +13,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.superdenot.powerguard.PowerGuardTestApplication
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
 class WidgetGradientAndContrastTest {
     @get:Rule val temporaryFolder = TemporaryFolder()
 
