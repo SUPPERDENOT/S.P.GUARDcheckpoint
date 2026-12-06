@@ -1,0 +1,73 @@
+package com.superdenot.powerguard.ui.widget
+
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.test.core.app.ApplicationProvider
+import com.superdenot.powerguard.PowerGuardTestApplication
+import com.superdenot.powerguard.R
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.xmlpull.v1.XmlPullParser
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
+class WidgetResizeScaleTest {
+    private val context: Context get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun typographyAndGaugeUseTheSmallerAxisAndRespectThe180DpCap() {
+        val scale = WidgetResizeScale.Scale(horizontal = 1.8f, vertical = 1.2f, compact = false)
+        assertEquals(1.2f, WidgetResizeScale.proportionalFactor(scale, 0.82f, 1.55f), 0.001f)
+        assertEquals(1.2f, WidgetResizeScale.proportionalFactor(scale, 1f, 1.8f), 0.001f)
+        assertEquals(180f, WidgetResizeScale.scaledDimensionDp(140, 1.8f, 180), 0.001f)
+        assertEquals(180f, WidgetResizeScale.scaledDimensionDp(200, 1.8f, 180), 0.001f)
+    }
+
+    @Test fun tacticalHudDeclaresFourByOneAndUsesTheRequiredContentGeometry() {
+        val parser = context.resources.getXml(R.xml.widget_tactical_hud_info)
+        try {
+            while (parser.eventType != XmlPullParser.START_TAG && parser.eventType != XmlPullParser.END_DOCUMENT) parser.next()
+            val ns = "http://schemas.android.com/apk/res/android"
+            assertEquals("4", parser.getAttributeValue(ns, "targetCellWidth"))
+            assertEquals("1", parser.getAttributeValue(ns, "targetCellHeight"))
+            assertEquals(250f, parser.getAttributeFloatValue(ns, "minWidth", -1f), 0.01f)
+            assertEquals(40f, parser.getAttributeFloatValue(ns, "minHeight", -1f), 0.01f)
+            assertEquals(180f, parser.getAttributeFloatValue(ns, "minResizeWidth", -1f), 0.01f)
+            assertEquals(40f, parser.getAttributeFloatValue(ns, "minResizeHeight", -1f), 0.01f)
+        } finally {
+            parser.close()
+        }
+
+        val density = context.resources.displayMetrics.density
+        val tactical = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud, null)
+        val tank = tactical.findViewById<ImageView>(R.id.hud_battery_tank)
+        assertEquals((26f * density).toInt(), tank.layoutParams.width)
+        assertEquals((44f * density).toInt(), tank.layoutParams.height)
+        assertEquals(31f * context.resources.displayMetrics.scaledDensity, tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize, 0.5f)
+        val content = (tactical as android.view.ViewGroup).getChildAt(2) as LinearLayout
+        assertEquals((4f * density).toInt(), content.paddingTop)
+        assertEquals((4f * density).toInt(), content.paddingBottom)
+        assertEquals((10f * density).toInt(), content.paddingStart)
+        assertEquals(0, tactical.minimumHeight)
+    }
+
+    @Test fun precisionTankKeepsBaseGeometryAndHeaderTimestamp() {
+        val density = context.resources.displayMetrics.density
+        val scaledDensity = context.resources.displayMetrics.scaledDensity
+        val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
+        val tank = precision.findViewById<ImageView>(R.id.battery_tank)
+        assertEquals((56f * density).toInt(), tank.layoutParams.width)
+        assertEquals((96f * density).toInt(), tank.layoutParams.height)
+        assertEquals(38f * scaledDensity, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
+        assertEquals(precision, precision.findViewById<View>(R.id.battery_updated_at).parent)
+        assertTrue(WidgetResizeScale.scaledDimensionDp(56, 1.8f, 80) <= 80f)
+        assertTrue(WidgetResizeScale.scaledDimensionDp(96, 1.8f, 136) <= 136f)
+    }
+}
