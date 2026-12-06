@@ -2580,3 +2580,5 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [ ] Physical HiOS / itel P55 widget picker and home-screen regression QA: NOT RUN. Issue #23 remains OPEN and must not be closed from CI alone.
 
 **Verification boundary:** GitHub Actions verified the implementation and APK build. Local Gradle/UI audit was not run in this GitHub-connected session. Physical HiOS/itel P55 verification remains outstanding; Issue #23 is still OPEN.
+
+- Final documentation-only sync included in the final-head workflow rerun.
