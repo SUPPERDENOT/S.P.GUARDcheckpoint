@@ -35,10 +35,10 @@ class WidgetBluetoothAndResizeTest {
             val androidNs = "http://schemas.android.com/apk/res/android"
             assertEquals("4", parser.getAttributeValue(androidNs, "targetCellWidth"))
             assertEquals("1", parser.getAttributeValue(androidNs, "targetCellHeight"))
-            assertEquals("250dp", parser.getAttributeValue(androidNs, "minWidth"))
-            assertEquals("40dp", parser.getAttributeValue(androidNs, "minHeight"))
-            assertEquals("180dp", parser.getAttributeValue(androidNs, "minResizeWidth"))
-            assertEquals("40dp", parser.getAttributeValue(androidNs, "minResizeHeight"))
+            assertEquals(250f, parser.getAttributeFloatValue(androidNs, "minWidth", -1f), 0.01f)
+            assertEquals(40f, parser.getAttributeFloatValue(androidNs, "minHeight", -1f), 0.01f)
+            assertEquals(180f, parser.getAttributeFloatValue(androidNs, "minResizeWidth", -1f), 0.01f)
+            assertEquals(40f, parser.getAttributeFloatValue(androidNs, "minResizeHeight", -1f), 0.01f)
         } finally {
             parser.close()
         }

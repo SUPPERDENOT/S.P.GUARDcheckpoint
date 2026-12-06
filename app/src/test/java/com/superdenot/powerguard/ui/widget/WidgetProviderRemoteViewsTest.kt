@@ -90,9 +90,9 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         val tank = view.findViewById<View>(R.id.battery_tank)
         assertNotNull(tank)
-        assertEquals(54f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-        assertEquals(90f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
-        assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().startsWith("Diperbarui"))
+        assertEquals(56f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(96f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+        assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}|Menunggu data")))
     }
 
     @Test fun compactStatusStripShowsThreeColumnBatteryAndTwoStatusRows() {
@@ -103,8 +103,8 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("W"))
         val tank = view.findViewById<View>(R.id.hud_battery_tank)
         assertNotNull(tank)
-        assertEquals(20f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-        assertEquals(34f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(26f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(44f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
     }
 
     @Test fun deviceTwsHubShowsPermissionGuidanceAndDoesNotInventAccessoryBattery() {
@@ -112,7 +112,8 @@ class WidgetProviderRemoteViewsTest {
         BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted = false))
         val view = render(BentoDeckWidgetProvider())
         assertEquals("84%", view.findViewById<TextView>(R.id.hub_phone_percent).text.toString())
-        assertEquals("▯", view.findViewById<TextView>(R.id.hub_phone_icon).text.toString())
+        assertEquals("", view.findViewById<TextView>(R.id.hub_phone_icon).text.toString())
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_phone_icon).visibility)
         assertEquals("Refresh", view.findViewById<TextView>(R.id.hub_refresh_button).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_count).visibility)
         assertEquals("Perangkat Terkoneksi · status tidak tersedia", view.findViewById<TextView>(R.id.hub_accessory_count).text.toString())
@@ -182,7 +183,7 @@ class WidgetProviderRemoteViewsTest {
         assertNull(view.findViewById<TextView>(R.id.hub_refresh_button).ellipsize)
     }
 
-    @Test fun deviceTwsHubUsesSixtyDpPhoneRingAndFortyFourDpSingleAccessoryRing() {
+    @Test fun deviceTwsHubUsesSixtyTwoDpPhoneRingAndFortyFourDpSingleAccessoryRing() {
         shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
         BluetoothAccessorySnapshotStore(context).write(
             BluetoothAccessorySnapshot(
@@ -194,7 +195,7 @@ class WidgetProviderRemoteViewsTest {
         val view = render(BentoDeckWidgetProvider())
         val phoneRing = view.findViewById<View>(R.id.hub_phone_ring)
         val accessoryRing = view.findViewById<View>(R.id.hub_accessory_single_ring)
-        assertEquals(60f, phoneRing.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(62f, phoneRing.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
         assertEquals(44f, accessoryRing.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
     }
 

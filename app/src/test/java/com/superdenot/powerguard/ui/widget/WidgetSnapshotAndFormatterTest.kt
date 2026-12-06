@@ -629,6 +629,7 @@ class WidgetSnapshotAndFormatterTest {
     fun compactEtaLabelsAndDischargingBatteryEtaShareTheStoredSnapshotValue() {
         val discharging = WidgetTelemetrySnapshot(
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true,
             dischargingEtaMinutes = 445L,
             dischargingEtaUpdatedAtMillis = System.currentTimeMillis()
         )
