@@ -19,6 +19,15 @@ object WidgetResizeScale {
         val factor = ((scale.horizontal + scale.vertical) / 2f).coerceIn(0.82f, 1.55f)
         ids.forEach { views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, baseSp * factor) }
     }
+    fun applySquareViewScale(views: RemoteViews, scale: Scale, baseSizeDp: Int, maxSizeDp: Int, vararg ids: Int) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val size = (baseSizeDp * maxOf(scale.horizontal, scale.vertical).coerceIn(1f, 1.8f)).coerceAtMost(maxSizeDp.toFloat())
+        ids.forEach {
+            views.setViewLayoutWidth(it, size, TypedValue.COMPLEX_UNIT_DIP)
+            views.setViewLayoutHeight(it, size, TypedValue.COMPLEX_UNIT_DIP)
+        }
+    }
+
     fun applyViewSizeScale(views: RemoteViews, scale: Scale, baseWidthDp: Int, baseHeightDp: Int, vararg ids: Int) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val factor = maxOf(scale.horizontal, scale.vertical).coerceIn(1f, 1.8f)

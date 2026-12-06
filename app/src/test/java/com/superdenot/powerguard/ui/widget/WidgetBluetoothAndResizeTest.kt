@@ -59,6 +59,14 @@ class WidgetBluetoothAndResizeTest {
         assertTrue(!scale.compact)
     }
 
+    @Test fun frameRendererSupportsDoubleAndGradientRims() {
+        val double = WidgetFrameRenderer.render(320, 180, 1f, WidgetFrameStyle.DOUBLE_RIM, 0xFF22D3EE.toInt(), 0xFF60A5FA.toInt())
+        val gradient = WidgetFrameRenderer.render(320, 180, 1f, WidgetFrameStyle.GRADIENT_RIM, 0xFF22D3EE.toInt(), 0xFF60A5FA.toInt())
+        assertEquals(320, double?.width)
+        assertEquals(180, gradient?.height)
+        assertTrue(WidgetFrameRenderer.render(320, 180, 1f, WidgetFrameStyle.NONE, 0xFF22D3EE.toInt(), 0xFF60A5FA.toInt()) == null)
+    }
+
     @Test fun bluetoothSnapshotStorePersistsConnectedDevicesWithoutInventingBattery() {
         val store = BluetoothAccessorySnapshotStore(context)
         val snapshot = BluetoothAccessorySnapshot(
