@@ -17,9 +17,11 @@ import kotlin.math.sqrt
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WidgetBatteryRingRendererTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 

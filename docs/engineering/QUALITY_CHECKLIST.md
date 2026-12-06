@@ -1,3 +1,18 @@
+## 2026-12-06 — Run #1461 Robolectric graphics-mode follow-up
+
+- [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `1933691d44d08a6046c575d282c5604392605f8e`.
+- [x] Kotlin compilation and `assembleDebug`: SUCCESS.
+- [x] Run #1461 / ID `47659291034`: 684 tests completed — 683 passed / 1 failed / 0 skipped.
+- [x] Root cause identified in test setup: default Robolectric LEGACY graphics mode does not reliably rasterize Canvas drawing for bitmap pixel assertions.
+- [x] Added `@GraphicsMode(GraphicsMode.Mode.NATIVE)` to the ring-renderer test class; retains safe stroke-band scan and eight 45° sectors.
+- [x] Reverted the experimental production ring renderer change; `WidgetBatteryRingRenderer.kt` restored to the pre-follow-up baseline. This correction is test-only.
+- [x] Unit-test report artifact `15991912322`; Debug APK artifact not produced because tests failed.
+- [ ] New final-head CI Run #1462+ — pending.
+- [ ] Debug APK artifact and final test counts — pending.
+- [ ] Physical-device HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
+
+---
+
 ## 2026-12-06 — Run #1460 circumference-test refinement
 
 - [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `48386ab9d4d99af6dd3bbfec5b95389a4488729d`.

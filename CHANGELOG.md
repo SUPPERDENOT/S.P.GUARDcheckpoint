@@ -1,3 +1,14 @@
+## 2026-12-06 — Run #1461 Robolectric graphics-mode correction
+
+- Run #1461 / ID `47659291034`, HEAD `1933691d44d08a6046c575d282c5604392605f8e`: Anti-Slop UI Audit Gate SUCCESS; Kotlin compilation and `assembleDebug` SUCCESS.
+- `testDebugUnitTest`: 684 tests completed — 683 passed, 1 failed, 0 skipped. The failure remained because the Robolectric test class used its default LEGACY graphics mode, which does not provide reliable bitmap rasterization for this pixel-level Canvas assertion; the 360° sector scan therefore saw no pixels in the stroke band.
+- Set `@GraphicsMode(GraphicsMode.Mode.NATIVE)` on the ring-renderer test class so Canvas drawing is rasterized before bitmap pixel assertions.
+- Reverted the experimental production `WidgetBatteryRingRenderer.kt` change. Production renderer is restored byte-for-byte to the Run #1457 baseline; the correction is test-only. The sector scan still validates eight 45° sectors in the safe middle stroke band.
+- Unit-test report artifact: `15991912322`. Debug APK upload was skipped because tests failed.
+- Final-head CI is pending. Local Gradle remains waived by explicit user approval; no physical-device QA is claimed.
+
+---
+
 ## 2026-12-06 — Run #1460 circumference-test sampling refinement
 
 - Run #1460 / ID `47658776118`, HEAD `48386ab9d4d99af6dd3bbfec5b95389a4488729d`: Anti-Slop UI Audit Gate SUCCESS; Kotlin compilation and `assembleDebug` SUCCESS.
