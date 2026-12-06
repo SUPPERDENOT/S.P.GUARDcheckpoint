@@ -37,10 +37,12 @@ class WidgetResizeScaleTest {
             val ns = "http://schemas.android.com/apk/res/android"
             assertEquals("4", parser.getAttributeValue(ns, "targetCellWidth"))
             assertEquals("1", parser.getAttributeValue(ns, "targetCellHeight"))
-            assertEquals(250f, parser.getAttributeFloatValue(ns, "minWidth", -1f), 0.01f)
-            assertEquals(40f, parser.getAttributeFloatValue(ns, "minHeight", -1f), 0.01f)
-            assertEquals(180f, parser.getAttributeFloatValue(ns, "minResizeWidth", -1f), 0.01f)
-            assertEquals(40f, parser.getAttributeFloatValue(ns, "minResizeHeight", -1f), 0.01f)
+            fun dimensionDp(name: String): Float = parser.getAttributeValue(ns, name)
+                .removeSuffix("dip").removeSuffix("dp").toFloat()
+            assertEquals(250f, dimensionDp("minWidth"), 0.01f)
+            assertEquals(40f, dimensionDp("minHeight"), 0.01f)
+            assertEquals(180f, dimensionDp("minResizeWidth"), 0.01f)
+            assertEquals(40f, dimensionDp("minResizeHeight"), 0.01f)
         } finally {
             parser.close()
         }
