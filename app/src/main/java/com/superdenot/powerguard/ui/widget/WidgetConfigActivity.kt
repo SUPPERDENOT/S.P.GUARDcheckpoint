@@ -180,7 +180,8 @@ private fun WidgetConfigScreen(
 
         // Preview is deliberately outside the LazyColumn: settings scroll without moving the preview.
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp),
+            Modifier.fillMaxWidth().background(Color(WidgetStyleResolver.DARK_GRAPHITE))
+                .padding(horizontal = 12.dp).padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (style.requiresDualWallpaperPreview) {
