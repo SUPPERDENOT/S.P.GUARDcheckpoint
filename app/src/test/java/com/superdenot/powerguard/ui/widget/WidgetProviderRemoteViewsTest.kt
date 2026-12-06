@@ -417,6 +417,17 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(view.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
     }
 
+    @Test fun lowOpacityBackgroundScrimNeverAddsGlyphShadow() {
+        val config = WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, backgroundOpacityPercent = 20)
+        val view = render(PrecisionTelemetryWidgetProvider(), config = config)
+        val scrim = view.findViewById<ImageView>(R.id.widget_low_opacity_scrim)
+        assertEquals(View.VISIBLE, scrim.visibility)
+        assertTrue(scrim.imageAlpha > 0)
+        assertEquals(0f, view.findViewById<TextView>(R.id.battery_percent).shadowRadius, 0f)
+        val transparent = render(PrecisionTelemetryWidgetProvider(), config = config.copy(backgroundOpacityPercent = 0))
+        assertEquals(View.GONE, transparent.findViewById<View>(R.id.widget_low_opacity_scrim).visibility)
+    }
+
     @Test fun twoMetricTelemetryMatrixKeepsLowOpacityTextSharpWithoutRasterShadow() {
         val config = WidgetConfig(
             metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W),
