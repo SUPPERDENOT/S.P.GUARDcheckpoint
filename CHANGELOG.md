@@ -1,3 +1,25 @@
+## 2026-12-06 — Audit Final #2: unplugged FULL ETA and widget geometry
+
+### Implemented
+- Discharging ETA now accepts the unplugged predicate `!isPowerConnected && batteryChargeStatus != CHARGING`; `isChargeSourceAvailable` remains an EXTRA_PLUGGED metadata-availability flag and is not used as a connection signal.
+- Calibrated negative current is accepted only in `-6000..-50 mA`. ETA is emitted from the first valid sample and refined using a rolling window of up to three samples.
+- Ringkasan hero, Ringkasan metrics, and Pengisian use the same unplugged-discharge predicate and ViewModel ETA. The ETA recomposition key includes the current estimate.
+- Widget snapshots persist the Android plugged state; FULL while unplugged can show the shared battery ETA. Temporary/stale ETA fallback is `~...`.
+- Tactical HUD metadata now requests a 4×1 footprint; the 26×44dp capsule, 31sp percentage, 13sp/11sp status lines, and <230dp compact fallback are applied.
+- Resize scaling uses `min(widthScale, heightScale)` for typography and gauge dimensions. Generic gauge view bounds are capped at 180dp; Precision Tank is capped at 80×136dp.
+- Precision Tank uses a 56×96dp continuous-fill gauge, 38sp percentage, 2.5dp frame / 14dp radius, and HH:mm timestamp in the header-right position.
+- Bluetooth Hub phone ring uses 62dp, all ring arcs inset by stroke/2 + 2dp, and the phone glyph is hidden. FULL-but-unplugged badge/strip state is presented as DRAIN.
+- Telemetry Matrix values use 16sp base scaling up to 26sp; labels use 11sp base scaling up to 13sp.
+- Existing List Gradasi, LIGHT WALLPAPER polarity, zero-opacity behavior, Card Tap Action OFF, gear accent tint, Bluetooth fallbacks, and disconnect TTL are preserved.
+
+### Verification boundary
+- No protected P0 file, service lifecycle, sensor sampling, Room schema, worker, RECOVERY_HOLD, WidgetCanvasRenderer, package/application ID, SDK, dependency, app version, or build number was changed.
+- Regression tests were added/updated for FULL unplugged at 97% and 100%, connected FULL rejection, first/second-sample ETA, calibrated current bounds, shared ETA presentation, snapshot plugged-state persistence, widget geometry, resize formula/caps, and ring inset/glyph visibility.
+- Local `bash scripts/ui-audit.sh`, unit tests, and Android build: NOT RUN in this GitHub-connected environment; final-head GitHub Actions verification is pending.
+- Physical HiOS / itel P55 widget-picker and launcher QA: NOT RUN; Issue #23 remains OPEN. PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-06 — Final PR #24 verification
 
 - Final source HEAD before documentation sync: `5b2ed3915a2375318a662fea4fa7051ceaaa37c9`.

@@ -7,12 +7,12 @@ import android.graphics.RectF
 
 /** Small bounded circular battery indicator used by the Device & TWS Hub. */
 internal object WidgetBatteryRingRenderer {
-    fun render(sizePx: Int, percent: Int?, progressColor: Int, trackColor: Int): Bitmap {
+    fun render(sizePx: Int, percent: Int?, progressColor: Int, trackColor: Int, density: Float = 1f): Bitmap {
         val size = sizePx.coerceIn(1, 256)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val stroke = (size * 0.105f).coerceAtLeast(2f)
-        val inset = stroke / 2f + 1f
+        val inset = calculateInset(size, density)
         val bounds = RectF(inset, inset, size - inset, size - inset)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
@@ -26,5 +26,10 @@ internal object WidgetBatteryRingRenderer {
             canvas.drawArc(bounds, -90f, 360f * it / 100f, false, paint)
         }
         return bitmap
+    }
+
+    internal fun calculateInset(sizePx: Int, density: Float): Float {
+        val stroke = (sizePx.coerceIn(1, 256) * 0.105f).coerceAtLeast(2f)
+        return stroke / 2f + 2f * density.coerceAtLeast(0.1f)
     }
 }

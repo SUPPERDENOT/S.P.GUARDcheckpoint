@@ -90,6 +90,10 @@ private fun LiveBatteryState.withCurrentBatteryStatus(context: Context): LiveBat
         // Keep service/benchmark activity semantics separate from the Android battery status.
         isCharging = false,
         batteryChargeStatus = status,
+        isPowerConnected = if (sticky.hasExtra(BatteryManager.EXTRA_PLUGGED)) {
+            sticky.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        } else isPowerConnected,
+        isChargeSourceAvailable = sticky.hasExtra(BatteryManager.EXTRA_PLUGGED),
         isChargingStatusAvailable = rawStatus in BatteryManager.BATTERY_STATUS_CHARGING..BatteryManager.BATTERY_STATUS_FULL,
         chargingEtaMinutes = null,
         isChargingEtaTracking = false,
@@ -161,7 +165,10 @@ internal object WidgetTelemetryObserver {
                 WidgetSnapshotStore(app).updateBatteryStatus(
                     level,
                     status,
-                    rawStatus in BatteryManager.BATTERY_STATUS_CHARGING..BatteryManager.BATTERY_STATUS_FULL
+                    rawStatus in BatteryManager.BATTERY_STATUS_CHARGING..BatteryManager.BATTERY_STATUS_FULL,
+                    isPowerConnected = if (intent.hasExtra(BatteryManager.EXTRA_PLUGGED)) {
+                        intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+                    } else null
                 )
             }
         }

@@ -41,6 +41,7 @@ data class WidgetTelemetrySnapshot(
             temperatureCelsius = state.tempCelsius.takeIf { state.isTemperatureAvailable && it.isFinite() },
             sohPercent = sohPercent?.takeIf { it.isFinite() && it in 0f..200f },
             isCharging = state.isCharging, batteryChargeStatus = state.batteryChargeStatus,
+            isPowerConnected = state.isPowerConnected,
             isChargingStatusAvailable = state.isChargingStatusAvailable,
             designCapacityMah = state.designCapacityMah.takeIf { it in 1_000..20_000 },
             chargingEtaMinutes = state.chargingEtaMinutes?.takeIf { it > 0L && state.isChargingEtaTracking }
@@ -86,18 +87,23 @@ object WidgetTelemetryFormatter {
         s.batteryChargeStatus == BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.let { formatCompactEta(it, charging = true) } ?: "Menunggu data"
         else -> "Belum tersedia"
     }
-    fun batteryEta(s: WidgetTelemetrySnapshot, nowMillis: Long = System.currentTimeMillis()): String =
-        when (s.batteryChargeStatus) {
+    fun batteryEta(s: WidgetTelemetrySnapshot, nowMillis: Long = System.currentTimeMillis()): String {
+        if (s.isPowerConnected && s.batteryChargeStatus == BatteryChargeStatus.FULL) return "Penuh"
+        if (!s.isPowerConnected && s.isChargingStatusAvailable &&
+            s.batteryChargeStatus != BatteryChargeStatus.CHARGING
+        ) {
+            val age = s.dischargingEtaUpdatedAtMillis?.let { nowMillis - it }
+            return if (s.dischargingEtaMinutes != null && age != null && age in 0L..MAX_DISCHARGE_ETA_AGE_MS) {
+                formatCompactEta(s.dischargingEtaMinutes, charging = false)
+            } else "~..."
+        }
+        return when (s.batteryChargeStatus) {
             BatteryChargeStatus.FULL -> "Penuh"
             BatteryChargeStatus.CHARGING -> "Mengisi daya"
-            BatteryChargeStatus.DISCHARGING -> {
-                val age = s.dischargingEtaUpdatedAtMillis?.let { nowMillis - it }
-                if (s.dischargingEtaMinutes != null && age != null && age in 0L..MAX_DISCHARGE_ETA_AGE_MS) {
-                    formatCompactEta(s.dischargingEtaMinutes, charging = false)
-                } else "Menghitung..."
-            }
+            BatteryChargeStatus.DISCHARGING -> "~..."
             BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN -> "Belum tersedia"
         }
+    }
 
     private fun formatCompactEta(minutes: Long, charging: Boolean): String {
         if (minutes <= 0L) return if (charging) "Penuh" else "~0m"

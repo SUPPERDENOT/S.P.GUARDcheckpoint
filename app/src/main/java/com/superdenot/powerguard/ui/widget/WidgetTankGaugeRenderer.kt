@@ -14,14 +14,16 @@ internal object WidgetTankGaugeRenderer {
         valuePercent: Float?,
         accent: Int,
         track: Int,
-        density: Float
+        density: Float,
+        cornerRadiusDp: Float = 12f,
+        strokeWidthDp: Float = 2f
     ): Bitmap {
         val width = widthPx.coerceIn(1, 512)
         val height = heightPx.coerceIn(1, 512)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val stroke = min(2f * density, width * 0.09f).coerceAtLeast(1f)
-        val radius = min(12f * density, min(width, height) * 0.22f).coerceAtLeast(6f * density)
+        val stroke = min(strokeWidthDp * density, width * 0.09f).coerceAtLeast(1f)
+        val radius = min(cornerRadiusDp * density, min(width, height) * 0.5f).coerceAtLeast(2f * density)
         val terminalWidth = width * 0.36f
         val terminalHeight = min(7f * density, height * 0.14f)
         val terminalBottom = 8f * density

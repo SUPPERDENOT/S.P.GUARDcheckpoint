@@ -29,6 +29,7 @@ class WidgetSnapshotStore(context: Context) {
             .putNullableFloat(KEY_TEMPERATURE_C, snapshot.temperatureCelsius)
             .putNullableFloat(KEY_SOH_PERCENT, snapshot.sohPercent)
             .putBoolean(KEY_IS_CHARGING, snapshot.isCharging)
+            .putBoolean(KEY_POWER_CONNECTED, snapshot.isPowerConnected)
             .putString(KEY_BATTERY_STATUS, snapshot.batteryChargeStatus.name)
             .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, snapshot.isChargingStatusAvailable)
             .putNullableInt(KEY_DESIGN_CAPACITY_MAH, snapshot.designCapacityMah)
@@ -63,10 +64,11 @@ class WidgetSnapshotStore(context: Context) {
 
     /** Refreshes only Android's sticky battery level/status; sensor metrics remain untouched. */
     @Synchronized
-    fun updateBatteryStatus(levelPercent: Int?, status: BatteryChargeStatus, statusAvailable: Boolean) {
+    fun updateBatteryStatus(levelPercent: Int?, status: BatteryChargeStatus, statusAvailable: Boolean, isPowerConnected: Boolean? = null) {
         val editor = preferences.edit()
             .putString(KEY_BATTERY_STATUS, status.name)
             .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, statusAvailable)
+        isPowerConnected?.let { editor.putBoolean(KEY_POWER_CONNECTED, it) }
         levelPercent?.takeIf { it in 0..100 }?.let { editor.putInt(KEY_BATTERY_PERCENT, it) }
         editor.apply()
         if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
@@ -121,6 +123,7 @@ class WidgetSnapshotStore(context: Context) {
                 temperatureCelsius = preferences.getFloatOrNull(KEY_TEMPERATURE_C),
                 sohPercent = preferences.getFloatOrNull(KEY_SOH_PERCENT),
                 isCharging = preferences.getBoolean(KEY_IS_CHARGING, false),
+                isPowerConnected = preferences.getBoolean(KEY_POWER_CONNECTED, false),
                 batteryChargeStatus = preferences.getString(KEY_BATTERY_STATUS, null)?.let { runCatching { com.superdenot.powerguard.domain.model.BatteryChargeStatus.valueOf(it) }.getOrNull() } ?: com.superdenot.powerguard.domain.model.BatteryChargeStatus.UNKNOWN,
                 isChargingStatusAvailable = preferences.getBoolean(KEY_CHARGING_STATUS_AVAILABLE, false),
                 designCapacityMah = preferences.getIntOrNull(KEY_DESIGN_CAPACITY_MAH),
@@ -217,6 +220,7 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_TEMPERATURE_C = "temperature_c"
         private const val KEY_SOH_PERCENT = "soh_percent"
         private const val KEY_IS_CHARGING = "is_charging"
+        private const val KEY_POWER_CONNECTED = "power_connected"
         private const val KEY_BATTERY_STATUS = "battery_status"
         private const val KEY_CHARGING_STATUS_AVAILABLE = "charging_status_available"
         private const val KEY_DESIGN_CAPACITY_MAH = "design_capacity_mah"

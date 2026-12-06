@@ -35,8 +35,15 @@ class WidgetConfigStoreTest {
                 frameStyle = WidgetFrameStyle.NONE
             )
             val second = WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT)
+            val gradient = WidgetConfig(
+                brightnessMode = WidgetBrightnessMode.LIGHT,
+                accentPalette = WidgetAccentPalette.SPG_CYAN,
+                backgroundOpacityPercent = 15,
+                frameStyle = WidgetFrameStyle.GRADIENT_RIM
+            )
             store.save(101, first)
             store.save(202, second)
+            store.save(303, gradient)
 
             assertEquals(first.normalized(), store.read(101))
             assertEquals(WidgetCardTapAction.OFF, store.read(101).cardTapAction)
@@ -44,10 +51,13 @@ class WidgetConfigStoreTest {
             assertTrue(store.read(101).visibleMetrics.contains(WidgetMetric.PEAK_SESSION))
             assertEquals(listOf(WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_STATUS), store.read(101).orderedVisibleMetrics())
             assertEquals(second.normalized(), store.read(202))
+            assertEquals(gradient.normalized(), store.read(303))
+            assertEquals(WidgetFrameStyle.GRADIENT_RIM, store.read(303).frameStyle)
 
             store.delete(intArrayOf(101))
             assertEquals(WidgetConfig(), store.read(101))
             assertEquals(second.normalized(), store.read(202))
+            assertEquals(gradient.normalized(), store.read(303))
         } finally {
             scope.cancel()
         }

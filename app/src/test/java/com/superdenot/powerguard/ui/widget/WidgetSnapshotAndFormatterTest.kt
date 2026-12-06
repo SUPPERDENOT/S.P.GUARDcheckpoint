@@ -328,7 +328,8 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("Menunggu data", WidgetTelemetryFormatter.chargingEta(charging.copy(chargingEtaMinutes = null)))
         val full = charging.copy(
             batteryPercent = 100,
-            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL,
+            isPowerConnected = true
         )
         assertEquals("Penuh", WidgetTelemetryFormatter.chargingEta(full))
         assertEquals("Penuh", WidgetTelemetryFormatter.batteryEta(full))
@@ -337,7 +338,7 @@ class WidgetSnapshotAndFormatterTest {
             chargingEtaMinutes = null
         )
         assertEquals("Nonaktif", WidgetTelemetryFormatter.chargingEta(discharging))
-        assertEquals("Menghitung...", WidgetTelemetryFormatter.batteryEta(discharging))
+        assertEquals("~...", WidgetTelemetryFormatter.batteryEta(discharging))
     }
 
     @Test
@@ -352,8 +353,28 @@ class WidgetSnapshotAndFormatterTest {
         )
         assertEquals("~8j 33m", WidgetTelemetryFormatter.batteryEta(discharging, now))
         assertEquals(
-            "Menghitung...",
+            "~...",
             WidgetTelemetryFormatter.batteryEta(discharging, now + WidgetTelemetryFormatter.MAX_DISCHARGE_ETA_AGE_MS + 1L)
+        )
+    }
+
+    @Test
+    fun unpluggedFullStatusUsesSharedEtaWhileConnectedFullRemainsFull() {
+        val now = 1_700_000_000_000L
+        val unpluggedFull = WidgetTelemetrySnapshot(
+            batteryPercent = 100,
+            currentMa = -328,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL,
+            isChargingStatusAvailable = true,
+            isPowerConnected = false,
+            dischargingEtaMinutes = 915L,
+            dischargingEtaUpdatedAtMillis = now
+        )
+        assertEquals("~15j 15m", WidgetTelemetryFormatter.batteryEta(unpluggedFull, now))
+        assertEquals("~...", WidgetTelemetryFormatter.batteryEta(unpluggedFull.copy(dischargingEtaMinutes = null), now))
+        assertEquals(
+            "Penuh",
+            WidgetTelemetryFormatter.batteryEta(unpluggedFull.copy(isPowerConnected = true), now)
         )
     }
 
@@ -372,6 +393,7 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals(45L, snapshot.chargingEtaMinutes)
         assertTrue(snapshot.isChargingEtaTracking)
         assertEquals(293.0, snapshot.averageDischargeCurrentMa!!, 0.0)
+        assertEquals(false, snapshot.isPowerConnected)
         assertEquals(now, snapshot.averageDischargeCurrentUpdatedAtMillis)
 
         val estimatorState = state.copy(

@@ -33,7 +33,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             telemetry.temperatureCelsius, telemetry.batteryChargeStatus, palette.accent
         )
         val updated = if (snapshot.updatedAtMillis <= 0L) "Menunggu data"
-        else "Diperbarui " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis))
+        else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis))
 
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
@@ -46,7 +46,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.battery_updated_at, updated)
             setImageViewBitmap(
                 R.id.battery_tank,
-                WidgetTankGaugeRenderer.render(px(54), px(90), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density)
+                WidgetTankGaugeRenderer.render(px(56), px(96), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density, cornerRadiusDp = 14f, strokeWidthDp = 2.5f)
             )
             setTextColor(R.id.battery_percent, palette.foreground)
             setTextColor(R.id.battery_status_line, palette.secondary)
@@ -58,8 +58,8 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
     }
 
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) {
-        WidgetResizeScale.applyTextScale(views, scale, 34f, R.id.battery_percent)
-        WidgetResizeScale.applyViewSizeScale(views, scale, 54, 90, R.id.battery_tank)
+        WidgetResizeScale.applyTextScaleCapped(views, scale, 38f, 54f / 38f, R.id.battery_percent)
+        WidgetResizeScale.applyViewSizeScaleCapped(views, scale, 56, 96, 80, 136, R.id.battery_tank)
         WidgetResizeScale.applyTextScaleCapped(
             views, scale, 12f, 1.25f,
             R.id.battery_status_line, R.id.metric_line_one, R.id.metric_line_two, R.id.battery_updated_at

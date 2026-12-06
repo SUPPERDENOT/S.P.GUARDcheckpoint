@@ -44,12 +44,12 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             Triple(R.id.hub_accessory_4_container, R.id.hub_accessory_4_ring, R.id.hub_accessory_4_percent) to R.id.hub_accessory_4_name
         )
         return baseViews(context, R.layout.widget_bento_deck, snapshot, 280f / 164f, appWidgetId, effective).apply {
-            setImageViewBitmap(R.id.hub_phone_ring, WidgetBatteryRingRenderer.render(px(60), telemetry.batteryPercent, phoneColor, palette.outline))
+            setImageViewBitmap(R.id.hub_phone_ring, WidgetBatteryRingRenderer.render(px(62), telemetry.batteryPercent, phoneColor, palette.outline, density))
             setTextViewText(R.id.hub_phone_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
             setTextViewText(R.id.hub_phone_status, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
             setTextViewText(R.id.hub_phone_badge, when (telemetry.batteryChargeStatus) {
                 com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> "CHG"
-                com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL -> "FULL"
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL -> if (telemetry.isPowerConnected) "FULL" else "DRAIN"
                 com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING -> "DRAIN"
                 else -> "—"
             })
@@ -68,7 +68,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             val single = accessories.firstOrNull().takeIf { hasAccessories && presentation.isSingle }
             setViewVisibility(R.id.hub_accessory_single, if (single != null) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.hub_accessory_list, if (hasAccessories && !presentation.isSingle) View.VISIBLE else View.GONE)
-            setImageViewBitmap(R.id.hub_accessory_single_ring, WidgetBatteryRingRenderer.render(px(44), single?.batteryPercent, palette.accent, palette.outline))
+            setImageViewBitmap(R.id.hub_accessory_single_ring, WidgetBatteryRingRenderer.render(px(44), single?.batteryPercent, palette.accent, palette.outline, density))
             setTextViewText(R.id.hub_accessory_single_percent, single?.batteryPercent?.let { "$it%" } ?: "—")
             setTextViewText(R.id.hub_accessory_single_name, single?.name.orEmpty())
             setTextViewText(R.id.hub_accessory_single_detail, if (single != null) "Tersambung · Audio Bluetooth" else "")
@@ -88,7 +88,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                     setViewVisibility(ringId, if (accessory != null) View.VISIBLE else View.GONE)
                     setViewVisibility(percentId, if (accessory != null) View.VISIBLE else View.GONE)
                     val ringColor = if ((accessory?.batteryPercent ?: 100) <= 20) palette.caution else palette.accent
-                    setImageViewBitmap(ringId, WidgetBatteryRingRenderer.render(px(38), accessory?.batteryPercent, ringColor, palette.outline))
+                    setImageViewBitmap(ringId, WidgetBatteryRingRenderer.render(px(38), accessory?.batteryPercent, ringColor, palette.outline, density))
                     setTextViewText(percentId, accessory?.batteryPercent?.let { "$it%" } ?: "—")
                     setTextViewText(nameId, accessory?.name.orEmpty())
                 }
@@ -98,7 +98,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.hub_header, palette.foreground)
             setTextColor(R.id.hub_refresh_button, palette.accent)
             setTextColor(R.id.hub_empty_state, palette.secondary)
-            setTextColor(R.id.hub_phone_icon, palette.accent)
+            setViewVisibility(R.id.hub_phone_icon, View.GONE)
             setTextColor(R.id.hub_phone_badge, resolvedStyle.badgeColor)
             setTextColor(R.id.hub_accessory_status_badge, resolvedStyle.badgeColor)
             setTextColor(R.id.hub_phone_percent, palette.foreground)
@@ -125,7 +125,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         WidgetResizeScale.applyTextScale(views, scale, 16f, R.id.hub_phone_percent)
         WidgetResizeScale.applyTextScale(views, scale, 9f, R.id.hub_phone_status, R.id.hub_phone_metrics, R.id.hub_accessory_count,
             R.id.hub_accessory_1_name, R.id.hub_accessory_2_name, R.id.hub_accessory_3_name, R.id.hub_accessory_4_name)
-        WidgetResizeScale.applySquareViewScale(views, scale, 60, 76, R.id.hub_phone_ring)
+        WidgetResizeScale.applySquareViewScale(views, scale, 62, 76, R.id.hub_phone_ring)
         WidgetResizeScale.applySquareViewScale(views, scale, 38, 68,
             R.id.hub_accessory_1_ring_frame, R.id.hub_accessory_2_ring_frame, R.id.hub_accessory_3_ring_frame, R.id.hub_accessory_4_ring_frame)
     }

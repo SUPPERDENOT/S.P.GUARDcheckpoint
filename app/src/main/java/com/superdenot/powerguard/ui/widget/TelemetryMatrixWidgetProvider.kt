@@ -58,13 +58,13 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
     }
 
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) {
-        WidgetResizeScale.applyTextScale(
-            views, scale, 13f,
+        WidgetResizeScale.applyTextScaleCapped(
+            views, scale, 16f, 1.625f,
             R.id.matrix_metric_1_value, R.id.matrix_metric_2_value,
             R.id.matrix_metric_3_value, R.id.matrix_metric_4_value
         )
-        WidgetResizeScale.applyTextScale(
-            views, scale, 9f,
+        WidgetResizeScale.applyTextScaleCapped(
+            views, scale, 11f, 1.2f,
             R.id.matrix_metric_1_label, R.id.matrix_metric_2_label,
             R.id.matrix_metric_3_label, R.id.matrix_metric_4_label,
             R.id.matrix_updated_at

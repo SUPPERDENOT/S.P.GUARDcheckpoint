@@ -13,11 +13,14 @@ class DischargingEtaEstimatorTest {
         isChargingStatusAvailable = true, isLevelAvailable = true, isCurrentAvailable = true
     )
 
-    @Test fun requiresThreeStableSamples() {
+    @Test fun emitsEtaFromFirstValidSampleAndSmoothsUpToThreeSamples() {
         val estimator = DischargingEtaEstimator()
-        assertNull(estimator.addSample(state(), 5_000, 1_000L))
-        assertNull(estimator.addSample(state(), 5_000, 2_000L))
+        assertEquals(300L, estimator.addSample(state(), 5_000, 1_000L))
+        assertEquals(300L, estimator.addSample(state(), 5_000, 2_000L))
         assertEquals(300L, estimator.addSample(state(), 5_000, 3_000L))
+        assertEquals(3, estimator.sampleCount())
+        assertEquals(300L, estimator.addSample(state(), 5_000, 4_000L))
+        assertEquals(3, estimator.sampleCount())
     }
 
     @Test fun rejectsUnavailableZeroAndNonDischargingCurrent() {
@@ -25,14 +28,46 @@ class DischargingEtaEstimatorTest {
         assertNull(estimator.addSample(state(0), 5_000, 1_000L))
         assertNull(estimator.addSample(state().copy(isCurrentAvailable = false), 5_000, 2_000L))
         assertNull(estimator.addSample(state().copy(batteryChargeStatus = BatteryChargeStatus.CHARGING), 5_000, 3_000L))
-        assertNull(estimator.addSample(state().copy(batteryChargeStatus = BatteryChargeStatus.FULL), 5_000, 4_000L))
+        assertNull(estimator.addSample(state().copy(batteryChargeStatus = BatteryChargeStatus.FULL, isPowerConnected = true), 5_000, 4_000L))
+        assertNull(estimator.addSample(state().copy(batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = false), 5_000, 5_000L))
         assertEquals(0, estimator.sampleCount())
+    }
+
+    @Test fun fullStatusAfterUnplugProducesEtaAtNinetySevenAndOneHundredPercent() {
+        listOf(97, 100).forEach { level ->
+            val estimator = DischargingEtaEstimator()
+            val unpluggedFull = state(currentMa = -328, level = level).copy(
+                batteryChargeStatus = BatteryChargeStatus.FULL,
+                isPowerConnected = false,
+                isChargeSourceAvailable = true
+            )
+            val expected = kotlin.math.ceil(5_000.0 * level / 100.0 * 60.0 / 328.0).toLong()
+            assertEquals(expected, estimator.addSample(unpluggedFull, 5_000, 1_000L))
+            assertEquals(expected, estimator.addSample(unpluggedFull, 5_000, 2_000L))
+        }
+    }
+
+    @Test fun fullStatusWhileChargerConnectedIsRejected() {
+        val estimator = DischargingEtaEstimator()
+        val connectedFull = state(-328, 100).copy(
+            batteryChargeStatus = BatteryChargeStatus.FULL,
+            isPowerConnected = true,
+            isChargeSourceAvailable = true
+        )
+        assertNull(estimator.addSample(connectedFull, 5_000, 1_000L))
+        assertEquals(0, estimator.sampleCount())
+    }
+
+    @Test fun rejectsCurrentOutsideCalibratedDischargeRange() {
+        val estimator = DischargingEtaEstimator()
+        assertNull(estimator.addSample(state(-49), 5_000, 1_000L))
+        assertNull(estimator.addSample(state(-6_001), 5_000, 2_000L))
     }
 
     @Test fun clampsExtremeCurrentAndEtaDuration() {
         val high = DischargingEtaEstimator()
-        repeat(3) { high.addSample(state(-9_000), 5_000, (it + 1) * 1_000L) }
-        assertEquals(50L, high.estimateMinutes(100, 5_000, 3_000L))
+        assertNull(high.addSample(state(-9_000), 5_000, 1_000L))
+        assertNull(high.addSample(state(-6_001), 5_000, 2_000L))
         val long = DischargingEtaEstimator()
         repeat(3) { long.addSample(state(-50), 20_000, (it + 1) * 1_000L) }
         assertEquals(4_320L, long.estimateMinutes(100, 20_000, 3_000L))
@@ -66,6 +101,6 @@ class DischargingEtaEstimatorTest {
     @Test fun formatsCompactDuration() {
         assertEquals("~7j 25m tersisa", DischargingEtaEstimator.formatCompact(445L))
         assertEquals("~5m tersisa", DischargingEtaEstimator.formatCompact(5L))
-        assertEquals("Menghitung...", DischargingEtaEstimator.formatCompact(null))
+        assertEquals("~...", DischargingEtaEstimator.formatCompact(null))
     }
 }

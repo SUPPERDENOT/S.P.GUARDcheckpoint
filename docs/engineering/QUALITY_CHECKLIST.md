@@ -1,3 +1,23 @@
+## 2026-12-06 — Audit Final #2 implementation checklist (CI pending)
+
+- [x] Scope and branch confirmed: `feat/home-screen-instrument-widgets-part-2-final`, PR #24 remains OPEN / UNMERGED, Issue #23 remains OPEN.
+- [x] ETA predicate uses `!isPowerConnected && status != CHARGING`; metadata availability is not treated as connection state.
+- [x] ETA accepts calibrated current `-6000..-50 mA`, returns from the first valid sample, and smooths over up to three recent samples.
+- [x] FULL unplugged at 97% and 100% has regression coverage; FULL while connected is rejected.
+- [x] Ringkasan hero/metrics and Pengisian share the same ETA state/predicate; widget snapshot stores plugged state and uses `~...` fallback.
+- [x] Tactical HUD 4×1 metadata and 26×44dp / 31sp / 4dp-padding geometry updated.
+- [x] Resize typography/gauge scaling uses `min(widthScale, heightScale)`; generic dimensions capped at 180dp.
+- [x] Precision Tank timestamp moved to header-right; 56×96dp base, 80×136dp cap, 38sp text, continuous fill retained.
+- [x] Bluetooth Hub ring inset uses stroke/2 + 2dp; phone glyph hidden; 62dp phone ring retained.
+- [x] Telemetry Matrix metric typography scales from 16sp / 11sp to maximum 26sp / 13sp.
+- [x] Existing List Gradasi, LIGHT WALLPAPER polarity, Opacity 0%, Card Tap Action OFF, gear tint, Bluetooth failure fallbacks, and 8-second disconnect TTL left intact.
+- [x] Protected P0 paths and Android identifiers/build configuration remain unchanged.
+- [ ] Local `bash scripts/ui-audit.sh`: NOT RUN — GitHub-connected environment; CI gate will execute the same script.
+- [ ] Unit tests and `assembleDebug`: NOT RUN — awaiting final-head GitHub Actions.
+- [ ] Physical-device QA on HiOS / itel P55: NOT RUN; Issue #23 must remain OPEN.
+
+---
+
 ## 2026-12-06 — Final PR #24 CI verification
 
 - [x] `bash scripts/ui-audit.sh` — SUCCESS (Anti-Slop UI Audit Gate).

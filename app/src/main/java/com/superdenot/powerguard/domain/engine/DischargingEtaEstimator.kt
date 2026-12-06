@@ -11,17 +11,22 @@ import kotlin.math.roundToInt
 internal class DischargingEtaEstimator(
     private val windowMs: Long = DEFAULT_WINDOW_MS,
     private val halfLifeMs: Double = DEFAULT_HALF_LIFE_MS,
-    private val minimumSamples: Int = MINIMUM_SAMPLES
+    private val smoothingSamples: Int = SMOOTHING_SAMPLES
 ) {
     private data class Sample(val currentMa: Double, val elapsedRealtimeMs: Long)
     private val samples = ArrayDeque<Sample>()
 
-    init { require(windowMs > 0L && halfLifeMs > 0.0 && minimumSamples >= 2) }
+    init { require(windowMs > 0L && halfLifeMs > 0.0 && smoothingSamples >= 1) }
 
     fun addSample(state: LiveBatteryState, effectiveCapacityMah: Int?, elapsedRealtimeMs: Long): Long? {
-        if (state.batteryChargeStatus != BatteryChargeStatus.DISCHARGING ||
-            !state.isChargingStatusAvailable || !state.isLevelAvailable || state.level !in 1..100 ||
-            !state.isCurrentAvailable || state.currentMa >= 0
+        // EXTRA_PLUGGED availability is metadata availability, not connection state.
+        // Android may retain STATUS_FULL briefly after unplugging at 97–100%.
+        val isUnplugged = !state.isPowerConnected &&
+            state.batteryChargeStatus != BatteryChargeStatus.CHARGING
+        if (!isUnplugged || !state.isChargingStatusAvailable ||
+            !state.isLevelAvailable || state.level !in 1..100 ||
+            !state.isCurrentAvailable ||
+            state.currentMa !in -MAXIMUM_CURRENT_MA.toInt()..-MINIMUM_CURRENT_MA.toInt()
         ) {
             reset()
             return null
@@ -37,6 +42,7 @@ internal class DischargingEtaEstimator(
         }
         samples.addLast(Sample(current, elapsedRealtimeMs))
         prune(elapsedRealtimeMs)
+        while (samples.size > smoothingSamples) samples.removeFirst()
         return estimateMinutes(state.level, effectiveCapacityMah, elapsedRealtimeMs)
     }
 
@@ -44,7 +50,7 @@ internal class DischargingEtaEstimator(
         val capacity = effectiveCapacityMah?.takeIf { it in MIN_CAPACITY_MAH..MAX_CAPACITY_MAH } ?: return null
         if (level !in 1..100) return null
         prune(nowElapsedRealtimeMs)
-        if (samples.size < minimumSamples) return null
+        if (samples.isEmpty()) return null
         val latest = samples.lastOrNull() ?: return null
         if (nowElapsedRealtimeMs - latest.elapsedRealtimeMs !in 0L..MAX_SAMPLE_AGE_MS) return null
 
@@ -89,7 +95,7 @@ internal class DischargingEtaEstimator(
         const val MAXIMUM_ETA_MINUTES = 72L * 60L
         const val MIN_CAPACITY_MAH = 1_000
         const val MAX_CAPACITY_MAH = 20_000
-        const val MINIMUM_SAMPLES = 3
+        const val SMOOTHING_SAMPLES = 3
         const val DEFAULT_WINDOW_MS = 120_000L
         const val DEFAULT_HALF_LIFE_MS = 30_000.0
         const val MAX_SAMPLE_AGE_MS = 5_000L
@@ -103,7 +109,7 @@ internal class DischargingEtaEstimator(
         }
 
         fun formatCompact(minutes: Long?): String {
-            if (minutes == null || minutes <= 0L) return "Menghitung..."
+            if (minutes == null || minutes <= 0L) return "~..."
             val safe = minutes.coerceIn(MINIMUM_ETA_MINUTES, MAXIMUM_ETA_MINUTES)
             val hours = safe / 60L
             val remainder = safe % 60L
