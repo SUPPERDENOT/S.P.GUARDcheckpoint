@@ -36,6 +36,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         val palette = resolvedStyle.palette
         val phoneColor = resolveWidgetBatteryRingColor(telemetry.temperatureCelsius, telemetry.batteryChargeStatus, palette.accent)
         val companionMetrics = effective.orderedVisibleMetrics().filterNot { it == WidgetMetric.BATTERY_STATUS }.take(2)
+        val widthDp = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, resizeBaseWidthDp) else resizeBaseWidthDp
+        val updatedAt = if (snapshot.updatedAtMillis > 0L) java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(snapshot.updatedAtMillis)) else "—"
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val gridSlots = listOf(
@@ -45,6 +47,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             Triple(R.id.hub_accessory_4_container, R.id.hub_accessory_4_ring, R.id.hub_accessory_4_percent) to R.id.hub_accessory_4_name
         )
         return baseViews(context, R.layout.widget_bento_deck, snapshot, 280f / 164f, appWidgetId, effective).apply {
+            setTextViewText(R.id.hub_header, if (widthDp < resizeBaseWidthDp) "PERANGKAT & TWS" else "PERANGKAT & AKSESORIS")
+            setTextViewText(R.id.hub_updated_at, updatedAt)
             setImageViewBitmap(R.id.hub_phone_ring, WidgetBatteryRingRenderer.render(px(62), safeBatteryPercent, phoneColor, palette.outline, density))
             setTextViewText(R.id.hub_phone_percent, WidgetTelemetryFormatter.batteryPercentText(safeBatteryPercent))
             setTextViewText(R.id.hub_phone_status, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
@@ -106,6 +110,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             }
             setTextColor(R.id.hub_header, palette.foreground)
             setTextColor(R.id.hub_refresh_button, palette.accent)
+            setTextColor(R.id.hub_updated_at, palette.secondary)
             setTextColor(R.id.hub_empty_state, palette.secondary)
             setViewVisibility(R.id.hub_phone_icon, View.GONE)
             setTextColor(R.id.hub_phone_badge, resolvedStyle.badgeColor)
