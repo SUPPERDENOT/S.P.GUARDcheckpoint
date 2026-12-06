@@ -37,7 +37,16 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             slots.forEachIndexed { index, ids ->
                 val metric = metrics.getOrNull(index)
                 setTextViewText(ids.first, metric?.let { WidgetTelemetryFormatter.metricLabel(it, compact) }.orEmpty())
-                setTextViewText(ids.second, metric?.let { WidgetTelemetryFormatter.metricValue(it, snapshot.telemetry) }.orEmpty())
+                val compactValue = if (compact && metric == WidgetMetric.BATTERY_STATUS) {
+                    val status = when (snapshot.telemetry.batteryChargeStatus) {
+                        com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> "CHG"
+                        com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING -> "DSG"
+                        com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL -> "FULL"
+                        else -> "—"
+                    }
+                    "${WidgetTelemetryFormatter.batteryPercentText(snapshot.telemetry.batteryPercent)} $status"
+                } else metric?.let { WidgetTelemetryFormatter.metricValue(it, snapshot.telemetry) }.orEmpty()
+                setTextViewText(ids.second, compactValue)
                 setViewVisibility(ids.first, if (metric == null) View.GONE else View.VISIBLE)
                 setViewVisibility(ids.second, if (metric == null) View.GONE else View.VISIBLE)
                 setTextColor(ids.first, palette.secondary)
