@@ -37,7 +37,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         val phoneColor = resolveWidgetBatteryRingColor(telemetry.temperatureCelsius, telemetry.batteryChargeStatus, palette.accent)
         val companionMetrics = effective.orderedVisibleMetrics().filterNot { it == WidgetMetric.BATTERY_STATUS }.take(2)
         val widthDp = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, resizeBaseWidthDp) else resizeBaseWidthDp
-        val updatedAt = if (snapshot.updatedAtMillis > 0L) java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(snapshot.updatedAtMillis)) else "—"
+        val updateTimestamp = maxOf(snapshot.updatedAtMillis, bluetooth.updatedAtMillis)
+        val updatedAt = if (updateTimestamp > 0L) java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(updateTimestamp)) else "—"
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val gridSlots = listOf(
