@@ -209,6 +209,16 @@ class WidgetProviderRemoteViewsTest {
             context.resources.displayMetrics.density, 0.5f)
     }
 
+    @Test fun widgetSettingsGearUsesTheSelectedAccentPalette() {
+        val config = WidgetConfig(accentPalette = WidgetAccentPalette.ELECTRIC_COBALT)
+        val snapshot = WidgetSnapshotStore(context).readSnapshot()
+        val expected = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius).palette.accent
+        val view = render(BentoDeckWidgetProvider(), config = config)
+        val gear = view.findViewById<TextView>(R.id.widget_settings_button)
+        assertEquals("⚙", gear.text.toString())
+        assertEquals(expected, gear.currentTextColor)
+    }
+
     @Test fun deviceTwsHubRefreshButtonHasAnExplicitBroadcastAction() {
         val view = render(BentoDeckWidgetProvider(), id = 88)
         val refresh = view.findViewById<View>(R.id.hub_refresh_button)

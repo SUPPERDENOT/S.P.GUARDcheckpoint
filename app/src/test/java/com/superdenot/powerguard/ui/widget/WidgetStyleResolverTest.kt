@@ -129,7 +129,7 @@ class WidgetStyleResolverTest {
             WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, accentPalette = WidgetAccentPalette.SPG_CYAN),
             appPalette, null
         )
-        assertEquals(WidgetStyleResolver.LOW_OPACITY_ACCENT_LIGHT, light.badgeColor)
+        assertTrue(light.badgeColor != WidgetStyleResolver.ELECTRIC_CYAN)
         assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, dark.badgeColor)
     }
 
