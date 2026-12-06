@@ -88,6 +88,12 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setImageViewResource(R.id.widget_surface, R.drawable.bg_widget_outer_shell)
             setInt(R.id.widget_surface, "setColorFilter", style.palette.background)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
+            val opacity = config.normalized().backgroundOpacityPercent
+            val scrimAlpha = if (opacity in 1 until 40) (102 - style.backgroundAlpha).coerceIn(0, 102) else 0
+            setImageViewResource(R.id.widget_low_opacity_scrim, R.drawable.bg_widget_outer_shell)
+            setInt(R.id.widget_low_opacity_scrim, "setColorFilter", style.palette.background)
+            setInt(R.id.widget_low_opacity_scrim, "setImageAlpha", scrimAlpha)
+            setViewVisibility(R.id.widget_low_opacity_scrim, if (scrimAlpha > 0) View.VISIBLE else View.GONE)
             val density = context.resources.displayMetrics.density
             when (style.frameStyle) {
                 WidgetFrameStyle.THEME_RIM -> {
