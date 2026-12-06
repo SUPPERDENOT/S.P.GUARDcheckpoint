@@ -1,3 +1,19 @@
+## 2026-12-06 — PR #24 final widget polish
+
+- [x] Pure discharging estimator consumes existing calibrated LiveBatteryState; no new sensor read or service lifecycle change.
+- [x] Requires three stable samples, rejects zero/unavailable current, clamps 50–6000mA and 1m–72h.
+- [x] Effective capacity derives from configured design capacity and stored SOH.
+- [x] Main Ringkasan and Pengisian UI plus widget snapshot consume the same ETA output.
+- [x] Bento host icon moved into phone ring; 0/1/2–4/5+ accessory states implemented.
+- [x] Compact Status Strip uses 40dp provider minimum, 20×34dp capsule, 26sp percentage.
+- [x] Resize scaling applied on update and resize callback; tank and ring geometry included.
+- [x] Matrix compact labels and timestamp, four frame modes, gear accent tint, and LIGHT WALLPAPER low-opacity preview implemented.
+- [ ] Unit tests and Android build: pending final-head CI.
+- [ ] scripts/ui-audit.sh: pending final-head CI.
+- [ ] Physical-device QA (launcher resize, HiOS, Bluetooth 4+ accessories): NOT RUN.
+
+---
+
 ## 2026-12-06 — Discharging ETA implementation
 
 - [x] Added pure estimator using existing calibrated LiveBatteryState.currentMa; no sensor API or calibration path added.
