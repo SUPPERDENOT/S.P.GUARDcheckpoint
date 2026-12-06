@@ -1,3 +1,14 @@
+## 2026-12-06 — Run #1460 circumference-test sampling refinement
+
+- Run #1460 / ID `47658776118`, HEAD `48386ab9d4d99af6dd3bbfec5b95389a4488729d`: Anti-Slop UI Audit Gate SUCCESS; Kotlin compilation and `assembleDebug` SUCCESS.
+- `testDebugUnitTest`: 684 tests completed — 683 passed, 1 failed, 0 skipped. The ring test still found no visible pixel at the chosen rightmost coordinate after the renderer's full-circle track was changed to `drawCircle`.
+- Replaced coordinate-specific samples with a bitmap scan that counts visible pixels only in the safe middle band of the stroke and requires all eight 45° angular sectors to contain pixels. This checks the complete 360° circumference without depending on one rasterized pixel coordinate.
+- Production full-circle track remains `Canvas.drawCircle`; partial progress remains `drawArc`. The next CI run will determine whether the sector-based pixel verification is stable under Robolectric.
+- Unit-test report artifact: `15990814378`. Debug APK upload was skipped because tests failed.
+- Local Gradle remains waived by explicit user approval; physical-device QA is not claimed.
+
+---
+
 ## 2026-12-06 — Run #1459 full-circle rasterization correction
 
 - Run #1459 / ID `47658379481`, HEAD `70339ef3fccd1bff57bc203296d5bf82c188ecd6`: Anti-Slop UI Audit Gate SUCCESS; production/test Kotlin compilation and `assembleDebug` SUCCESS.

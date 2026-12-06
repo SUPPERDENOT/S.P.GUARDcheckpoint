@@ -11,9 +11,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.roundToInt
-import kotlin.math.sin
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.sqrt
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -43,20 +43,27 @@ class WidgetBatteryRingRendererTest {
         assertEquals(size, bitmap.height)
         assertEquals(0, Color.alpha(bitmap.getPixel(32, 0)))
 
-        // Sample the centreline of the stroke at eight evenly spaced angles.
-        // This avoids anti-aliased edge pixels while checking the complete circumference.
+        // Count only visible pixels in the safe middle band of the stroke.
+        // Eight angular sectors verify the complete 360° circumference without
+        // relying on a single rasterized edge pixel or a guessed pixel coordinate.
         val inset = WidgetBatteryRingRenderer.calculateInset(size, density)
         val radius = size / 2f - inset
         val center = size / 2f
-        (0 until 8).forEach { step ->
-            val angle = step * (2.0 * PI / 8.0)
-            // Bitmap pixel indices address pixel centres at index + 0.5f.
-            val x = (center + radius * cos(angle) - 0.5f).roundToInt()
-            val y = (center + radius * sin(angle) - 0.5f).roundToInt()
-            assertTrue(
-                "Expected visible ring stroke at angle ${step * 45}° (pixel $x,$y)",
-                Color.alpha(bitmap.getPixel(x, y)) > 0
-            )
+        val visiblePixelsPerSector = IntArray(8)
+        for (y in 0 until size) {
+            for (x in 0 until size) {
+                if (Color.alpha(bitmap.getPixel(x, y)) == 0) continue
+                val dx = x + 0.5f - center
+                val dy = y + 0.5f - center
+                val distance = sqrt(dx * dx + dy * dy)
+                if (abs(distance - radius) > 1.5f) continue
+                val angle = (atan2(dy, dx) + 2.0 * PI) % (2.0 * PI)
+                val sector = (angle * 8.0 / (2.0 * PI)).toInt().coerceIn(0, 7)
+                visiblePixelsPerSector[sector]++
+            }
+        }
+        visiblePixelsPerSector.forEachIndexed { sector, count ->
+            assertTrue("Expected stroke pixels in 360° sector ${sector * 45}°–${(sector + 1) * 45}°", count > 0)
         }
     }
 

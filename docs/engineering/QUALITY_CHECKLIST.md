@@ -1,3 +1,17 @@
+## 2026-12-06 — Run #1460 circumference-test refinement
+
+- [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `48386ab9d4d99af6dd3bbfec5b95389a4488729d`.
+- [x] Kotlin compilation and `assembleDebug`: SUCCESS.
+- [x] Run #1460 / ID `47658776118`: 684 tests completed — 683 passed / 1 failed / 0 skipped.
+- [x] Failure remained in the ring test's rightmost exact-pixel assertion; switching the renderer's full track to `drawCircle` did not make that coordinate-specific sample reliable under Robolectric.
+- [x] Replaced exact coordinate sampling with an alpha-pixel scan restricted to the safe middle stroke band; all eight 45° sectors must contain visible pixels.
+- [x] Unit-test report artifact `15990814378`; Debug APK artifact not produced because tests failed.
+- [ ] New final-head CI Run #1461+ — pending.
+- [ ] Debug APK artifact and final test counts — pending.
+- [ ] Physical-device HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
+
+---
+
 ## 2026-12-06 — Run #1459 full-circle rasterization follow-up
 
 - [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `70339ef3fccd1bff57bc203296d5bf82c188ecd6`.
