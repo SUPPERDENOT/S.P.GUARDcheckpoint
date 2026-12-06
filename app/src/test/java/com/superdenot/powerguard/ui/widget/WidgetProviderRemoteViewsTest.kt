@@ -467,7 +467,7 @@ class WidgetProviderRemoteViewsTest {
         )
         try {
             val deleteIntent = Intent(AppWidgetManager.ACTION_APPWIDGET_DELETED)
-                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(901))
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 901)
             context.sendBroadcast(deleteIntent)
             shadowOf(Looper.getMainLooper()).idle()
         } finally {
