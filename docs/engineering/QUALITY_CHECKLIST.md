@@ -7,11 +7,11 @@
 - [x] Bluetooth permission denial, adapter disabled/unavailable, and enabled-with-no-accessory states are distinct; no direct Bluetooth sensor reader was introduced.
 - [x] All TextViews in the five runtime widget layouts explicitly declare `maxLines="1"` and `ellipsize="end"`.
 - [x] Resize scaling, default widget dimensions, Card Tap Action, gear, Bento Refresh, and per-ID config deletion contract preserved.
-- [x] Existing `WidgetConfigStoreTest` covers per-ID deletion; a provider-level `onDeleted` broadcast test now verifies only the deleted instance is cleared. Targeted Robolectric edge-case coverage added.
+- [x] Existing `WidgetConfigStoreTest` covers per-ID deletion; provider-level `onDeleted` regression test verifies only the deleted instance is cleared using Android's singular `EXTRA_APPWIDGET_ID` contract. Run #1465 exposed an invalid array extra in test setup; corrected without changing production deletion behavior or weakening assertions.
 - [x] No P0-protected file is included in the intended change set.
-- [ ] `testDebugUnitTest` — pending CI for this commit.
-- [ ] `assembleDebug` — pending CI for this commit.
-- [ ] `Anti-Slop UI Audit Gate` — pending CI for this commit.
+- [x] Android CI Run #1466 / ID `47681374069`: `testDebugUnitTest` — 691 passed / 0 failed / 0 errors / 0 skipped (94 XML suites).
+- [x] Android CI Run #1466 / ID `47681374069`: `assembleDebug` — SUCCESS; Debug APK artifact `16000669906` (18,005,757 bytes).
+- [x] Android CI Run #1466 / ID `47681374069`: `Anti-Slop UI Audit Gate` — SUCCESS.
 - [ ] Physical HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
 - [x] PR #24 remains OPEN / UNMERGED; no operation against `main`.
 
