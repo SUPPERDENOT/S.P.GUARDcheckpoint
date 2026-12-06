@@ -1,3 +1,14 @@
+## 2026-12-06 — Run #1459 full-circle rasterization correction
+
+- Run #1459 / ID `47658379481`, HEAD `70339ef3fccd1bff57bc203296d5bf82c188ecd6`: Anti-Slop UI Audit Gate SUCCESS; production/test Kotlin compilation and `assembleDebug` SUCCESS.
+- `testDebugUnitTest`: 684 tests completed — 683 passed, 1 failed, 0 skipped. The sole failure remained in the new circumference test: the renderer's `drawArc(..., 360f, ...)` full-circle track did not produce a visible pixel at the rightmost ring sample under Robolectric, even after pixel-centre coordinate correction.
+- Corrected the renderer to draw the full track with `Canvas.drawCircle`; 100% progress also uses `drawCircle`, while partial progress continues to use `drawArc`. This avoids a coincident 360° arc start/end seam and preserves the same bounds, stroke width, colors, inset, and partial-progress behavior.
+- The 8-point test continues to validate the full circumference. This is a focused `WidgetBatteryRingRenderer` change; `WidgetCanvasRenderer` remains untouched.
+- Unit-test report artifact: `15991487141`. Debug APK upload was skipped because the test task failed.
+- Final-head CI after this renderer correction is pending. Local Gradle remains waived by explicit user approval; physical-device QA is not claimed.
+
+---
+
 ## 2026-12-06 — Run #1458 ring-test pixel-centre correction
 
 - Run #1458 / ID `47657961868`, HEAD `f84e116a0e615e1617f8e91f184fd83433aa2d5f`: Anti-Slop UI Audit Gate SUCCESS; production/test Kotlin compilation and `assembleDebug` SUCCESS.

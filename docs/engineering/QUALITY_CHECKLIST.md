@@ -1,3 +1,18 @@
+## 2026-12-06 — Run #1459 full-circle rasterization follow-up
+
+- [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `70339ef3fccd1bff57bc203296d5bf82c188ecd6`.
+- [x] Production/test Kotlin compilation and `assembleDebug`: SUCCESS.
+- [x] Run #1459 / ID `47658379481`: 684 tests completed — 683 passed / 1 failed / 0 skipped.
+- [x] Sole failure: full-circle `drawArc(..., 360f, ...)` track did not rasterize at the rightmost sample under Robolectric after pixel-centre correction.
+- [x] Renderer now uses `Canvas.drawCircle` for the full track and 100% progress; partial progress remains `drawArc`. Geometry, stroke, inset, and palette are unchanged.
+- [x] Eight angular samples remain in the regression test to verify 360° coverage.
+- [x] Unit-test report artifact `15991487141`; Debug APK artifact not produced because tests failed.
+- [ ] New final-head CI Run #1460+ — pending.
+- [ ] Debug APK artifact and final test counts — pending.
+- [ ] Physical-device HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
+
+---
+
 ## 2026-12-06 — Run #1458 follow-up
 
 - [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `f84e116a0e615e1617f8e91f184fd83433aa2d5f`.

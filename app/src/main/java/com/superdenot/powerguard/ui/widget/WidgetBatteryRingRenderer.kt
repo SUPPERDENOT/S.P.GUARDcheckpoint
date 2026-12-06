@@ -20,10 +20,15 @@ internal object WidgetBatteryRingRenderer {
             strokeCap = Paint.Cap.ROUND
             color = trackColor
         }
-        canvas.drawArc(bounds, -90f, 360f, false, paint)
+        // A full circle is rendered as a circle, avoiding a coincident arc start/end seam.
+        canvas.drawCircle(bounds.centerX(), bounds.centerY(), bounds.width() / 2f, paint)
         percent?.takeIf { it in 0..100 }?.let {
             paint.color = progressColor
-            canvas.drawArc(bounds, -90f, 360f * it / 100f, false, paint)
+            if (it == 100) {
+                canvas.drawCircle(bounds.centerX(), bounds.centerY(), bounds.width() / 2f, paint)
+            } else {
+                canvas.drawArc(bounds, -90f, 360f * it / 100f, false, paint)
+            }
         }
         return bitmap
     }
