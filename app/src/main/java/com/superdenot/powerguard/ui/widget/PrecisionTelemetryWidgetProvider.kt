@@ -2,6 +2,9 @@ package com.superdenot.powerguard.ui.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.widget.RemoteViews
 import com.superdenot.powerguard.R
@@ -38,7 +41,9 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         return baseViews(context, R.layout.widget_precision_telemetry, snapshot, 180f / 140f, appWidgetId, effective).apply {
-            setTextViewText(R.id.battery_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
+            val hero = SpannableString(telemetry.batteryPercent?.let { "$it%" } ?: "--%")
+            hero.setSpan(RelativeSizeSpan(0.72f), hero.length - 1, hero.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setTextViewText(R.id.battery_percent, hero)
             setTextViewText(R.id.battery_status_line, WidgetTelemetryFormatter.batteryChargeLabel(telemetry))
             setTextViewText(R.id.metric_line_one, metrics.getOrNull(0)?.let { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) } ?: "Pilih metrik")
             setTextViewText(R.id.metric_line_two, metrics.getOrNull(1)?.let { WidgetTelemetryFormatter.companionMetricValue(it, telemetry) }.orEmpty())
@@ -46,7 +51,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.battery_updated_at, updated)
             setImageViewBitmap(
                 R.id.battery_tank,
-                WidgetTankGaugeRenderer.render(px(56), px(96), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density, cornerRadiusDp = 14f, strokeWidthDp = 2.5f)
+                WidgetTankGaugeRenderer.render(px(48), px(84), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density, cornerRadiusDp = 12f, strokeWidthDp = 2.25f)
             )
             setTextColor(R.id.battery_percent, palette.foreground)
             setTextColor(R.id.battery_status_line, palette.secondary)
@@ -58,8 +63,8 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
     }
 
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) {
-        WidgetResizeScale.applyTextScaleCapped(views, scale, 38f, 54f / 38f, R.id.battery_percent)
-        WidgetResizeScale.applyViewSizeScaleCapped(views, scale, 56, 96, 80, 136, R.id.battery_tank)
+        WidgetResizeScale.applyTextScaleCapped(views, scale, 32f, 1.55f, R.id.battery_percent)
+        WidgetResizeScale.applyViewSizeScaleCapped(views, scale, 48, 84, 64, 112, R.id.battery_tank)
         WidgetResizeScale.applyTextScaleCapped(
             views, scale, 12f, 1.25f,
             R.id.battery_status_line, R.id.metric_line_one, R.id.metric_line_two, R.id.battery_updated_at
