@@ -1,3 +1,13 @@
+## 2026-12-06 — Discharging ETA from existing calibrated foreground stream
+
+- Added a pure DischargingEtaEstimator with a three-sample stability gate, 50–6000mA current bounds, and 1-minute–72-hour output bounds.
+- Ringkasan hero and Overview estimate consume the same ViewModel ETA state.
+- Widget snapshot cache receives that estimate from the existing foreground fallback stream; no new sensor read, worker, polling loop, or BatteryMonitorService change was introduced.
+- Effective capacity is derived from configured design capacity and stored BatteryHealthSummary SOH. If evidence is unavailable or current has not stabilized, the UI reports Menghitung...
+- Automated verification and physical-device QA are pending CI for this commit.
+
+---
+
 ## 2026-12-05 — PR #24 Run #1430 battery ETA fixture correction
 
 - Run #1430 (ID 47526626755): Anti-Slop UI Audit Gate SUCCESS; production Kotlin compilation, test Kotlin compilation and assembleDebug SUCCESS. testDebugUnitTest executed 651 tests: 650 passed, 1 failed, 0 skipped.

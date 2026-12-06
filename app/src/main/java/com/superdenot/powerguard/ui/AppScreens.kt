@@ -152,6 +152,7 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
     val fallbackAt by vm.fallbackUpdatedAtElapsedRealtime.collectAsState()
     val state = selectDashboardLiveState(running, service, fallback, serviceAt, fallbackAt, SystemClock.elapsedRealtime())
     val health by vm.latestHealth.collectAsState()
+    val dischargingEtaMinutes by vm.dischargingEtaMinutes.collectAsState()
     val healthSummary = remember(health) {
         health?.let { BatteryHealthSummaryMapper.map(it.estimatedCapacityMah, it.healthPercentage, it.designCapacityMah) }
     }
@@ -196,7 +197,9 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
             liveCurrentMa = state.currentMa.takeIf { state.isCurrentAvailable },
             inMemoryPeakCurrentMa = inMemorySessionPeakCurrentMa.takeIf { it > 0 },
             batteryLevel = state.level.takeIf { state.isLevelAvailable },
-            isPowerConnected = state.isPowerConnected
+            isPowerConnected = state.isPowerConnected,
+            isDischarging = state.batteryChargeStatus == com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            dischargingEtaMinutes = dischargingEtaMinutes
         )
     }
     val sohSummary = OverviewMetricsFormatter.formatSohSummary(healthSummary?.healthPercentage)
@@ -266,6 +269,15 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
                             Spacer(Modifier.width(6.dp))
                             Text(gaugeStatus, style = MaterialTheme.typography.labelLarge,
                                 color = gaugeColor, fontWeight = FontWeight.Bold)
+                        }
+                        if (state.batteryChargeStatus == com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING) {
+                            Text(
+                                "Estimasi Baterai · " + com.superdenot.powerguard.domain.engine.DischargingEtaEstimator.formatCompact(dischargingEtaMinutes),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             HeroMetric("Daya", if (state.isPowerAvailable) String.format(Locale.US, "%.2f W", state.powerWatt) else "—",

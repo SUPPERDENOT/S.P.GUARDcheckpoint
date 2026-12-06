@@ -16,7 +16,8 @@ data class WidgetTelemetrySnapshot(
     val chargingEtaMinutes: Long? = null,
     val isChargingEtaTracking: Boolean = false,
     val averageDischargeCurrentMa: Double? = null,
-    val averageDischargeCurrentUpdatedAtMillis: Long? = null
+    val averageDischargeCurrentUpdatedAtMillis: Long? = null,
+    val dischargingEtaMinutes: Long? = null
 ) {
     companion object {
         const val MAX_SPARKLINE_SAMPLES = 24
@@ -83,7 +84,7 @@ object WidgetTelemetryFormatter {
         return when (s.batteryChargeStatus) {
             BatteryChargeStatus.FULL -> "Penuh"
             BatteryChargeStatus.CHARGING -> "Mengisi daya"
-            BatteryChargeStatus.DISCHARGING -> {
+            BatteryChargeStatus.DISCHARGING -> s.dischargingEtaMinutes?.let { formatCompactEta(it, charging = false) } ?: "Menghitung..."
                 val level = s.batteryPercent ?: return "Belum tersedia"
                 val capacity = s.designCapacityMah ?: return "Belum tersedia"
                 val current = s.averageDischargeCurrentMa ?: return "Belum tersedia"

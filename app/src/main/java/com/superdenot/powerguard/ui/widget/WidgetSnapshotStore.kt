@@ -48,6 +48,17 @@ class WidgetSnapshotStore(context: Context) {
         WidgetRefreshDispatcher.requestRefresh(appContext, snapshot.isCharging, forceImmediate)
     }
 
+    /** Persists the latest stable ETA calculated from the existing foreground sensor stream. */
+    @Synchronized
+    fun updateDischargingEta(minutes: Long?) {
+        preferences.edit()
+            .putNullableLong(KEY_DISCHARGING_ETA_MINUTES, minutes?.takeIf { it > 0L })
+            .apply()
+        if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
+            WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging)
+        }
+    }
+
     /** Refreshes only Android's sticky battery level/status; sensor metrics remain untouched. */
     @Synchronized
     fun updateBatteryStatus(levelPercent: Int?, status: BatteryChargeStatus, statusAvailable: Boolean) {
@@ -115,6 +126,7 @@ class WidgetSnapshotStore(context: Context) {
                 isChargingEtaTracking = preferences.getBoolean(KEY_CHARGING_ETA_TRACKING, false),
                 averageDischargeCurrentMa = preferences.getDoubleOrNull(KEY_AVERAGE_DISCHARGE_CURRENT_MA),
                 averageDischargeCurrentUpdatedAtMillis = preferences.getLongOrNull(KEY_AVERAGE_DISCHARGE_CURRENT_AT),
+                dischargingEtaMinutes = preferences.getLongOrNull(KEY_DISCHARGING_ETA_MINUTES),
                 sleepPercent = preferences.getFloatOrNull(KEY_SLEEP_PERCENT),
                 currentSparklineMa = readSparkline(KEY_SPARKLINE),
                 sparklineSamples = mapOf(
@@ -209,6 +221,7 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_CHARGING_ETA_TRACKING = "charging_eta_tracking"
         private const val KEY_AVERAGE_DISCHARGE_CURRENT_MA = "average_discharge_current_ma"
         private const val KEY_AVERAGE_DISCHARGE_CURRENT_AT = "average_discharge_current_at"
+        private const val KEY_DISCHARGING_ETA_MINUTES = "discharging_eta_minutes"
         private const val KEY_SLEEP_PERCENT = "sleep_percent"
         private const val KEY_SPARKLINE = "current_sparkline"
         private const val KEY_POWER_SPARKLINE = "power_sparkline"

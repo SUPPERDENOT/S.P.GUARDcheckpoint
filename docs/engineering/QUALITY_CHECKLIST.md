@@ -1,3 +1,17 @@
+## 2026-12-06 — Discharging ETA implementation
+
+- [x] Added pure estimator using existing calibrated LiveBatteryState.currentMa; no sensor API or calibration path added.
+- [x] Requires three stable discharging samples; rejects unavailable/zero current and non-DISCHARGING status.
+- [x] Bounds current to 50–6000mA and ETA to 1 minute–72 hours.
+- [x] Ringkasan hero and Overview summary consume the ViewModel's shared ETA state.
+- [x] Widget snapshot cache receives the same ETA result from the existing foreground fallback sensor stream.
+- [x] No BatteryMonitorService, worker, Room, RECOVERY_HOLD, or WidgetCanvasRenderer edits.
+- [ ] Unit tests and Android build: pending branch CI.
+- [ ] scripts/ui-audit.sh: pending branch CI.
+- [ ] Physical-device QA: NOT RUN.
+
+---
+
 ## 2026-12-05 — PR #24 ETA assertion correction after Run #1430
 
 - [x] Run #1430 / ID 47526626755: Anti-Slop UI Audit Gate SUCCESS; compileDebugKotlin, compileDebugUnitTestKotlin and assembleDebug SUCCESS; 651 unit tests executed, 650 passed / 1 failed / 0 skipped.
