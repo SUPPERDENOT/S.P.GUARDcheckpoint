@@ -80,25 +80,16 @@ object WidgetTelemetryFormatter {
         s.batteryChargeStatus == BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.let { formatCompactEta(it, charging = true) } ?: "Menunggu data"
         else -> "Belum tersedia"
     }
-    fun batteryEta(s: WidgetTelemetrySnapshot, nowMillis: Long = System.currentTimeMillis()): String {
-        return when (s.batteryChargeStatus) {
+    fun batteryEta(s: WidgetTelemetrySnapshot, nowMillis: Long = System.currentTimeMillis()): String =
+        when (s.batteryChargeStatus) {
             BatteryChargeStatus.FULL -> "Penuh"
             BatteryChargeStatus.CHARGING -> "Mengisi daya"
-            BatteryChargeStatus.DISCHARGING -> s.dischargingEtaMinutes?.let { formatCompactEta(it, charging = false) } ?: "Menghitung..."
-                val level = s.batteryPercent ?: return "Belum tersedia"
-                val capacity = s.designCapacityMah ?: return "Belum tersedia"
-                val current = s.averageDischargeCurrentMa ?: return "Belum tersedia"
-                val timestamp = s.averageDischargeCurrentUpdatedAtMillis ?: return "Belum tersedia"
-                if (nowMillis - timestamp !in 0L..MAX_DISCHARGE_AVERAGE_AGE_MS || current <= 50.0 ||
-                    capacity !in 1_000..20_000 || level !in 0..100
-                ) return "Belum tersedia"
-                val remainingMah = capacity.toDouble() * level / 100.0
-                val minutes = if (remainingMah <= 0.0) 0L else ceil(remainingMah * 60.0 / current).toLong().coerceAtLeast(1L)
-                formatCompactEta(minutes, charging = false)
-            }
+            BatteryChargeStatus.DISCHARGING -> s.dischargingEtaMinutes?.let {
+                formatCompactEta(it, charging = false)
+            } ?: "Menghitung..."
             BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN -> "Belum tersedia"
         }
-    }
+
     private fun formatCompactEta(minutes: Long, charging: Boolean): String {
         if (minutes <= 0L) return if (charging) "Penuh" else "~0m"
         val hours = minutes / 60L

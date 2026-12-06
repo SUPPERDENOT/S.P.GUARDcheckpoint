@@ -450,6 +450,7 @@ fun ChargingScreen(
     }
     val service by vm.liveState.collectAsState()
     val fallback by vm.fallbackState.collectAsState()
+    val dischargingEtaMinutes by vm.dischargingEtaMinutes.collectAsState()
     val running by vm.isServiceRunning.collectAsState()
     val serviceAt by vm.lastSensorUpdateElapsedRealtime.collectAsState()
     val fallbackAt by vm.fallbackUpdatedAtElapsedRealtime.collectAsState()
@@ -574,6 +575,12 @@ fun ChargingScreen(
                             else if (state.isCharging) "Menunggu pemantauan"
                             else "Tidak mengisi"
                         )
+                        if (state.batteryChargeStatus == com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING) {
+                            DiagnosticLine(
+                                "Estimasi baterai",
+                                com.superdenot.powerguard.domain.engine.DischargingEtaEstimator.formatCompact(dischargingEtaMinutes)
+                            )
+                        }
                     }
                 }
             }

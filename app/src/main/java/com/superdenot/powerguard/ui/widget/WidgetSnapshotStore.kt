@@ -53,6 +53,7 @@ class WidgetSnapshotStore(context: Context) {
     fun updateDischargingEta(minutes: Long?) {
         preferences.edit()
             .putNullableLong(KEY_DISCHARGING_ETA_MINUTES, minutes?.takeIf { it > 0L })
+            .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
             .apply()
         if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
             WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging)
