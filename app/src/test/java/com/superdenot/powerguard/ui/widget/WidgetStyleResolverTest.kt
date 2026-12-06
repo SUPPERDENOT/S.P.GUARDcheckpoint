@@ -120,6 +120,19 @@ class WidgetStyleResolverTest {
         }
     }
 
+    @Test fun statusBadgeAccentKeepsReadablePolarityAcrossLightAndDarkPalettes() {
+        val light = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.SPG_CYAN),
+            appPalette, null
+        )
+        val dark = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, accentPalette = WidgetAccentPalette.SPG_CYAN),
+            appPalette, null
+        )
+        assertEquals(WidgetStyleResolver.LOW_OPACITY_ACCENT_LIGHT, light.badgeColor)
+        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, dark.badgeColor)
+    }
+
     @Test fun quickSkinPresetsPreserveUnrelatedCardTapConfiguration() {
         val original = WidgetConfig(cardTapAction = WidgetCardTapAction.ANALYSIS)
         val cockpit = WidgetSkinPreset.COCKPIT_GRAPHITE.applyTo(original)

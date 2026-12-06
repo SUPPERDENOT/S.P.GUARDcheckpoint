@@ -10,6 +10,7 @@ data class ResolvedWidgetStyle(
     val requiresDualWallpaperPreview: Boolean,
     val showThemeRim: Boolean,
     val rimSecondaryColor: Int,
+    val badgeColor: Int,
     val frameStyle: WidgetFrameStyle
 )
 
@@ -86,6 +87,7 @@ object WidgetStyleResolver {
             requiresDualWallpaperPreview = normalized.backgroundOpacityPercent < 100,
             showThemeRim = normalized.frameStyle != WidgetFrameStyle.NONE,
             rimSecondaryColor = secondaryAccent,
+            badgeColor = if (base.isDark) effectiveAccent else contrastAdjustedAccent(effectiveAccent, false),
             frameStyle = normalized.frameStyle
         )
     }

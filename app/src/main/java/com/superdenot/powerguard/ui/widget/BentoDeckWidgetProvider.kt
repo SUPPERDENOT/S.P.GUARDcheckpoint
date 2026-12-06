@@ -31,7 +31,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         val permissionMissing = !reader.hasConnectPermission() || !bluetooth.permissionGranted
         val accessories = bluetooth.accessories
         val presentation = resolveBentoAccessoryLayout(accessories)
-        val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, telemetry.temperatureCelsius).palette
+        val resolvedStyle = WidgetStyleResolver.resolve(effective, snapshot.palette, telemetry.temperatureCelsius)
+        val palette = resolvedStyle.palette
         val phoneColor = resolveWidgetBatteryRingColor(telemetry.temperatureCelsius, telemetry.batteryChargeStatus, palette.accent)
         val companionMetrics = effective.orderedVisibleMetrics().filterNot { it == WidgetMetric.BATTERY_STATUS }.take(2)
         val density = context.resources.displayMetrics.density
@@ -98,8 +99,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.hub_refresh_button, palette.accent)
             setTextColor(R.id.hub_empty_state, palette.secondary)
             setTextColor(R.id.hub_phone_icon, palette.accent)
-            setTextColor(R.id.hub_phone_badge, palette.accent)
-            setTextColor(R.id.hub_accessory_status_badge, palette.accent)
+            setTextColor(R.id.hub_phone_badge, resolvedStyle.badgeColor)
+            setTextColor(R.id.hub_accessory_status_badge, resolvedStyle.badgeColor)
             setTextColor(R.id.hub_phone_percent, palette.foreground)
             setTextColor(R.id.hub_phone_status, palette.secondary)
             setTextColor(R.id.hub_phone_metrics, palette.foreground)
@@ -107,7 +108,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.hub_accessory_single_percent, palette.foreground)
             setTextColor(R.id.hub_accessory_single_name, palette.foreground)
             setTextColor(R.id.hub_accessory_single_detail, palette.secondary)
-            setTextColor(R.id.hub_accessory_single_badge, palette.accent)
+            setTextColor(R.id.hub_accessory_single_badge, resolvedStyle.badgeColor)
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 val refresh = Intent(context, BluetoothWidgetEventReceiver::class.java)
                     .setAction(BluetoothWidgetEventReceiver.ACTION_REFRESH)

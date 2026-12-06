@@ -89,8 +89,11 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setInt(R.id.widget_surface, "setColorFilter", style.palette.background)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
             val density = context.resources.displayMetrics.density
-            val frameWidthPx = (320f * density).toInt().coerceAtLeast(1)
-            val frameHeightPx = (frameWidthPx / aspectRatio.coerceAtLeast(1f)).toInt().coerceAtLeast(1)
+            val options = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId) else Bundle.EMPTY
+            val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280).coerceAtLeast(1)
+            val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, (widthDp / aspectRatio.coerceAtLeast(1f)).toInt()).coerceAtLeast(1)
+            val frameWidthPx = (widthDp * density).toInt().coerceAtLeast(1)
+            val frameHeightPx = (heightDp * density).toInt().coerceAtLeast(1)
             val frame = WidgetFrameRenderer.render(frameWidthPx, frameHeightPx, density, style.frameStyle, style.rimColor, style.rimSecondaryColor)
             if (frame != null) {
                 frame.density = context.resources.displayMetrics.densityDpi

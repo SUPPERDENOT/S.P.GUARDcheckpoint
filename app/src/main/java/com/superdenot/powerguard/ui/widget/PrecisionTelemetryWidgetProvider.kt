@@ -60,8 +60,8 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) {
         WidgetResizeScale.applyTextScale(views, scale, 34f, R.id.battery_percent)
         WidgetResizeScale.applyViewSizeScale(views, scale, 54, 90, R.id.battery_tank)
-        WidgetResizeScale.applyTextScale(
-            views, scale, 12f,
+        WidgetResizeScale.applyTextScaleCapped(
+            views, scale, 12f, 1.25f,
             R.id.battery_status_line, R.id.metric_line_one, R.id.metric_line_two, R.id.battery_updated_at
         )
     }
