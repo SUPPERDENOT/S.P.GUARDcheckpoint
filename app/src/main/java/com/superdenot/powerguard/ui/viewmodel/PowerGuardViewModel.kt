@@ -294,9 +294,7 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
                     BatteryHealthSummaryMapper.map(it.estimatedCapacityMah, it.healthPercentage, it.designCapacityMah)
                 }
                 val configuredDesignCapacity = designCapacitySetting.value.capacityMah ?: health?.designCapacityMah
-                val effectiveCapacity = if (health != null && configuredDesignCapacity != null) {
-                    (configuredDesignCapacity * health.healthPercentage / 100f).toInt()
-                } else null
+                val effectiveCapacity = DischargingEtaEstimator.effectiveCapacityMah(configuredDesignCapacity, health?.healthPercentage)
                 val eta = dischargingEtaEstimator.addSample(live, effectiveCapacity, SystemClock.elapsedRealtime())
                 _dischargingEtaMinutes.value = eta
                 WidgetSnapshotStore(getApplication()).updateDischargingEta(eta)

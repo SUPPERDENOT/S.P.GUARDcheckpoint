@@ -5,6 +5,7 @@ import com.superdenot.powerguard.domain.model.LiveBatteryState
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.exp
+import kotlin.math.roundToInt
 
 /** Pure runtime estimator over the existing calibrated battery-side current stream. */
 internal class DischargingEtaEstimator(
@@ -94,6 +95,12 @@ internal class DischargingEtaEstimator(
         const val MAX_SAMPLE_AGE_MS = 5_000L
         private const val MAX_RELATIVE_SPREAD = 0.75
         private const val LN_2 = 0.6931471805599453
+
+        fun effectiveCapacityMah(designCapacityMah: Int?, sohPercentage: Float?): Int? {
+            val design = designCapacityMah?.takeIf { it in MIN_CAPACITY_MAH..MAX_CAPACITY_MAH } ?: return null
+            val soh = sohPercentage?.takeIf { it.isFinite() && it in 1f..100f } ?: return null
+            return (design * soh / 100f).roundToInt().takeIf { it in MIN_CAPACITY_MAH..MAX_CAPACITY_MAH }
+        }
 
         fun formatCompact(minutes: Long?): String {
             if (minutes == null || minutes <= 0L) return "Menghitung..."

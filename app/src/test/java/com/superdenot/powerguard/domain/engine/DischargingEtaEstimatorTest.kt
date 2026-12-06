@@ -25,6 +25,7 @@ class DischargingEtaEstimatorTest {
         assertNull(estimator.addSample(state(0), 5_000, 1_000L))
         assertNull(estimator.addSample(state().copy(isCurrentAvailable = false), 5_000, 2_000L))
         assertNull(estimator.addSample(state().copy(batteryChargeStatus = BatteryChargeStatus.CHARGING), 5_000, 3_000L))
+        assertNull(estimator.addSample(state().copy(batteryChargeStatus = BatteryChargeStatus.FULL), 5_000, 4_000L))
         assertEquals(0, estimator.sampleCount())
     }
 
@@ -51,6 +52,15 @@ class DischargingEtaEstimatorTest {
         assertNull(estimator.estimateMinutes(50, null, 3_000L))
         assertNull(estimator.estimateMinutes(50, 500, 3_000L))
         assertNull(estimator.estimateMinutes(0, 5_000, 3_000L))
+    }
+
+    @Test fun effectiveCapacityUsesDesignCapacityAndStoredSoh() {
+        assertEquals(4_250, DischargingEtaEstimator.effectiveCapacityMah(5_000, 85f))
+        assertEquals(5_000, DischargingEtaEstimator.effectiveCapacityMah(5_000, 100f))
+        assertNull(DischargingEtaEstimator.effectiveCapacityMah(null, 85f))
+        assertNull(DischargingEtaEstimator.effectiveCapacityMah(500, 85f))
+        assertNull(DischargingEtaEstimator.effectiveCapacityMah(5_000, null))
+        assertNull(DischargingEtaEstimator.effectiveCapacityMah(5_000, 0f))
     }
 
     @Test fun formatsCompactDuration() {
