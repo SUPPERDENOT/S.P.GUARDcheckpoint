@@ -341,7 +341,6 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
-    @Test
     fun batteryEtaUsesTheSharedEstimatorSnapshotAndRejectsStaleEvidence() {
         val now = 1_700_000_000_000L
         val discharging = WidgetTelemetrySnapshot(
