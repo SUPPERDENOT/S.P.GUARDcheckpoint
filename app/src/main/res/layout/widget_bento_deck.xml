@@ -3,10 +3,12 @@
     android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:minWidth="280dp" android:minHeight="164dp">
     <ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
+    <ImageView android:id="@+id/widget_low_opacity_scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
     <ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="4dp" android:orientation="vertical" android:clipChildren="false" android:paddingStart="8dp" android:paddingEnd="4dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="32dp" android:clipChildren="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="48dp">
             <TextView android:id="@+id/hub_header" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="PERANGKAT &amp; AKSESORIS" android:textSize="9sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/hub_updated_at" android:layout_width="36dp" android:layout_height="match_parent" android:gravity="center" android:text="--:--" android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
             <TextView android:id="@+id/hub_refresh_button" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:contentDescription="Refresh perangkat Bluetooth" android:text="Refresh" android:textSize="8sp" android:singleLine="true" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" />
         </LinearLayout>
         <LinearLayout android:id="@+id/hub_phone_section" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:gravity="center_vertical" android:orientation="horizontal">
