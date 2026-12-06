@@ -1,3 +1,13 @@
+## 2026-12-06 — PR #24 verification follow-up
+
+- Discharging ETA now carries its sample timestamp in the widget snapshot and expires after five minutes without a fresh foreground sample; stale data returns to Menghitung...
+- List Tipis retains the existing 1.5dp rounded drawable rim; List Ganda and List Gradasi use the dedicated crisp frame renderer.
+- Badge tint is contrast-adjusted for light surfaces; gear tint continues to follow the selected Accent Palette.
+- Updated regression expectations for the 40dp Compact Strip, compact Matrix HH:mm timestamp, Nonaktif charging ETA label, and shared discharging ETA snapshot.
+- Final-head CI and physical-device verification pending.
+
+---
+
 ## 2026-12-06 — PR #24 final widget polish follow-up
 
 - Added the pure DischargingEtaEstimator using the existing calibrated LiveBatteryState stream, three-sample stability gate, 50–6000mA current bounds, and 1-minute–72-hour ETA bounds.
