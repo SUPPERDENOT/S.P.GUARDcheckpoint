@@ -140,9 +140,13 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         WidgetResizeScale.applyTextScale(views, scale, 16f, R.id.hub_phone_percent)
         WidgetResizeScale.applyTextScale(views, scale, 9f, R.id.hub_phone_status, R.id.hub_phone_metrics, R.id.hub_accessory_count,
             R.id.hub_accessory_1_name, R.id.hub_accessory_2_name, R.id.hub_accessory_3_name, R.id.hub_accessory_4_name)
-        WidgetResizeScale.applySquareViewScale(views, scale, 62, 76, R.id.hub_phone_ring)
+        WidgetResizeScale.applySquareViewScale(views, scale, 62, 76, R.id.hub_phone_ring_container, R.id.hub_phone_ring)
+        WidgetResizeScale.applySquareViewScale(views, scale, 44, 76, R.id.hub_accessory_single_ring_frame, R.id.hub_accessory_single_ring)
         WidgetResizeScale.applySquareViewScale(views, scale, 38, 68,
-            R.id.hub_accessory_1_ring_frame, R.id.hub_accessory_2_ring_frame, R.id.hub_accessory_3_ring_frame, R.id.hub_accessory_4_ring_frame)
+            R.id.hub_accessory_1_ring_frame, R.id.hub_accessory_1_ring,
+            R.id.hub_accessory_2_ring_frame, R.id.hub_accessory_2_ring,
+            R.id.hub_accessory_3_ring_frame, R.id.hub_accessory_3_ring,
+            R.id.hub_accessory_4_ring_frame, R.id.hub_accessory_4_ring)
     }
 }
 
