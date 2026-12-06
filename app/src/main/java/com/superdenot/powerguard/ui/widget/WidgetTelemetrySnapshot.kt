@@ -18,7 +18,8 @@ data class WidgetTelemetrySnapshot(
     val averageDischargeCurrentMa: Double? = null,
     val averageDischargeCurrentUpdatedAtMillis: Long? = null,
     val dischargingEtaMinutes: Long? = null,
-    val dischargingEtaUpdatedAtMillis: Long? = null
+    val dischargingEtaUpdatedAtMillis: Long? = null,
+    val isPowerConnected: Boolean = false
 ) {
     companion object {
         const val MAX_SPARKLINE_SAMPLES = 24

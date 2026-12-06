@@ -64,7 +64,7 @@ class DischargingEtaEstimatorTest {
         assertNull(estimator.addSample(state(-6_001), 5_000, 2_000L))
     }
 
-    @Test fun clampsExtremeCurrentAndEtaDuration() {
+    @Test fun rejectsExtremeCurrentAndClampsEtaDuration() {
         val high = DischargingEtaEstimator()
         assertNull(high.addSample(state(-9_000), 5_000, 1_000L))
         assertNull(high.addSample(state(-6_001), 5_000, 2_000L))
