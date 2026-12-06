@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.view.View
 import android.view.ViewGroup
@@ -97,7 +98,7 @@ class WidgetProviderRemoteViewsTest {
                 while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                     if (parser.eventType == XmlPullParser.START_TAG && parser.name == "TextView") {
                         assertEquals("Every runtime TextView must be single-line", "1", parser.getAttributeValue(androidNs, "maxLines"))
-                        assertEquals("Every runtime TextView must ellipsize at the end", "end", parser.getAttributeValue(androidNs, "ellipsize"))
+                        assertEquals("Every runtime TextView must ellipsize at the end", 3, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                     }
                     parser.next()
                 }
@@ -266,7 +267,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(1f, phoneParams.weight, 0f)
         assertEquals(1f, accessoryParams.weight, 0f)
         assertEquals(1f, view.findViewById<View>(R.id.hub_section_divider).layoutParams.height / context.resources.displayMetrics.density, 0.5f)
-        assertNull(view.findViewById<TextView>(R.id.hub_refresh_button).ellipsize)
+        assertEquals(android.text.TextUtils.TruncateAt.END, view.findViewById<TextView>(R.id.hub_refresh_button).ellipsize)
     }
 
     @Test fun deviceTwsHubUsesSixtyTwoDpPhoneRingAndFortyFourDpSingleAccessoryRing() {
@@ -458,11 +459,20 @@ class WidgetProviderRemoteViewsTest {
         store.save(901, deletedConfig)
         store.save(902, retainedConfig)
 
-        val deleteIntent = Intent(AppWidgetManager.ACTION_APPWIDGET_DELETED)
-            .setComponent(ComponentName(context, PrecisionTelemetryWidgetProvider::class.java))
-            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(901))
-        context.sendBroadcast(deleteIntent)
-        shadowOf(Looper.getMainLooper()).idle()
+        val receiver = PrecisionTelemetryWidgetProvider()
+        context.registerReceiver(
+            receiver,
+            IntentFilter(AppWidgetManager.ACTION_APPWIDGET_DELETED),
+            Context.RECEIVER_EXPORTED
+        )
+        try {
+            val deleteIntent = Intent(AppWidgetManager.ACTION_APPWIDGET_DELETED)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(901))
+            context.sendBroadcast(deleteIntent)
+            shadowOf(Looper.getMainLooper()).idle()
+        } finally {
+            context.unregisterReceiver(receiver)
+        }
 
         val deadline = System.currentTimeMillis() + 5_000L
         while (store.read(901) != WidgetConfig() && System.currentTimeMillis() < deadline) {
