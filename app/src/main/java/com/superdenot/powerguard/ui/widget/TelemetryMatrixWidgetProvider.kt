@@ -23,6 +23,9 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val effective = config.forProvider(javaClass.name)
         val metrics = effective.orderedVisibleMetrics().take(4)
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, snapshot.telemetry.temperatureCelsius).palette
+        val widthDp = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+            .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, resizeBaseWidthDp) else resizeBaseWidthDp
+        val compact = widthDp <= 230
         val layout = if (metrics.size == 2) R.layout.widget_telemetry_matrix_two else R.layout.widget_telemetry_matrix
         return baseViews(context, layout, snapshot, 180f / 140f, appWidgetId, effective).apply {
             val slots = listOf(
@@ -33,7 +36,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             )
             slots.forEachIndexed { index, ids ->
                 val metric = metrics.getOrNull(index)
-                setTextViewText(ids.first, metric?.label.orEmpty())
+                setTextViewText(ids.first, metric?.let { WidgetTelemetryFormatter.metricLabel(it, compact) }.orEmpty())
                 setTextViewText(ids.second, metric?.let { WidgetTelemetryFormatter.metricValue(it, snapshot.telemetry) }.orEmpty())
                 setViewVisibility(ids.first, if (metric == null) View.GONE else View.VISIBLE)
                 setViewVisibility(ids.second, if (metric == null) View.GONE else View.VISIBLE)
@@ -47,8 +50,8 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(
                 R.id.matrix_updated_at,
                 if (snapshot.updatedAtMillis <= 0L) "Menunggu data"
-                else "Diperbarui " + java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
-                    .format(java.util.Date(snapshot.updatedAtMillis))
+                else java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                    .format(java.util.Date(snapshot.updatedAtMillis)).let { if (compact) it else "Diperbarui $it" }
             )
             setTextColor(R.id.matrix_updated_at, palette.secondary)
         }

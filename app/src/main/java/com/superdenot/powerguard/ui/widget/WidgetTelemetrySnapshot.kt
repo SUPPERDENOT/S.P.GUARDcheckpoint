@@ -74,9 +74,14 @@ object WidgetTelemetryFormatter {
         val level = s.batteryPercent?.let { "$it%" } ?: "--%"
         return level + " · " + batteryChargeLabel(s)
     }
+    fun metricLabel(metric: WidgetMetric, compact: Boolean): String = when {
+        compact && metric == WidgetMetric.CHARGING_ETA -> "Est. Isi"
+        compact && metric == WidgetMetric.BATTERY_ETA -> "Est. Pakai"
+        else -> metric.label
+    }
     fun chargingEta(s: WidgetTelemetrySnapshot): String = when {
         s.batteryChargeStatus == BatteryChargeStatus.FULL || s.batteryPercent == 100 -> "Penuh"
-        s.batteryChargeStatus == BatteryChargeStatus.DISCHARGING || s.batteryChargeStatus == BatteryChargeStatus.NOT_CHARGING -> "Tidak mengisi"
+        s.batteryChargeStatus == BatteryChargeStatus.DISCHARGING || s.batteryChargeStatus == BatteryChargeStatus.NOT_CHARGING -> "Nonaktif"
         s.batteryChargeStatus == BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.let { formatCompactEta(it, charging = true) } ?: "Menunggu data"
         else -> "Belum tersedia"
     }

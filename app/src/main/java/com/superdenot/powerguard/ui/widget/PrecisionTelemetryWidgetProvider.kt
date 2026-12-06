@@ -53,14 +53,15 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.metric_line_one, palette.foreground)
             setTextColor(R.id.metric_line_two, palette.foreground)
             setTextColor(R.id.battery_updated_at, palette.secondary)
-            setTextColor(R.id.precision_header, palette.secondary)
+            setTextColor(R.id.precision_header, palette.accent)
         }
     }
 
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) {
-        WidgetResizeScale.applyTextScale(views, scale, 32f, R.id.battery_percent)
+        WidgetResizeScale.applyTextScale(views, scale, 34f, R.id.battery_percent)
+        WidgetResizeScale.applyViewSizeScale(views, scale, 54, 90, R.id.battery_tank)
         WidgetResizeScale.applyTextScale(
-            views, scale, 10f,
+            views, scale, 12f,
             R.id.battery_status_line, R.id.metric_line_one, R.id.metric_line_two, R.id.battery_updated_at
         )
     }

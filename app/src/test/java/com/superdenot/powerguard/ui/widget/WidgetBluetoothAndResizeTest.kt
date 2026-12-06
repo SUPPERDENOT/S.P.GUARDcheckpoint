@@ -26,9 +26,20 @@ class WidgetBluetoothAndResizeTest {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 280)
         }
         val scale = WidgetResizeScale.from(options, 180, 140)
-        assertEquals(1.35f, scale.horizontal, 0.001f)
-        assertEquals(1.35f, scale.vertical, 0.001f)
+        assertEquals(1.8f, scale.horizontal, 0.001f)
+        assertEquals(1.8f, scale.vertical, 0.001f)
         assertTrue(!scale.compact)
+    }
+
+    @Test fun resizeScaleCoversTwoByTwoTwoByFourFourByTwoAndFourByFour() {
+        fun scale(width: Int, height: Int) = WidgetResizeScale.from(Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height)
+        }, 180, 140)
+        assertEquals(1f, scale(180, 140).horizontal, 0.001f)
+        assertEquals(1.8f, scale(180, 280).vertical, 0.001f)
+        assertEquals(1.8f, scale(360, 140).horizontal, 0.001f)
+        assertEquals(1.8f, scale(360, 280).vertical, 0.001f)
     }
 
     @Test fun resizeScaleMarksShortHeightAsCompact() {

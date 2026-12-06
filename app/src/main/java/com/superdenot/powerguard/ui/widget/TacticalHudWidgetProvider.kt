@@ -38,7 +38,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         return baseViews(context, R.layout.widget_tactical_hud, snapshot, 280f / 72f, appWidgetId, effective).apply {
             setImageViewBitmap(
                 R.id.hud_battery_tank,
-                WidgetTankGaugeRenderer.render(px(24), px(42), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density)
+                WidgetTankGaugeRenderer.render(px(20), px(34), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density)
             )
             setTextViewText(R.id.hud_battery_percent, telemetry.batteryPercent?.let { "$it%" } ?: "--%")
             val etaMetric = when (telemetry.batteryChargeStatus) {
@@ -77,7 +77,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
     }
 
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) {
-        WidgetResizeScale.applyTextScale(views, scale, 29f, R.id.hud_battery_percent)
+        WidgetResizeScale.applyTextScale(views, scale, 26f, R.id.hud_battery_percent)
+        WidgetResizeScale.applyViewSizeScale(views, scale, 20, 34, R.id.hud_battery_tank)
         WidgetResizeScale.applyTextScale(views, scale, 10f, R.id.hud_battery_status, R.id.hud_metric_line)
     }
 }
