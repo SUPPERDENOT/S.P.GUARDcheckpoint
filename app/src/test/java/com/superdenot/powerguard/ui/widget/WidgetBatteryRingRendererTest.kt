@@ -10,6 +10,10 @@ import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -31,12 +35,28 @@ class WidgetBatteryRingRendererTest {
         }
     }
 
-    @Test fun renderedRingKeepsTheBitmapEdgeClear() {
-        val bitmap = WidgetBatteryRingRenderer.render(64, 100, Color.WHITE, Color.GRAY, density = 2f)
-        assertEquals(64, bitmap.width)
-        assertEquals(64, bitmap.height)
+    @Test fun renderedRingKeepsTheBitmapEdgeClearAndDrawsTheFull360DegreeTrack() {
+        val size = 64
+        val density = 2f
+        val bitmap = WidgetBatteryRingRenderer.render(size, null, Color.WHITE, Color.GRAY, density)
+        assertEquals(size, bitmap.width)
+        assertEquals(size, bitmap.height)
         assertEquals(0, Color.alpha(bitmap.getPixel(32, 0)))
-        assertTrue(Color.alpha(bitmap.getPixel(32, 10)) > 0)
+
+        // Sample the centreline of the stroke at eight evenly spaced angles.
+        // This avoids anti-aliased edge pixels while checking the complete circumference.
+        val inset = WidgetBatteryRingRenderer.calculateInset(size, density)
+        val radius = size / 2f - inset
+        val center = size / 2f
+        (0 until 8).forEach { step ->
+            val angle = step * (2.0 * PI / 8.0)
+            val x = (center + radius * cos(angle)).roundToInt()
+            val y = (center + radius * sin(angle)).roundToInt()
+            assertTrue(
+                "Expected visible ring stroke at angle ${step * 45}° (pixel $x,$y)",
+                Color.alpha(bitmap.getPixel(x, y)) > 0
+            )
+        }
     }
 
     @Test fun phoneGlyphIsHiddenFromTheHubLayout() {

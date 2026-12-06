@@ -19,7 +19,7 @@ object WidgetResizeScale {
         minOf(scale.horizontal, scale.vertical).coerceIn(minScale, maxScale)
 
     internal fun scaledDimensionDp(baseSizeDp: Int, factor: Float, maxSizeDp: Int): Float =
-        (baseSizeDp * factor).coerceAtMost(maxSizeDp.coerceAtLeast(baseSizeDp).toFloat())
+        minOf(baseSizeDp * factor, maxSizeDp.toFloat())
 
     fun applyTextScale(views: RemoteViews, scale: Scale, baseSp: Float, vararg ids: Int) {
         val factor = proportionalFactor(scale, 0.82f, 1.55f)

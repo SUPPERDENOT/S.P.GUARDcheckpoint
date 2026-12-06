@@ -1,3 +1,26 @@
+## 2026-12-06 — Run #1457 regression fixes and approved Bluetooth lifecycle exception
+
+### Implemented
+- `WidgetResizeScale.scaledDimensionDp()` now applies the requested upper bound directly with `minOf(baseSizeDp * factor, maxSizeDp.toFloat())`. A base dimension larger than its cap can no longer raise the cap.
+- `WidgetBatteryRingRendererTest` now samples eight points along the stroke centreline (45° intervals), away from anti-aliased stroke edges, to verify a continuous 360° track while retaining the bitmap-edge transparency assertion.
+- The existing 38-line dynamic `BluetoothWidgetEventReceiver` registration in `BatteryMonitorService.kt` is an **explicitly approved exception** for Bluetooth widget refresh lifecycle integration. The user reports physical itel P55 / HiOS TWS connect/disconnect delay improved from 23–92 seconds to under 2 seconds. This device result is user-reported and is not independently re-run in this task.
+- No changes are made to `PowerGuardApp.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, `worker/*`, or `WidgetCanvasRenderer.kt`.
+
+### Run #1457 evidence
+- Run #1457 / ID `47618072620`, HEAD `7a660fdce37d3f0fb08782cc157b4e550058cc50`.
+- Anti-Slop UI Audit Gate: SUCCESS.
+- Kotlin compilation and Debug APK assembly: SUCCESS; the unit-test task failed, so no Debug APK artifact was uploaded for this run.
+- Unit tests: 684 total — 682 passed, 2 failed, 0 errors, 0 skipped.
+- Failure 1: `WidgetResizeScaleTest.typographyAndGaugeUseTheSmallerAxisAndRespectThe180DpCap` expected 180dp but received 200dp; fixed in the production cap helper.
+- Failure 2: `WidgetBatteryRingRendererTest.renderedRingKeepsTheBitmapEdgeClear` sampled a near-edge anti-aliased pixel; replaced with eight safe stroke-centreline samples around the full ring.
+
+### Verification boundary
+- Local Gradle / Android SDK verification was explicitly waived by the user for this follow-up. No local `testDebugUnitTest`, `assembleDebug`, or UI audit result is claimed.
+- Final-head GitHub Actions verification is pending; physical-device QA is separate and not claimed by CI.
+- PR #24 remains OPEN / UNMERGED; Issue #23 remains OPEN pending HiOS widget-picker device verification.
+
+---
+
 ## 2026-12-06 — Audit Final #2: unplugged FULL ETA and widget geometry
 
 ### Implemented

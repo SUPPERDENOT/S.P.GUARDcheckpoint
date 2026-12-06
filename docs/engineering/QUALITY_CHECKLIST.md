@@ -1,3 +1,19 @@
+## 2026-12-06 — Run #1457 regression follow-up / approved exception
+
+- [x] Root cause confirmed: `scaledDimensionDp()` previously raised `maxSizeDp` to at least `baseSizeDp`, allowing 200dp when the requested cap was 180dp.
+- [x] Production helper corrected to `minOf(baseSizeDp * factor, maxSizeDp.toFloat())`; existing 140dp × 1.8 and 200dp > 180dp regression cases remain covered.
+- [x] Ring test no longer depends on a single anti-aliased boundary pixel. It checks eight stroke-centreline points at 45° intervals (full 360° coverage) and retains transparent bitmap-edge validation.
+- [x] **Official exception approved by user:** retain the 38-line dynamic `BluetoothWidgetEventReceiver` registration/unregistration in `BatteryMonitorService.kt`. User reports itel P55 / HiOS TWS connection/disconnection refresh improved from 23–92s to under 2s; this is user-reported physical-device evidence, not re-tested by this task.
+- [x] `PowerGuardApp.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, `worker/*`, and `WidgetCanvasRenderer.kt` are explicitly out of scope and must remain unchanged in this follow-up.
+- [x] Run #1457 / ID `47618072620`: Anti-Slop UI Audit Gate SUCCESS; Kotlin compilation and Debug APK assembly SUCCESS.
+- [x] Run #1457 unit tests: 684 total — 682 passed / 2 failed / 0 errors / 0 skipped. Failures were the 180dp cap regression and a near-edge anti-aliased ring-pixel assertion; both have targeted fixes in this commit.
+- [ ] Final-head CI Run #1458+ — pending; require both Anti-Slop UI Audit Gate and Build and Unit Tests SUCCESS.
+- [ ] Final-head unit-test report and Debug APK artifact — pending final CI.
+- [ ] Local Gradle / Android SDK verification — WAIVED by explicit user approval for this follow-up; do not represent as executed.
+- [ ] Physical-device HiOS / itel P55 widget-picker QA for Issue #23 — NOT RUN by this task; Issue #23 remains OPEN.
+
+---
+
 ## 2026-12-06 — Audit Final #2 implementation checklist (CI pending)
 
 - [x] Scope and branch confirmed: `feat/home-screen-instrument-widgets-part-2-final`, PR #24 remains OPEN / UNMERGED, Issue #23 remains OPEN.
