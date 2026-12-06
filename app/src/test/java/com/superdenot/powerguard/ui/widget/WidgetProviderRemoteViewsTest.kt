@@ -177,8 +177,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         val tank = view.findViewById<View>(R.id.battery_tank)
         assertNotNull(tank)
-        assertEquals(56f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-        assertEquals(96f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(48f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(84f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
         assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}|Menunggu data")))
     }
 
