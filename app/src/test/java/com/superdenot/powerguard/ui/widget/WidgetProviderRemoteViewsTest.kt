@@ -130,25 +130,44 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_empty_state).visibility)
     }
 
-    @Test fun deviceTwsHubShowsCachedAccessoryBatteryAndCategory() {
+    @Test fun deviceTwsHubShowsSingleAccessoryAsDetailedCard() {
         shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
-        BluetoothAccessorySnapshotStore(context).write(
-            BluetoothAccessorySnapshot(
-                accessories = listOf(BluetoothAccessory("Wireless Earbuds", "Audio", 75, "HEADSET")),
-                updatedAtMillis = 1_700_000_000_000L,
-                permissionGranted = true
-            )
-        )
+        BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(
+            accessories = listOf(BluetoothAccessory("Wireless Earbuds", "Audio", 75, "HEADSET")),
+            updatedAtMillis = 1_700_000_000_000L, permissionGranted = true
+        ))
         val view = render(BentoDeckWidgetProvider())
-        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_list).visibility)
-        assertEquals("75%", view.findViewById<TextView>(R.id.hub_accessory_1_percent).text.toString())
-        assertEquals("🎧", view.findViewById<TextView>(R.id.hub_accessory_1_icon).text.toString())
-        assertEquals("Wireless Earbuds", view.findViewById<TextView>(R.id.hub_accessory_1_name).text.toString())
-        assertEquals("Tersambung · Audio", view.findViewById<TextView>(R.id.hub_accessory_1_detail).text.toString())
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_list).visibility)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_single).visibility)
+        assertEquals("75%", view.findViewById<TextView>(R.id.hub_accessory_single_percent).text.toString())
+        assertEquals("Wireless Earbuds", view.findViewById<TextView>(R.id.hub_accessory_single_name).text.toString())
+        assertEquals("Tersambung · Audio Bluetooth", view.findViewById<TextView>(R.id.hub_accessory_single_detail).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_status_badge).visibility)
-        assertEquals("Tersambung", view.findViewById<TextView>(R.id.hub_accessory_status_badge).text.toString())
-        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_2_container).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.hub_empty_state).visibility)
+    }
+
+    @Test fun deviceTwsHubRendersTwoThreeFourAndFiveDeviceLayouts() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        for (count in listOf(2, 3, 4, 5)) {
+            BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(
+                accessories = (1..count).map { BluetoothAccessory("Device $it", "Audio", 70, "HEADSET") },
+                permissionGranted = true
+            ))
+            val view = render(BentoDeckWidgetProvider())
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_list).visibility)
+            assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_single).visibility)
+            val expected = if (count > 4) 4 else count
+            val visible = listOf(R.id.hub_accessory_1_container, R.id.hub_accessory_2_container,
+                R.id.hub_accessory_3_container, R.id.hub_accessory_4_container)
+                .count { view.findViewById<View>(it).visibility == View.VISIBLE }
+            assertEquals(expected, visible)
+            if (count == 5) assertEquals("+2", view.findViewById<TextView>(R.id.hub_accessory_4_name).text.toString())
+        }
+    }
+
+    @Test fun hostPhoneGlyphLivesInsideTheSixtyDpRing() {
+        val view = render(BentoDeckWidgetProvider())
+        assertEquals(R.id.hub_phone_ring_container, (view.findViewById<View>(R.id.hub_phone_icon).parent as View).id)
     }
 
     @Test fun bentoHubUsesWeightedRowsAndASeparateDividerForVerticalResize() {
@@ -163,7 +182,7 @@ class WidgetProviderRemoteViewsTest {
         assertNull(view.findViewById<TextView>(R.id.hub_refresh_button).ellipsize)
     }
 
-    @Test fun deviceTwsHubUsesSixtyDpPhoneRingAndFortyFourDpAccessoryRings() {
+    @Test fun deviceTwsHubUsesSixtyDpPhoneRingAndFortyFourDpSingleAccessoryRing() {
         shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
         BluetoothAccessorySnapshotStore(context).write(
             BluetoothAccessorySnapshot(
@@ -174,9 +193,20 @@ class WidgetProviderRemoteViewsTest {
         )
         val view = render(BentoDeckWidgetProvider())
         val phoneRing = view.findViewById<View>(R.id.hub_phone_ring)
-        val accessoryRing = view.findViewById<View>(R.id.hub_accessory_1_ring)
+        val accessoryRing = view.findViewById<View>(R.id.hub_accessory_single_ring)
         assertEquals(60f, phoneRing.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
         assertEquals(44f, accessoryRing.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+    }
+
+    @Test fun multiDeviceGridUsesThirtyEightDpRings() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(
+            accessories = listOf(BluetoothAccessory("A", "Audio", 90), BluetoothAccessory("B", "Audio", 80)),
+            permissionGranted = true
+        ))
+        val view = render(BentoDeckWidgetProvider())
+        assertEquals(38f, view.findViewById<View>(R.id.hub_accessory_1_ring).layoutParams.width /
+            context.resources.displayMetrics.density, 0.5f)
     }
 
     @Test fun deviceTwsHubRefreshButtonHasAnExplicitBroadcastAction() {

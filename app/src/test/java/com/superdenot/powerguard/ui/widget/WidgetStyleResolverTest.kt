@@ -108,6 +108,18 @@ class WidgetStyleResolverTest {
         assertEquals(appPalette.accent, atThreshold.rimColor)
     }
 
+    @Test fun allFourFrameStylesResolveWithTheSelectedAccent() {
+        listOf(WidgetFrameStyle.THEME_RIM, WidgetFrameStyle.DOUBLE_RIM, WidgetFrameStyle.GRADIENT_RIM, WidgetFrameStyle.NONE).forEach { frame ->
+            val resolved = WidgetStyleResolver.resolve(
+                WidgetConfig(frameStyle = frame, accentPalette = WidgetAccentPalette.ELECTRIC_COBALT),
+                appPalette, null
+            )
+            assertEquals(frame, resolved.frameStyle)
+            assertEquals(frame != WidgetFrameStyle.NONE, resolved.showThemeRim)
+            assertEquals(WidgetStyleResolver.ELECTRIC_COBALT, resolved.rimColor)
+        }
+    }
+
     @Test fun quickSkinPresetsPreserveUnrelatedCardTapConfiguration() {
         val original = WidgetConfig(cardTapAction = WidgetCardTapAction.ANALYSIS)
         val cockpit = WidgetSkinPreset.COCKPIT_GRAPHITE.applyTo(original)

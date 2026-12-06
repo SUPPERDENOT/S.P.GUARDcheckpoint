@@ -21,7 +21,7 @@ object WidgetResizeScale {
     }
     fun applyViewSizeScale(views: RemoteViews, scale: Scale, baseWidthDp: Int, baseHeightDp: Int, vararg ids: Int) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        val factor = maxOf(scale.horizontal, scale.vertical).coerceIn(1f, 76f / baseWidthDp.coerceAtLeast(1))
+        val factor = maxOf(scale.horizontal, scale.vertical).coerceIn(1f, 1.8f)
         val width = (baseWidthDp * factor).coerceAtMost(76f)
         val height = (baseHeightDp * factor).coerceAtMost(132f)
         ids.forEach {
