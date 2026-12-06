@@ -6,7 +6,10 @@
 - Enforced explicit `maxLines="1"` and `ellipsize="end"` on every TextView in all five runtime RemoteViews layouts; widget composition, default dimensions, configured Card Tap Action, gear and Refresh actions remain unchanged.
 - Added Robolectric regression coverage for malformed persisted snapshots, zero-rate/zero-ETA fallback, Bluetooth permission denial/adapter state, Bento disabled-adapter messaging, all-provider persisted-percentage rendering, and runtime XML clipping constraints. Existing per-widget configuration deletion coverage remains in `WidgetConfigStoreTest`; added a provider-level `onDeleted` broadcast regression test that verifies unrelated widget IDs are retained.
 - No P0-protected file, package/application ID, service lifecycle, Room schema, worker, RECOVERY_HOLD, or main branch was changed.
-- Verification for this follow-up commit: pending GitHub Actions. Local Gradle execution is unavailable in the connected GitHub-only workspace; physical HiOS / itel P55 picker QA remains NOT RUN. PR #24 and Issue #23 remain OPEN.
+- Run #1465 (`3f02e21`) initially failed one provider deletion regression test because its synthetic `ACTION_APPWIDGET_DELETED` intent used the array extra instead of Android's singular `EXTRA_APPWIDGET_ID`; the test payload was corrected without changing production deletion behavior or assertions.
+- Follow-up test-only commit `825335dc38888feddaa74e9549fb98a1551661ec` verified by Android CI Run #1466 / ID `47681374069`: `Build and Unit Tests` SUCCESS, `Anti-Slop UI Audit Gate` SUCCESS, `testDebugUnitTest` 691 passed / 0 failed / 0 errors / 0 skipped (94 XML suites), and `assembleDebug` SUCCESS.
+- Debug APK artifact ID `16000669906` (18,005,757 bytes); unit-test report artifact ID `16001341008`.
+- Local Gradle execution is unavailable in the connected GitHub-only workspace; physical HiOS / itel P55 picker QA remains NOT RUN. PR #24 and Issue #23 remain OPEN.
 
 ---
 
