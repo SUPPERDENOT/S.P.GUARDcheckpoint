@@ -43,7 +43,7 @@ class WidgetResizeScaleTest {
                 .removeSuffix("dip").removeSuffix("dp").toFloat()
             assertEquals(250f, dimensionDp("minWidth"), 0.01f)
             assertEquals(40f, dimensionDp("minHeight"), 0.01f)
-            assertEquals(180f, dimensionDp("minResizeWidth"), 0.01f)
+            assertEquals(110f, dimensionDp("minResizeWidth"), 0.01f)
             assertEquals(40f, dimensionDp("minResizeHeight"), 0.01f)
         } finally {
             parser.close()
