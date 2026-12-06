@@ -2,7 +2,7 @@ package com.superdenot.powerguard.ui.widget
 
 enum class WidgetBrightnessMode { FOLLOW_APP, LIGHT, DARK, TRUE_BLACK_OLED }
 enum class WidgetAccentPalette { SPG_CYAN, ELECTRIC_COBALT, SYSTEM_DYNAMIC }
-enum class WidgetFrameStyle { THEME_RIM, NONE }
+enum class WidgetFrameStyle { THEME_RIM, DOUBLE_RIM, GRADIENT_RIM, NONE }
 enum class WidgetSkinPreset(
     val label: String,
     val brightness: WidgetBrightnessMode,

@@ -306,13 +306,14 @@ private fun WidgetConfigScreen(
                 ConfigSection("BINGKAI") {
                     ChoiceGrid(
                         items = listOf(
-                            "List Tema" to (config.frameStyle == WidgetFrameStyle.THEME_RIM),
+                            "List Tipis" to (config.frameStyle == WidgetFrameStyle.THEME_RIM),
+                            "List Ganda" to (config.frameStyle == WidgetFrameStyle.DOUBLE_RIM),
+                            "List Gradasi" to (config.frameStyle == WidgetFrameStyle.GRADIENT_RIM),
                             "Tanpa List" to (config.frameStyle == WidgetFrameStyle.NONE)
                         ),
                         onSelect = { index ->
-                            onConfigChange(config.copy(
-                                frameStyle = if (index == 0) WidgetFrameStyle.THEME_RIM else WidgetFrameStyle.NONE
-                            ))
+                            val style = listOf(WidgetFrameStyle.THEME_RIM, WidgetFrameStyle.DOUBLE_RIM, WidgetFrameStyle.GRADIENT_RIM, WidgetFrameStyle.NONE)[index]
+                            onConfigChange(config.copy(frameStyle = style))
                         }
                     )
                 }
@@ -403,14 +404,23 @@ private fun WidgetPreviewCard(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val darkWallpaperPreview = caption == "DARK WALLPAPER" && config.brightnessMode == WidgetBrightnessMode.LIGHT
-    val previewConfig = if (darkWallpaperPreview) config.copy(brightnessMode = WidgetBrightnessMode.FOLLOW_APP) else config
-    val previewSnapshot = if (darkWallpaperPreview) snapshot.copy(
-        palette = snapshot.palette.copy(
-            background = WidgetStyleResolver.DARK_GRAPHITE,
-            surface = WidgetStyleResolver.SURFACE_GRAPHITE,
-            isDark = true
-        )
-    ) else snapshot
+    val lightWallpaperPreview = caption == "LIGHT WALLPAPER" && config.backgroundOpacityPercent < WidgetStyleResolver.LOW_OPACITY_THRESHOLD_PERCENT
+    val previewConfig = when {
+        darkWallpaperPreview -> config.copy(brightnessMode = WidgetBrightnessMode.FOLLOW_APP)
+        lightWallpaperPreview -> config.copy(brightnessMode = WidgetBrightnessMode.LIGHT)
+        else -> config
+    }
+    val previewSnapshot = when {
+        darkWallpaperPreview -> snapshot.copy(palette = snapshot.palette.copy(
+            background = WidgetStyleResolver.DARK_GRAPHITE, surface = WidgetStyleResolver.SURFACE_GRAPHITE,
+            foreground = WidgetStyleResolver.TEXT_LIGHT, secondary = WidgetStyleResolver.TEXT_SECONDARY, isDark = true
+        ))
+        lightWallpaperPreview -> snapshot.copy(palette = snapshot.palette.copy(
+            background = WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, surface = 0xFFFFFFFF.toInt(),
+            foreground = WidgetStyleResolver.TEXT_DARK, secondary = WidgetStyleResolver.TEXT_SECONDARY_LIGHT, isDark = false
+        ))
+        else -> snapshot
+    }
     val remoteViews = remember(previewConfig, previewSnapshot, provider, widgetId) {
         when (provider.className) {
             PrecisionTelemetryWidgetProvider::class.java.name -> PrecisionTelemetryWidgetProvider().createRemoteViews(context, previewSnapshot, widgetId, previewConfig)

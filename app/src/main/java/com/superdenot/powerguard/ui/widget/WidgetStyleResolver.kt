@@ -8,7 +8,9 @@ data class ResolvedWidgetStyle(
     val backgroundAlpha: Int,
     val rimColor: Int,
     val requiresDualWallpaperPreview: Boolean,
-    val showThemeRim: Boolean
+    val showThemeRim: Boolean,
+    val rimSecondaryColor: Int,
+    val frameStyle: WidgetFrameStyle
 )
 
 object WidgetStyleResolver {
@@ -58,6 +60,11 @@ object WidgetStyleResolver {
         }
         val foreground = if (base.isDark) TEXT_LIGHT else TEXT_DARK
         val secondary = if (base.isDark) TEXT_SECONDARY else TEXT_SECONDARY_LIGHT
+        val secondaryAccent = when (normalized.accentPalette) {
+            WidgetAccentPalette.SPG_CYAN -> 0xFF0EA5E9.toInt()
+            WidgetAccentPalette.ELECTRIC_COBALT -> 0xFF60A5FA.toInt()
+            WidgetAccentPalette.SYSTEM_DYNAMIC -> appPalette.secondary
+        }
         val effectiveAccent = if (normalized.backgroundOpacityPercent < LOW_OPACITY_THRESHOLD_PERCENT) {
             when (normalized.accentPalette) {
                 WidgetAccentPalette.SPG_CYAN -> if (base.isDark) LOW_OPACITY_ACCENT_DARK else LOW_OPACITY_ACCENT_LIGHT
@@ -77,7 +84,9 @@ object WidgetStyleResolver {
             backgroundAlpha = (normalized.backgroundOpacityPercent * 255 / 100).coerceIn(0, 255),
             rimColor = effectiveAccent,
             requiresDualWallpaperPreview = normalized.backgroundOpacityPercent < 100,
-            showThemeRim = normalized.frameStyle == WidgetFrameStyle.THEME_RIM
+            showThemeRim = normalized.frameStyle != WidgetFrameStyle.NONE,
+            rimSecondaryColor = secondaryAccent,
+            frameStyle = normalized.frameStyle
         )
     }
 

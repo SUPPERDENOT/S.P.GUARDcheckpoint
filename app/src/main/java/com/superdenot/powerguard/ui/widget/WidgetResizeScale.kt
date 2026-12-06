@@ -1,6 +1,7 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.appwidget.AppWidgetManager
+import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.widget.RemoteViews
@@ -10,12 +11,22 @@ object WidgetResizeScale {
     fun from(options: Bundle, baseWidthDp: Int, baseHeightDp: Int): Scale {
         val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, baseWidthDp).coerceAtLeast(1)
         val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, baseHeightDp).coerceAtLeast(1)
-        val x = (width.toFloat() / baseWidthDp.coerceAtLeast(1)).coerceIn(0.72f, 1.35f)
-        val y = (height.toFloat() / baseHeightDp.coerceAtLeast(1)).coerceIn(0.72f, 1.35f)
+        val x = (width.toFloat() / baseWidthDp.coerceAtLeast(1)).coerceIn(0.72f, 1.8f)
+        val y = (height.toFloat() / baseHeightDp.coerceAtLeast(1)).coerceIn(0.72f, 1.8f)
         return Scale(x, y, height < 115)
     }
     fun applyTextScale(views: RemoteViews, scale: Scale, baseSp: Float, vararg ids: Int) {
-        val factor = ((scale.horizontal + scale.vertical) / 2f).coerceIn(0.82f, 1.18f)
+        val factor = ((scale.horizontal + scale.vertical) / 2f).coerceIn(0.82f, 1.55f)
         ids.forEach { views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, baseSp * factor) }
+    }
+    fun applyViewSizeScale(views: RemoteViews, scale: Scale, baseWidthDp: Int, baseHeightDp: Int, vararg ids: Int) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val factor = maxOf(scale.horizontal, scale.vertical).coerceIn(1f, 76f / baseWidthDp.coerceAtLeast(1))
+        val width = (baseWidthDp * factor).coerceAtMost(76f)
+        val height = (baseHeightDp * factor).coerceAtMost(132f)
+        ids.forEach {
+            views.setViewLayoutWidth(it, width, TypedValue.COMPLEX_UNIT_DIP)
+            views.setViewLayoutHeight(it, height, TypedValue.COMPLEX_UNIT_DIP)
+        }
     }
 }

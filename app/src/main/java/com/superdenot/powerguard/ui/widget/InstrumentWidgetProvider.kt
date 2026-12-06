@@ -27,7 +27,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 val snapshot = WidgetSnapshotStore(context).readSnapshot()
                 val configs = WidgetConfigStore(context)
                 appWidgetIds.forEach { id ->
-                    appWidgetManager.updateAppWidget(id, createRemoteViews(context, snapshot, id, configs.read(id)))
+                    val views = createRemoteViews(context, snapshot, id, configs.read(id))
+                    val options = appWidgetManager.getAppWidgetOptions(id)
+                    applyResizeScale(views, WidgetResizeScale.from(options, resizeBaseWidthDp, resizeBaseHeightDp))
+                    appWidgetManager.updateAppWidget(id, views)
                 }
             } finally { pending.finish() }
         }
@@ -85,10 +88,17 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setImageViewResource(R.id.widget_surface, R.drawable.bg_widget_outer_shell)
             setInt(R.id.widget_surface, "setColorFilter", style.palette.background)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
-            setImageViewResource(R.id.widget_rim, R.drawable.bg_widget_rim)
-            setInt(R.id.widget_rim, "setColorFilter", style.rimColor)
-            setViewVisibility(R.id.widget_rim, if (style.showThemeRim) View.VISIBLE else View.GONE)
+            val density = context.resources.displayMetrics.density
+            val frameWidthPx = (320f * density).toInt().coerceAtLeast(1)
+            val frameHeightPx = (frameWidthPx / aspectRatio.coerceAtLeast(1f)).toInt().coerceAtLeast(1)
+            val frame = WidgetFrameRenderer.render(frameWidthPx, frameHeightPx, density, style.frameStyle, style.rimColor, style.rimSecondaryColor)
+            if (frame != null) {
+                frame.density = context.resources.displayMetrics.densityDpi
+                setImageViewBitmap(R.id.widget_rim, frame)
+                setViewVisibility(R.id.widget_rim, View.VISIBLE)
+            } else setViewVisibility(R.id.widget_rim, View.GONE)
             setTextViewText(R.id.widget_settings_button, "⚙")
+            setTextColor(R.id.widget_settings_button, style.palette.accent)
             setTextViewTextSize(R.id.widget_settings_button, android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
             setContentDescription(R.id.widget_settings_button, "Pengaturan widget")
             setOnClickPendingIntent(R.id.widget_settings_button, createConfigPendingIntent(context, appWidgetId))
