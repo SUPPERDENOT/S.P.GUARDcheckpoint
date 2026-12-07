@@ -717,10 +717,11 @@ class WidgetProviderRemoteViewsTest {
             id: Int,
             widthDp: Int,
             heightDp: Int,
-            config: WidgetConfig = WidgetConfig()
+            config: WidgetConfig = WidgetConfig(),
+            data: StoredWidgetSnapshot = worst
         ): View {
             setWidgetOptions(id, provider.javaClass, widthDp, heightDp)
-            val remoteViews = provider.createRemoteViews(context, worst, id, config)
+            val remoteViews = provider.createRemoteViews(context, data, id, config)
             provider.applyPreviewResizeScale(context, id, remoteViews)
             val view = remoteViews.apply(context, FrameLayout(context))
             val widthPx = (widthDp * context.resources.displayMetrics.density).toInt()
@@ -748,7 +749,8 @@ class WidgetProviderRemoteViewsTest {
         }
 
         // Tactical HUD: 2×1 minimum footprint.
-        val tactical = renderSized(TacticalHudWidgetProvider(), 920, 110, 40)
+        val tacticalEtaSnapshot = worst.copy(telemetry = worst.telemetry.copy(batteryPercent = 99))
+        val tactical = renderSized(TacticalHudWidgetProvider(), 920, 110, 40, data = tacticalEtaSnapshot)
         assertEquals("CHG • +2500 mA", tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString())
         assertEquals("~12j 45m", tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString())
         assertNoEllipsis(tactical, R.id.hud_battery_percent, R.id.hud_battery_status, R.id.hud_metric_line)
