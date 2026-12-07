@@ -71,9 +71,9 @@ class WidgetResizeScaleTest {
         val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
         val tank = precision.findViewById<ImageView>(R.id.battery_tank)
         assertEquals((40f * density).toInt(), tank.layoutParams.width)
-        assertEquals((70f * density).toInt(), tank.layoutParams.height)
+        assertEquals((56f * density).toInt(), tank.layoutParams.height)
         assertEquals(26f * scaledDensity, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
-        assertEquals(precision, precision.findViewById<View>(R.id.battery_updated_at).parent)
+        assertTrue(precision.findViewById<View>(R.id.battery_updated_at).parent is LinearLayout)
         assertTrue(WidgetResizeScale.scaledDimensionDp(56, 1.8f, 80) <= 80f)
         assertTrue(WidgetResizeScale.scaledDimensionDp(96, 1.8f, 136) <= 136f)
     }

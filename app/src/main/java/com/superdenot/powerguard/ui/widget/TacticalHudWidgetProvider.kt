@@ -28,7 +28,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val tier2 = widthDp < 155
         val tier3 = widthDp in 155..209
         val gauge = if (tier2) 24 else if (tier3) 28 else 32
-        val percentWidth = if (tier2) 40 else if (tier3) 50 else 56
+        val percentWidth = if (tier2) 36 else if (tier3) 50 else 56
         val state = when (telemetry.batteryChargeStatus) {
             BatteryChargeStatus.CHARGING -> "CHG"
             BatteryChargeStatus.DISCHARGING -> "DSG"

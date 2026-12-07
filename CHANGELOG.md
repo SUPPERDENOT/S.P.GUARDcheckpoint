@@ -1,3 +1,12 @@
+## 2026-12-07 — PR #24 compact-footprint overlap correction
+
+- Reflowed Precision Telemetry into a compact vertical composition so the measured current/temperature summary receives the full content width at 2×2; tank is 40×56dp.
+- Hid the 48dp gear only where the compact widget footprint would overlap critical telemetry (Tactical below 250dp, Precision below 180dp, Matrix through 230dp, Bento below 280dp). Bento Refresh remains separate.
+- Added Robolectric checks for Tactical 2×1 / 3×1 / 4×1 exact strings and compact gear visibility.
+- Final-head CI remains PENDING; physical launcher QA remains NOT RUN.
+
+---
+
 ## 2026-12-07 — PR #24 widget text-fit and resize-boundary hardening
 
 ### Implemented

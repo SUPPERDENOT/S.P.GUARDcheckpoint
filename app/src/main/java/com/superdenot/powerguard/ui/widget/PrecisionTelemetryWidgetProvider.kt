@@ -53,20 +53,25 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.battery_updated_at, updated)
             setImageViewBitmap(
                 R.id.battery_tank,
-                WidgetTankGaugeRenderer.render(px(40), px(70), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density, cornerRadiusDp = 10f, strokeWidthDp = 1.5f)
+                WidgetTankGaugeRenderer.render(px(40), px(56), telemetry.batteryPercent?.toFloat(), gaugeColor, palette.outline, density, cornerRadiusDp = 10f, strokeWidthDp = 1.5f)
             )
             setTextColor(R.id.battery_percent, palette.foreground)
             setTextColor(R.id.battery_status_line, palette.secondary)
             setTextColor(R.id.metric_line_one, palette.foreground)
             setTextColor(R.id.metric_line_two, palette.foreground)
             setTextColor(R.id.battery_updated_at, palette.secondary)
+            val widgetWidth = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID)
+                AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+                    .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, resizeBaseWidthDp)
+            else resizeBaseWidthDp
+            setViewVisibility(R.id.widget_settings_button, if (widgetWidth >= 180) View.VISIBLE else View.GONE)
             setTextColor(R.id.precision_header, palette.accent)
         }
     }
 
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) {
         WidgetResizeScale.applyTextScaleCapped(views, scale, 26f, 1.25f, R.id.battery_percent)
-        WidgetResizeScale.applyViewSizeScaleCapped(views, scale, 40, 70, 48, 84, R.id.battery_tank)
+        WidgetResizeScale.applyViewSizeScaleCapped(views, scale, 40, 56, 48, 64, R.id.battery_tank)
         WidgetResizeScale.applyTextScaleCapped(
             views, scale, 8f, 1.0f,
             R.id.battery_status_line, R.id.metric_line_one, R.id.metric_line_two, R.id.battery_updated_at

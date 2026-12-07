@@ -178,8 +178,8 @@ class WidgetProviderRemoteViewsTest {
         val tank = view.findViewById<View>(R.id.battery_tank)
         assertNotNull(tank)
         assertEquals(40f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-        assertEquals(70f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
-        assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}|Menunggu data")))
+        assertEquals(56f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+        assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().matches(Regex("Diperbarui \\d{2}:\\d{2}|Menunggu data")))
     }
 
     @Test fun compactStatusStripShowsThreeColumnBatteryAndTwoStatusRows() {
@@ -544,6 +544,50 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         assertEquals("Estimasi Penuh", view.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
         assertEquals("Arus Baterai", view.findViewById<TextView>(R.id.matrix_metric_4_label).text.toString())
+    }
+
+
+    @Test fun tacticalHudUsesExactStringsAcrossTwoThreeAndFourColumnWidths() {
+        val manager = AppWidgetManager.getInstance(context)
+        val worst = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryPercent = 100, currentMa = 2500, voltageMv = 4350, powerWatt = 18.5f,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true, isPowerConnected = true, chargingEtaMinutes = 765L
+        ))
+        val provider = TacticalHudWidgetProvider()
+        val cases = listOf(
+            Triple(110, "+18.5W", "CHG"),
+            Triple(180, "CHG • +2500 mA", "+18.5 W • 4.35 V"),
+            Triple(250, "Charging • +2500 mA", "+18.5 W • 4.35 V • ~12j 45m")
+        )
+        cases.forEachIndexed { index, case ->
+            val id = 700 + index
+            manager.updateAppWidgetOptions(id, android.os.Bundle().apply {
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, case.first)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 40)
+            })
+            val view = provider.createRemoteViews(context, worst, id, WidgetConfig()).apply(context, FrameLayout(context))
+            assertEquals(case.second, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+            assertEquals(case.third, view.findViewById<TextView>(R.id.hud_metric_line).text.toString())
+            assertEquals(if (case.first < 250) View.GONE else View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
+        }
+    }
+
+    @Test fun compactWidgetFootprintsHideGearWhenItWouldOverlapCriticalTelemetry() {
+        val manager = AppWidgetManager.getInstance(context)
+        val sizes = listOf(
+            810 to 110, 811 to 180, 812 to 180, 813 to 180
+        )
+        sizes.forEach { (id, width) ->
+            manager.updateAppWidgetOptions(id, android.os.Bundle().apply {
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 140)
+            })
+        }
+        assertEquals(View.GONE, TacticalHudWidgetProvider().createRemoteViews(context, snapshot, 810, WidgetConfig()).apply(context, FrameLayout(context)).findViewById<View>(R.id.widget_settings_button).visibility)
+        assertEquals(View.GONE, PrecisionTelemetryWidgetProvider().createRemoteViews(context, snapshot, 811, WidgetConfig()).apply(context, FrameLayout(context)).findViewById<View>(R.id.widget_settings_button).visibility)
+        assertEquals(View.GONE, TelemetryMatrixWidgetProvider().createRemoteViews(context, snapshot, 812, WidgetConfig()).apply(context, FrameLayout(context)).findViewById<View>(R.id.widget_settings_button).visibility)
+        assertEquals(View.GONE, BentoDeckWidgetProvider().createRemoteViews(context, snapshot, 813, WidgetConfig()).apply(context, FrameLayout(context)).findViewById<View>(R.id.widget_settings_button).visibility)
     }
 
 }

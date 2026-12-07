@@ -127,6 +127,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.hub_accessory_single_name, palette.foreground)
             setTextColor(R.id.hub_accessory_single_detail, palette.secondary)
             setTextColor(R.id.hub_accessory_single_badge, resolvedStyle.badgeColor)
+            setViewVisibility(R.id.widget_settings_button, if (widthDp >= 280) View.VISIBLE else View.GONE)
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 val refresh = Intent(context, BluetoothWidgetEventReceiver::class.java)
                     .setAction(BluetoothWidgetEventReceiver.ACTION_REFRESH)

@@ -1,3 +1,13 @@
+## 2026-12-07 — PR #24 compact-footprint overlap correction
+
+- [x] Precision Telemetry reflows to full-width metric rows at minimum width; tank dimensions are bounded to 40×56dp.
+- [x] Compact gear overlap is avoided without shrinking the 48dp target; Bento Refresh remains independent.
+- [x] Robolectric coverage added for Tactical 2×1, 3×1, and 4×1 strings and compact gear visibility.
+- [ ] Final-head CI: PENDING.
+- [ ] Physical launcher / HiOS QA: NOT RUN.
+
+---
+
 ## 2026-12-07 — PR #24 widget text-fit and resize-boundary hardening
 
 - [x] Tactical HUD metadata is horizontal-only, 4×1 by default, and bounded from 2×1 to 4×1.

@@ -88,6 +88,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     .format(java.util.Date(snapshot.updatedAtMillis)).let { if (compact) it else "Diperbarui $it" }
             )
             setTextColor(R.id.matrix_updated_at, palette.secondary)
+            setViewVisibility(R.id.widget_settings_button, if (widthDp > 230) View.VISIBLE else View.GONE)
         }
     }
 
