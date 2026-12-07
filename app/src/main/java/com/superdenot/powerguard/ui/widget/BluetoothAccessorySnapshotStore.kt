@@ -4,6 +4,8 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
+internal data class LastBluetoothAccessory(val name: String, val batteryPercent: Int?, val updatedAtMillis: Long)
+
 internal class BluetoothAccessorySnapshotStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("spg_widget_bluetooth", Context.MODE_PRIVATE)
 
@@ -30,6 +32,10 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
     fun removeDevice(address: String) = synchronized(LOCK) {
         val now = System.currentTimeMillis()
         val current = readLocked(now)
+        current.accessories.firstOrNull { it.address == address }?.let { item ->
+            val history = JSONObject().put("name", item.name).put("battery", item.batteryPercent ?: -1).put("updated", now)
+            prefs.edit().putString(KEY_LAST_ITEM, history.toString()).apply()
+        }
         writeLocked(current.copy(
             accessories = current.accessories.filterNot { it.address == address },
             updatedAtMillis = now
@@ -64,8 +70,19 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
         ), now)
     }
 
-    fun read(nowMillis: Long = System.currentTimeMillis()): BluetoothAccessorySnapshot = synchronized(LOCK) {
-        readLocked(nowMillis)
+    fun read(nowMillis: Long = System.currentTimeMillis()): BluetoothAccessorySnapshot = synchronized(LOCK) { readLocked(nowMillis) }
+
+    fun readLastAccessory(): LastBluetoothAccessory? = synchronized(LOCK) {
+        val raw = prefs.getString(KEY_LAST_ITEM, null) ?: return@synchronized null
+        runCatching {
+            val item = JSONObject(raw)
+            val updated = item.optLong("updated", 0L)
+            if (updated <= 0L) null else LastBluetoothAccessory(
+                item.optString("name", "Bluetooth device"),
+                item.optInt("battery", -1).takeIf { it in 0..100 },
+                updated
+            )
+        }.getOrNull()
     }
 
     private fun readLocked(nowMillis: Long): BluetoothAccessorySnapshot {
@@ -151,5 +168,6 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
         private const val KEY_ADAPTER_ENABLED = "adapter_enabled"
         private const val KEY_UPDATED = "updated_at"
         private const val KEY_RECENT_DISCONNECTS = "recently_disconnected_addresses"
+        private const val KEY_LAST_ITEM = "last_accessory"
     }
 }

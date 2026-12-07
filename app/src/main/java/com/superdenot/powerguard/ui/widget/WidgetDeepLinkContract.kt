@@ -8,6 +8,7 @@ import com.superdenot.powerguard.MainActivity
 /** Explicit, immutable launcher-widget actions. No implicit broadcasts are used. */
 object WidgetDeepLinkContract {
     const val EXTRA_WIDGET_ACTION = "com.superdenot.powerguard.widget.ACTION"
+    const val EXTRA_OPEN_PERMISSIONS = "com.superdenot.powerguard.extra.OPEN_PERMISSIONS"
     const val ACTION_OVERVIEW = "overview"
     const val ACTION_CHARGING = "charging"
     const val ACTION_ANALYSIS = "analysis"

@@ -27,6 +27,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.UUID
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -51,7 +52,14 @@ internal class BluetoothAccessoryReader(private val context: Context) {
             ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("MissingPermission")
-    fun readConnectedDevices(): BluetoothAccessorySnapshot {
+    fun readConnectedDevices(): BluetoothAccessorySnapshot = try {
+        readConnectedDevicesUnsafe()
+    } catch (_: SecurityException) {
+        BluetoothAccessorySnapshot(updatedAtMillis = System.currentTimeMillis(), permissionGranted = false, adapterEnabled = null)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun readConnectedDevicesUnsafe(): BluetoothAccessorySnapshot {
         val now = System.currentTimeMillis()
         if (!hasConnectPermission()) {
             return BluetoothAccessorySnapshot(updatedAtMillis = now, permissionGranted = false, adapterEnabled = null)
@@ -184,7 +192,10 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         }.getOrNull()?.takeIf { it.isNotBlank() } ?: "Bluetooth device"
         val icon = classify(device, name)
         val battery = reflectedBatteryLevel(device) ?: BluetoothBatteryLevelCache.read(context, address)
-        target[address] = BluetoothAccessory(name, profileName, battery, icon, address)
+        val normalizedName = name.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+        val duplicateKey = target.entries.firstOrNull { (key, item) -> key == address || item.name.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ") == normalizedName }?.key ?: address
+        val previous = target[duplicateKey]
+        target[duplicateKey] = BluetoothAccessory(name, profileName, battery ?: previous?.batteryPercent, icon, address)
         if (battery == null && gattConnected) {
             BluetoothGattBatteryReader.request(context, device)
         }

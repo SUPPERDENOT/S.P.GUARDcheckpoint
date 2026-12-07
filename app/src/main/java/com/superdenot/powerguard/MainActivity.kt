@@ -1,6 +1,7 @@
 package com.superdenot.powerguard
 
 import android.Manifest
+import android.bluetooth.BluetoothAdapter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.content.Intent
@@ -69,9 +70,18 @@ class MainActivity : ComponentActivity() {
     private val popupDetectorOpenTrigger = mutableStateOf(PopupDetectorOpenTrigger())
     private val widgetActionRequest = mutableStateOf(0)
     private val lastWidgetAction = mutableStateOf<WidgetDeepLinkContract.Action?>(null)
+    private val permissionSetupRequest = mutableStateOf(false)
+
+    private fun consumePermissionSetupExtra(source: Intent?): Boolean {
+        val open = source?.getBooleanExtra(EXTRA_OPEN_PERMISSIONS, false) == true
+        source?.removeExtra(EXTRA_OPEN_PERMISSIONS)
+        if (open) permissionSetupRequest.value = true
+        return open
+    }
 
     companion object {
         const val EXTRA_OPEN_POPUP_DETECTOR = "com.superdenot.powerguard.extra.OPEN_POPUP_DETECTOR"
+        const val EXTRA_OPEN_PERMISSIONS = WidgetDeepLinkContract.EXTRA_OPEN_PERMISSIONS
     }
 
     private fun consumePopupDetectorLaunchExtra(source: Intent?): Boolean {
@@ -102,12 +112,14 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         consumeWidgetLaunchIntent(intent)
+        consumePermissionSetupExtra(intent)
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         consumeWidgetLaunchIntent(intent)
+        consumePermissionSetupExtra(intent)
         setContent {
             val vm: PowerGuardViewModel = viewModel()
             val themePackConfig by vm.themePackConfig.collectAsState()
@@ -143,13 +155,23 @@ class MainActivity : ComponentActivity() {
                 }
                 var headerLongPressInfo by remember { mutableStateOf<InfoLongPressContent?>(null) }
                 var setupDismissedThisSession by rememberSaveable { mutableStateOf(false) }
-                var setupOpenedFromSettings by rememberSaveable { mutableStateOf(false) }
+                var setupOpenedFromSettings by rememberSaveable { mutableStateOf(permissionSetupRequest.value) }
                 var notificationGranted by remember {
                     mutableStateOf(Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
                 }
                 val batteryOptimizationIgnored by vm.isBatteryOptimizationIgnored.collectAsState()
                 val usageAccessGranted by vm.hasUsagePermission.collectAsState()
+                var bluetoothGranted by remember { mutableStateOf(Build.VERSION.SDK_INT < Build.VERSION_CODES.S || ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) }
+                var bluetoothEnabled by remember { mutableStateOf(runCatching { BluetoothAdapter.getDefaultAdapter()?.isEnabled == true }.getOrDefault(false)) }
+                LaunchedEffect(permissionSetupRequest.value) { if (permissionSetupRequest.value) setupOpenedFromSettings = true }
+                val bluetoothLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                    bluetoothGranted = granted
+                    if (granted) BluetoothWidgetSync.refresh(context) else {
+                        val prefs = context.getSharedPreferences("spg_permission_attempts", android.content.Context.MODE_PRIVATE)
+                        prefs.edit().putInt("bluetooth_denials", prefs.getInt("bluetooth_denials", 0) + 1).apply()
+                    }
+                }
                 val systemReadinessGranted = isSystemReadinessGranted(
                     notificationPermissionGranted = notificationGranted,
                     batteryOptimizationIgnored = batteryOptimizationIgnored,
@@ -178,6 +200,9 @@ class MainActivity : ComponentActivity() {
                     vm.refreshSystemReadinessPermissions()
                     notificationGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                    bluetoothGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+                    bluetoothEnabled = runCatching { BluetoothAdapter.getDefaultAdapter()?.isEnabled == true }.getOrDefault(false)
+                    if (bluetoothGranted) BluetoothWidgetSync.refresh(context)
                 }
 
                 val labels = listOf("Ringkasan", "Pengisian", "Analisis", "Riwayat", "Setelan")
@@ -368,6 +393,18 @@ class MainActivity : ComponentActivity() {
                         notificationGranted = notificationGranted,
                         batteryOptimizationIgnored = batteryOptimizationIgnored,
                         usageAccessGranted = usageAccessGranted,
+                        bluetoothGranted = bluetoothGranted,
+                        bluetoothEnabled = bluetoothEnabled,
+                        onRequestBluetooth = {
+                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) bluetoothGranted = true
+                            else if (bluetoothGranted) runCatching { context.startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
+                            else {
+                                val prefs = context.getSharedPreferences("spg_permission_attempts", android.content.Context.MODE_PRIVATE)
+                                val denials = prefs.getInt("bluetooth_denials", 0)
+                                if (denials >= 2) runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName))) }
+                                else bluetoothLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                            }
+                        },
                         onRequestNotifications = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationGranted) {
                                 notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -385,6 +422,7 @@ class MainActivity : ComponentActivity() {
                         onContinue = {
                             setupOpenedFromSettings = false
                             setupDismissedThisSession = true
+                            permissionSetupRequest.value = false
                         }
                     )
                 }
@@ -399,6 +437,9 @@ private fun InitialPermissionSetup(
     notificationGranted: Boolean,
     batteryOptimizationIgnored: Boolean,
     usageAccessGranted: Boolean,
+    bluetoothGranted: Boolean,
+    bluetoothEnabled: Boolean,
+    onRequestBluetooth: () -> Unit,
     onRequestNotifications: () -> Unit,
     onOpenBatteryOptimization: () -> Unit,
     onOpenUsageAccess: () -> Unit,
@@ -420,7 +461,9 @@ private fun InitialPermissionSetup(
                 Text("Atur akses yang mendukung notifikasi pemantauan, auto-start saat charger tersambung, dan analisis penggunaan. Anda tetap bisa melanjutkan tanpa memberikan akses opsional.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 SetupPermissionRow("Notifikasi pemantauan", "Disarankan agar kartu layanan terlihat di panel notifikasi.", notificationGranted, "IZINKAN", onRequestNotifications)
                 SetupPermissionRow("Optimasi baterai", "Pengecualian membantu Android mengizinkan auto-start saat charger tersambung.", batteryOptimizationIgnored, "ATUR", onOpenBatteryOptimization)
-                SetupPermissionRow("Akses pengguna", "Opsional — diperlukan untuk analisis penggunaan aplikasi.", usageAccessGranted, "ATUR", onOpenUsageAccess)
+                SetupPermissionRow("Akses penggunaan", "Opsional — diperlukan untuk analisis penggunaan aplikasi.", usageAccessGranted, "ATUR", onOpenUsageAccess)
+                SetupPermissionRow("Perangkat terdekat (Bluetooth)", "Opsional — untuk memantau baterai TWS dan aksesori di widget.", bluetoothGranted, "ATUR", onRequestBluetooth)
+                if (bluetoothGranted && !bluetoothEnabled) SetupPermissionRow("Bluetooth sistem", "Bluetooth sedang mati.", false, "AKTIFKAN", onRequestBluetooth)
                 Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text("Lanjut ke aplikasi") }
                 Text("Akses opsional tidak akan dipaksakan. Anda dapat mengubahnya kapan saja melalui Setelan.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
@@ -440,10 +483,11 @@ private fun SetupPermissionRow(
         Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text(if (granted) "PASS" else "BELUM", color = if (granted) StatusReadyGreen else StatusErrorRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                if (granted) Text("PASS", color = StatusReadyGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                else TextButton(onClick = onAction) { Text("ATUR ›", color = AmberThermal, fontWeight = FontWeight.Bold) }
             }
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (!granted) TextButton(onClick = onAction) { Text(actionLabel) }
+            if (!granted && actionLabel == "AKTIFKAN") TextButton(onClick = onAction) { Text("AKTIFKAN ›", color = AmberThermal) }
         }
     }
 }

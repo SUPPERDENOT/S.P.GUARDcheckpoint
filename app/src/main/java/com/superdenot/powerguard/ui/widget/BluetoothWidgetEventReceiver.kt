@@ -17,6 +17,14 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()
         val action = intent.action
+        if (action == ACTION_PAGE) {
+            val id = intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID)
+            val prefs = context.getSharedPreferences("spg_widget_bento_pages", Context.MODE_PRIVATE)
+            prefs.edit().putInt("page_$id", prefs.getInt("page_$id", 0) + 1).apply()
+            WidgetRefreshDispatcher.refreshAll(context)
+            pending.finish()
+            return
+        }
         val device = if (Build.VERSION.SDK_INT >= 33) {
             intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
         } else {
@@ -54,6 +62,7 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_REFRESH = "com.superdenot.powerguard.widget.action.REFRESH_BLUETOOTH"
+        const val ACTION_PAGE = "com.superdenot.powerguard.widget.action.PAGE_BLUETOOTH"
         const val ACTION_BATTERY_LEVEL_CHANGED = "android.bluetooth.device.action.BATTERY_LEVEL_CHANGED"
         const val EXTRA_BATTERY_LEVEL = "android.bluetooth.device.extra.BATTERY_LEVEL"
         private const val UNKNOWN_STATE = -1

@@ -1,77 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:minWidth="180dp" android:minHeight="110dp">
-    <ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
-    <ImageView android:id="@+id/widget_low_opacity_scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
-    <ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="4dp" android:orientation="vertical" android:clipChildren="false" android:paddingStart="8dp" android:paddingEnd="4dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="32dp" android:clipChildren="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="48dp">
-            <TextView android:id="@+id/hub_header" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="PERANGKAT &amp; AKSESORIS" android:textSize="9sp" android:textStyle="bold" android:maxLines="1"  android:ellipsize="end"/>
-            <TextView android:id="@+id/hub_updated_at" android:layout_width="36dp" android:layout_height="match_parent" android:gravity="center" android:text="--:--" android:textSize="8sp" android:maxLines="1"  android:ellipsize="end"/>
-            <TextView android:id="@+id/hub_refresh_button" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:contentDescription="Refresh perangkat Bluetooth" android:text="Refresh" android:textSize="8sp" android:includeFontPadding="false" android:maxLines="1"  android:ellipsize="end"/>
-        </LinearLayout>
-        <LinearLayout android:id="@+id/hub_phone_section" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:gravity="center_vertical" android:orientation="horizontal">
-            <FrameLayout android:id="@+id/hub_phone_ring_container" android:layout_width="62dp" android:layout_height="62dp" android:clipChildren="false">
-                <ImageView android:id="@+id/hub_phone_ring" android:layout_width="62dp" android:layout_height="62dp" android:layout_gravity="center" android:scaleType="fitCenter" android:contentDescription="@null" />
-                <TextView android:id="@+id/hub_phone_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:fontFamily="sans-serif-condensed" android:text="--%" android:textSize="14sp" android:textStyle="bold" android:maxLines="1"  android:ellipsize="end"/>
-                <TextView android:id="@+id/hub_phone_icon" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" android:contentDescription="@null" android:text="" android:maxLines="1"  android:ellipsize="end"/>
-            </FrameLayout>
-            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:paddingStart="8dp" android:paddingEnd="4dp">
-                <TextView android:id="@+id/hub_phone_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Discharging" android:textSize="10sp" android:textStyle="bold" android:maxLines="1"  android:ellipsize="end"/>
-                <TextView android:id="@+id/hub_phone_metrics" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="SOH 95% · 32.0°C" android:textSize="9sp" android:maxLines="1"  android:ellipsize="end"/>
-            </LinearLayout>
-            <TextView android:id="@+id/hub_phone_badge" android:layout_width="42dp" android:layout_height="24dp" android:gravity="center" android:text="DRAIN" android:textSize="7sp" android:textStyle="bold" android:maxLines="1"  android:ellipsize="end"/>
-        </LinearLayout>
-        <ImageView android:id="@+id/hub_section_divider" android:layout_width="match_parent" android:layout_height="1dp" android:background="#2634465A" android:contentDescription="@null" />
-        <LinearLayout android:id="@+id/hub_accessory_section" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:id="@+id/hub_accessory_count" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="Perangkat Terkoneksi · 0 perangkat" android:textSize="8sp" android:maxLines="1"  android:ellipsize="end"/>
-                <TextView android:id="@+id/hub_accessory_status_badge" android:layout_width="58dp" android:layout_height="match_parent" android:gravity="center" android:text="Tersambung" android:textSize="7sp" android:textStyle="bold" android:visibility="gone" android:maxLines="1"  android:ellipsize="end"/>
-            </LinearLayout>
-            <TextView android:id="@+id/hub_empty_state" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="Tidak ada perangkat Bluetooth terkoneksi" android:textSize="9sp" android:maxLines="1"  android:ellipsize="end"/>
-            <LinearLayout android:id="@+id/hub_accessory_single" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
-                <FrameLayout android:id="@+id/hub_accessory_single_ring_frame" android:layout_width="44dp" android:layout_height="44dp">
-                    <ImageView android:id="@+id/hub_accessory_single_ring" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" android:contentDescription="@null" />
-                    <TextView android:id="@+id/hub_accessory_single_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="9sp" android:textStyle="bold" android:maxLines="1"  android:ellipsize="end"/>
-                </FrameLayout>
-                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:paddingStart="8dp">
-                    <TextView android:id="@+id/hub_accessory_single_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bluetooth Audio" android:textSize="9sp" android:textStyle="bold" android:maxLines="1"  android:ellipsize="end"/>
-                    <TextView android:id="@+id/hub_accessory_single_detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tersambung · Audio Bluetooth" android:textSize="8sp" android:maxLines="1"  android:ellipsize="end"/>
-                </LinearLayout>
-                <TextView android:id="@+id/hub_accessory_single_badge" android:layout_width="60dp" android:layout_height="28dp" android:gravity="center" android:text="Tersambung" android:textSize="7sp" android:textStyle="bold" android:maxLines="1"  android:ellipsize="end"/>
-            </LinearLayout>
-            <LinearLayout android:id="@+id/hub_accessory_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
-                <LinearLayout android:id="@+id/hub_accessory_1_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                    <FrameLayout android:id="@+id/hub_accessory_1_ring_frame" android:layout_width="40dp" android:layout_height="40dp" android:clipChildren="false">
-                        <ImageView android:id="@+id/hub_accessory_1_ring" android:layout_width="40dp" android:layout_height="40dp" android:scaleType="fitCenter" android:contentDescription="@null" />
-                        <TextView android:id="@+id/hub_accessory_1_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="10sp" android:textStyle="bold" android:maxLines="1"  android:ellipsize="end"/>
-                    </FrameLayout>
-                    <TextView android:id="@+id/hub_accessory_1_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="10sp" android:maxLines="1"  android:ellipsize="end"/>
-                </LinearLayout>
-                <LinearLayout android:id="@+id/hub_accessory_2_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                    <FrameLayout android:id="@+id/hub_accessory_2_ring_frame" android:layout_width="40dp" android:layout_height="40dp" android:clipChildren="false">
-                        <ImageView android:id="@+id/hub_accessory_2_ring" android:layout_width="40dp" android:layout_height="40dp" android:scaleType="fitCenter" android:contentDescription="@null" />
-                        <TextView android:id="@+id/hub_accessory_2_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="10sp" android:textStyle="bold" android:maxLines="1"  android:ellipsize="end"/>
-                    </FrameLayout>
-                    <TextView android:id="@+id/hub_accessory_2_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="10sp" android:maxLines="1"  android:ellipsize="end"/>
-                </LinearLayout>
-                <LinearLayout android:id="@+id/hub_accessory_3_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:visibility="gone">
-                    <FrameLayout android:id="@+id/hub_accessory_3_ring_frame" android:layout_width="40dp" android:layout_height="40dp" android:clipChildren="false">
-                        <ImageView android:id="@+id/hub_accessory_3_ring" android:layout_width="40dp" android:layout_height="40dp" android:scaleType="fitCenter" android:contentDescription="@null" />
-                        <TextView android:id="@+id/hub_accessory_3_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="10sp" android:textStyle="bold" android:maxLines="1"  android:ellipsize="end"/>
-                    </FrameLayout>
-                    <TextView android:id="@+id/hub_accessory_3_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="10sp" android:maxLines="1"  android:ellipsize="end"/>
-                </LinearLayout>
-                <LinearLayout android:id="@+id/hub_accessory_4_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:visibility="gone">
-                    <FrameLayout android:id="@+id/hub_accessory_4_ring_frame" android:layout_width="40dp" android:layout_height="40dp" android:clipChildren="false">
-                        <ImageView android:id="@+id/hub_accessory_4_ring" android:layout_width="40dp" android:layout_height="40dp" android:scaleType="fitCenter" android:contentDescription="@null" />
-                        <TextView android:id="@+id/hub_accessory_4_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="—" android:textSize="10sp" android:textStyle="bold" android:maxLines="1"  android:ellipsize="end"/>
-                    </FrameLayout>
-                    <TextView android:id="@+id/hub_accessory_4_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Audio" android:textSize="10sp" android:maxLines="1"  android:ellipsize="end"/>
-                </LinearLayout>
-            </LinearLayout>
-        </LinearLayout>
-    </LinearLayout>
-    <TextView android:id="@+id/widget_settings_button" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end" android:gravity="center" android:contentDescription="Pengaturan widget" android:text="⚙" android:textSize="14sp" android:maxLines="1"  android:ellipsize="end"/>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent">
+<ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null"/>
+<ImageView android:id="@+id/widget_low_opacity_scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null"/>
+<ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingStart="4dp" android:paddingEnd="4dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="36dp" android:gravity="center_vertical" android:orientation="horizontal">
+<TextView android:id="@+id/hub_header" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="ᛒ AKSESORIS" android:textSize="10.5dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+<TextView android:id="@+id/hub_refresh_button" android:layout_width="28dp" android:layout_height="36dp" android:gravity="center" android:contentDescription="Refresh aksesori Bluetooth" android:text="↻" android:textSize="15dp" android:maxLines="1" android:ellipsize="end"/>
+<TextView android:id="@+id/widget_settings_button" android:layout_width="28dp" android:layout_height="36dp" android:gravity="center" android:contentDescription="Pengaturan widget" android:text="⚙" android:textSize="15dp" android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<TextView android:id="@+id/hub_empty_state" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="Belum ada aksesori terhubung" android:textSize="10.5dp" android:maxLines="2" android:ellipsize="end"/>
+<LinearLayout android:id="@+id/hub_accessory_single" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+<FrameLayout android:id="@+id/hub_accessory_single_ring_frame" android:layout_width="54dp" android:layout_height="54dp">
+<ImageView android:id="@+id/hub_accessory_single_ring" android:layout_width="54dp" android:layout_height="54dp" android:scaleType="fitCenter" android:contentDescription="@null"/>
+<TextView android:id="@+id/hub_accessory_single_percent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="85%" android:textSize="11dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
 </FrameLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:paddingStart="4dp">
+<TextView android:id="@+id/hub_accessory_single_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Redmi Buds 4 Pro" android:textSize="12dp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end"/>
+<TextView android:id="@+id/hub_accessory_single_detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Baterai 85%" android:textSize="10dp" android:maxLines="1" android:ellipsize="end"/>
+<TextView android:id="@+id/hub_accessory_single_badge" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="L:85% R:80% C:60%" android:textSize="9.5dp" android:maxLines="2" android:ellipsize="end"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout android:id="@+id/hub_accessory_list" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone">
+<LinearLayout android:id="@+id/hub_accessory_1_container" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"><TextView android:id="@+id/hub_accessory_1_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Mi Watch Lite" android:textSize="10.5dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/><TextView android:id="@+id/hub_accessory_1_percent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="18%" android:textSize="10dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/></LinearLayout>
+<ProgressBar android:id="@+id/hub_accessory_1_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:max="100" android:progress="0"/>
+</LinearLayout>
+<View android:layout_width="match_parent" android:layout_height="1dp" android:background="#33475A6D"/>
+<LinearLayout android:id="@+id/hub_accessory_2_container" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"><TextView android:id="@+id/hub_accessory_2_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Redmi Buds 4 Pro" android:textSize="10.5dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/><TextView android:id="@+id/hub_accessory_2_percent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="82%" android:textSize="10dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/></LinearLayout>
+<ProgressBar android:id="@+id/hub_accessory_2_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:max="100" android:progress="0"/>
+</LinearLayout>
+<View android:layout_width="match_parent" android:layout_height="1dp" android:background="#33475A6D"/>
+<LinearLayout android:id="@+id/hub_accessory_3_container" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"><TextView android:id="@+id/hub_accessory_3_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Logitech Mouse" android:textSize="10.5dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/><TextView android:id="@+id/hub_accessory_3_percent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Terhubung" android:textSize="10dp" android:maxLines="1" android:ellipsize="end"/></LinearLayout>
+<ProgressBar android:id="@+id/hub_accessory_3_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:max="100" android:progress="0"/>
+</LinearLayout>
+</LinearLayout>
+<TextView android:id="@+id/hub_action_button" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_gravity="center" android:gravity="center" android:text="Atur Izin ›" android:textSize="10dp" android:textStyle="bold" android:visibility="gone" android:maxLines="1" android:ellipsize="end"/>
+</FrameLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center_vertical" android:orientation="horizontal">
+<TextView android:id="@+id/hub_updated_at" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical|start" android:text="12:45" android:textSize="9.5dp" android:maxLines="1" android:ellipsize="end"/>
+<TextView android:id="@+id/hub_page_button" android:layout_width="wrap_content" android:layout_height="36dp" android:gravity="center" android:text="+1 lagi ›" android:textSize="9dp" android:textStyle="bold" android:visibility="gone" android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>
+</LinearLayout></FrameLayout>
