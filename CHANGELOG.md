@@ -1,3 +1,17 @@
+## 2026-12-07 — PR #24 Home-Screen Widget Design Contract v1.1
+
+### Contract
+- Replaced the complete root `DESIGN.md` with the user-approved Version 1.1 specification: adaptive OLED/light widget tokens, Tactical 48dp capsule and three proportional tank tiers, strict Precision text-left/tank-right split, complete Matrix metric-slot preservation, Bento 3×2–4×2 resize envelope, ETA/Bluetooth provenance, and RemoteViews end-ellipsis rules.
+- Synchronized `QUALITY_CHECKLIST.md`; previous widget no-ellipsis assumptions are explicitly superseded by the Version 1.1 bounded line/ellipsis rules.
+
+### Implementation and verification
+- Widget provider, layout, metadata, preview, and focused test changes are being aligned to the approved contract on this branch.
+- Android CI, Robolectric, `assembleDebug`, and Anti-Slop UI Audit Gate: pending this commit.
+- Physical HiOS / itel P55 launcher QA: NOT RUN.
+- No P0 monitoring, persistence, receiver, worker, renderer, namespace/applicationId, or Gradle dependency files are in scope. PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-07 — PR #24 final CI verification
 
 - GitHub Actions Run #1494 / ID `47746036681` on source HEAD `b420dece3442c58032ccaf770990664e20d5e077`: **SUCCESS** for Build and Unit Tests and Anti-Slop UI Audit Gate.

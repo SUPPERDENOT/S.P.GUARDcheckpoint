@@ -1,3 +1,19 @@
+## 2026-12-07 — PR #24 Home-Screen Widget Design Contract v1.1 (approved)
+
+- [x] The complete root `DESIGN.md` is replaced with the user-approved Version 1.1 contract.
+- [x] Earlier widget-specific no-ellipsis assumptions are superseded by bounded `maxLines` and `ellipsize="end"` rules in Version 1.1.
+- [ ] Tactical HUD: horizontal-only 2×1–4×1; 48dp centered capsule; 14×26 / 12×22 / 11×20dp tank tiers; two adaptive telemetry lines.
+- [ ] Precision Telemetry: strict text-left / vertical tank-right split; 34×64dp to 52×96dp tank; ETA, two selected companion metrics, HH:mm timestamp.
+- [ ] Telemetry Matrix: preserve all 2–4 configured metric slots; state-correct ETA labels; HH:mm stamp; 2-metric and 2×2 layouts.
+- [ ] Bento: 180×110dp to 360×148dp resize envelope; responsive title; HH:mm stamp; existing Bluetooth provenance retained.
+- [ ] Widget picker previews and WidgetConfigActivity preview dimensions match Version 1.1.
+- [ ] Focused Robolectric resize, provider-string, and ellipsis assertions updated; unrelated tests unchanged.
+- [ ] P0 protected files and build configuration remain untouched.
+- [ ] Android CI and Anti-Slop UI Audit Gate: NOT RUN — awaiting push.
+- [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
+
+---
+
 ## 2026-12-07 — PR #24 final CI verification
 
 - [x] Final-head Android CI Run #1494 / ID `47746036681`: Build and Unit Tests SUCCESS; Anti-Slop UI Audit Gate SUCCESS.

@@ -5,22 +5,23 @@
     <ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
     <ImageView android:id="@+id/widget_low_opacity_scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
     <ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="4dp" android:orientation="vertical" android:padding="4dp">
-        <LinearLayout android:id="@+id/precision_header_row" android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center_vertical" android:orientation="horizontal">
-            <TextView android:id="@+id/precision_header" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="SPG BATERAI" android:textSize="7sp" android:textStyle="bold" android:maxLines="1" />
-            <TextView android:id="@+id/battery_updated_at" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical|end" android:text="Diperbarui 12:45" android:textSize="7sp" android:maxLines="1" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/precision_main_row" android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:orientation="horizontal">
-            <FrameLayout android:layout_width="40dp" android:layout_height="56dp" android:layout_marginEnd="4dp" android:gravity="center">
-                <ImageView android:id="@+id/battery_tank" android:layout_width="40dp" android:layout_height="56dp" android:layout_gravity="center" android:scaleType="fitCenter" android:contentDescription="Indikator level baterai" />
-            </FrameLayout>
-            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical">
-                <TextView android:id="@+id/battery_percent" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="--%" android:textSize="26sp" android:textStyle="bold" android:maxLines="1" />
-                <TextView android:id="@+id/battery_status_line" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Unknown" android:textSize="8sp" android:maxLines="1" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="4dp" android:orientation="horizontal" android:padding="4dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical">
+            <LinearLayout android:id="@+id/precision_header_row" android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/precision_header" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="SPG BATERAI" android:textSize="8sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/battery_updated_at" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical|end" android:text="12:45" android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
             </LinearLayout>
+            <LinearLayout android:id="@+id/precision_main_row" android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical" android:orientation="vertical">
+                <TextView android:id="@+id/battery_percent" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="--%" android:textSize="26sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/battery_status_line" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Unknown" android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+            <TextView android:id="@+id/battery_eta_line" android:layout_width="match_parent" android:layout_height="11dp" android:gravity="center_vertical" android:text="Estimasi Penuh · Menghitung..." android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/metric_line_one" android:layout_width="match_parent" android:layout_height="11dp" android:gravity="center_vertical" android:fontFamily="sans-serif-condensed" android:text="32.5°C" android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/metric_line_two" android:layout_width="match_parent" android:layout_height="11dp" android:gravity="center_vertical" android:fontFamily="sans-serif-condensed" android:text="SOH 96%" android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
         </LinearLayout>
-        <TextView android:id="@+id/metric_line_one" android:layout_width="match_parent" android:layout_height="12dp" android:gravity="center_vertical" android:fontFamily="sans-serif-condensed" android:text="+1623 mA • 36.8°C" android:textSize="8sp" android:textStyle="bold" android:maxLines="1" />
-        <TextView android:id="@+id/metric_line_two" android:layout_width="match_parent" android:layout_height="12dp" android:gravity="center_vertical" android:fontFamily="sans-serif-condensed" android:text="SOH 95%" android:textSize="8sp" android:maxLines="1" />
+        <FrameLayout android:layout_width="52dp" android:layout_height="match_parent">
+            <ImageView android:id="@+id/battery_tank" android:layout_width="34dp" android:layout_height="64dp" android:layout_gravity="bottom|center_horizontal" android:scaleType="fitCenter" android:contentDescription="Indikator level baterai" />
+        </FrameLayout>
     </LinearLayout>
-    <TextView android:id="@+id/widget_settings_button" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end" android:gravity="center" android:contentDescription="Pengaturan widget" android:text="⚙" android:textSize="14sp" android:maxLines="1" />
+    <TextView android:id="@+id/widget_settings_button" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end" android:gravity="center" android:contentDescription="Pengaturan widget" android:text="⚙" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
 </FrameLayout>

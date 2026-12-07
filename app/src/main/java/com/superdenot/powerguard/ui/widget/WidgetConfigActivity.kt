@@ -431,10 +431,10 @@ private fun WidgetPreviewCard(
         }
     }
     val previewHeight = when (provider.className) {
-        PrecisionTelemetryWidgetProvider::class.java.name -> 140.dp
-        TacticalHudWidgetProvider::class.java.name -> 72.dp
-        TelemetryMatrixWidgetProvider::class.java.name -> 140.dp
-        else -> 164.dp
+        PrecisionTelemetryWidgetProvider::class.java.name -> 146.dp
+        TacticalHudWidgetProvider::class.java.name -> 48.dp
+        TelemetryMatrixWidgetProvider::class.java.name -> 146.dp
+        else -> 148.dp
     }
     Column(
         Modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(10.dp)).padding(7.dp),

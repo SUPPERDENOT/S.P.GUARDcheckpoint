@@ -8,7 +8,7 @@
     android:minResizeWidth="110dp"
     android:minResizeHeight="40dp"
     android:maxResizeWidth="360dp"
-    android:maxResizeHeight="84dp"
+    android:maxResizeHeight="76dp"
     android:previewImage="@drawable/full_widget_preview"
     android:previewLayout="@layout/widget_tactical_hud_preview"
     android:resizeMode="horizontal"

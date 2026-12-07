@@ -43,7 +43,7 @@ import org.xmlpull.v1.XmlPullParser
 @OptIn(ExperimentalCoroutinesApi::class)
 class WidgetSnapshotAndFormatterTest {
     @Test
-    fun widgetPickerMetadataLocksThreeWayPreviewMatrixAndRuntimeSeparation() {
+    fun widgetPickerMetadataKeepsProviderPreviewAndRuntimeLayoutsSeparate() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val providers = listOf(
             Triple(
@@ -121,7 +121,8 @@ class WidgetSnapshotAndFormatterTest {
         val previewLayouts = listOf(
             R.layout.widget_precision_telemetry_preview,
             R.layout.widget_tactical_hud_preview,
-            R.layout.widget_bento_deck_preview
+            R.layout.widget_bento_deck_preview,
+            R.layout.widget_telemetry_matrix_preview
         )
         previewLayouts.forEach { layoutId ->
             val root = LayoutInflater.from(context).inflate(layoutId, null, false)
@@ -172,8 +173,8 @@ class WidgetSnapshotAndFormatterTest {
                 if (previewParser.name == "TextView") textNodeCount++
                 if (previewParser.name == "ImageView") imageNodeCount++
                 assertTrue(
-                    "Tactical preview may use only platform LinearLayout, TextView and ImageView nodes",
-                    previewParser.name == "LinearLayout" || previewParser.name == "TextView" || previewParser.name == "ImageView"
+                    "Tactical preview may use only platform FrameLayout, LinearLayout, TextView and ImageView nodes",
+                    previewParser.name == "FrameLayout" || previewParser.name == "LinearLayout" || previewParser.name == "TextView" || previewParser.name == "ImageView"
                 )
                 for (index in 0 until previewParser.attributeCount) {
                     val value = previewParser.getAttributeValue(index).orEmpty()
@@ -191,7 +192,10 @@ class WidgetSnapshotAndFormatterTest {
         val root = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud_preview, null, false)
         assertTrue("Compact Status Strip preview must have its static graphite surface", root.background != null)
         assertTrue(root.background is android.graphics.drawable.GradientDrawable)
-        assertEquals(3, (root as LinearLayout).childCount)
+        assertTrue(root is FrameLayout)
+        val capsuleRoot = root as FrameLayout
+        assertEquals(1, capsuleRoot.childCount)
+        assertEquals(48f, capsuleRoot.getChildAt(0).layoutParams.height / context.resources.displayMetrics.density, 0.5f)
 
         val receiver = context.packageManager.getReceiverInfo(
             ComponentName(context, TacticalHudWidgetProvider::class.java),

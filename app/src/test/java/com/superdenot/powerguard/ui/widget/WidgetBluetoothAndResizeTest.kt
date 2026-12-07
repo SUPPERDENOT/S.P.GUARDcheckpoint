@@ -187,7 +187,7 @@ class WidgetBluetoothAndResizeTest {
     }
 
     @Test fun phoneRingUsesTwoDpInsetAndPhoneGlyphIsHidden() {
-        val stroke = (64 * 0.105f).coerceAtLeast(2f)
+        val stroke = 1.5f * 2f
         assertEquals(stroke / 2f + 4f, WidgetBatteryRingRenderer.calculateInset(64, 2f), 0.001f)
         val ring = WidgetBatteryRingRenderer.render(64, 100, Color.WHITE, Color.GRAY, density = 2f)
         assertEquals(0, Color.alpha(ring.getPixel(32, 0)))

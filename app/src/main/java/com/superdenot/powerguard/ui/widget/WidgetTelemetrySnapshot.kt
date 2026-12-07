@@ -184,3 +184,7 @@ internal fun resolveWidgetBatteryRingColor(
     chargeStatus == BatteryChargeStatus.DISCHARGING -> 0xFF38BDF8.toInt()
     else -> normalAccent
 }
+
+
+internal fun WidgetPalette.instrumentGaugeOutline(): Int =
+    if (isDark) 0xFF94A3B8.toInt() else 0xFF64748B.toInt()
