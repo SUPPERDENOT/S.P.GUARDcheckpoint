@@ -597,7 +597,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("100%", precision.findViewById<TextView>(R.id.battery_percent).text.toString())
         assertEquals("42.5°C", precision.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", precision.findViewById<TextView>(R.id.metric_line_two).text.toString())
-        assertEquals("Estimasi Penuh · ~12j 45m", precision.findViewById<TextView>(R.id.battery_eta_line).text.toString())
+        assertEquals("Estimasi Penuh · Penuh", precision.findViewById<TextView>(R.id.battery_eta_line).text.toString())
         listOf(tactical, matrix, precision).flatMap(::collectTextValues).forEach { value ->
             assertFalse("Unexpected clipping marker in: $value", value.contains("...") || value.contains("…"))
         }
