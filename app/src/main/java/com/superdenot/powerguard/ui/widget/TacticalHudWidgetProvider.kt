@@ -32,7 +32,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val state = when (telemetry.batteryChargeStatus) {
             BatteryChargeStatus.CHARGING -> "CHG"
             BatteryChargeStatus.DISCHARGING -> "DSG"
-            BatteryChargeStatus.FULL -> if (telemetry.isPowerConnected) "FULL" else "DSG"
+            BatteryChargeStatus.FULL -> if (telemetry.isPowerConnected) "CHG" else "DSG"
             else -> "—"
         }
         val current = WidgetTelemetryFormatter.current(telemetry.currentMa)
@@ -52,7 +52,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
                 val chargeWord = when (telemetry.batteryChargeStatus) {
                     BatteryChargeStatus.CHARGING -> "Charging"
                     BatteryChargeStatus.DISCHARGING -> "Discharging"
-                    BatteryChargeStatus.FULL -> "Full"
+                    BatteryChargeStatus.FULL -> if (telemetry.isPowerConnected) "Charging" else "Discharging"
                     BatteryChargeStatus.NOT_CHARGING -> "Not Charging"
                     BatteryChargeStatus.UNKNOWN -> "Unknown"
                 }

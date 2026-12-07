@@ -533,6 +533,23 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("Arus", matrix.findViewById<TextView>(R.id.matrix_metric_4_label).text.toString())
         assertEquals("+2500 mA", matrix.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString())
 
+
+        val full = worst.copy(telemetry = worst.telemetry.copy(
+            batteryPercent = 100,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL,
+            isPowerConnected = true
+        ))
+        val fullStrip = TacticalHudWidgetProvider()
+            .createRemoteViews(context, full, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        assertEquals("Charging • +2500 mA", fullStrip.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+        val fullMatrix = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, full, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        assertEquals("100% CHG", fullMatrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("Est. Penuh", fullMatrix.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
+        assertEquals("Penuh", fullMatrix.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+
         val precision = PrecisionTelemetryWidgetProvider().createRemoteViews(context, worst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals("100%", precision.findViewById<TextView>(R.id.battery_percent).text.toString())
         assertEquals("+2500 mA • 42.5°C", precision.findViewById<TextView>(R.id.metric_line_one).text.toString())

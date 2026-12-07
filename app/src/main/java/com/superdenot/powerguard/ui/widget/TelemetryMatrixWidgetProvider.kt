@@ -41,9 +41,12 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL -> if (telemetry.isPowerConnected) "CHG" else "DSG"
                 else -> "—"
             }
-            val etaLabel = when (telemetry.batteryChargeStatus) {
-                com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> if (compact) "Est. Penuh" else "Estimasi Penuh"
-                else -> if (compact) "Est. Pakai" else "Estimasi Pakai"
+            val chargingEtaState = telemetry.batteryChargeStatus == com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING ||
+                (telemetry.batteryChargeStatus == com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL && telemetry.isPowerConnected)
+            val etaLabel = if (chargingEtaState) {
+                if (compact) "Est. Penuh" else "Estimasi Penuh"
+            } else {
+                if (compact) "Est. Pakai" else "Estimasi Pakai"
             }
             val etaValue = when (telemetry.batteryChargeStatus) {
                 com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
