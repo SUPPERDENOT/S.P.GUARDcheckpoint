@@ -106,7 +106,8 @@ class WidgetSnapshotAndFormatterTest {
             assertTrue("minHeight must be explicit", !minHeight.isNullOrBlank())
             assertTrue("minResizeWidth must be explicit", !minResizeWidth.isNullOrBlank())
             assertTrue("minResizeHeight must be explicit", !minResizeHeight.isNullOrBlank())
-            assertEquals("Widgets must preserve both-axis resize support", 3, resizeMode)
+            val expectedResizeMode = if (providerClass == TacticalHudWidgetProvider::class.java) 1 else 3
+            assertEquals("Widget resize mode must match its declared axis policy", expectedResizeMode, resizeMode)
             assertEquals("Widgets must remain home-screen only", 1, category)
             assertEquals("Widget picker metadata must not introduce periodic refresh", 0, updatePeriod)
             parser.close()
@@ -688,7 +689,7 @@ class WidgetSnapshotAndFormatterTest {
             dischargingEtaMinutes = 445L,
             dischargingEtaUpdatedAtMillis = System.currentTimeMillis()
         )
-        assertEquals("Est. Isi", WidgetTelemetryFormatter.metricLabel(WidgetMetric.CHARGING_ETA, compact = true))
+        assertEquals("Est. Penuh", WidgetTelemetryFormatter.metricLabel(WidgetMetric.CHARGING_ETA, compact = true))
         assertEquals("Est. Pakai", WidgetTelemetryFormatter.metricLabel(WidgetMetric.BATTERY_ETA, compact = true))
         assertEquals("~7j 25m", WidgetTelemetryFormatter.batteryEta(discharging))
         assertEquals("Nonaktif", WidgetTelemetryFormatter.chargingEta(discharging))

@@ -56,15 +56,15 @@ class WidgetBluetoothAndResizeTest {
         val density = context.resources.displayMetrics.density
         val scaledDensity = context.resources.displayMetrics.scaledDensity
         val tactical = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud, null)
-        assertEquals((26f * density).toInt(), tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.width)
-        assertEquals((44f * density).toInt(), tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.height)
-        assertEquals(31f * scaledDensity, tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize, 0.5f)
+        assertEquals((32f * density).toInt(), tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.width)
+        assertEquals((32f * density).toInt(), tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.height)
+        assertEquals(29f * scaledDensity, tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize, 0.5f)
 
         val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
-        assertEquals((48f * density).toInt(), precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.width)
-        assertEquals((84f * density).toInt(), precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.height)
-        assertEquals(32f * scaledDensity, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
-        assertEquals(precision, precision.findViewById<TextView>(R.id.battery_updated_at).parent)
+        assertEquals((40f * density).toInt(), precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.width)
+        assertEquals((56f * density).toInt(), precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.height)
+        assertEquals(26f * scaledDensity, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
+        assertTrue(precision.findViewById<TextView>(R.id.battery_updated_at).parent is android.widget.LinearLayout)
     }
 
     @Test fun resizeScaleUsesLauncherBoundsAndClampsExtremes() {

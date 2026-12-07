@@ -144,13 +144,17 @@ class WidgetStyleResolverTest {
         assertEquals(15, stealth.backgroundOpacityPercent)
     }
 
-    @Test fun thermalRingColorOverridesChargingAccentAtFortyDegrees() {
+    @Test fun thermalRingColorOverridesChargeStateOnlyAboveFortyDegrees() {
         val charging = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING
         val discharging = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING
-        assertEquals(WidgetStyleResolver.THERMAL_AMBER, resolveWidgetBatteryRingColor(40f, charging, appPalette.accent))
-        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, resolveWidgetBatteryRingColor(39.9f, charging, appPalette.accent))
-        assertEquals(WidgetStyleResolver.THERMAL_AMBER, resolveWidgetBatteryRingColor(40f, discharging, appPalette.accent))
-        assertEquals(appPalette.accent, resolveWidgetBatteryRingColor(39.9f, discharging, appPalette.accent))
+        val chargingGreen = 0xFF10B981.toInt()
+        val dischargingCyan = 0xFF38BDF8.toInt()
+        assertEquals(chargingGreen, resolveWidgetBatteryRingColor(40f, charging, appPalette.accent))
+        assertEquals(chargingGreen, resolveWidgetBatteryRingColor(39.9f, charging, appPalette.accent))
+        assertEquals(WidgetStyleResolver.THERMAL_AMBER, resolveWidgetBatteryRingColor(40.1f, charging, appPalette.accent))
+        assertEquals(dischargingCyan, resolveWidgetBatteryRingColor(40f, discharging, appPalette.accent))
+        assertEquals(dischargingCyan, resolveWidgetBatteryRingColor(39.9f, discharging, appPalette.accent))
+        assertEquals(WidgetStyleResolver.THERMAL_AMBER, resolveWidgetBatteryRingColor(40.1f, discharging, appPalette.accent))
     }
 
     @Test fun providerDefaultsRespectEachWidgetMetricQuota() {

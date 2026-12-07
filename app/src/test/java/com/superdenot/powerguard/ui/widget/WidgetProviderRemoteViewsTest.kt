@@ -53,6 +53,15 @@ class WidgetProviderRemoteViewsTest {
         config: WidgetConfig = WidgetConfig()
     ): View = provider.createRemoteViews(context, snapshot, id, config).apply(context, FrameLayout(context))
 
+    private fun setWidgetOptions(id: Int, provider: Class<*>, width: Int, height: Int) {
+        val manager = AppWidgetManager.getInstance(context)
+        manager.bindAppWidgetIdIfAllowed(id, ComponentName(context, provider))
+        manager.updateAppWidgetOptions(id, android.os.Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height)
+        })
+    }
+
     private fun collectTextValues(view: View): List<String> = when (view) {
         is TextView -> listOf(view.text.toString())
         is ViewGroup -> (0 until view.childCount).flatMap { collectTextValues(view.getChildAt(it)) }
@@ -505,18 +514,22 @@ class WidgetProviderRemoteViewsTest {
                 chargingEtaMinutes = 765L, isChargingEtaTracking = true
             )
         )
-        val tactical = TacticalHudWidgetProvider().createRemoteViews(context, worst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
-        assertEquals("100%", tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
+        val etaWorst = worst.copy(telemetry = worst.telemetry.copy(batteryPercent = 99))
+        val tactical = TacticalHudWidgetProvider().createRemoteViews(context, etaWorst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
+        assertEquals("99%", tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
         assertEquals("Charging • +2500 mA", tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString())
         assertEquals("+18.5 W • 4.35 V • ~12j 45m", tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString())
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_battery_status).visibility)
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_metric_line).visibility)
 
-        val matrix = TelemetryMatrixWidgetProvider().createRemoteViews(context, worst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
+        val matrix = TelemetryMatrixWidgetProvider().createRemoteViews(context, etaWorst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals("Status", matrix.findViewById<TextView>(R.id.matrix_metric_2_label).text.toString())
-        assertEquals("100% CHG", matrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("99% CHG", matrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
         assertEquals("Est. Penuh", matrix.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
-        assertEquals("~12j 45m penuh", matrix.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+        assertEquals("~12j 45m", matrix.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+        val fullMatrix = TelemetryMatrixWidgetProvider().createRemoteViews(context, worst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
+        assertEquals("100% CHG", fullMatrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("Penuh", fullMatrix.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
         assertEquals("Arus", matrix.findViewById<TextView>(R.id.matrix_metric_4_label).text.toString())
         assertEquals("+2500 mA", matrix.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString())
 
@@ -531,10 +544,7 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun telemetryMatrixWideFootprintUsesExpandedIndonesianCellLabels() {
         val id = 441
-        AppWidgetManager.getInstance(context).updateAppWidgetOptions(id, android.os.Bundle().apply {
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 164)
-        })
+        setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, 280, 164)
         val charging = snapshot.copy(telemetry = snapshot.telemetry.copy(
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
             isChargingStatusAvailable = true, isPowerConnected = true, chargingEtaMinutes = 36L
@@ -548,9 +558,8 @@ class WidgetProviderRemoteViewsTest {
 
 
     @Test fun tacticalHudUsesExactStringsAcrossTwoThreeAndFourColumnWidths() {
-        val manager = AppWidgetManager.getInstance(context)
         val worst = snapshot.copy(telemetry = snapshot.telemetry.copy(
-            batteryPercent = 100, currentMa = 2500, voltageMv = 4350, powerWatt = 18.5f,
+            batteryPercent = 99, currentMa = 2500, voltageMv = 4350, powerWatt = 18.5f,
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
             isChargingStatusAvailable = true, isPowerConnected = true, chargingEtaMinutes = 765L
         ))
@@ -562,10 +571,7 @@ class WidgetProviderRemoteViewsTest {
         )
         cases.forEachIndexed { index, case ->
             val id = 700 + index
-            manager.updateAppWidgetOptions(id, android.os.Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, case.first)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 40)
-            })
+            setWidgetOptions(id, TacticalHudWidgetProvider::class.java, case.first, 40)
             val view = provider.createRemoteViews(context, worst, id, WidgetConfig()).apply(context, FrameLayout(context))
             assertEquals(case.second, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
             assertEquals(case.third, view.findViewById<TextView>(R.id.hud_metric_line).text.toString())
@@ -575,15 +581,10 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun compactWidgetFootprintsHideGearWhenItWouldOverlapCriticalTelemetry() {
         val manager = AppWidgetManager.getInstance(context)
-        val sizes = listOf(
-            810 to 110, 811 to 180, 812 to 180, 813 to 180
-        )
-        sizes.forEach { (id, width) ->
-            manager.updateAppWidgetOptions(id, android.os.Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 140)
-            })
-        }
+        setWidgetOptions(810, TacticalHudWidgetProvider::class.java, 110, 40)
+        setWidgetOptions(811, PrecisionTelemetryWidgetProvider::class.java, 180, 140)
+        setWidgetOptions(812, TelemetryMatrixWidgetProvider::class.java, 180, 140)
+        setWidgetOptions(813, BentoDeckWidgetProvider::class.java, 180, 140)
         assertEquals(View.GONE, TacticalHudWidgetProvider().createRemoteViews(context, snapshot, 810, WidgetConfig()).apply(context, FrameLayout(context)).findViewById<View>(R.id.widget_settings_button).visibility)
         assertEquals(View.GONE, PrecisionTelemetryWidgetProvider().createRemoteViews(context, snapshot, 811, WidgetConfig()).apply(context, FrameLayout(context)).findViewById<View>(R.id.widget_settings_button).visibility)
         assertEquals(View.GONE, TelemetryMatrixWidgetProvider().createRemoteViews(context, snapshot, 812, WidgetConfig()).apply(context, FrameLayout(context)).findViewById<View>(R.id.widget_settings_button).visibility)

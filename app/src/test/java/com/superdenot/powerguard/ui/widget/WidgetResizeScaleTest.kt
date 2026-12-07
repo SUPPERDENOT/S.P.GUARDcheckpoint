@@ -47,7 +47,7 @@ class WidgetResizeScaleTest {
             assertEquals(40f, dimensionDp("minResizeHeight"), 0.01f)
             assertEquals(360f, dimensionDp("maxResizeWidth"), 0.01f)
             assertEquals(84f, dimensionDp("maxResizeHeight"), 0.01f)
-            assertEquals("horizontal", parser.getAttributeValue(ns, "resizeMode"))
+            assertEquals(1, parser.getAttributeIntValue(ns, "resizeMode", -1))
         } finally {
             parser.close()
         }
@@ -125,7 +125,7 @@ class WidgetResizeScaleTest {
             val parser = context.resources.getXml(c.id)
             try {
                 while (parser.eventType != XmlPullParser.START_TAG && parser.eventType != XmlPullParser.END_DOCUMENT) parser.next()
-                fun dp(name: String) = parser.getAttributeValue(ns, name).removeSuffix("dp").removeSuffix("dip").toInt()
+                fun dp(name: String) = parser.getAttributeValue(ns, name).removeSuffix("dip").removeSuffix("dp").toFloat().toInt()
                 assertEquals(c.minWidth, dp("minResizeWidth"))
                 assertEquals(c.minHeight, dp("minResizeHeight"))
                 assertEquals(c.maxWidth, dp("maxResizeWidth"))
