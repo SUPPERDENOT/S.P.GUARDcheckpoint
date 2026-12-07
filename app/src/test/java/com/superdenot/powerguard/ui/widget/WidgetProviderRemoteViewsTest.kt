@@ -696,4 +696,93 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.GONE, BentoDeckWidgetProvider().createRemoteViews(context, snapshot, 813, WidgetConfig()).apply(context, FrameLayout(context)).findViewById<View>(R.id.widget_settings_button).visibility)
     }
 
+
+    @Test fun worstCaseValuesRemainUnellipsizedAtMinimumWidgetFootprints() {
+        val worst = snapshot.copy(
+            telemetry = snapshot.telemetry.copy(
+                batteryPercent = 100, currentMa = 2500, voltageMv = 4350, powerWatt = 18.5f,
+                temperatureCelsius = 42.5f,
+                batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+                isCharging = true, isChargingStatusAvailable = true, isPowerConnected = true,
+                chargingEtaMinutes = 765L, isChargingEtaTracking = true
+            )
+        )
+        val matrixConfig = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V, WidgetMetric.SOH_PERCENT),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V, WidgetMetric.SOH_PERCENT)
+        )
+
+        fun renderSized(
+            provider: InstrumentWidgetProvider,
+            id: Int,
+            widthDp: Int,
+            heightDp: Int,
+            config: WidgetConfig = WidgetConfig()
+        ): View {
+            setWidgetOptions(id, provider.javaClass, widthDp, heightDp)
+            val remoteViews = provider.createRemoteViews(context, worst, id, config)
+            provider.applyPreviewResizeScale(context, id, remoteViews)
+            val view = remoteViews.apply(context, FrameLayout(context))
+            val widthPx = (widthDp * context.resources.displayMetrics.density).toInt()
+            val heightPx = (heightDp * context.resources.displayMetrics.density).toInt()
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY)
+            )
+            view.layout(0, 0, widthPx, heightPx)
+            return view
+        }
+
+        fun assertNoEllipsis(view: View, vararg ids: Int) {
+            ids.forEach { id ->
+                val text = view.findViewById<TextView>(id)
+                assertNotNull("Expected TextView $id", text)
+                if (text.visibility == View.VISIBLE) {
+                    val layout = text.layout
+                    assertNotNull("Expected measured layout for TextView $id", layout)
+                    for (line in 0 until layout.lineCount) {
+                        assertEquals("Unexpected ellipsis in TextView $id line $line: ${text.text}", 0, layout.getEllipsisCount(line))
+                    }
+                }
+            }
+        }
+
+        // Tactical HUD: 2×1 minimum footprint.
+        val tactical = renderSized(TacticalHudWidgetProvider(), 920, 110, 40)
+        assertEquals("CHG • +2500 mA", tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+        assertEquals("~12j 45m", tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString())
+        assertNoEllipsis(tactical, R.id.hud_battery_percent, R.id.hud_battery_status, R.id.hud_metric_line)
+
+        // Precision: 2×2 minimum footprint.
+        val precision = renderSized(PrecisionTelemetryWidgetProvider(), 921, 180, 140)
+        assertEquals("100%", precision.findViewById<TextView>(R.id.battery_percent).text.toString())
+        assertEquals("42.5°C", precision.findViewById<TextView>(R.id.metric_line_one).text.toString())
+        assertNoEllipsis(
+            precision, R.id.precision_header, R.id.battery_percent, R.id.battery_status_line,
+            R.id.battery_eta_line, R.id.metric_line_one, R.id.metric_line_two, R.id.battery_updated_at
+        )
+
+        // Matrix: verify all four selected values at both 2×2 and 3×2 widths.
+        listOf(180 to 140, 270 to 140).forEachIndexed { index, size ->
+            val matrix = renderSized(TelemetryMatrixWidgetProvider(), 922 + index, size.first, size.second, matrixConfig)
+            assertEquals("+2500 mA", matrix.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+            assertEquals("+18.5 W", matrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+            assertEquals("4.35 V", matrix.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+            assertEquals("96%", matrix.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString())
+            assertNoEllipsis(
+                matrix,
+                R.id.matrix_metric_1_label, R.id.matrix_metric_1_value,
+                R.id.matrix_metric_2_label, R.id.matrix_metric_2_value,
+                R.id.matrix_metric_3_label, R.id.matrix_metric_3_value,
+                R.id.matrix_metric_4_label, R.id.matrix_metric_4_value
+            )
+        }
+
+        // Bento: 3×2 minimum supported footprint.
+        val bento = renderSized(BentoDeckWidgetProvider(), 924, 270, 110)
+        assertEquals("PERANGKAT & TWS", bento.findViewById<TextView>(R.id.hub_header).text.toString())
+        assertEquals("100%", bento.findViewById<TextView>(R.id.hub_phone_percent).text.toString())
+        assertNoEllipsis(bento, R.id.hub_header, R.id.hub_updated_at, R.id.hub_phone_percent)
+    }
+
 }
