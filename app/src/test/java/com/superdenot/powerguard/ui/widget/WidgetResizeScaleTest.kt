@@ -66,6 +66,7 @@ class WidgetResizeScaleTest {
         assertEquals((6f * density).toInt(), content.paddingTop)
         assertEquals((6f * density).toInt(), content.paddingBottom)
         assertEquals((8f * density).toInt(), content.paddingStart)
+        assertEquals((54f * density).toInt(), content.paddingEnd)
         assertEquals(0, tactical.minimumHeight)
     }
 

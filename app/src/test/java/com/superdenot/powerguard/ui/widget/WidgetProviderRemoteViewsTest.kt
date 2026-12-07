@@ -426,6 +426,19 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(0xFF64748B.toInt(), WidgetPalette.fallback().copy(isDark = false).instrumentGaugeOutline())
     }
 
+    @Test fun configurationPreviewAppliesTheSamePrecisionResizeScaleAsLauncher() {
+        val id = 951
+        setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, 280, 146)
+        val provider = PrecisionTelemetryWidgetProvider()
+        val views = provider.createRemoteViews(context, snapshot, id, WidgetConfig())
+        provider.applyPreviewResizeScale(context, id, views)
+        val view = views.apply(context, FrameLayout(context))
+        val tank = view.findViewById<View>(R.id.battery_tank)
+        val density = context.resources.displayMetrics.density
+        assertEquals(52f, tank.layoutParams.width / density, 0.5f)
+        assertEquals(96f, tank.layoutParams.height / density, 0.5f)
+    }
+
     @Test fun cardTapUsesConfiguredDestinationAndGearRemainsSeparate() {
         val view = render(PrecisionTelemetryWidgetProvider(), 77, WidgetConfig(cardTapAction = WidgetCardTapAction.ANALYSIS))
         assertTrue(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
@@ -549,7 +562,7 @@ class WidgetProviderRemoteViewsTest {
         val tactical = TacticalHudWidgetProvider().createRemoteViews(context, etaWorst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals("99%", tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
         assertEquals("Charging • +2500 mA", tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString())
-        assertEquals("+18.5 W • 4.35 V • ~12j 45m", tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString())
+        assertEquals("~12j 45m", tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString())
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_battery_status).visibility)
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_metric_line).visibility)
 
@@ -593,7 +606,7 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun telemetryMatrixWideFootprintUsesExpandedIndonesianCellLabels() {
         val id = 441
-        setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, 280, 164)
+        setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, 280, 146)
         val charging = snapshot.copy(telemetry = snapshot.telemetry.copy(
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
             isChargingStatusAvailable = true, isPowerConnected = true, chargingEtaMinutes = 36L
@@ -630,7 +643,10 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(case.third, view.findViewById<TextView>(R.id.hud_metric_line).text.toString())
             val expectedGauge = when (case.first) { 110 -> 11 to 20; 180 -> 12 to 22; else -> 14 to 26 }
             val gauge = view.findViewById<View>(R.id.hud_battery_tank)
-            assertEquals(expectedGauge.first.toFloat(), gauge.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+            val density = context.resources.displayMetrics.density
+            assertEquals((if (case.first >= 250) 54f else 8f) * density,
+                view.findViewById<View>(R.id.hud_content_row).paddingEnd.toFloat(), 0.5f)
+            assertEquals(expectedGauge.first.toFloat(), gauge.layoutParams.width / density, 0.5f)
             assertEquals(expectedGauge.second.toFloat(), gauge.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
             assertEquals(if (case.first < 250) View.GONE else View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
         }

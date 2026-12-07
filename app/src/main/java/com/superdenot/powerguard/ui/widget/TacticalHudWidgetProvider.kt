@@ -75,6 +75,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setTextViewTextSize(R.id.hud_battery_status, TypedValue.COMPLEX_UNIT_DIP, rowSizeDp)
             setTextViewTextSize(R.id.hud_metric_line, TypedValue.COMPLEX_UNIT_DIP, rowSizeDp)
             setViewVisibility(R.id.widget_settings_button, if (widthDp >= 250) View.VISIBLE else View.GONE)
+            setViewPadding(R.id.hud_content_row, px(8), px(6), px(if (widthDp >= 250) 54 else 8), px(6))
             setTextColor(R.id.hud_battery_percent, palette.foreground)
             setTextColor(R.id.hud_battery_status, palette.secondary)
             setTextColor(R.id.hud_metric_line, palette.foreground)

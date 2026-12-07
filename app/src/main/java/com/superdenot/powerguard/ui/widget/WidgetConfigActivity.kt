@@ -423,12 +423,15 @@ private fun WidgetPreviewCard(
         else -> snapshot
     }
     val remoteViews = remember(previewConfig, previewSnapshot, provider, widgetId) {
-        when (provider.className) {
-            PrecisionTelemetryWidgetProvider::class.java.name -> PrecisionTelemetryWidgetProvider().createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
-            TacticalHudWidgetProvider::class.java.name -> TacticalHudWidgetProvider().createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
-            TelemetryMatrixWidgetProvider::class.java.name -> TelemetryMatrixWidgetProvider().createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
-            else -> BentoDeckWidgetProvider().createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
+        val widgetProvider = when (provider.className) {
+            PrecisionTelemetryWidgetProvider::class.java.name -> PrecisionTelemetryWidgetProvider()
+            TacticalHudWidgetProvider::class.java.name -> TacticalHudWidgetProvider()
+            TelemetryMatrixWidgetProvider::class.java.name -> TelemetryMatrixWidgetProvider()
+            else -> BentoDeckWidgetProvider()
         }
+        val views = widgetProvider.createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
+        widgetProvider.applyPreviewResizeScale(context, widgetId, views)
+        views
     }
     val previewHeight = when (provider.className) {
         PrecisionTelemetryWidgetProvider::class.java.name -> 146.dp

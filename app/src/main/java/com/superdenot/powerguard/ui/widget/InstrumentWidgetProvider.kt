@@ -56,6 +56,12 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
 
     protected open fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) = Unit
 
+    internal fun applyPreviewResizeScale(context: Context, appWidgetId: Int, views: RemoteViews) {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+        applyResizeScale(views, WidgetResizeScale.from(options, resizeBaseWidthDp, resizeBaseHeightDp))
+    }
+
     final override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
         val pending = goAsync()
