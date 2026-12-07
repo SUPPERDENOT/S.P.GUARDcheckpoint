@@ -1,18 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent">
-    <ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="48dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:contentDescription="@null" />
-    <ImageView android:id="@+id/widget_low_opacity_scrim" android:layout_width="match_parent" android:layout_height="48dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:contentDescription="@null" />
-    <ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="48dp" android:layout_gravity="center_vertical" android:scaleType="fitXY" android:contentDescription="@null" />
-    <FrameLayout android:id="@+id/hud_capsule_frame" android:layout_width="match_parent" android:layout_height="48dp" android:layout_gravity="center_vertical">
-        <LinearLayout android:id="@+id/hud_content_row" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="54dp" android:paddingTop="6dp" android:paddingBottom="6dp">
-            <ImageView android:id="@+id/hud_battery_tank" android:layout_width="14dp" android:layout_height="26dp" android:layout_marginEnd="2dp" android:scaleType="fitCenter" android:contentDescription="Level baterai" />
-            <TextView android:id="@+id/hud_battery_percent" android:layout_width="56dp" android:layout_height="match_parent" android:gravity="center_vertical" android:fontFamily="sans-serif-condensed" android:text="--%" android:textSize="24dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
-            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical">
-                <TextView android:id="@+id/hud_battery_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Charging • +0 mA" android:textSize="9dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
-                <TextView android:id="@+id/hud_metric_line" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:fontFamily="sans-serif-condensed" android:text="+0.0 W • 0.00 V" android:textSize="9dp" android:maxLines="1" android:ellipsize="end" />
-            </LinearLayout>
-        </LinearLayout>
-    </FrameLayout>
-    <TextView android:id="@+id/widget_settings_button" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end" android:gravity="center" android:contentDescription="Pengaturan widget" android:text="⚙" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="48dp">
+<ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null"/>
+<ImageView android:id="@+id/widget_low_opacity_scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null"/>
+<ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null"/>
+<LinearLayout android:id="@+id/hud_content_row" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="40dp">
+<ImageView android:id="@+id/hud_battery_tank" android:layout_width="14dp" android:layout_height="26dp" android:layout_marginEnd="3dp" android:scaleType="fitCenter" android:contentDescription="Level baterai"/>
+<TextView android:id="@+id/hud_battery_percent" android:layout_width="wrap_content" android:layout_height="match_parent" android:minWidth="30dp" android:gravity="center_vertical" android:text="--%" android:textSize="21dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical">
+<TextView android:id="@+id/hud_battery_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Discharging • -655 mA • 36.6°C" android:textSize="12dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+<TextView android:id="@+id/hud_metric_line" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="-2.4 W • 3.70 V • ~4j 52m" android:textSize="12dp" android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout></LinearLayout>
+<TextView android:id="@+id/widget_settings_button" android:layout_width="40dp" android:layout_height="48dp" android:layout_gravity="end|center_vertical" android:gravity="center" android:paddingTop="0dp" android:contentDescription="Pengaturan widget" android:text="⚙" android:textSize="20dp" android:maxLines="1" android:ellipsize="end"/>
 </FrameLayout>

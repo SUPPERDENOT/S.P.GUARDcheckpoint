@@ -69,12 +69,18 @@ class WidgetSnapshotStore(context: Context) {
         val editor = preferences.edit()
             .putString(KEY_BATTERY_STATUS, status.name)
             .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, statusAvailable)
+            .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
         isPowerConnected?.let { editor.putBoolean(KEY_POWER_CONNECTED, it) }
         editor.putNullableInt(KEY_BATTERY_PERCENT, levelPercent?.takeIf { it in 0..100 })
         editor.apply()
         if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
             WidgetRefreshDispatcher.requestRefresh(appContext, status == BatteryChargeStatus.CHARGING)
         }
+    }
+
+    @Synchronized
+    fun touchSnapshotTimestamp(nowMillis: Long = System.currentTimeMillis()) {
+        preferences.edit().putLong(KEY_UPDATED_AT, nowMillis).apply()
     }
 
     @Synchronized
