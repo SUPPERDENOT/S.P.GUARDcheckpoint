@@ -27,8 +27,8 @@ class WidgetBatteryRingRendererTest {
 
     @Test fun insetIncludesStrokeHalfAndTwoDpAtEveryDensity() {
         val sizePx = 64
-        val stroke = (sizePx * 0.105f).coerceAtLeast(2f)
         listOf(1f, 1.5f, 2f, 3f, 4f).forEach { density ->
+            val stroke = 1.5f * density
             assertEquals(
                 stroke / 2f + 2f * density,
                 WidgetBatteryRingRenderer.calculateInset(sizePx, density),

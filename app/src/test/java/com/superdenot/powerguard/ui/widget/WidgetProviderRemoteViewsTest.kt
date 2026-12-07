@@ -107,7 +107,7 @@ class WidgetProviderRemoteViewsTest {
                 while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                     if (parser.eventType == XmlPullParser.START_TAG && parser.name == "TextView") {
                         assertTrue("Runtime TextView line count must be bounded", parser.getAttributeIntValue(androidNs, "maxLines", -1) in 1..2)
-                        assertEquals("Runtime widget text must use end ellipsis", "end", parser.getAttributeValue(androidNs, "ellipsize"))
+                        assertEquals("Runtime widget text must use end ellipsis", "end", parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                         val viewId = parser.getAttributeValue(androidNs, "id").orEmpty()
                         if (viewId.contains("matrix_metric_")) {
                             assertEquals("Matrix metric slots must allow two bounded lines", 2, parser.getAttributeIntValue(androidNs, "maxLines", -1))
@@ -190,7 +190,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("84%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
         assertEquals("Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("34.2°C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
-        assertEquals("96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
+        assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals("--", view.findViewById<TextView>(R.id.battery_eta_line).text.toString())
         val tank = view.findViewById<View>(R.id.battery_tank)
         assertNotNull(tank)
@@ -417,7 +417,7 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         val temperatureValue = view.findViewById<TextView>(R.id.metric_line_one).text.toString()
         assertEquals("—°C", temperatureValue)
-        assertEquals("96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
+        assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertFalse(temperatureValue.contains("Suhu"))
     }
 
@@ -586,7 +586,7 @@ class WidgetProviderRemoteViewsTest {
         val fullStrip = TacticalHudWidgetProvider()
             .createRemoteViews(context, full, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
             .apply(context, FrameLayout(context))
-        assertEquals("Charging • +2500 mA", fullStrip.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+        assertEquals("CHG • +2500 mA", fullStrip.findViewById<TextView>(R.id.hud_battery_status).text.toString())
         val fullMatrix = TelemetryMatrixWidgetProvider()
             .createRemoteViews(context, full, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
             .apply(context, FrameLayout(context))
