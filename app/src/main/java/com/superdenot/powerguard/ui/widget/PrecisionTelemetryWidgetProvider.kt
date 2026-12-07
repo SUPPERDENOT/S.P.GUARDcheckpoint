@@ -39,6 +39,10 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis))
         val updated = if (time == "Menunggu data") time else "Diperbarui $time"
         val currentTemperature = "${WidgetTelemetryFormatter.current(telemetry.currentMa)} • ${WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius)}"
+        val widgetWidth = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID)
+            AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+                .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, resizeBaseWidthDp)
+        else resizeBaseWidthDp
 
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
@@ -60,10 +64,9 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.metric_line_one, palette.foreground)
             setTextColor(R.id.metric_line_two, palette.foreground)
             setTextColor(R.id.battery_updated_at, palette.secondary)
-            val widgetWidth = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID)
-                AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
-                    .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, resizeBaseWidthDp)
-            else resizeBaseWidthDp
+            val reservedEndPx = if (widgetWidth >= 180) (48f * density).toInt() else 0
+            setViewPadding(R.id.precision_header_row, 0, 0, reservedEndPx, 0)
+            setViewPadding(R.id.precision_main_row, 0, 0, reservedEndPx, 0)
             setViewVisibility(R.id.widget_settings_button, if (widgetWidth >= 180) View.VISIBLE else View.GONE)
             setTextColor(R.id.precision_header, palette.accent)
         }

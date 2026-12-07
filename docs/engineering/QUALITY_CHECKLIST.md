@@ -1,3 +1,12 @@
+## 2026-12-07 — PR #24 compact gear clearance
+
+- [x] Precision Telemetry reserves the visible gear target without covering percentage/status or the full-width current/temperature row.
+- [x] Matrix header band reserves the gear target above the four telemetry cells.
+- [ ] Final-head CI: PENDING.
+- [ ] Physical launcher QA: NOT RUN.
+
+---
+
 ## 2026-12-07 — PR #24 compact-footprint overlap correction
 
 - [x] Precision Telemetry reflows to full-width metric rows at minimum width; tank dimensions are bounded to 40×56dp.

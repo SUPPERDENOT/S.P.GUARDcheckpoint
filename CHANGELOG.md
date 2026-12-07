@@ -1,3 +1,11 @@
+## 2026-12-07 — PR #24 compact gear clearance
+
+- Precision Telemetry positions the tank beside the percent/status column and reserves 48dp at the trailing edge for the gear on widths where the gear is shown; the full-width current/temperature row remains below.
+- Telemetry Matrix uses a 48dp header band so the 48dp gear target does not cover the 2×2 status cell.
+- Final-head CI remains PENDING; physical launcher QA remains NOT RUN.
+
+---
+
 ## 2026-12-07 — PR #24 compact-footprint overlap correction
 
 - Reflowed Precision Telemetry into a compact vertical composition so the measured current/temperature summary receives the full content width at 2×2; tank is 40×56dp.
