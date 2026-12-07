@@ -1,8 +1,18 @@
+## 2026-12-07 — PR #24 final CI verification
+
+- [x] Final-head Android CI Run #1494 / ID `47746036681`: Build and Unit Tests SUCCESS; Anti-Slop UI Audit Gate SUCCESS.
+- [x] Robolectric `testDebugUnitTest`: 700 tests, 0 failures, 0 errors, 0 skipped.
+- [x] `assembleDebug` SUCCESS; artifacts: APK `16027573003`, test reports `16028555134`.
+- [ ] Physical HiOS / itel P55 launcher resize QA: NOT RUN.
+- [x] P0 protected paths excluded; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-07 — PR #24 compact gear clearance
 
 - [x] Precision Telemetry reserves the visible gear target without covering percentage/status or the full-width current/temperature row.
 - [x] Matrix header band reserves the gear target above the four telemetry cells.
-- [ ] Final-head CI: PENDING.
+- [x] Final-head CI: SUCCESS (Run #1494 / ID `47746036681`).
 - [ ] Physical launcher QA: NOT RUN.
 
 ---
@@ -12,7 +22,7 @@
 - [x] Precision Telemetry reflows to full-width metric rows at minimum width; tank dimensions are bounded to 40×56dp.
 - [x] Compact gear overlap is avoided without shrinking the 48dp target; Bento Refresh remains independent.
 - [x] Robolectric coverage added for Tactical 2×1, 3×1, and 4×1 strings and compact gear visibility.
-- [ ] Final-head CI: PENDING.
+- [x] Final-head CI: SUCCESS (Run #1494 / ID `47746036681`).
 - [ ] Physical launcher / HiOS QA: NOT RUN.
 
 ---
@@ -25,7 +35,7 @@
 - [x] Matrix labels/values and Precision current-temperature summary corrected; Bento suppresses unavailable SOH.
 - [x] Gauge outline contrast, stroke, and state colors updated.
 - [x] Worst-case Robolectric string assertions added; runtime text views no longer request ellipsis.
-- [ ] Final-head Android CI: PENDING.
+- [x] Final-head Android CI: SUCCESS (Run #1494 / ID `47746036681`).
 - [ ] Physical HiOS / itel P55 launcher resize QA: NOT RUN.
 - [x] P0 protected paths excluded; PR #24 remains OPEN / UNMERGED.
 
@@ -38,7 +48,7 @@
 - [x] Persisted telemetry values are sanitized on write/read; invalid battery percentage and non-finite/out-of-range optional values resolve to unavailable.
 - [x] Zero current remains representable; zero/negative ETA is rejected and widget ETA formatting performs no division by current.
 - [x] Bluetooth permission denial, adapter disabled/unavailable, and enabled-with-no-accessory states are distinct; no direct Bluetooth sensor reader was introduced.
-- [x] All TextViews in the five runtime widget layouts explicitly declare `maxLines="1"` and `ellipsize="end"`.
+- [x] All TextViews in the five runtime widget layouts declare `maxLines="1"`; end-ellipsis clipping is omitted and worst-case provider strings are asserted by Robolectric.
 - [x] Resize scaling, default widget dimensions, Card Tap Action, gear, Bento Refresh, and per-ID config deletion contract preserved.
 - [x] Existing `WidgetConfigStoreTest` covers per-ID deletion; provider-level `onDeleted` regression test verifies only the deleted instance is cleared using Android's singular `EXTRA_APPWIDGET_ID` contract. Run #1465 exposed an invalid array extra in test setup; corrected without changing production deletion behavior or weakening assertions.
 - [x] No P0-protected file is included in the intended change set.

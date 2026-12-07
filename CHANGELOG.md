@@ -1,8 +1,18 @@
+## 2026-12-07 — PR #24 final CI verification
+
+- GitHub Actions Run #1494 / ID `47746036681` on source HEAD `b420dece3442c58032ccaf770990664e20d5e077`: **SUCCESS** for Build and Unit Tests and Anti-Slop UI Audit Gate.
+- `testDebugUnitTest`: **700 tests, 0 failures, 0 errors, 0 skipped**. `assembleDebug`: **SUCCESS**.
+- Debug APK artifact ID `16027573003`; unit-test report artifact ID `16028555134`.
+- Physical HiOS / itel P55 launcher resize QA remains NOT RUN.
+- P0 protected paths remain unchanged; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-07 — PR #24 compact gear clearance
 
 - Precision Telemetry positions the tank beside the percent/status column and reserves 48dp at the trailing edge for the gear on widths where the gear is shown; the full-width current/temperature row remains below.
 - Telemetry Matrix uses a 48dp header band so the 48dp gear target does not cover the 2×2 status cell.
-- Final-head CI remains PENDING; physical launcher QA remains NOT RUN.
+- CI Run #1494 / ID `47746036681`: SUCCESS; physical launcher QA remains NOT RUN.
 
 ---
 
@@ -11,7 +21,7 @@
 - Reflowed Precision Telemetry into a compact vertical composition so the measured current/temperature summary receives the full content width at 2×2; tank is 40×56dp.
 - Hid the 48dp gear only where the compact widget footprint would overlap critical telemetry (Tactical below 250dp, Precision below 180dp, Matrix through 230dp, Bento below 280dp). Bento Refresh remains separate.
 - Added Robolectric checks for Tactical 2×1 / 3×1 / 4×1 exact strings and compact gear visibility.
-- Final-head CI remains PENDING; physical launcher QA remains NOT RUN.
+- CI Run #1494 / ID `47746036681`: SUCCESS; physical launcher QA remains NOT RUN.
 
 ---
 
@@ -25,7 +35,7 @@
 - Gauge outline contrast and 1.5dp stroke are strengthened; charging, discharging, and thermal fills use green, cyan, and amber respectively.
 
 ### Verification
-- Robolectric and source changes are committed; final-head GitHub Actions verification is PENDING.
+- Robolectric and source changes are committed; GitHub Actions Run #1494 / ID `47746036681`: SUCCESS.
 - Physical HiOS / itel P55 launcher QA is NOT RUN.
 - P0 protected paths are excluded; PR #24 remains OPEN / UNMERGED.
 
