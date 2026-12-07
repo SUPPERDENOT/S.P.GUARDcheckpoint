@@ -22,7 +22,7 @@
 - [x] `assembleDebug` SUCCESS; Debug APK artifact `16048682528`; unit-test reports artifact `16048772257`.
 - [ ] Physical HiOS / itel P55 launcher resize QA: NOT RUN.
 - [x] P0 protected paths excluded from the v1.1 diff; PR #24 remains OPEN / UNMERGED.
-- [ ] Documentation-only status sync is being committed after Run #1501; its CI rerun is pending.
+- [x] Documentation-only sync commit `fc7e29511aa741e649a3c7178f92863905b09163` verified by Run #1502 / ID `47794913867`: Build and Unit Tests SUCCESS, Anti-Slop SUCCESS, 703 tests passed, `assembleDebug` SUCCESS.
 
 ---
 

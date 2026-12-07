@@ -16,7 +16,7 @@
 - No local Gradle run is claimed; verification above is from GitHub Actions.
 - Physical HiOS / itel P55 launcher QA: **NOT RUN**.
 - Diff from requested base HEAD `80076bbb`: 29 files changed; zero P0 protected paths or build/dependency configuration files changed. PR #24 remains OPEN / UNMERGED.
-- This documentation-only status sync follows the successful code/test run; CI rerun for the documentation commit is pending.
+- Documentation-only sync commit `fc7e29511aa741e649a3c7178f92863905b09163` verified by Run #1502 / ID `47794913867`: Build and Unit Tests SUCCESS, Anti-Slop SUCCESS, 703 tests passed, `assembleDebug` SUCCESS. Debug APK artifact `16048107533`; unit-test report artifact `16047523365`.
 
 ---
 
