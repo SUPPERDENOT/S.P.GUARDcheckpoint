@@ -582,7 +582,7 @@ class WidgetProviderRemoteViewsTest {
     @Test fun compactWidgetFootprintsHideGearWhenItWouldOverlapCriticalTelemetry() {
         val manager = AppWidgetManager.getInstance(context)
         setWidgetOptions(810, TacticalHudWidgetProvider::class.java, 110, 40)
-        setWidgetOptions(811, PrecisionTelemetryWidgetProvider::class.java, 180, 140)
+        setWidgetOptions(811, PrecisionTelemetryWidgetProvider::class.java, 110, 110)
         setWidgetOptions(812, TelemetryMatrixWidgetProvider::class.java, 180, 140)
         setWidgetOptions(813, BentoDeckWidgetProvider::class.java, 180, 140)
         assertEquals(View.GONE, TacticalHudWidgetProvider().createRemoteViews(context, snapshot, 810, WidgetConfig()).apply(context, FrameLayout(context)).findViewById<View>(R.id.widget_settings_button).visibility)

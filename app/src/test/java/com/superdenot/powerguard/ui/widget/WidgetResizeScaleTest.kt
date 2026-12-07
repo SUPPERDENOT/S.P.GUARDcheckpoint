@@ -130,7 +130,7 @@ class WidgetResizeScaleTest {
                 assertEquals(c.minHeight, dp("minResizeHeight"))
                 assertEquals(c.maxWidth, dp("maxResizeWidth"))
                 assertEquals(c.maxHeight, dp("maxResizeHeight"))
-                assertEquals("horizontal|vertical", parser.getAttributeValue(ns, "resizeMode"))
+                assertEquals(3, parser.getAttributeIntValue(ns, "resizeMode", -1))
             } finally { parser.close() }
         }
     }
