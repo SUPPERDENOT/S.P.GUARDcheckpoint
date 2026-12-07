@@ -527,9 +527,9 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("99% CHG", matrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
         assertEquals("Est. Penuh", matrix.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
         assertEquals("~12j 45m", matrix.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
-        val fullMatrix = TelemetryMatrixWidgetProvider().createRemoteViews(context, worst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
-        assertEquals("100% CHG", fullMatrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
-        assertEquals("Penuh", fullMatrix.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+        val fullChargingMatrix = TelemetryMatrixWidgetProvider().createRemoteViews(context, worst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
+        assertEquals("100% CHG", fullChargingMatrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("Penuh", fullChargingMatrix.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
         assertEquals("Arus", matrix.findViewById<TextView>(R.id.matrix_metric_4_label).text.toString())
         assertEquals("+2500 mA", matrix.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString())
 
