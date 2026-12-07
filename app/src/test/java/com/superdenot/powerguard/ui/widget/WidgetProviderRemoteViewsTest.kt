@@ -107,7 +107,7 @@ class WidgetProviderRemoteViewsTest {
                 while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                     if (parser.eventType == XmlPullParser.START_TAG && parser.name == "TextView") {
                         assertTrue("Runtime TextView line count must be bounded", parser.getAttributeIntValue(androidNs, "maxLines", -1) in 1..2)
-                        assertEquals("Runtime widget text must use end ellipsis", "end", parser.getAttributeIntValue(androidNs, "ellipsize", -1))
+                        assertEquals("Runtime widget text must use end ellipsis", 3, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                         val viewId = parser.getAttributeValue(androidNs, "id").orEmpty()
                         if (viewId.contains("matrix_metric_")) {
                             assertEquals("Matrix metric slots must allow two bounded lines", 2, parser.getAttributeIntValue(androidNs, "maxLines", -1))
