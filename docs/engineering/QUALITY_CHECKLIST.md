@@ -1,3 +1,16 @@
+## 2026-12-07 — PR #24 minimum-footprint regression closure
+
+- [x] Added worst-case Robolectric layout coverage for Tactical HUD 2×1, Precision Telemetry 2×2, Telemetry Matrix 2×2 and 3×2, and Bento 3×2.
+- [x] Tests measure the rendered RemoteViews tree at target dimensions and verify zero actual ellipsis for critical telemetry fields; Matrix preserves all four selected values.
+- [x] Corrected the Tactical ETA fixture: 100% correctly resolves to `Penuh`; 99% is used for the 12h45m ETA assertion.
+- [x] GitHub Actions Run #1505 / ID `47796987890`: Build and Unit Tests SUCCESS; Anti-Slop UI Audit Gate SUCCESS.
+- [x] `testDebugUnitTest`: 704 tests, 0 failures, 0 errors, 0 skipped (94 XML suites); `assembleDebug` SUCCESS.
+- [x] Debug APK artifact `16049491814`; unit-test report artifact `16049531862`.
+- [x] Additional test-only diff from base HEAD `80076bbb`; zero P0 protected-path or build-configuration changes.
+- [ ] Physical HiOS / itel P55 launcher QA: NOT RUN; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-07 — PR #24 Home-Screen Widget Design Contract v1.1 (approved and verified)
 
 - [x] The complete root `DESIGN.md` is replaced with the user-approved Version 1.1 contract.
