@@ -1,26 +1,28 @@
-## 2026-12-07 — PR #24 Home-Screen Widget Design Contract v1.1 (approved)
+## 2026-12-07 — PR #24 Home-Screen Widget Design Contract v1.1 (approved and verified)
 
 - [x] The complete root `DESIGN.md` is replaced with the user-approved Version 1.1 contract.
 - [x] Earlier widget-specific no-ellipsis assumptions are superseded by bounded `maxLines` and `ellipsize="end"` rules in Version 1.1.
-- [ ] Tactical HUD: horizontal-only 2×1–4×1; 48dp centered capsule; 14×26 / 12×22 / 11×20dp tank tiers; two adaptive telemetry lines.
-- [ ] Precision Telemetry: strict text-left / vertical tank-right split; 34×64dp to 52×96dp tank; ETA, two selected companion metrics, HH:mm timestamp.
-- [ ] Telemetry Matrix: preserve all 2–4 configured metric slots; state-correct ETA labels; HH:mm stamp; 2-metric and 2×2 layouts.
-- [ ] Bento: 180×110dp to 360×148dp resize envelope; responsive title; HH:mm stamp; existing Bluetooth provenance retained.
-- [ ] Widget picker previews and WidgetConfigActivity preview dimensions match Version 1.1.
-- [ ] Focused Robolectric resize, provider-string, and ellipsis assertions updated; unrelated tests unchanged.
-- [ ] P0 protected files and build configuration remain untouched.
-- [ ] Android CI and Anti-Slop UI Audit Gate: NOT RUN — awaiting push.
+- [x] Tactical HUD: horizontal-only 2×1–4×1; 48dp centered capsule; 14×26 / 12×22 / 11×20dp tank tiers; two adaptive telemetry lines.
+- [x] Precision Telemetry: strict text-left / vertical tank-right split; 34×64dp to 52×96dp tank; state-aware ETA, two selected companion metrics, HH:mm timestamp.
+- [x] Telemetry Matrix: preserve all 2–4 configured metric slots; state-correct ETA labels; HH:mm stamp; two-metric and 2×2 layouts.
+- [x] Bento: 180×110dp to 360×148dp resize envelope; responsive title; HH:mm stamp; 56–64dp phone ring and 40–44dp accessory rings.
+- [x] Widget picker previews and WidgetConfigActivity preview resize scaling match Version 1.1.
+- [x] Focused Robolectric resize, provider-string, preview-scaling, and ellipsis assertions updated; unrelated tests unchanged.
+- [x] P0 protected files and build configuration untouched in the diff from requested base HEAD `80076bbb` (0 protected-path changes).
+- [x] Final code/test CI Run #1501 / ID `47794139229`: Build and Unit Tests SUCCESS; Anti-Slop UI Audit Gate SUCCESS.
+- [x] `testDebugUnitTest`: 703 tests, 0 failures, 0 errors, 0 skipped; `assembleDebug` SUCCESS.
 - [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
 
 ---
 
-## 2026-12-07 — PR #24 final CI verification
+## 2026-12-07 — PR #24 v1.1 final CI verification
 
-- [x] Final-head Android CI Run #1494 / ID `47746036681`: Build and Unit Tests SUCCESS; Anti-Slop UI Audit Gate SUCCESS.
-- [x] Robolectric `testDebugUnitTest`: 700 tests, 0 failures, 0 errors, 0 skipped.
-- [x] `assembleDebug` SUCCESS; artifacts: APK `16027573003`, test reports `16028555134`.
+- [x] Code/test HEAD `809c03b8626d175bab3bcb02ce2c864b922987a4`; Android CI Run #1501 / ID `47794139229`: Build and Unit Tests SUCCESS; Anti-Slop UI Audit Gate SUCCESS.
+- [x] Robolectric `testDebugUnitTest`: 703 tests, 0 failures, 0 errors, 0 skipped.
+- [x] `assembleDebug` SUCCESS; Debug APK artifact `16048682528`; unit-test reports artifact `16048772257`.
 - [ ] Physical HiOS / itel P55 launcher resize QA: NOT RUN.
-- [x] P0 protected paths excluded; PR #24 remains OPEN / UNMERGED.
+- [x] P0 protected paths excluded from the v1.1 diff; PR #24 remains OPEN / UNMERGED.
+- [ ] Documentation-only status sync is being committed after Run #1501; its CI rerun is pending.
 
 ---
 

@@ -1,14 +1,22 @@
-## 2026-12-07 — PR #24 Home-Screen Widget Design Contract v1.1
+## 2026-12-07 — PR #24 Home-Screen Widget Design Contract v1.1 — implemented
 
-### Contract
-- Replaced the complete root `DESIGN.md` with the user-approved Version 1.1 specification: adaptive OLED/light widget tokens, Tactical 48dp capsule and three proportional tank tiers, strict Precision text-left/tank-right split, complete Matrix metric-slot preservation, Bento 3×2–4×2 resize envelope, ETA/Bluetooth provenance, and RemoteViews end-ellipsis rules.
-- Synchronized `QUALITY_CHECKLIST.md`; previous widget no-ellipsis assumptions are explicitly superseded by the Version 1.1 bounded line/ellipsis rules.
+### Contract and implementation
+- Replaced the complete root `DESIGN.md` with the user-approved Version 1.1 specification and synchronized `QUALITY_CHECKLIST.md`.
+- Applied the adaptive OLED/light surface tokens and 1.5dp gauge outlines; dark/light outline colors and charging/discharging/thermal fill colors are explicit.
+- Tactical HUD now uses a centered 48dp capsule, horizontal-only resize bounds, three proportional tank sizes, dynamic gear clearance, and two compact telemetry lines preserving selected companion metrics.
+- Precision Telemetry uses the required text-left / vertical tank-right split, bounded 34×64dp to 52×96dp tank scaling, state-aware ETA, selected companion metrics, and HH:mm timestamp.
+- Telemetry Matrix preserves every configured metric slot, uses state-correct ETA labels, two-line bounded cell text, and HH:mm snapshot time.
+- Bento uses the 180×110dp to 360×148dp resize envelope, responsive title, timestamp beside 48dp controls, 56–64dp phone ring, and 40–44dp accessory rings.
+- Static picker previews and WidgetConfigActivity preview scaling are synchronized with runtime widget geometry.
 
-### Implementation and verification
-- Widget provider, layout, metadata, preview, and focused test changes are being aligned to the approved contract on this branch.
-- Android CI, Robolectric, `assembleDebug`, and Anti-Slop UI Audit Gate: pending this commit.
-- Physical HiOS / itel P55 launcher QA: NOT RUN.
-- No P0 monitoring, persistence, receiver, worker, renderer, namespace/applicationId, or Gradle dependency files are in scope. PR #24 remains OPEN / UNMERGED.
+### Verification
+- Code/test HEAD `809c03b8626d175bab3bcb02ce2c864b922987a4`; GitHub Actions Run #1501 / ID `47794139229`: **SUCCESS** for Build and Unit Tests and Anti-Slop UI Audit Gate.
+- `testDebugUnitTest`: **703 tests, 0 failures, 0 errors, 0 skipped**; `assembleDebug`: **SUCCESS**.
+- Debug APK artifact ID `16048682528`; unit-test report artifact ID `16048772257`.
+- No local Gradle run is claimed; verification above is from GitHub Actions.
+- Physical HiOS / itel P55 launcher QA: **NOT RUN**.
+- Diff from requested base HEAD `80076bbb`: 29 files changed; zero P0 protected paths or build/dependency configuration files changed. PR #24 remains OPEN / UNMERGED.
+- This documentation-only status sync follows the successful code/test run; CI rerun for the documentation commit is pending.
 
 ---
 
