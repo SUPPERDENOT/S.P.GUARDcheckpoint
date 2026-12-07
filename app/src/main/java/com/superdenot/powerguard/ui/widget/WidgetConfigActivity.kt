@@ -134,7 +134,7 @@ class WidgetConfigActivity : ComponentActivity() {
                     onConfigChange = { config = it },
                     onSave = {
                         lifecycleScope.launch {
-                            withContext(Dispatchers.IO) { widgetStore.save(widgetId, config); snapshotStore.touchSnapshotTimestamp() }
+                            withContext(Dispatchers.IO) { widgetStore.save(widgetId, config) }
                             val update = Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
                                 .setComponent(provider)
                                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
@@ -434,9 +434,9 @@ private fun WidgetPreviewCard(
         views
     }
     val previewHeight = when (provider.className) {
-        PrecisionTelemetryWidgetProvider::class.java.name -> 146.dp
+        PrecisionTelemetryWidgetProvider::class.java.name -> 110.dp
         TacticalHudWidgetProvider::class.java.name -> 48.dp
-        TelemetryMatrixWidgetProvider::class.java.name -> 110.dp
+        TelemetryMatrixWidgetProvider::class.java.name -> 146.dp
         else -> 148.dp
     }
     Column(

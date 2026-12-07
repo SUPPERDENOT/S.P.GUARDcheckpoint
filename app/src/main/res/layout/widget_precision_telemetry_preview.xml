@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:minWidth="180dp" android:minHeight="146dp" android:background="@drawable/widget_preview_tile_surface" android:orientation="horizontal" android:gravity="center_vertical" android:padding="8dp">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:minWidth="140dp" android:minHeight="110dp" android:background="#FF172231" android:orientation="horizontal" android:gravity="center_vertical" android:padding="6dp">
 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical">
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="SPG BATERAI" android:textColor="#FFCBD5E1" android:textSize="8sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="84%" android:textColor="#FFF8FAFC" android:textSize="26sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Charging" android:textColor="#FFCBD5E1" android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Estimasi Penuh · ~36m" android:textColor="#FFCBD5E1" android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="32.5°C · SOH 96%" android:textColor="#FFF8FAFC" android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="12:45" android:textColor="#FFCBD5E1" android:textSize="8sp" android:maxLines="1" android:ellipsize="end" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="▣ SPG BATERAI" android:textColor="#FFF8FAFC" android:textSize="11dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="84%" android:textColor="#FFF8FAFC" android:textSize="28dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Discharging" android:textColor="#FFCBD5E1" android:textSize="11dp" android:maxLines="1" android:ellipsize="end"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Est. Pakai · Menghitung" android:textColor="#FFCBD5E1" android:textSize="10.5dp" android:maxLines="2" android:ellipsize="end"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="38.6°C" android:textColor="#FFF8FAFC" android:textSize="10.5dp" android:maxLines="2" android:ellipsize="end"/>
+<TextView android:layout_width="match_parent" android:layout_height="14dp" android:text="12:45" android:textColor="#FFCBD5E1" android:textSize="9.5dp"/>
 </LinearLayout>
-<ImageView android:layout_width="34dp" android:layout_height="64dp" android:layout_gravity="bottom|center_horizontal" android:src="@drawable/ic_widget_battery_capsule" android:contentDescription="@null" />
+<ImageView android:layout_width="44dp" android:layout_height="80dp" android:layout_gravity="center" android:src="@drawable/ic_widget_battery_capsule" android:contentDescription="@null"/>
 </LinearLayout>
