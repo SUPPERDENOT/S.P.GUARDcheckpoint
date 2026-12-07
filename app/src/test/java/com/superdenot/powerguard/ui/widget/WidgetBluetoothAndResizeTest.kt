@@ -19,6 +19,7 @@ import com.superdenot.powerguard.PowerGuardTestApplication
 import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import android.widget.TextView
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,39 +34,12 @@ class WidgetBluetoothAndResizeTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Test fun tacticalWidgetMetadataRequestsAOneRowFourCellFootprint() {
-        val parser = context.resources.getXml(R.xml.widget_tactical_hud_info)
-        try {
-            while (parser.eventType != org.xmlpull.v1.XmlPullParser.START_TAG &&
-                parser.eventType != org.xmlpull.v1.XmlPullParser.END_DOCUMENT
-            ) parser.next()
-            val androidNs = "http://schemas.android.com/apk/res/android"
-            assertEquals("4", parser.getAttributeValue(androidNs, "targetCellWidth"))
-            assertEquals("1", parser.getAttributeValue(androidNs, "targetCellHeight"))
-            fun dimensionDp(name: String): Float = parser.getAttributeValue(androidNs, name)
-                .removeSuffix("dip").removeSuffix("dp").toFloat()
-            assertEquals(250f, dimensionDp("minWidth"), 0.01f)
-            assertEquals(40f, dimensionDp("minHeight"), 0.01f)
-            assertEquals(110f, dimensionDp("minResizeWidth"), 0.01f)
-            assertEquals(40f, dimensionDp("minResizeHeight"), 0.01f)
-        } finally {
-            parser.close()
-        }
-    }
+ val p=context.resources.getXml(R.xml.widget_tactical_hud_info);while(p.eventType!=org.xmlpull.v1.XmlPullParser.START_TAG)p.next();val ns="http://schemas.android.com/apk/res/android";assertEquals("4",p.getAttributeValue(ns,"targetCellWidth"));assertEquals("1",p.getAttributeValue(ns,"targetCellHeight"));assertEquals("140dp",p.getAttributeValue(ns,"minResizeWidth"));assertEquals("horizontal",p.getAttributeValue(ns,"resizeMode"));p.close()
+}
 
     @Test fun tacticalAndPrecisionLayoutsUseTheApprovedBaseGeometry() {
-        val density = context.resources.displayMetrics.density
-        val scaledDensity = context.resources.displayMetrics.scaledDensity
-        val tactical = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud, null)
-        assertEquals((14f * density).toInt(), tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.width)
-        assertEquals((26f * density).toInt(), tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.height)
-        assertEquals(24f * density, tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize, 0.5f)
-
-        val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
-        assertEquals((34f * density).toInt(), precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.width)
-        assertEquals((64f * density).toInt(), precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.height)
-        assertEquals(26f * scaledDensity, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
-        assertTrue(precision.findViewById<TextView>(R.id.battery_updated_at).parent is android.widget.LinearLayout)
-    }
+ val d=context.resources.displayMetrics.density;val tactical=LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud,null);assertEquals((14*d).toInt(),tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.width);assertEquals((26*d).toInt(),tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.height);assertEquals(21*d,tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize,0.5f);val precision=LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry,null);assertEquals((44*d).toInt(),precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.width);assertEquals((80*d).toInt(),precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.height);assertTrue(precision.findViewById<TextView>(R.id.battery_updated_at).parent is android.widget.LinearLayout)
+}
 
     @Test fun resizeScaleUsesLauncherBoundsAndClampsExtremes() {
         val options = Bundle().apply {
@@ -186,14 +160,9 @@ class WidgetBluetoothAndResizeTest {
         assertEquals(Bitmap.Config.ARGB_8888, bitmap.config)
     }
 
-    @Test fun phoneRingUsesTwoDpInsetAndPhoneGlyphIsHidden() {
-        val stroke = 1.5f * 2f
-        assertEquals(stroke / 2f + 4f, WidgetBatteryRingRenderer.calculateInset(64, 2f), 0.001f)
-        val ring = WidgetBatteryRingRenderer.render(64, 100, Color.WHITE, Color.GRAY, density = 2f)
-        assertEquals(0, Color.alpha(ring.getPixel(32, 0)))
-        val layout = LayoutInflater.from(context).inflate(R.layout.widget_bento_deck, null)
-        assertEquals(View.GONE, layout.findViewById<View>(R.id.hub_phone_icon).visibility)
-    }
+    @Test fun accessoryRingUses54DpFocusDiameter() {
+ val ring=WidgetBatteryRingRenderer.render(64,100,Color.WHITE,Color.GRAY,density=2f);assertEquals(0,Color.alpha(ring.getPixel(32,0)));val v=LayoutInflater.from(context).inflate(R.layout.widget_bento_deck,null);assertEquals(54f,v.findViewById<View>(R.id.hub_accessory_single_ring).layoutParams.width/context.resources.displayMetrics.density,0.5f)
+}
 
     @Test fun tankGaugeRendererReturnsRequestedBitmapDimensions() {
         val bitmap = WidgetTankGaugeRenderer.render(72, 48, 94f, 0xFF22D3EE.toInt(), 0xFF34465A.toInt(), density = 1f)

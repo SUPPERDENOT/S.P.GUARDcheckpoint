@@ -2799,3 +2799,15 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [x] Android CI Run #1486 / ID `47695477628`: Build and Unit Tests SUCCESS, `testDebugUnitTest` SUCCESS, `assembleDebug` SUCCESS, Anti-Slop UI Audit Gate SUCCESS.
 - [ ] Physical HiOS / itel P55 resize and visual QA.
 - [x] P0 protected paths excluded; PR #24 remains open and unmerged.
+
+
+## PR #24 — Four Home-screen Instrument Widgets
+
+- [ ] Tactical HUD 4×1 default / 2×1 minimum, horizontal-only, 48dp capsule root; Gear visible at every width.
+- [ ] Telemetry Matrix 3×2–4×2 horizontal-only; preserve 2–4 configured metrics and separate Est. Penuh / Est. Pakai.
+- [ ] Precision Telemetry 2×2–2×3 vertical-only; right tank centered, no CARD TAP ACTION / Nonaktif / placeholder ETA text.
+- [ ] Bento Deck fixed 2×3; Bluetooth-only content, seven operational states, smart sorting, paging and accessory history.
+- [ ] Bluetooth values range-checked, profile duplicates collapsed, permission revocation handled and history kept outside Room.
+- [ ] Unified permission modal includes optional Bluetooth permission, API ≤30 PASS, ON_RESUME reevaluation and widget deep-link.
+- [ ] P0 protected files remain unchanged; verify zero diff for services, power receiver, Room, workers, RECOVERY_HOLD and WidgetCanvasRenderer.
+- [ ] Run testDebugUnitTest, assembleDebug and Anti-Slop UI audit. Report physical itel P55 / HiOS QA separately.

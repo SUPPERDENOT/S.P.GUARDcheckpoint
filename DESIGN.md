@@ -75,3 +75,19 @@ A UI change is not ready unless all are true:
 - Future widget skins beyond the initial Home-Screen Instrument Widget contract.
 - Charger cutoff / charge limiting.
 - Battery monitoring engine, service lifecycle, sensor polling, repository, and database behavior.
+
+
+## PR #24 — Home-screen Instrument Widgets (2026-12-07)
+
+This contract supersedes earlier widget footprint notes for the four providers, calibrated for portrait 360dp / four-column HiOS launchers.
+
+| Widget | Footprint | Resize | Contract |
+|---|---|---|---|
+| Tactical HUD | 4×1 default; 2×1 min | Horizontal only, 140–360dp; 48dp capsule root | Three width tiers, two telemetric lines, Gear always visible |
+| Telemetry Matrix | 3×2 min; 4×2 max | Horizontal only, two rows fixed | 2–4 selected metrics, separate Est. Penuh / Est. Pakai, HH:mm lower-left |
+| Precision Telemetry | 2×2 min; 2×3 max | Vertical only, width fixed | Left telemetry column, centered right tank, HH:mm lower-left |
+| Bento Deck | Fixed 2×3 | Resize disabled | Bluetooth accessories only; 54dp focus ring or three linear capsule rows, HH:mm lower-left |
+
+Bento Deck never renders host-phone battery, SOH or DRAIN data. Bluetooth levels are valid only in 0..100; unknown levels show connected without a percentage. Connected devices are deduplicated and sorted by known battery level ascending, then unknown levels. Permission, adapter-off, previous-accessory and never-connected states remain distinct. Last accessory history uses widget SharedPreferences, not Room.
+
+All runtime text remains bounded with end ellipsis. Gear controls remain visible at supported sizes. Widget timestamps use the persisted snapshot update time; saving widget settings refreshes the timestamp without fabricating sensor data.

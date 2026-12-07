@@ -75,9 +75,6 @@ class WidgetConfigActivity : ComponentActivity() {
     companion object { const val EXTRA_REOPEN = "com.superdenot.powerguard.widget.REOPEN" }
     private val widgetStore by lazy { WidgetConfigStore(this) }
     private val snapshotStore by lazy { WidgetSnapshotStore(this) }
-    private val bluetoothPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        BluetoothWidgetSync.refresh(this)
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -98,15 +95,9 @@ class WidgetConfigActivity : ComponentActivity() {
             PrecisionTelemetryWidgetProvider::class.java.name -> "Setelan Widget · 2×2 Telemetry"
             TacticalHudWidgetProvider::class.java.name -> "Setelan Widget · 4×1 Status Strip"
             TelemetryMatrixWidgetProvider::class.java.name -> "Setelan Widget · 2×2 Telemetry Matrix"
-            else -> "Setelan Widget · 4×2 Device & TWS Hub"
+            else -> "Setelan Widget · 2×3 Bento Deck Aksesori"
         }
         BluetoothWidgetSync.refresh(this)
-        if (provider.className == BentoDeckWidgetProvider::class.java.name &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
-        ) {
-            bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
-        }
         setContent {
             var config by remember { mutableStateOf(WidgetConfig().forProvider(provider.className)) }
             var snapshot by remember { mutableStateOf(snapshotStore.readSnapshot()) }

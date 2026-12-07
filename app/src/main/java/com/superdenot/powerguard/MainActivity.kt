@@ -484,10 +484,9 @@ private fun SetupPermissionRow(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 if (granted) Text("PASS", color = StatusReadyGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                else TextButton(onClick = onAction) { Text("ATUR ›", color = AmberThermal, fontWeight = FontWeight.Bold) }
+                else TextButton(onClick = onAction) { Text(if (actionLabel == "AKTIFKAN") "AKTIFKAN ›" else "ATUR ›", color = AmberThermal, fontWeight = FontWeight.Bold) }
             }
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (!granted && actionLabel == "AKTIFKAN") TextButton(onClick = onAction) { Text("AKTIFKAN ›", color = AmberThermal) }
         }
     }
 }

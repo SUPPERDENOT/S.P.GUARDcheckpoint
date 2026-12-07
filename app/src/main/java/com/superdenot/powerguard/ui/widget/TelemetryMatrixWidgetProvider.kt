@@ -1,6 +1,7 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.appwidget.AppWidgetManager
+import android.os.Build
 import android.content.Context
 import android.util.TypedValue
 import android.view.View
@@ -27,7 +28,8 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val charging = t.batteryChargeStatus == BatteryChargeStatus.CHARGING || (t.batteryChargeStatus == BatteryChargeStatus.FULL && t.isPowerConnected)
         val two = metrics.size == 2
         val layout = if (two) R.layout.widget_telemetry_matrix_two else R.layout.widget_telemetry_matrix
-        val stamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(System.currentTimeMillis()))
+        val stampAt = snapshot.updatedAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis()
+        val stamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(stampAt))
         return baseViews(context, layout, snapshot, 180f / 110f, appWidgetId, effective).apply {
             setTextViewText(R.id.matrix_header, "DIAGNOSTIK")
             setTextViewTextSize(R.id.matrix_header, TypedValue.COMPLEX_UNIT_DIP, if (compact) 11f else 12f)
@@ -35,8 +37,10 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             setTextViewTextSize(R.id.matrix_updated_at, TypedValue.COMPLEX_UNIT_DIP, 9.5f)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, 18f)
             setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
-            setViewLayoutWidth(R.id.widget_settings_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
-            setViewLayoutHeight(R.id.widget_settings_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                setViewLayoutWidth(R.id.widget_settings_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.widget_settings_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
+            }
             setTextColor(R.id.matrix_header, palette.foreground); setTextColor(R.id.matrix_pulse_icon, palette.accent)
             setTextColor(R.id.matrix_updated_at, palette.secondary); setTextColor(R.id.widget_settings_button, palette.accent)
             val slots = listOf(R.id.matrix_metric_1_label to R.id.matrix_metric_1_value,R.id.matrix_metric_2_label to R.id.matrix_metric_2_value,R.id.matrix_metric_3_label to R.id.matrix_metric_3_value,R.id.matrix_metric_4_label to R.id.matrix_metric_4_value)

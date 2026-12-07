@@ -17,6 +17,15 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
 class WidgetDeepLinkIntentTest {
     @Test
+    fun bentoPermissionDeepLinkOpensMainActivityPermissionModal() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val intent = WidgetDeepLinkContract.createPermissionIntent(context)
+        assertEquals(MainActivity::class.java.name, intent.component?.className)
+        assertTrue(intent.getBooleanExtra(WidgetDeepLinkContract.EXTRA_OPEN_PERMISSIONS, false))
+        assertTrue(intent.flags and android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP != 0)
+    }
+
+    @Test
     fun popupActionIsExplicitAndTargetsPopupDetectorRoute() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val intent = WidgetDeepLinkContract.createIntent(context, WidgetDeepLinkContract.Action.POPUP_DETECTOR)

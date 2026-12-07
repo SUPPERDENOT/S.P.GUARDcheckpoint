@@ -63,6 +63,7 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
     fun clear(adapterEnabled: Boolean? = false) = synchronized(LOCK) {
         val now = System.currentTimeMillis()
         val current = readLocked(now)
+        current.accessories.firstOrNull()?.let { item -> prefs.edit().putString(KEY_LAST_ITEM, JSONObject().put("name", item.name).put("battery", item.batteryPercent ?: -1).put("updated", now).toString()).apply() }
         writeLocked(BluetoothAccessorySnapshot(
             updatedAtMillis = now,
             permissionGranted = current.permissionGranted,

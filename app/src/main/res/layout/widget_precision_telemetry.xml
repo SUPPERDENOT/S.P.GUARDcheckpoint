@@ -20,7 +20,7 @@
             <TextView android:id="@+id/battery_updated_at" android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center_vertical|start" android:text="12:45" android:textSize="9.5dp" android:maxLines="1" android:ellipsize="end"/>
         </LinearLayout>
         <FrameLayout android:id="@+id/battery_tank_container" android:layout_width="60dp" android:layout_height="match_parent" android:gravity="center">
-            <ImageView android:id="@+id/battery_tank" android:layout_width="52dp" android:layout_height="96dp" android:layout_gravity="center" android:scaleType="fitCenter" android:contentDescription="Indikator level baterai"/>
+            <ImageView android:id="@+id/battery_tank" android:layout_width="44dp" android:layout_height="80dp" android:layout_gravity="center" android:scaleType="fitCenter" android:contentDescription="Indikator level baterai"/>
         </FrameLayout>
     </LinearLayout>
 </FrameLayout>

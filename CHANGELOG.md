@@ -1,3 +1,16 @@
+## [Unreleased] — 2026-12-07
+
+### Changed
+- Tactical HUD calibrated to 2×1–4×1 horizontal capsule, visible Gear and width-based telemetry tiers.
+- Telemetry Matrix locked to 3×2–4×2 with distinct ETA slots and lower-left snapshot clock.
+- Precision Telemetry locked to vertical 2×2–2×3 split layout with lower-left clock.
+- Bento Deck redesigned as fixed 2×3 Bluetooth-only accessory panel with focus/list modes, smart sorting, paging and last-accessory history.
+- Unified Bluetooth permission modal and Bento Deck deep-link added.
+
+### Verification
+- Unit tests, assembleDebug and Anti-Slop UI audit pending final branch CI.
+- Physical itel P55 / HiOS validation not yet performed.
+
 ## 2026-12-07 — PR #24 minimum-footprint text-fit regression coverage
 
 ### Added

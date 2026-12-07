@@ -29,6 +29,8 @@ object WidgetDeepLinkContract {
             get() = this == CHARGER_BENCHMARK_30D || this == CHARGER_BENCHMARK
     }
 
+    fun createPermissionIntent(context: Context): Intent = Intent(context, MainActivity::class.java).apply { putExtra(EXTRA_OPEN_PERMISSIONS, true); flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP }
+
     fun createIntent(context: Context, action: Action): Intent =
         Intent(context, MainActivity::class.java).apply {
             putExtra(EXTRA_WIDGET_ACTION, action.value)

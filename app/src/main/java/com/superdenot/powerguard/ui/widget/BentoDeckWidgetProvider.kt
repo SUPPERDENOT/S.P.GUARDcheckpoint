@@ -78,19 +78,23 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hub_empty_state, if (connected || (last != null && !permissionMissing && bluetooth.adapterEnabled == true)) View.GONE else View.VISIBLE)
             setTextViewText(R.id.hub_empty_state, emptyState)
             setTextColor(R.id.hub_empty_state, palette.secondary)
-            setViewVisibility(R.id.hub_accessory_single, if (connected && accessories.size == 1) View.VISIBLE else View.GONE)
+            val historyMode = !connected && last != null && !permissionMissing && bluetooth.adapterEnabled == true
+            setViewVisibility(R.id.hub_accessory_single, if ((connected && accessories.size == 1) || historyMode) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.hub_accessory_list, if (connected && accessories.size >= 2) View.VISIBLE else View.GONE)
             val single = accessories.singleOrNull().takeIf { connected }
+            val historyTime = last?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it.updatedAtMillis)) }
             val singleColor = when {
                 single?.batteryPercent == null -> 0xFF38BDF8.toInt()
-                single.batteryPercent <= 20 -> 0xFFF59E0B.toInt()
+                single?.batteryPercent?.let { it <= 20 } == true -> 0xFFF59E0B.toInt()
                 else -> 0xFF10B981.toInt()
             }
-            setImageViewBitmap(R.id.hub_accessory_single_ring, WidgetBatteryRingRenderer.render(px(54), single?.batteryPercent, singleColor, palette.instrumentGaugeOutline(), density))
-            setTextViewText(R.id.hub_accessory_single_percent, single?.batteryPercent?.let { "$it%" } ?: "ᛒ")
-            setTextColor(R.id.hub_accessory_single_percent, if (single?.batteryPercent == null) 0xFF38BDF8.toInt() else palette.foreground)
-            setTextViewText(R.id.hub_accessory_single_name, single?.name.orEmpty())
-            setTextViewText(R.id.hub_accessory_single_detail, when { single == null -> ""; single.batteryPercent != null -> "Baterai ${single.batteryPercent}%"; else -> "Terhubung" })
+            val displayedPercent = single?.batteryPercent ?: last?.batteryPercent
+            val displayedColor = if (historyMode) 0xFF64748B.toInt() else singleColor
+            setImageViewBitmap(R.id.hub_accessory_single_ring, WidgetBatteryRingRenderer.render(px(54), displayedPercent, displayedColor, palette.instrumentGaugeOutline(), density))
+            setTextViewText(R.id.hub_accessory_single_percent, displayedPercent?.let { "$it%" } ?: "ᛒ")
+            setTextColor(R.id.hub_accessory_single_percent, if (displayedPercent == null) 0xFF38BDF8.toInt() else palette.foreground)
+            setTextViewText(R.id.hub_accessory_single_name, single?.name ?: last?.name.orEmpty())
+            setTextViewText(R.id.hub_accessory_single_detail, when { historyMode -> "Terakhir • ${historyTime}"; single?.batteryPercent != null -> "Baterai ${single.batteryPercent}%"; single != null -> "Terhubung"; else -> "" })
             setTextViewText(R.id.hub_accessory_single_badge, "")
             setTextColor(R.id.hub_accessory_single_name, palette.foreground)
             setTextColor(R.id.hub_accessory_single_detail, palette.secondary)
