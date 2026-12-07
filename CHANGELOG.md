@@ -1,3 +1,19 @@
+## 2026-12-07 — PR #24 minimum-footprint text-fit regression coverage
+
+### Added
+- Added a measured Robolectric layout test for worst-case telemetry at minimum supported widget footprints: Tactical HUD 2×1, Precision Telemetry 2×2, Telemetry Matrix 2×2 and 3×2, and Bento 3×2.
+- The test verifies full configured Matrix values and checks actual TextView ellipsis counts after measuring each rendered RemoteViews tree at its target dimensions.
+- Kept the 100% battery case for full-charge presentation; Tactical HUD uses a separate 99% fixture when asserting the valid 12h45m charging ETA.
+
+### Verification
+- Code/test HEAD `6bf22a39e2e328b56ef9a8b498fc83a62ea4d9f3`; GitHub Actions Run #1505 / ID `47796987890`: **SUCCESS** for Build and Unit Tests and Anti-Slop UI Audit Gate.
+- `testDebugUnitTest`: **704 tests, 0 failures, 0 errors, 0 skipped** (94 XML suites); `assembleDebug`: **SUCCESS**.
+- Debug APK artifact ID `16049491814`; unit-test report artifact ID `16049531862`.
+- Physical HiOS / itel P55 launcher QA: **NOT RUN**.
+- The additional diff from requested base HEAD `80076bbb` changes only the widget Robolectric test; no P0 protected path, app/build configuration, dependency, SDK, namespace, or applicationId changed. PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-07 — PR #24 Home-Screen Widget Design Contract v1.1 — implemented
 
 ### Contract and implementation
