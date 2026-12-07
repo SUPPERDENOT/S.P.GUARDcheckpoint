@@ -41,7 +41,7 @@ internal object WidgetTankGaugeRenderer {
         canvas.drawRoundRect(body, radius, radius, paint)
 
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = stroke
+        paint.strokeWidth = min(1.5f * density, stroke)
         paint.color = track
         canvas.drawRoundRect(terminal, stroke, stroke, paint)
         canvas.drawRoundRect(body, radius, radius, paint)

@@ -21,10 +21,10 @@ enum class WidgetSkinPreset(
 }
 
 enum class WidgetMetric(val label: String) {
-    BATTERY_STATUS("Status Baterai"), CURRENT_MA("Arus mA"), POWER_W("Daya W"),
+    BATTERY_STATUS("Status Baterai"), CURRENT_MA("Arus Baterai"), POWER_W("Daya W"),
     TEMPERATURE_C("Suhu °C"), VOLTAGE_V("Tegangan V"), SOH_PERCENT("SOH %"), DEEP_SLEEP_PERCENT("Deep Sleep %"),
     TIME_REMAINING("Estimasi Waktu"), PEAK_SESSION("Daya Puncak Sesi"), POPUP_GUARD_STATUS("Status Perisai Pop-Up"),
-    CHARGING_ETA("Estimasi Pengisian"), BATTERY_ETA("Estimasi Baterai");
+    CHARGING_ETA("Estimasi Penuh"), BATTERY_ETA("Estimasi Pakai");
 
     companion object {
         val activeMetrics = setOf(BATTERY_STATUS, CURRENT_MA, POWER_W, TEMPERATURE_C, VOLTAGE_V, SOH_PERCENT, DEEP_SLEEP_PERCENT, CHARGING_ETA, BATTERY_ETA)

@@ -83,7 +83,7 @@ class WidgetProviderRemoteViewsTest {
         }
     }
 
-    @Test fun allRuntimeWidgetTextViewsUseSingleLineEndEllipsis() {
+    @Test fun allRuntimeWidgetTextViewsRemainSingleLineWithoutEllipsisFallback() {
         val layouts = listOf(
             R.layout.widget_precision_telemetry,
             R.layout.widget_tactical_hud,
@@ -98,7 +98,7 @@ class WidgetProviderRemoteViewsTest {
                 while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                     if (parser.eventType == XmlPullParser.START_TAG && parser.name == "TextView") {
                         assertEquals("Every runtime TextView must be single-line", "1", parser.getAttributeValue(androidNs, "maxLines"))
-                        assertEquals("Every runtime TextView must ellipsize at the end", 3, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
+                        assertEquals("Runtime widget text must not opt into ellipsis clipping", -1, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                     }
                     parser.next()
                 }
@@ -173,25 +173,25 @@ class WidgetProviderRemoteViewsTest {
         val view = render(PrecisionTelemetryWidgetProvider())
         assertEquals("84%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
         assertEquals("Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
-        assertEquals("34.2°C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
+        assertEquals("+1850 mA • 34.2°C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         val tank = view.findViewById<View>(R.id.battery_tank)
         assertNotNull(tank)
-        assertEquals(48f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-        assertEquals(84f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(40f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(70f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
         assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}|Menunggu data")))
     }
 
     @Test fun compactStatusStripShowsThreeColumnBatteryAndTwoStatusRows() {
         val view = render(TacticalHudWidgetProvider())
         assertEquals("84%", view.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
-        assertEquals("Belum tersedia", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
-        assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("mA"))
+        assertTrue(view.findViewById<TextView>(R.id.hud_battery_status).text.toString().contains("mA"))
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("W"))
+        assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("V"))
         val tank = view.findViewById<View>(R.id.hud_battery_tank)
         assertNotNull(tank)
-        assertEquals(26f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-        assertEquals(44f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(32f, tank.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(32f, tank.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
     }
 
     @Test fun deviceTwsHubShowsPermissionGuidanceAndDoesNotInventAccessoryBattery() {
@@ -267,7 +267,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(1f, phoneParams.weight, 0f)
         assertEquals(1f, accessoryParams.weight, 0f)
         assertEquals(1f, view.findViewById<View>(R.id.hub_section_divider).layoutParams.height / context.resources.displayMetrics.density, 0.5f)
-        assertEquals(android.text.TextUtils.TruncateAt.END, view.findViewById<TextView>(R.id.hub_refresh_button).ellipsize)
+        assertEquals(null, view.findViewById<TextView>(R.id.hub_refresh_button).ellipsize)
     }
 
     @Test fun deviceTwsHubUsesSixtyTwoDpPhoneRingAndFortyFourDpSingleAccessoryRing() {
@@ -329,7 +329,7 @@ class WidgetProviderRemoteViewsTest {
         )
         val view = render(TelemetryMatrixWidgetProvider(), config = config)
         assertEquals("34.2°C", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
-        assertEquals("4.12 V", view.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("84% —", view.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
         assertTrue(view.findViewById<TextView>(R.id.matrix_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}")))
     }
 
@@ -382,7 +382,7 @@ class WidgetProviderRemoteViewsTest {
             .createRemoteViews(context, missingTemperature, AppWidgetManager.INVALID_APPWIDGET_ID, config)
             .apply(context, FrameLayout(context))
         val temperatureValue = view.findViewById<TextView>(R.id.metric_line_one).text.toString()
-        assertEquals("—°C", temperatureValue)
+        assertEquals("+1850 mA • —°C", temperatureValue)
         assertFalse(temperatureValue.contains("Suhu"))
     }
 
@@ -493,5 +493,57 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(retainedConfig.normalized(), store.read(902))
     }
 
+
+
+    @Test fun worstCaseWidgetStringsRenderWithExactLabelsAndNoEllipsis() {
+        val worst = snapshot.copy(
+            telemetry = snapshot.telemetry.copy(
+                batteryPercent = 100, currentMa = 2500, voltageMv = 4350, powerWatt = 18.5f,
+                temperatureCelsius = 42.5f,
+                batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+                isCharging = true, isChargingStatusAvailable = true, isPowerConnected = true,
+                chargingEtaMinutes = 765L, isChargingEtaTracking = true
+            )
+        )
+        val tactical = TacticalHudWidgetProvider().createRemoteViews(context, worst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
+        assertEquals("100%", tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
+        assertEquals("Charging • +2500 mA", tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+        assertEquals("+18.5 W • 4.35 V • ~12j 45m", tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString())
+        assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_battery_status).visibility)
+        assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_metric_line).visibility)
+
+        val matrix = TelemetryMatrixWidgetProvider().createRemoteViews(context, worst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
+        assertEquals("Status", matrix.findViewById<TextView>(R.id.matrix_metric_2_label).text.toString())
+        assertEquals("100% CHG", matrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("Est. Penuh", matrix.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
+        assertEquals("~12j 45m penuh", matrix.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+        assertEquals("Arus", matrix.findViewById<TextView>(R.id.matrix_metric_4_label).text.toString())
+        assertEquals("+2500 mA", matrix.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString())
+
+        val precision = PrecisionTelemetryWidgetProvider().createRemoteViews(context, worst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
+        assertEquals("100%", precision.findViewById<TextView>(R.id.battery_percent).text.toString())
+        assertEquals("+2500 mA • 42.5°C", precision.findViewById<TextView>(R.id.metric_line_one).text.toString())
+        listOf(tactical, matrix, precision).flatMap(::collectTextValues).forEach { value ->
+            assertFalse("Unexpected clipping marker in: $value", value.contains("...") || value.contains("…"))
+        }
+    }
+
+
+    @Test fun telemetryMatrixWideFootprintUsesExpandedIndonesianCellLabels() {
+        val id = 441
+        AppWidgetManager.getInstance(context).updateAppWidgetOptions(id, android.os.Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 164)
+        })
+        val charging = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true, isPowerConnected = true, chargingEtaMinutes = 36L
+        ))
+        val view = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, charging, id, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        assertEquals("Estimasi Penuh", view.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
+        assertEquals("Arus Baterai", view.findViewById<TextView>(R.id.matrix_metric_4_label).text.toString())
+    }
 
 }

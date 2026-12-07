@@ -1,3 +1,17 @@
+## 2026-12-07 — PR #24 widget text-fit and resize-boundary hardening
+
+- [x] Tactical HUD metadata is horizontal-only, 4×1 by default, and bounded from 2×1 to 4×1.
+- [x] Precision / Matrix and Bento metadata have explicit minimum and maximum resize bounds.
+- [x] Tactical gauge uses 24/28/32dp tiers, 6dp vertical padding, and always-visible two-line telemetry.
+- [x] Matrix labels/values and Precision current-temperature summary corrected; Bento suppresses unavailable SOH.
+- [x] Gauge outline contrast, stroke, and state colors updated.
+- [x] Worst-case Robolectric string assertions added; runtime text views no longer request ellipsis.
+- [ ] Final-head Android CI: PENDING.
+- [ ] Physical HiOS / itel P55 launcher resize QA: NOT RUN.
+- [x] P0 protected paths excluded; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-07 — PR #24 targeted widget reliability hardening
 
 - [x] Target confirmed: `SUPPERDENOT/S.P.GUARDcheckpoint`, branch `feat/home-screen-instrument-widgets-part-2-final`; PR #24 and Issue #23 remain open.

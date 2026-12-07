@@ -79,7 +79,12 @@ object WidgetStyleResolver {
                 }
             }
         } else accent
-        val resolved = base.copy(accent = effectiveAccent, foreground = foreground, secondary = secondary)
+        val resolved = base.copy(
+            accent = effectiveAccent,
+            foreground = foreground,
+            secondary = secondary,
+            outline = if (base.isDark) 0xFF94A3B8.toInt() else 0xFF64748B.toInt()
+        )
         return ResolvedWidgetStyle(
             palette = resolved,
             backgroundAlpha = (normalized.backgroundOpacityPercent * 255 / 100).coerceIn(0, 255),

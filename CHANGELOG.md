@@ -1,3 +1,19 @@
+## 2026-12-07 — PR #24 widget text-fit and resize-boundary hardening
+
+### Implemented
+- Tactical HUD is horizontal-only, defaults to 4×1, and declares 2×1 through 4×1 width bounds. Gauge dimensions and two-line content adapt to the three requested width tiers.
+- Precision Telemetry and Telemetry Matrix resize bounds are 110×110dp to 360×175dp; Bento Deck bounds are 180×110dp to 360×185dp.
+- Runtime widget layouts no longer request end-ellipsis clipping. Added worst-case Robolectric checks for 100%, +2500 mA, +18.5 W, 4.35 V, 42.5°C, and ~12j 45m.
+- Matrix compact status, ETA, and current cells use explicit labels; Precision Telemetry shows measured current and temperature; Bento omits unavailable SOH text.
+- Gauge outline contrast and 1.5dp stroke are strengthened; charging, discharging, and thermal fills use green, cyan, and amber respectively.
+
+### Verification
+- Robolectric and source changes are committed; final-head GitHub Actions verification is PENDING.
+- Physical HiOS / itel P55 launcher QA is NOT RUN.
+- P0 protected paths are excluded; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-07 — PR #24 responsive widget layout and resize specification
 
 ### Implemented

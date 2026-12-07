@@ -34,21 +34,46 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 R.id.matrix_metric_3_label to R.id.matrix_metric_3_value,
                 R.id.matrix_metric_4_label to R.id.matrix_metric_4_value
             )
+            val telemetry = snapshot.telemetry
+            val chargeCode = when (telemetry.batteryChargeStatus) {
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> "CHG"
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING -> "DSG"
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL -> if (telemetry.isPowerConnected) "CHG" else "DSG"
+                else -> "—"
+            }
+            val etaLabel = when (telemetry.batteryChargeStatus) {
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> if (compact) "Est. Penuh" else "Estimasi Penuh"
+                else -> if (compact) "Est. Pakai" else "Estimasi Pakai"
+            }
+            val etaValue = when (telemetry.batteryChargeStatus) {
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+                com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL -> WidgetTelemetryFormatter.chargingEta(telemetry)
+                else -> WidgetTelemetryFormatter.batteryEta(telemetry)
+            }.let { if (it == "~..." || it == "Menunggu data" || it == "Belum tersedia" || it == "Nonaktif") "—" else it }
             slots.forEachIndexed { index, ids ->
                 val metric = metrics.getOrNull(index)
-                setTextViewText(ids.first, metric?.let { WidgetTelemetryFormatter.metricLabel(it, compact) }.orEmpty())
-                val compactValue = if (compact && metric == WidgetMetric.BATTERY_STATUS) {
-                    val status = when (snapshot.telemetry.batteryChargeStatus) {
-                        com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING -> "CHG"
-                        com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING -> "DSG"
-                        com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL -> "FULL"
-                        else -> "—"
+                val label: String
+                val value: String
+                when {
+                    compact && metrics.size >= 4 && index == 1 -> {
+                        label = "Status"
+                        value = "${WidgetTelemetryFormatter.batteryPercentText(telemetry.batteryPercent)} $chargeCode"
                     }
-                    "${WidgetTelemetryFormatter.batteryPercentText(snapshot.telemetry.batteryPercent)} $status"
-                } else metric?.let { WidgetTelemetryFormatter.metricValue(it, snapshot.telemetry) }.orEmpty()
-                setTextViewText(ids.second, compactValue)
-                setViewVisibility(ids.first, if (metric == null) View.GONE else View.VISIBLE)
-                setViewVisibility(ids.second, if (metric == null) View.GONE else View.VISIBLE)
+                    metrics.size >= 4 && index == 2 -> { label = etaLabel; value = etaValue }
+                    metrics.size >= 4 && index == 3 -> {
+                        label = if (compact) "Arus" else "Arus Baterai"
+                        value = WidgetTelemetryFormatter.current(telemetry.currentMa)
+                    }
+                    else -> {
+                        label = metric?.let { WidgetTelemetryFormatter.metricLabel(it, compact) }.orEmpty()
+                        value = metric?.let { WidgetTelemetryFormatter.metricValue(it, telemetry) }.orEmpty()
+                    }
+                }
+                setTextViewText(ids.first, label)
+                setTextViewText(ids.second, value)
+                val visible = metric != null || (metrics.size >= 4 && index in 2..3) || (compact && metrics.size >= 4 && index == 1)
+                setViewVisibility(ids.first, if (visible) View.VISIBLE else View.GONE)
+                setViewVisibility(ids.second, if (visible) View.VISIBLE else View.GONE)
                 setTextColor(ids.first, palette.secondary)
                 setTextColor(ids.second, palette.foreground)
             }
@@ -68,7 +93,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
 
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) {
         WidgetResizeScale.applyTextScaleCapped(
-            views, scale, 16f, 1.625f,
+            views, scale, 13f, 1.0f,
             R.id.matrix_metric_1_value, R.id.matrix_metric_2_value,
             R.id.matrix_metric_3_value, R.id.matrix_metric_4_value
         )

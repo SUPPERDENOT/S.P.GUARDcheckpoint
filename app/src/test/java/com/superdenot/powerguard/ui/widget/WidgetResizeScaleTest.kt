@@ -45,6 +45,9 @@ class WidgetResizeScaleTest {
             assertEquals(40f, dimensionDp("minHeight"), 0.01f)
             assertEquals(110f, dimensionDp("minResizeWidth"), 0.01f)
             assertEquals(40f, dimensionDp("minResizeHeight"), 0.01f)
+            assertEquals(360f, dimensionDp("maxResizeWidth"), 0.01f)
+            assertEquals(84f, dimensionDp("maxResizeHeight"), 0.01f)
+            assertEquals("horizontal", parser.getAttributeValue(ns, "resizeMode"))
         } finally {
             parser.close()
         }
@@ -52,13 +55,13 @@ class WidgetResizeScaleTest {
         val density = context.resources.displayMetrics.density
         val tactical = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud, null)
         val tank = tactical.findViewById<ImageView>(R.id.hud_battery_tank)
-        assertEquals((26f * density).toInt(), tank.layoutParams.width)
-        assertEquals((44f * density).toInt(), tank.layoutParams.height)
-        assertEquals(31f * context.resources.displayMetrics.scaledDensity, tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize, 0.5f)
+        assertEquals((32f * density).toInt(), tank.layoutParams.width)
+        assertEquals((32f * density).toInt(), tank.layoutParams.height)
+        assertEquals(29f * context.resources.displayMetrics.scaledDensity, tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize, 0.5f)
         val content = (tactical as android.view.ViewGroup).getChildAt(3) as LinearLayout
-        assertEquals((4f * density).toInt(), content.paddingTop)
-        assertEquals((4f * density).toInt(), content.paddingBottom)
-        assertEquals((10f * density).toInt(), content.paddingStart)
+        assertEquals((6f * density).toInt(), content.paddingTop)
+        assertEquals((6f * density).toInt(), content.paddingBottom)
+        assertEquals((6f * density).toInt(), content.paddingStart)
         assertEquals(0, tactical.minimumHeight)
     }
 
@@ -67,9 +70,9 @@ class WidgetResizeScaleTest {
         val scaledDensity = context.resources.displayMetrics.scaledDensity
         val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
         val tank = precision.findViewById<ImageView>(R.id.battery_tank)
-        assertEquals((48f * density).toInt(), tank.layoutParams.width)
-        assertEquals((84f * density).toInt(), tank.layoutParams.height)
-        assertEquals(32f * scaledDensity, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
+        assertEquals((40f * density).toInt(), tank.layoutParams.width)
+        assertEquals((70f * density).toInt(), tank.layoutParams.height)
+        assertEquals(26f * scaledDensity, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
         assertEquals(precision, precision.findViewById<View>(R.id.battery_updated_at).parent)
         assertTrue(WidgetResizeScale.scaledDimensionDp(56, 1.8f, 80) <= 80f)
         assertTrue(WidgetResizeScale.scaledDimensionDp(96, 1.8f, 136) <= 136f)
@@ -107,6 +110,29 @@ class WidgetResizeScaleTest {
         val scale=WidgetResizeScale.Scale(1f,1.5f,false)
         assertEquals(1f,WidgetResizeScale.proportionalFactor(scale,0.72f,1.55f),0.001f)
         assertEquals(1.5f,WidgetResizeScale.dimensionFactor(scale),0.001f)
+    }
+
+
+    @Test fun allResizableWidgetMetadataHasTheRequestedHardBounds() {
+        data class Bounds(val id: Int, val minWidth: Int, val minHeight: Int, val maxWidth: Int, val maxHeight: Int)
+        val cases = listOf(
+            Bounds(R.xml.widget_precision_telemetry_info, 110, 110, 360, 175),
+            Bounds(R.xml.widget_telemetry_matrix_info, 110, 110, 360, 175),
+            Bounds(R.xml.widget_bento_deck_info, 180, 110, 360, 185)
+        )
+        val ns = "http://schemas.android.com/apk/res/android"
+        cases.forEach { c ->
+            val parser = context.resources.getXml(c.id)
+            try {
+                while (parser.eventType != XmlPullParser.START_TAG && parser.eventType != XmlPullParser.END_DOCUMENT) parser.next()
+                fun dp(name: String) = parser.getAttributeValue(ns, name).removeSuffix("dp").removeSuffix("dip").toInt()
+                assertEquals(c.minWidth, dp("minResizeWidth"))
+                assertEquals(c.minHeight, dp("minResizeHeight"))
+                assertEquals(c.maxWidth, dp("maxResizeWidth"))
+                assertEquals(c.maxHeight, dp("maxResizeHeight"))
+                assertEquals("horizontal|vertical", parser.getAttributeValue(ns, "resizeMode"))
+            } finally { parser.close() }
+        }
     }
 
 }

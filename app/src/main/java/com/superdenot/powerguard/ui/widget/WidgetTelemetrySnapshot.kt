@@ -99,7 +99,7 @@ object WidgetTelemetryFormatter {
         return level + " · " + batteryChargeLabel(s)
     }
     fun metricLabel(metric: WidgetMetric, compact: Boolean): String = when {
-        compact && metric == WidgetMetric.CHARGING_ETA -> "Est. Isi"
+        compact && metric == WidgetMetric.CHARGING_ETA -> "Est. Penuh"
         compact && metric == WidgetMetric.BATTERY_ETA -> "Est. Pakai"
         else -> metric.label
     }
@@ -179,7 +179,8 @@ internal fun resolveWidgetBatteryRingColor(
     chargeStatus: BatteryChargeStatus,
     normalAccent: Int
 ): Int = when {
-    temperatureCelsius?.let { it.isFinite() && it >= 40f } == true -> WidgetStyleResolver.THERMAL_AMBER
-    chargeStatus == BatteryChargeStatus.CHARGING -> WidgetStyleResolver.ELECTRIC_CYAN
+    temperatureCelsius?.let { it.isFinite() && it > 40f } == true -> WidgetStyleResolver.THERMAL_AMBER
+    chargeStatus == BatteryChargeStatus.CHARGING -> 0xFF10B981.toInt()
+    chargeStatus == BatteryChargeStatus.DISCHARGING -> 0xFF38BDF8.toInt()
     else -> normalAccent
 }
