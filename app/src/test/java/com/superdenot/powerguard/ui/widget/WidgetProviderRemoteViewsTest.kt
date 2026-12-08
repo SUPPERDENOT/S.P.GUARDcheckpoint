@@ -504,8 +504,10 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(refresh.hasOnClickListeners())
         assertTrue(gear.hasOnClickListeners())
         refresh.performClick()
-        val broadcast = shadowOf(context.applicationContext as Application).nextBroadcast
-        assertEquals(BluetoothWidgetEventReceiver.ACTION_REFRESH, broadcast.intent.action)
+        val broadcast = shadowOf(context.applicationContext as Application).broadcastIntents.last()
+        assertEquals(BluetoothWidgetEventReceiver.ACTION_REFRESH, broadcast.action)
+        assertEquals(BluetoothWidgetEventReceiver::class.java.name, broadcast.component?.className)
+        assertEquals(880, broadcast.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
         assertTrue(gear.hasOnClickListeners())
     }
 

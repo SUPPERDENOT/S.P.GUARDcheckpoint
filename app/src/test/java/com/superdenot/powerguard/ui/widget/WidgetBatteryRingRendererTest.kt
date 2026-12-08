@@ -69,8 +69,13 @@ class WidgetBatteryRingRendererTest {
         }
     }
 
-    @Test fun phoneGlyphIsHiddenFromTheHubLayout() {
+    @Test fun bentoDeckContainsBluetoothAccessoryContentWithoutHostPhoneTelemetry() {
         val layout = LayoutInflater.from(context).inflate(R.layout.widget_bento_deck, null)
-        assertEquals(View.GONE, layout.findViewById<View>(R.id.hub_phone_icon).visibility)
+        assertNotNull(layout.findViewById<View>(R.id.hub_accessory_single))
+        assertNotNull(layout.findViewById<View>(R.id.hub_accessory_list))
+        assertEquals(
+            0,
+            context.resources.getIdentifier("hub_phone_icon", "id", context.packageName)
+        )
     }
 }

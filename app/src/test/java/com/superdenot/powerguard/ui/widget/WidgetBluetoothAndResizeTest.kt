@@ -19,7 +19,6 @@ import com.superdenot.powerguard.PowerGuardTestApplication
 import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import android.widget.TextView
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test

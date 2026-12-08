@@ -1,3 +1,19 @@
+## 2026-12-08 — PR #24 Android CI #1509 unit-test compilation repair
+
+### Fixed
+- Updated the Bento Deck regression to assert the current Bluetooth-accessory-only layout and absence of the removed host-phone icon resource.
+- Removed the duplicate Android TextView import in the Bluetooth/resize test.
+- Replaced the unavailable Robolectric `nextBroadcast` accessor with the supported broadcast-intent history and asserted action, receiver component, and widget ID.
+- Updated the Tactical HUD geometry assertion to inspect the actual 48dp root capsule, matching the current layout resource.
+
+### Verification
+- Root cause confirmed from GitHub Actions Run #1509 / ID `47949968932`: `:app:compileDebugUnitTestKotlin` failed; app Kotlin compilation and `:app:assembleDebug` succeeded.
+- Follow-up CI: pending.
+- P0 protected paths: unchanged by this test-only repair.
+- Physical HiOS / itel P55 QA: NOT RUN.
+
+---
+
 ## 2026-12-08 — PR #24 timestamp save and regression assertion recovery
 
 ### Fixed

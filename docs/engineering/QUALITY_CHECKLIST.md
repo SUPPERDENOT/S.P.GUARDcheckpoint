@@ -1,3 +1,16 @@
+## 2026-12-08 — PR #24 Android CI #1509 test-compilation repair
+
+- [x] Confirmed Run #1509 / ID `47949968932` fails only at `:app:compileDebugUnitTestKotlin`; production Kotlin compilation and `:app:assembleDebug` pass.
+- [x] Corrected stale Bento host-phone resource assertion to verify Bluetooth-only content and absence of the removed phone icon.
+- [x] Removed duplicate `TextView` import.
+- [x] Replaced unsupported Robolectric `nextBroadcast` access with broadcast history; retained action, receiver-component, and widget-ID assertions.
+- [x] Updated Tactical HUD 48dp assertion to inspect the real root capsule rather than a removed view ID.
+- [ ] Follow-up GitHub Actions unit tests and debug APK build: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected paths, manifest component names, and Gradle dependencies: unchanged by this test-only repair.
+
+---
+
 ## 2026-12-07 — PR #24 minimum-footprint regression closure
 
 - [x] Added worst-case Robolectric layout coverage for Tactical HUD 2×1, Precision Telemetry 2×2, Telemetry Matrix 2×2 and 3×2, and Bento 3×2.

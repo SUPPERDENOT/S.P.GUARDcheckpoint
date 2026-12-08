@@ -59,7 +59,7 @@ class WidgetResizeScaleTest {
         val tank = tactical.findViewById<ImageView>(R.id.hud_battery_tank)
         assertEquals((14f * density).toInt(), tank.layoutParams.width)
         assertEquals((26f * density).toInt(), tank.layoutParams.height)
-        assertEquals(48f * density, tactical.findViewById<View>(R.id.hud_capsule_frame).layoutParams.height.toFloat(), 0.5f)
+        assertEquals(48f * density, tactical.layoutParams.height.toFloat(), 0.5f)
         assertEquals(24f * density, tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize, 0.5f)
         val capsule = (tactical as android.view.ViewGroup).getChildAt(3) as android.widget.FrameLayout
         val content = capsule.getChildAt(0) as LinearLayout
