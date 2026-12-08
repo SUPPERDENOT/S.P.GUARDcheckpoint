@@ -14,7 +14,9 @@
 - [x] Android CI #1523 result recorded: Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; 724 tests, 723 passed, 1 failed, 0 skipped; JUnit XML artifact 16164584531. Remaining failure isolated to a single-pixel frame sample and replaced with a robust rim-band visibility assertion.
 - [x] Android CI #1524 result recorded: Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; 724 tests, 723 passed, 1 failed, 0 skipped; JUnit XML artifact 16166360610. Remaining failure isolated to a brittle Canvas pixel-region assertion; replaced with bitmap-content, double-rim-difference, transparent-inset, and no-black-pixel assertions.
 - [x] Android CI #1525 result recorded: Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; 724 tests, 723 passed, 1 failed, 0 skipped; JUnit XML artifact 16166497639. The remaining failure was a Robolectric Canvas pixel-sampling assertion; replaced with deterministic frame geometry and ARGB bitmap-contract assertions.
-- [ ] Follow-up CI after deterministic geometry assertions: PENDING.
+- [x] Android CI #1527 completed: both Anti-Slop UI Audit Gate and Build and Unit Tests SUCCESS; 724/724 tests passed, 0 failed/errors/skipped; APK artifact ID 16168270038; app-debug.apk 18,927,406 bytes; JUnit report artifact ID 16168270043.
+- [x] Final branch audit: PR #24 OPEN/unmerged; implementation-baseline-to-HEAD comparison contains zero P0 protected-path changes.
+- [ ] CI after this documentation-only update: PENDING.
 - [ ] Physical HiOS / itel P55 QA: NOT RUN.
 - [x] Follow-up diff excludes all P0 protected source paths, Room schema/DAO/migrations, background workers, RECOVERY_HOLD, WidgetCanvasRenderer.kt, Gradle dependencies, and AndroidManifest component-name changes.
 
