@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     protected open val resizeBaseWidthDp: Int = 180
     protected open val resizeBaseHeightDp: Int = 140
+    protected open val configIntentUsesWidgetDataUri: Boolean = false
 
     final override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val pending = goAsync()
@@ -156,10 +158,16 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     }
 
     private fun createConfigPendingIntent(context: Context, appWidgetId: Int): PendingIntent {
+        val usesWidgetUri = configIntentUsesWidgetDataUri && appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID
         val intent = Intent(context, WidgetConfigActivity::class.java)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             .putExtra(WidgetConfigActivity.EXTRA_REOPEN, true)
-        return PendingIntent.getActivity(context, REQUEST_CONFIG_BASE + appWidgetId, intent,
+        val requestCode = if (usesWidgetUri) appWidgetId else REQUEST_CONFIG_BASE + appWidgetId
+        if (usesWidgetUri) {
+            intent.data = Uri.parse("powerguard://widget/config/$appWidgetId")
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        return PendingIntent.getActivity(context, requestCode, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
