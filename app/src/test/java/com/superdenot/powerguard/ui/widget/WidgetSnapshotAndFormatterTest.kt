@@ -182,7 +182,7 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals(android.graphics.Color.parseColor("#FF172231"), (root.background as android.graphics.drawable.ColorDrawable).color)
         assertTrue(root is FrameLayout)
         val capsuleRoot = root as FrameLayout
-        assertEquals(1, capsuleRoot.childCount)
+        assertEquals("Preview contains the 48dp telemetry row and the always-visible Gear control", 2, capsuleRoot.childCount)
         assertEquals(48f, capsuleRoot.getChildAt(0).layoutParams.height / context.resources.displayMetrics.density, 0.5f)
 
         val receiver = context.packageManager.getReceiverInfo(

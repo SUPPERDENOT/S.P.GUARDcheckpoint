@@ -1,3 +1,14 @@
+## 2026-12-08 — PR #24 Android CI #1514 final Tactical preview assertion
+
+- [x] Retrieved Run #1514 JUnit XML and complete Build and Unit Tests log; 710 tests executed, exactly 1 failure.
+- [x] Corrected the stale Tactical preview child-count assertion: the 48dp capsule intentionally contains two direct children, telemetry content and the always-visible Gear control. Kept the 48dp telemetry-row geometry assertion intact.
+- [x] Swept all 9 `app/src/main/res/layout/widget_*.xml` files; zero raw `<View` tags remain.
+- [ ] Follow-up GitHub Actions Build and Unit Tests: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded.
+
+---
+
 ## 2026-12-08 — PR #24 Android CI #1513 runtime regression repair
 
 ### Root causes from Run #1513
