@@ -157,17 +157,3 @@
             android:ellipsize="end" />
     </LinearLayout>
 </FrameLayout>
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/battery_updated_at"
-        android:layout_width="match_parent"
-        android:layout_height="20dp"
-        android:layout_gravity="bottom"
-        android:gravity="center"
-        android:paddingBottom="8dp"
-        android:text="12:45"
-        android:textSize="9.5dp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-</FrameLayout>
