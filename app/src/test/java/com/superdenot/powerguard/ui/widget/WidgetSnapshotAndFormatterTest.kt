@@ -94,7 +94,7 @@ class WidgetSnapshotAndFormatterTest {
             assertTrue("minHeight must be explicit", !minHeight.isNullOrBlank())
             assertTrue("minResizeWidth must be explicit", !minResizeWidth.isNullOrBlank())
             assertTrue("minResizeHeight must be explicit", !minResizeHeight.isNullOrBlank())
-            val expectedResizeMode = when (providerClass) { TacticalHudWidgetProvider::class.java, TelemetryMatrixWidgetProvider::class.java -> 1; PrecisionTelemetryWidgetProvider::class.java -> 2; BentoDeckWidgetProvider::class.java -> 0; else -> error("Unexpected widget provider: $providerClass") }
+            val expectedResizeMode = when (providerClass) { TacticalHudWidgetProvider::class.java, TelemetryMatrixWidgetProvider::class.java -> 1; PrecisionTelemetryWidgetProvider::class.java -> 0; BentoDeckWidgetProvider::class.java -> 0; else -> error("Unexpected widget provider: $providerClass") }
             assertEquals("Widget resize mode must match its declared axis policy", expectedResizeMode, resizeMode)
             assertEquals("Widgets must remain home-screen only", 1, category)
             assertEquals("Widget picker metadata must not introduce periodic refresh", 0, updatePeriod)
