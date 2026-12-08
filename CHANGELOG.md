@@ -24,7 +24,7 @@
 - Android CI #1525 (48057691401, SHA 4c6c5d139cde0d6cefd822713e82763c236c0ad1): Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; 724 tests, 723 passed, 1 failed, 0 skipped. JUnit XML artifact 16166497639. The remaining failure showed Robolectric bitmap pixel sampling did not expose the Canvas stroke pixels; the renderer now exposes pure frame geometry for deterministic inset/radius assertions, while bitmap tests check ARGB_8888/alpha and the XML rim drawable is checked for an explicit transparent solid.
 - Android CI #1527 (48059356602, final implementation SHA 9dad91747757f7ddaa29f97723d3e0fdb0c25449): workflow completed; Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS; 724 tests passed, 0 failed, 0 errors, 0 skipped. APK artifact android-debug-apk ID 16168270038; app-debug.apk 18,927,406 bytes (18.05 MiB). JUnit report artifact ID 16168270043.
 - Final branch audit: PR #24 remains OPEN and unmerged. Compare from the implementation baseline fe9fad856be584b24d5119b9817613f3900c3304 to this HEAD shows zero changes to protected P0 paths.
-- Documentation-only commit CI: PENDING.
+- Android CI #1528 (48060019368, documentation-updated SHA 52f34aac7a557e6779dd636e01ea7117c1eda522): workflow completed; Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS; 724 tests passed, 0 failed, 0 errors, 0 skipped. APK artifact ID 16167468288; app-debug.apk 18,927,406 bytes (18.05 MiB). JUnit report artifact ID 16167995911.
 - Physical HiOS / itel P55 QA: NOT RUN.
 - No P0 protected file, Room schema/DAO/migration, background worker, RECOVERY_HOLD, Gradle dependency, or AndroidManifest component-name change is included in this follow-up diff.
 
