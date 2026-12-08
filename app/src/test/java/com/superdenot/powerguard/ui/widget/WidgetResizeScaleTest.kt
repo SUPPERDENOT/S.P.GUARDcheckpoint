@@ -76,10 +76,10 @@ class WidgetResizeScaleTest {
         val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
         val tank = precision.findViewById<ImageView>(R.id.battery_tank)
         assertEquals((42f * density).toInt(), tank.layoutParams.width)
-        assertEquals((76f * density).toInt(), tank.layoutParams.height)
+        assertEquals((74f * density).toInt(), tank.layoutParams.height)
         assertEquals(30f * density, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
         val root = precision.findViewById<View>(R.id.widget_root)
-        assertTrue(precision.findViewById<View>(R.id.precision_header_row).parent === root)
+        assertTrue(precision.findViewById<View>(R.id.precision_header_row).parent === precision.findViewById<View>(R.id.precision_content_stack))
         assertTrue(precision.findViewById<View>(R.id.battery_updated_at).parent === root)
         val rootRow = precision.findViewById<LinearLayout>(R.id.precision_content_row)
         assertEquals(LinearLayout.HORIZONTAL, rootRow.orientation)
@@ -89,7 +89,7 @@ class WidgetResizeScaleTest {
         assertEquals(R.id.battery_tank_container, tankContainer.id)
         assertEquals(tankContainer.id, (tank.parent as View).id)
         assertEquals(60f, WidgetResizeScale.scaledDimensionDp(42, 1.8f, 60), 0.001f)
-        assertEquals(118f, WidgetResizeScale.scaledDimensionDp(76, 1.8f, 118), 0.001f)
+        assertEquals(118f, WidgetResizeScale.scaledDimensionDp(74, 1.8f, 118), 0.001f)
     }
     @Test fun maxHeightOptionControlsPortraitResizeScale() {
         val options = Bundle().apply {
@@ -141,7 +141,7 @@ class WidgetResizeScaleTest {
         )
         val contracts = listOf(
             Contract(R.xml.widget_tactical_hud_info, 4, 1, 140, 40, 360, 56, 1),
-            Contract(R.xml.widget_precision_telemetry_info, 2, 2, 140, 110, 175, 192, 2),
+            Contract(R.xml.widget_precision_telemetry_info, 2, 2, 140, 110, 175, 135, 0),
             Contract(R.xml.widget_telemetry_matrix_info, 3, 2, 180, 110, 360, 134, 1),
             Contract(R.xml.widget_bento_deck_info, 2, 3, 126, 185, 168, 225, 0)
         )
