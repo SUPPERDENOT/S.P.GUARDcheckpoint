@@ -1,3 +1,11 @@
+## 2026-12-08 — PR #24 RemoteViews margin compatibility follow-up
+
+- [x] Replaced the unavailable `MarginLayoutParams.END` constant with the supported right-margin constant after CI compilation identified the exact API mismatch.
+- [ ] Follow-up CI: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+
+---
+
 ## 2026-12-08 — PR #24 HiOS widget footprint and telemetry refinement
 
 - [x] Updated Precision and Bento widget metadata envelopes to the approved resize bounds.

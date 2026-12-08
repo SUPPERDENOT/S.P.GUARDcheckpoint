@@ -1,3 +1,11 @@
+## 2026-12-08 — PR #24 RemoteViews margin compatibility follow-up
+
+- [x] CI #1518 identified an unsupported `MarginLayoutParams.END` constant in the Tactical HUD margin call; replaced it with the supported right-margin constant used by the current LTR widget layout.
+- [ ] Follow-up CI for the corrected HEAD: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+
+---
+
 ## 2026-12-08 — PR #24 HiOS widget footprint and telemetry refinement
 
 ### Changed
