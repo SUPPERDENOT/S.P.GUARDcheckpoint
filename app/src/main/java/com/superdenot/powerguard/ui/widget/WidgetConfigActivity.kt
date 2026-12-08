@@ -10,7 +10,8 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
-import android.widget.FrameLayout\nimport android.widget.Toast
+import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
@@ -134,7 +135,8 @@ class WidgetConfigActivity : ComponentActivity() {
                             sendBroadcast(update)
                             val resultIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                             setResult(Activity.RESULT_OK, resultIntent)
-                            Toast.makeText(this@WidgetConfigActivity, "Tersimpan", Toast.LENGTH_SHORT).show()\n                            finishAndRemoveTask()
+                            Toast.makeText(this@WidgetConfigActivity, "Tersimpan", Toast.LENGTH_SHORT).show()
+                            finishAndRemoveTask()
                         }
                     }
                 )

@@ -50,7 +50,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.precision_header, "▣ SPG BATERAI")
             setTextViewText(R.id.battery_percent, WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent))
             setTextViewText(R.id.battery_status_line, WidgetTelemetryFormatter.batteryChargeLabel(t))
-            setTextViewText(R.id.battery_eta_line, if (etaValue == "--") "--" else "$etaLabel\\n$etaValue")
+            setTextViewText(R.id.battery_eta_line, if (etaValue == "--") "--" else "$etaLabel\n$etaValue")
             setTextViewText(R.id.metric_line_one, companion.getOrNull(0)?.let { WidgetTelemetryFormatter.companionMetricValue(it,t) }.orEmpty())
             setTextViewText(R.id.metric_line_two, companion.getOrNull(1)?.let { WidgetTelemetryFormatter.companionMetricValue(it,t) }.orEmpty())
             setViewVisibility(R.id.metric_line_one, if (companion.isNotEmpty()) View.VISIBLE else View.GONE)
