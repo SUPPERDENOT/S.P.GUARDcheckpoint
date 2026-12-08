@@ -10,7 +10,7 @@
 - [x] Added tests for Gear URI identity, invalid/unbound appWidget IDs, Precision metadata and fixed dimensions, Tactical 2×1 / 3×1 / 4×1 tiers, Matrix two/four metric surfaces, footer alignment, and all widget_* layouts' raw-View prohibition.
 - [x] Bento Deck provider, layout, and metadata files are outside the changed-file set.
 - [x] P0 protected paths, Room schema/DAO/migrations, workers, RECOVERY_HOLD, WidgetCanvasRenderer.kt, Gradle dependencies, AndroidManifest component names, and Persiapan Awal modal are outside the changed-file set.
-- [x] GitHub Actions CI #1555 (run ID 48125321623): both required jobs SUCCESS; JUnit XML 736/736 passed, 0 failures, 0 errors, 0 skipped across 94 suites. APK artifact ID 16197860872; JUnit artifact ID 16197537576.
+- [x] GitHub Actions CI #1557 (run ID 48126176175): both required jobs SUCCESS on documentation-updated HEAD; JUnit XML 736/736 passed, 0 failures, 0 errors, 0 skipped across 94 suites. APK artifact ID 16198725555; JUnit artifact ID 16198805294.
 - [ ] Physical launcher / HiOS / itel P55 placement, clipping, Gear routing, and resize QA: NOT RUN.
 
 ---
