@@ -925,7 +925,7 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(110f, dimensionDp("minHeight"), 0.01f)
             assertEquals(110f, dimensionDp("minResizeHeight"), 0.01f)
             assertEquals(135f, dimensionDp("maxResizeHeight"), 0.01f)
-            assertEquals("none", parser.getAttributeValue(ns, "resizeMode"))
+            assertEquals(0, parser.getAttributeIntValue(ns, "resizeMode", -1))
         } finally { parser.close() }
     }
 
