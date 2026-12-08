@@ -1,4 +1,4 @@
-## 2026-12-08 — PR #24 RemoteViews margin compatibility follow-up
+## 2026-12-08 — PR #24 RemoteViews margin constant correction\n\n- [x] Updated Tactical percentage spacing to use the RemoteViews margin selector rather than a MarginLayoutParams constant.\n- [ ] Follow-up CI: PENDING.\n- [ ] Physical HiOS / itel P55 QA: NOT RUN.\n\n---\n\n## 2026-12-08 — PR #24 RemoteViews margin compatibility follow-up
 
 - [x] Replaced the unavailable `MarginLayoutParams.END` constant with the supported right-margin constant after CI compilation identified the exact API mismatch.
 - [ ] Follow-up CI: PENDING.

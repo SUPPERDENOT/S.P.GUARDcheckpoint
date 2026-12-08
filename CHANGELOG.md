@@ -1,4 +1,4 @@
-## 2026-12-08 — PR #24 RemoteViews margin compatibility follow-up
+## 2026-12-08 — PR #24 RemoteViews margin constant correction\n\n- [x] CI #1519 showed `MarginLayoutParams.RIGHT` is not the constant accepted by this RemoteViews API. Switched to `RemoteViews.MARGIN_END`, the documented layout-margin selector.\n- [ ] Follow-up CI: PENDING.\n- [ ] Physical HiOS / itel P55 QA: NOT RUN.\n\n---\n\n## 2026-12-08 — PR #24 RemoteViews margin compatibility follow-up
 
 - [x] CI #1518 identified an unsupported `MarginLayoutParams.END` constant in the Tactical HUD margin call; replaced it with the supported right-margin constant used by the current LTR widget layout.
 - [ ] Follow-up CI for the corrected HEAD: PENDING.
