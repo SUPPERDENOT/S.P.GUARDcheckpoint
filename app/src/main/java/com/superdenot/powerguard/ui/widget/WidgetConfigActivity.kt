@@ -124,6 +124,8 @@ class WidgetConfigActivity : ComponentActivity() {
                     onBack = { finish() },
                     onConfigChange = { config = it },
                     onSave = {
+                        // Update all three widget footer clocks before config persistence or refresh dispatch.
+                        touchWidgetSnapshotForConfigSave(this@WidgetConfigActivity)
                         lifecycleScope.launch {
                             withContext(Dispatchers.IO) { widgetStore.save(widgetId, config) }
                             val update = Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
@@ -444,4 +446,13 @@ private fun WidgetPreviewCard(
             }
         )
     }
+}
+
+
+/** Touches both timestamp stores consumed by the three footer-bearing widget renderers. */
+internal fun touchWidgetSnapshotForConfigSave(context: android.content.Context): StoredWidgetSnapshot {
+    val now = System.currentTimeMillis()
+    WidgetSnapshotStore(context).touchSnapshotTimestamp(now)
+    BluetoothAccessorySnapshotStore(context).touchSnapshotTimestamp(now)
+    return WidgetSnapshotStore(context).readSnapshot()
 }

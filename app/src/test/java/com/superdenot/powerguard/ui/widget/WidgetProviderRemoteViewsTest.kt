@@ -467,4 +467,59 @@ class WidgetProviderRemoteViewsTest {
  (views+bento).flatMap(::collectTextValues).forEach{assertFalse(it.contains("NaN"));assertFalse(it.contains("Infinity"));assertFalse(it.endsWith("•"))};assertEquals("18%",bento.findViewById<TextView>(R.id.hub_accessory_single_percent).text.toString())
 }
 
+
+    @Test fun configSaveTouchesSharedTimestampBeforeAllWidgetFootersRender() {
+        val before = System.currentTimeMillis()
+        val updated = touchWidgetSnapshotForConfigSave(context)
+        val after = System.currentTimeMillis()
+        assertTrue(updated.updatedAtMillis in before..after)
+        assertEquals(updated.updatedAtMillis, WidgetSnapshotStore(context).readSnapshot().updatedAtMillis)
+        assertEquals(updated.updatedAtMillis, BluetoothAccessorySnapshotStore(context).read().updatedAtMillis)
+        val expected = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+            .format(java.util.Date(updated.updatedAtMillis))
+        val matrix = TelemetryMatrixWidgetProvider().createRemoteViews(context, updated).apply(context, FrameLayout(context))
+        val precision = PrecisionTelemetryWidgetProvider().createRemoteViews(context, updated).apply(context, FrameLayout(context))
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        val bento = BentoDeckWidgetProvider().createRemoteViews(context, updated).apply(context, FrameLayout(context))
+        assertEquals("Update $expected", matrix.findViewById<TextView>(R.id.matrix_updated_at).text.toString())
+        assertEquals(expected, precision.findViewById<TextView>(R.id.battery_updated_at).text.toString())
+        assertEquals(expected, bento.findViewById<TextView>(R.id.hub_updated_at).text.toString())
+    }
+
+    @Test fun widgetPrimaryTextPolarityAndDipTypographyRemainExplicit() {
+        val dark = render(PrecisionTelemetryWidgetProvider(), config = WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK))
+        val light = render(PrecisionTelemetryWidgetProvider(), config = WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT))
+        assertEquals(0xFFF8FAFC.toInt(), dark.findViewById<TextView>(R.id.battery_percent).currentTextColor)
+        assertEquals(0xFF0F172A.toInt(), light.findViewById<TextView>(R.id.battery_percent).currentTextColor)
+        val tactical = render(TacticalHudWidgetProvider())
+        assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize > 0f)
+        assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_status).textSize > 0f)
+        assertTrue(tactical.findViewById<TextView>(R.id.hud_metric_line).textSize > 0f)
+    }
+
+    @Test fun refreshAndGearPendingIntentsRemainIndependentAndExecutable() {
+        val view = render(BentoDeckWidgetProvider(), id = 880)
+        val refresh = view.findViewById<View>(R.id.hub_refresh_button)
+        val gear = view.findViewById<View>(R.id.widget_settings_button)
+        assertTrue(refresh.hasOnClickListeners())
+        assertTrue(gear.hasOnClickListeners())
+        refresh.performClick()
+        val broadcast = shadowOf(context.applicationContext as Application).nextBroadcast
+        assertEquals(BluetoothWidgetEventReceiver.ACTION_REFRESH, broadcast.intent.action)
+        assertTrue(gear.hasOnClickListeners())
+    }
+
+    @Test fun widgetSnapshotAndConfigurationRemainIsolatedPerWidgetId() = runBlocking {
+        val store = WidgetConfigStore(context)
+        val first = WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, accentPalette = WidgetAccentPalette.SPG_CYAN)
+        val second = WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.ELECTRIC_COBALT)
+        store.save(8801, first)
+        store.save(8802, second)
+        assertEquals(first.normalized(), store.read(8801))
+        assertEquals(second.normalized(), store.read(8802))
+        store.save(8801, first.copy(cardTapAction = WidgetCardTapAction.OFF))
+        assertEquals(WidgetCardTapAction.OFF, store.read(8801).cardTapAction)
+        assertEquals(second.normalized(), store.read(8802))
+    }
+
 }

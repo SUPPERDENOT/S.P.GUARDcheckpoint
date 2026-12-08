@@ -1,3 +1,20 @@
+## 2026-12-08 — PR #24 timestamp save and regression assertion recovery
+
+### Fixed
+- WidgetConfigActivity touches the shared widget timestamp before persisting configuration or dispatching ACTION_APPWIDGET_UPDATE.
+- The timestamp is synchronized to the Bluetooth accessory snapshot store so Bento Deck, Precision Telemetry, and Telemetry Matrix footers use the same HH:mm value; the sticky preview observes the SharedPreferences update.
+
+### Regression coverage
+- Added timestamp persistence and rendered HH:mm assertions for all three timestamp-bearing widgets.
+- Added explicit Light/Dark polarity, independent Refresh/Gear action, and per-widget configuration isolation checks.
+- Preserved Bluetooth-only Bento coverage; legacy host-phone battery assertions remain superseded by the approved PR #24 contract.
+
+### Verification
+- GitHub Actions verification for this patch: pending.
+- Physical itel P55 / HiOS QA: NOT RUN.
+
+---
+
 ## [Unreleased] — 2026-12-07
 
 ### Changed

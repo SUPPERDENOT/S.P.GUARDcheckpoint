@@ -71,6 +71,10 @@ internal class BluetoothAccessorySnapshotStore(context: Context) {
         ), now)
     }
 
+    fun touchSnapshotTimestamp(nowMillis: Long = System.currentTimeMillis()) = synchronized(LOCK) {
+        prefs.edit().putLong(KEY_UPDATED, nowMillis).apply()
+    }
+
     fun read(nowMillis: Long = System.currentTimeMillis()): BluetoothAccessorySnapshot = synchronized(LOCK) { readLocked(nowMillis) }
 
     fun readLastAccessory(): LastBluetoothAccessory? = synchronized(LOCK) {
