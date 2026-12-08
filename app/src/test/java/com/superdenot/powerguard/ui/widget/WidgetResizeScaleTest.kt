@@ -80,7 +80,7 @@ class WidgetResizeScaleTest {
         assertEquals(30f * density, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
         val root = precision.findViewById<View>(R.id.widget_root)
         assertTrue(precision.findViewById<View>(R.id.precision_header_row).parent === precision.findViewById<View>(R.id.precision_content_stack))
-        assertTrue(precision.findViewById<View>(R.id.battery_updated_at).parent === root)
+        assertTrue(precision.findViewById<View>(R.id.battery_updated_at).parent === precision.findViewById<View>(R.id.precision_content_stack))
         val rootRow = precision.findViewById<LinearLayout>(R.id.precision_content_row)
         assertEquals(LinearLayout.HORIZONTAL, rootRow.orientation)
         val tankContainer = rootRow.getChildAt(1) as android.widget.FrameLayout
