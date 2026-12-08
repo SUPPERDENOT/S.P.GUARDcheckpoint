@@ -194,14 +194,6 @@ private fun WidgetConfigScreen(
             contentPadding = PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 84.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (isBento) item {
-                ConfigSection("SIMULASI PRATINJAU") {
-                    ChoiceGrid(
-                        items = BentoDeckPreviewMode.values().map { it.label to (bentoPreviewMode == it) },
-                        onSelect = { index -> bentoPreviewMode = BentoDeckPreviewMode.values()[index] }
-                    )
-                }
-            }
             item {
                 ConfigSection("SKIN PRESETS") {
                     val presets = WidgetSkinPreset.values().map { preset ->
@@ -328,6 +320,14 @@ private fun WidgetConfigScreen(
                     ChoiceGrid(
                         items = WidgetCardTapAction.values().map { it.label to (config.cardTapAction == it) },
                         onSelect = { index -> onConfigChange(config.copy(cardTapAction = WidgetCardTapAction.values()[index])) }
+                    )
+                }
+            }
+            if (isBento) item {
+                ConfigSection("SIMULASI PRATINJAU") {
+                    ChoiceGrid(
+                        items = BentoDeckPreviewMode.values().map { it.label to (bentoPreviewMode == it) },
+                        onSelect = { index -> bentoPreviewMode = BentoDeckPreviewMode.values()[index] }
                     )
                 }
             }

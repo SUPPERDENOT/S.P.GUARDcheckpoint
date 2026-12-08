@@ -23,8 +23,8 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val metrics = effective.orderedVisibleMetrics().take(4)
         val t = snapshot.telemetry
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, t.temperatureCelsius).palette
-        val width = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180) else 180
-        val compact = width < 265
+        val dimensions = WidgetEffectiveDimensions.forWidget(context, appWidgetId, 180, 110)
+        val compact = dimensions.widthDp < 260
         val charging = t.batteryChargeStatus == BatteryChargeStatus.CHARGING || (t.batteryChargeStatus == BatteryChargeStatus.FULL && t.isPowerConnected)
         val two = metrics.size == 2
         val layout = if (two) R.layout.widget_telemetry_matrix_two else R.layout.widget_telemetry_matrix
@@ -43,8 +43,19 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             }
             setTextColor(R.id.matrix_header, palette.foreground); setTextColor(R.id.matrix_pulse_icon, palette.accent)
             setTextColor(R.id.matrix_updated_at, palette.secondary); setTextColor(R.id.widget_settings_button, palette.accent)
-            val slots = listOf(R.id.matrix_metric_1_label to R.id.matrix_metric_1_value,R.id.matrix_metric_2_label to R.id.matrix_metric_2_value,R.id.matrix_metric_3_label to R.id.matrix_metric_3_value,R.id.matrix_metric_4_label to R.id.matrix_metric_4_value)
+            val cellBackground = if (palette.isDark) R.drawable.bg_widget_metric_cell else R.drawable.bg_widget_metric_cell_light
+            val slots = listOf(
+                Triple(R.id.matrix_metric_cell_1, R.id.matrix_metric_1_label, R.id.matrix_metric_1_value),
+                Triple(R.id.matrix_metric_cell_2, R.id.matrix_metric_2_label, R.id.matrix_metric_2_value),
+                Triple(R.id.matrix_metric_cell_3, R.id.matrix_metric_3_label, R.id.matrix_metric_3_value),
+                Triple(R.id.matrix_metric_cell_4, R.id.matrix_metric_4_label, R.id.matrix_metric_4_value)
+            )
             slots.forEachIndexed { index, ids ->
+                val (cellId, labelId, valueId) = ids
+                if (index < (if (two) 2 else 4)) {
+                    setInt(cellId, "setBackgroundResource", cellBackground)
+                    setViewVisibility(cellId, if (metrics.getOrNull(index) != null) View.VISIBLE else View.GONE)
+                }
                 val metric = metrics.getOrNull(index)
                 val fullEta = metric == WidgetMetric.CHARGING_ETA
                 val useEta = metric == WidgetMetric.BATTERY_ETA
@@ -52,12 +63,20 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 val label = when { metric == null -> ""; fullEta -> if (compact) "Est. Penuh" else "Estimasi Penuh"; useEta -> if (compact) "Est. Pakai" else "Estimasi Pakai"; else -> WidgetTelemetryFormatter.metricLabel(metric, compact) }
                 val raw = when { metric == null -> ""; fullEta && !charging -> "--"; useEta && charging -> "--"; fullEta -> WidgetTelemetryFormatter.chargingEta(t); useEta -> WidgetTelemetryFormatter.batteryEta(t); else -> WidgetTelemetryFormatter.metricValue(metric, t) }
                 val calibrating = raw in setOf("Menunggu data","Belum tersedia","~...")
-                val value = when { raw == "--" -> "--"; calibrating && ((fullEta && charging && t.isChargingEtaTracking) || (useEta && !charging && t.batteryPercent != null && t.designCapacityMah != null)) -> "Menghitung"; calibrating || raw in setOf("Nonaktif","Mengisi daya") -> "--"; metric == WidgetMetric.BATTERY_STATUS -> "${t.batteryPercent?.takeIf { it in 0..100 }?.let { "$it%" } ?: "--%"}\n${WidgetTelemetryFormatter.batteryChargeLabel(t)}"; eta && raw.startsWith("~") -> "$raw\n${if (fullEta) "hingga penuh" else "hingga 0%"}"; else -> raw }
-                setTextViewText(ids.first,label); setTextViewText(ids.second,value)
-                setViewVisibility(ids.first,if(metric == null) View.GONE else View.VISIBLE); setViewVisibility(ids.second,if(metric == null) View.GONE else View.VISIBLE)
-                setTextViewTextSize(ids.first,TypedValue.COMPLEX_UNIT_DIP,if(compact) 10.5f else 11.5f)
-                setTextViewTextSize(ids.second,TypedValue.COMPLEX_UNIT_DIP,if(compact) 14f else 16f)
-                setTextColor(ids.first,palette.secondary); setTextColor(ids.second,palette.foreground)
+                val etaDuration = raw.removeSuffix(" penuh")
+                val valueText = when {
+                    raw == "--" -> "--"
+                    calibrating && ((fullEta && charging && t.isChargingEtaTracking) || (useEta && !charging && t.batteryPercent != null && t.designCapacityMah != null)) -> "Menghitung"
+                    calibrating || raw in setOf("Nonaktif","Mengisi daya") -> "--"
+                    metric == WidgetMetric.BATTERY_STATUS -> "${t.batteryPercent?.takeIf { it in 0..100 }?.let { "$it%" } ?: "--%"}\n${WidgetTelemetryFormatter.batteryChargeLabel(t)}"
+                    eta && raw.startsWith("~") -> "$etaDuration\n${if (fullEta) "hingga penuh" else "hingga 0%"}"
+                    else -> raw
+                }
+                setTextViewText(labelId,label); setTextViewText(valueId,valueText)
+                setViewVisibility(labelId,if(metric == null) View.GONE else View.VISIBLE); setViewVisibility(valueId,if(metric == null) View.GONE else View.VISIBLE)
+                setTextViewTextSize(labelId,TypedValue.COMPLEX_UNIT_DIP,if(compact) 10.5f else 11.5f)
+                setTextViewTextSize(valueId,TypedValue.COMPLEX_UNIT_DIP,if(compact) 14f else 16f)
+                setTextColor(labelId,palette.secondary); setTextColor(valueId,palette.foreground)
             }
             setViewVisibility(R.id.matrix_two_metric_rows,if(two) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.matrix_grid_rows,if(two) View.GONE else View.VISIBLE)

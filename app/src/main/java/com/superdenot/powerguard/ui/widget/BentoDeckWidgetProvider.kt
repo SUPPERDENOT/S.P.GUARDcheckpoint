@@ -69,6 +69,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         useStoredHistory: Boolean,
         ignorePermissionForPreview: Boolean
     ): RemoteViews {
+        val effectiveDimensions = WidgetEffectiveDimensions.forWidget(context, appWidgetId, 168, 204)
+        val singleRingSizeDp = if (effectiveDimensions.widthDp >= 126 && effectiveDimensions.heightDp >= 185) 58 else 54
         val store = BluetoothAccessorySnapshotStore(context)
         val bluetooth = bluetoothOverride ?: store.read()
         val reader = BluetoothAccessoryReader(context)
@@ -104,12 +106,12 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.hub_updated_at, palette.secondary)
             setTextColor(R.id.hub_refresh_button, palette.accent)
             setTextColor(R.id.widget_settings_button, palette.accent)
-            setTextViewTextSize(R.id.hub_refresh_button, TypedValue.COMPLEX_UNIT_DIP, 15f)
-            setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, 15f)
+            setTextViewTextSize(R.id.hub_refresh_button, TypedValue.COMPLEX_UNIT_DIP, 14f)
+            setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, 14f)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setViewLayoutWidth(R.id.hub_refresh_button, 28f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutWidth(R.id.hub_refresh_button, 24f, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(R.id.hub_refresh_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutWidth(R.id.widget_settings_button, 28f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutWidth(R.id.widget_settings_button, 24f, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(R.id.widget_settings_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
             }
             val connected = accessories.isNotEmpty() && !permissionMissing && adapterEnabled
@@ -128,7 +130,14 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             }
             val displayedPercent = single?.batteryPercent ?: last?.batteryPercent
             val displayedColor = if (historyMode) 0xFF64748B.toInt() else singleColor
-            setImageViewBitmap(R.id.hub_accessory_single_ring, WidgetBatteryRingRenderer.render(px(54), displayedPercent, displayedColor, palette.instrumentGaugeOutline(), density))
+            setImageViewBitmap(R.id.hub_accessory_single_ring, WidgetBatteryRingRenderer.render(px(singleRingSizeDp), displayedPercent, displayedColor, palette.instrumentGaugeOutline(), density))
+            setTextViewTextSize(R.id.hub_accessory_single_percent, TypedValue.COMPLEX_UNIT_DIP, 15f)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                setViewLayoutWidth(R.id.hub_accessory_single_ring_frame, singleRingSizeDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.hub_accessory_single_ring_frame, singleRingSizeDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutWidth(R.id.hub_accessory_single_ring, singleRingSizeDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.hub_accessory_single_ring, singleRingSizeDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+            }
             val singleBatteryUnknown = single != null && displayedPercent == null
             setTextViewText(R.id.hub_accessory_single_percent, displayedPercent?.let { "$it%" }.orEmpty())
             setViewVisibility(R.id.hub_accessory_single_percent, if (singleBatteryUnknown) View.GONE else View.VISIBLE)

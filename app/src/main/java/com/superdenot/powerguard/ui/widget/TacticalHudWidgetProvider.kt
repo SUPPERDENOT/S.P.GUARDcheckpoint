@@ -19,9 +19,10 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val effective = config.forProvider(javaClass.name)
         val t = snapshot.telemetry
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, t.temperatureCelsius).palette
-        val width = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) else 250
-        val small = width < 185
-        val medium = width in 185..264
+        val dimensions = WidgetEffectiveDimensions.forWidget(context, appWidgetId, 250, 40)
+        val effectiveWidth = dimensions.widthDp
+        val small = effectiveWidth < 175
+        val medium = effectiveWidth in 175..259
         val tankW = if (small) 12 else if (medium) 13 else 14
         val tankH = if (small) 22 else if (medium) 24 else 26
         val percentSize = if (small) 16f else if (medium) 18f else 21f
@@ -58,7 +59,11 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, if (small) 16f else if (medium) 18f else 20f)
             setViewLayoutWidth(R.id.widget_settings_button, 40f, TypedValue.COMPLEX_UNIT_DIP); setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
             setViewPadding(R.id.hud_content_row, px(8), 0, 0, 0)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, (if (small) 6 else if (medium) 10 else 12).toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, if (small) 6f else 0f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, if (small) 4f else 12f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, if (small) 0f else 10f, TypedValue.COMPLEX_UNIT_DIP)
+            }
         }
     }
 }

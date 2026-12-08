@@ -114,8 +114,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 }
                 WidgetFrameStyle.DOUBLE_RIM, WidgetFrameStyle.GRADIENT_RIM -> {
                     val options = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId) else Bundle.EMPTY
-                    val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280).coerceAtLeast(1)
-                    val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, (widthDp / aspectRatio.coerceAtLeast(1f)).toInt()).coerceAtLeast(1)
+                    val fallbackHeight = (280f / aspectRatio.coerceAtLeast(1f)).toInt().coerceAtLeast(1)
+                    val dimensions = WidgetEffectiveDimensions.from(options, 280, fallbackHeight)
+                    val widthDp = dimensions.widthDp
+                    val heightDp = dimensions.heightDp
                     val frameWidthPx = (widthDp * density).toInt().coerceAtLeast(1)
                     val frameHeightPx = (heightDp * density).toInt().coerceAtLeast(1)
                     val frame = WidgetFrameRenderer.render(frameWidthPx, frameHeightPx, density, style.frameStyle, style.rimColor, style.rimSecondaryColor)

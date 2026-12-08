@@ -1,3 +1,20 @@
+## 2026-12-08 — PR #24 1-Pack alignment, HiOS effective dimensions, and widget content formulas
+
+### Changed
+- Added one `WidgetEffectiveDimensions` helper and applied `maxOf(MIN, MAX)` width/height resolution to all four providers and shared resize/frame calculations.
+- Tactical HUD now uses the requested `<175dp`, `175–259dp`, and `>=260dp` tiers. The medium/wide telemetry column has balanced 12dp start and 10dp end spacing; compact spacing remains reduced to preserve the 2×1 footprint.
+- Telemetry Matrix now uses the `260dp` expanded-label threshold, adaptive soft metric-cell drawables (`#14FFFFFF` dark / `#0D0F172A` light), equal-weight columns with an 8dp gap, centered text, and duration-only ETA first lines followed by the target line.
+- Precision Telemetry now has a standalone full-width header and top-right Gear, 2×2 / 2×3 height tiers split at effective `165dp`, exact 30dp / 40dp percentages and 42×76dp / 60×118dp tanks, temperature/SOH content rules, and a 132dp configuration preview.
+- Precision metadata now caps at `175×192dp`; Bento metadata is fixed 2×3 with `126–168dp × 185–225dp` bounds. Bento single-accessory mode is a centered vertical stack with a 58dp semantic ring; header/footer insets align with Precision.
+- Moved the Bento `Kosong / 1 TWS / 3 Perangkat` simulation selector immediately above the Save action. Matrix preview height is now 168dp.
+- Updated `DESIGN.md`, regression tests, and this checklist to the approved PR #24 HiOS layout contract.
+
+### Verification
+- Source/test changes are committed on the PR #24 development branch; CI verification is pending the push-triggered workflow.
+- Physical HiOS / itel P55 1-Pack 4×6 visual and resize QA: NOT RUN.
+- P0 protected paths, Room schema/DAO/migrations, background workers, `RECOVERY_HOLD`, `WidgetCanvasRenderer.kt`, Gradle dependencies, and AndroidManifest component names remain excluded.
+
+---
 ## 2026-12-08 — PR #24 Bento preview, Bluetooth contract, and frame follow-up
 
 ### Changed

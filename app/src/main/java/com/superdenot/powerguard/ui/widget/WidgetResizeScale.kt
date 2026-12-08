@@ -1,20 +1,36 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.widget.RemoteViews
 
+data class WidgetEffectiveDimensions(val widthDp: Int, val heightDp: Int) {
+    companion object {
+        fun from(options: Bundle, defaultWidthDp: Int, defaultHeightDp: Int): WidgetEffectiveDimensions {
+            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, defaultWidthDp).coerceAtLeast(1)
+            val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0).takeIf { it > 0 } ?: minWidth
+            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, defaultHeightDp).coerceAtLeast(1)
+            val maxHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).takeIf { it > 0 } ?: minHeight
+            return WidgetEffectiveDimensions(maxOf(minWidth, maxWidth), maxOf(minHeight, maxHeight))
+        }
+
+        fun forWidget(context: Context, appWidgetId: Int, defaultWidthDp: Int, defaultHeightDp: Int): WidgetEffectiveDimensions {
+            if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return WidgetEffectiveDimensions(defaultWidthDp, defaultHeightDp)
+            return from(AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId), defaultWidthDp, defaultHeightDp)
+        }
+    }
+}
+
 object WidgetResizeScale {
     data class Scale(val horizontal: Float, val vertical: Float, val compact: Boolean)
     fun from(options: Bundle, baseWidthDp: Int, baseHeightDp: Int): Scale {
-        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, baseWidthDp).coerceAtLeast(1)
-        val maxHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-        val height = (maxHeight.takeIf { it > 0 } ?: options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, baseHeightDp)).coerceAtLeast(1)
-        val x = (width.toFloat() / baseWidthDp.coerceAtLeast(1)).coerceIn(0.72f, 1.8f)
-        val y = (height.toFloat() / baseHeightDp.coerceAtLeast(1)).coerceIn(0.72f, 1.8f)
-        return Scale(x, y, height < 115)
+        val dimensions = WidgetEffectiveDimensions.from(options, baseWidthDp, baseHeightDp)
+        val x = (dimensions.widthDp.toFloat() / baseWidthDp.coerceAtLeast(1)).coerceIn(0.72f, 1.8f)
+        val y = (dimensions.heightDp.toFloat() / baseHeightDp.coerceAtLeast(1)).coerceIn(0.72f, 1.8f)
+        return Scale(x, y, dimensions.heightDp < 115)
     }
     internal fun proportionalFactor(scale: Scale, minScale: Float, maxScale: Float): Float =
         minOf(scale.horizontal, scale.vertical).coerceIn(minScale, maxScale)

@@ -1,3 +1,18 @@
+## 2026-12-08 — PR #24 1-Pack alignment, HiOS effective dimensions, and widget content formulas
+
+- [x] Added `WidgetEffectiveDimensions` using `maxOf(MIN_WIDTH, MAX_WIDTH)` and `maxOf(MIN_HEIGHT, MAX_HEIGHT)`; wired it into Tactical HUD, Telemetry Matrix, Precision Telemetry, Bento Deck, shared resize scaling, and frame sizing.
+- [x] Tactical HUD breakpoint tests cover `<175dp`, `175–259dp`, and `>=260dp`; 2×1 spacing remains compact while 3×1/4×1 text column uses 12dp start / 10dp end.
+- [x] Matrix uses effective width `>=260dp` for expanded labels; 4 metric cells use adaptive dark/light fills, equal weights, 8dp column gap, centered labels/values, and ETA duration + target formatting without repeated `penuh`.
+- [x] Precision uses a standalone full-width header, right-aligned Gear, 2×2/2×3 tiers split at effective height `165dp`, 30dp/40dp percentage, 42×76dp/60×118dp gauge, and compact combined temperature/SOH row.
+- [x] Precision and Matrix configuration previews increased to 132dp and 168dp.
+- [x] Bento metadata locked to 2×3 / `126–168dp × 185–225dp`; single accessory uses a centered 58dp ring; Refresh/Gear are each 24×36dp; simulation selector is directly above Save.
+- [x] Precision, Matrix, and Bento header/footer surfaces use 10dp top/bottom inset baselines.
+- [x] Added/updated tests for effective dimensions, all provider metadata envelopes, Tactical width tiers, Matrix 259/260dp labels and tile geometry, Precision 164/165dp tiers and tank sizes, and 10dp insets.
+- [ ] Android CI Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING.
+- [ ] Physical HiOS / itel P55 1-Pack 4×6 placement, resize, clipping, and side-by-side baseline QA: NOT RUN.
+- [x] P0 protected paths and build configuration excluded from the approved scope.
+
+---
 ## 2026-12-08 — PR #24 remaining Bento, Bluetooth, frame, and preview closure
 
 - [x] Kept the existing four-provider architecture: Tactical HUD, Telemetry Matrix, Precision Telemetry, and Bento Deck.
