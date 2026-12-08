@@ -15,7 +15,7 @@
 - Android CI #1531 (Run `48094507436`, corrected implementation SHA `dccdcc2c318d87c8251ffcf04f5b148a780344e7`): workflow completed; `Anti-Slop UI Audit Gate` SUCCESS; `Build and Unit Tests` SUCCESS; `testDebugUnitTest` 730 passed / 0 failed / 0 errors / 0 skipped; `assembleDebug` SUCCESS.
 - Debug APK artifact `android-debug-apk` ID `16181674131`; `app-debug.apk` size 18,929,248 bytes (18.05 MiB). JUnit report artifact ID `16183207136`.
 - Physical HiOS / itel P55 1-Pack 4×6 visual and resize QA: NOT RUN.
-- CI for the final documentation-only commit: PENDING.
+- Android CI #1532 (Run `48095445698`, documentation-updated HEAD `3571438d75d0e9a2e38a70ab6743eb8188f9c771`): workflow completed; both required jobs SUCCESS; 730 tests passed / 0 failed / 0 errors / 0 skipped; `assembleDebug` SUCCESS. APK artifact ID `16184241845` (`app-debug.apk` 18,929,248 bytes / 18.05 MiB); JUnit report artifact ID `16181949299`.
 - Physical HiOS / itel P55 1-Pack 4×6 visual and resize QA: NOT RUN.
 - P0 protected paths, Room schema/DAO/migrations, background workers, `RECOVERY_HOLD`, `WidgetCanvasRenderer.kt`, Gradle dependencies, and AndroidManifest component names remain excluded.
 
