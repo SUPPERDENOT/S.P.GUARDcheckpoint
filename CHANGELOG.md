@@ -1,3 +1,19 @@
+## 2026-12-08 — PR #24 Android CI #1511 runtime test failure repair
+
+### Root causes from Run #1511
+- Unit-test source compilation succeeded; `:app:testDebugUnitTest` executed 710 tests and reported 29 failures.
+- Eighteen failures shared one production root cause: Bento Deck used raw `android.view.View` divider nodes, which Android RemoteViews rejects during inflation. Replaced them with supported `ImageView` divider nodes.
+- Remaining failures exposed stale test assumptions around dimension serialization, resize-mode bit flags, timestamp freshness, Tactical medium-width telemetry, modern `previewLayout` metadata, and launcher MIN_HEIGHT options.
+- Precision Telemetry now keeps the explicit `Est. Pakai` / `Est. Penuh` label when the ETA value is unavailable. Matrix footer now displays only the required `HH:mm` timestamp; Matrix runtime layouts bound every TextView with maxLines and end ellipsis.
+
+### Verification
+- Source changes are committed and pushed to the PR #24 branch; follow-up CI result must be recorded separately.
+- Run #1511 baseline: `assembleDebug` succeeded, test sources compiled, Anti-Slop UI Audit Gate succeeded; `testDebugUnitTest` failed (710 tests, 29 failures).
+- P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies remain excluded.
+- Physical HiOS / itel P55 QA: NOT RUN.
+
+---
+
 ## 2026-12-08 — PR #24 Android CI #1510 full widget-test sweep and contract correction
 
 ### Root cause from Run #1510

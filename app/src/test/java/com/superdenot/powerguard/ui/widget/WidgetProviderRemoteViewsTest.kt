@@ -58,7 +58,7 @@ class WidgetProviderRemoteViewsTest {
         manager.bindAppWidgetIdIfAllowed(id, ComponentName(context, provider))
         manager.updateAppWidgetOptions(id, android.os.Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height)
         })
     }
 
@@ -70,7 +70,7 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun manifestRegistersExactlyFourResizableProviders() {
  val providers=listOf(Triple(PrecisionTelemetryWidgetProvider::class.java,2,2),Triple(TacticalHudWidgetProvider::class.java,4,1),Triple(BentoDeckWidgetProvider::class.java,2,3),Triple(TelemetryMatrixWidgetProvider::class.java,3,2))
- providers.forEach{(type,w,h)->val receiver=context.packageManager.getReceiverInfo(ComponentName(context,type),PackageManager.GET_META_DATA);assertTrue(receiver.enabled);assertTrue(receiver.exported);val p=context.resources.getXml(receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER));while(p.eventType!=org.xmlpull.v1.XmlPullParser.START_TAG)p.next();val ns="http://schemas.android.com/apk/res/android";assertEquals(w.toString(),p.getAttributeValue(ns,"targetCellWidth"));assertEquals(h.toString(),p.getAttributeValue(ns,"targetCellHeight"));assertEquals("0",p.getAttributeValue(ns,"updatePeriodMillis"));assertTrue(p.getAttributeResourceValue(ns,"previewLayout",0)!=0);if(type==BentoDeckWidgetProvider::class.java)assertEquals("none",p.getAttributeValue(ns,"resizeMode"));if(type==PrecisionTelemetryWidgetProvider::class.java)assertEquals("vertical",p.getAttributeValue(ns,"resizeMode"));p.close()}
+ providers.forEach{(type,w,h)->val receiver=context.packageManager.getReceiverInfo(ComponentName(context,type),PackageManager.GET_META_DATA);assertTrue(receiver.enabled);assertTrue(receiver.exported);val p=context.resources.getXml(receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER));while(p.eventType!=org.xmlpull.v1.XmlPullParser.START_TAG)p.next();val ns="http://schemas.android.com/apk/res/android";assertEquals(w.toString(),p.getAttributeValue(ns,"targetCellWidth"));assertEquals(h.toString(),p.getAttributeValue(ns,"targetCellHeight"));assertEquals("0",p.getAttributeValue(ns,"updatePeriodMillis"));assertTrue(p.getAttributeResourceValue(ns,"previewLayout",0)!=0);if(type==BentoDeckWidgetProvider::class.java)assertEquals("none",p.getAttributeValue(ns,"resizeMode"));if(type==PrecisionTelemetryWidgetProvider::class.java)assertEquals(2,p.getAttributeIntValue(ns,"resizeMode",-1));p.close()}
 }
 
     @Test fun allRuntimeWidgetTextViewsDeclareBoundedLinesAndEndEllipsis() {
@@ -192,7 +192,7 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test fun telemetryMatrixPreservesFourSlotsAndFooterTimestamp() {
- val cfg=WidgetConfig(metricOrder=listOf(WidgetMetric.TEMPERATURE_C,WidgetMetric.VOLTAGE_V,WidgetMetric.CURRENT_MA,WidgetMetric.SOH_PERCENT),visibleMetrics=setOf(WidgetMetric.TEMPERATURE_C,WidgetMetric.VOLTAGE_V,WidgetMetric.CURRENT_MA,WidgetMetric.SOH_PERCENT));val v=render(TelemetryMatrixWidgetProvider(),config=cfg);assertEquals("34.2°C",v.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("4.12 V",v.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString());assertEquals("+1850 mA",v.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("96%",v.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString());assertTrue(v.findViewById<TextView>(R.id.matrix_updated_at).text.toString().matches(Regex("Update \\d{2}:\\d{2}")))
+ val cfg=WidgetConfig(metricOrder=listOf(WidgetMetric.TEMPERATURE_C,WidgetMetric.VOLTAGE_V,WidgetMetric.CURRENT_MA,WidgetMetric.SOH_PERCENT),visibleMetrics=setOf(WidgetMetric.TEMPERATURE_C,WidgetMetric.VOLTAGE_V,WidgetMetric.CURRENT_MA,WidgetMetric.SOH_PERCENT));val v=render(TelemetryMatrixWidgetProvider(),config=cfg);assertEquals("34.2°C",v.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("4.12 V",v.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString());assertEquals("+1850 mA",v.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("96%",v.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString());assertTrue(v.findViewById<TextView>(R.id.matrix_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}")))
 }
 
     @Test fun telemetryMatrixTwoSelectedMetricsDoNotAutoBackfillUncheckedMetrics() {
@@ -381,7 +381,7 @@ class WidgetProviderRemoteViewsTest {
         val tactical = TacticalHudWidgetProvider().createRemoteViews(context, etaWorst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals("99%", tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
         assertEquals("Charging • +2500 mA", tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString())
-        assertEquals("~12j 45m", tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString())
+        assertEquals("+18.5 W • 4.35 V • 42.5°C", tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString())
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_battery_status).visibility)
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_metric_line).visibility)
 

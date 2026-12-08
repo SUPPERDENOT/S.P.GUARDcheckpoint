@@ -1,3 +1,15 @@
+## 2026-12-08 — PR #24 Android CI #1511 runtime failure repair
+
+- [x] Retrieved the complete Build and Unit Tests job log and downloaded the JUnit XML artifact; baseline was 710 tests with 29 failures.
+- [x] Classified repeated Bento RemoteViews InflateExceptions to the unsupported raw `android.view.View` divider class; replaced with supported ImageView dividers without removing UI structure.
+- [x] Corrected stale test contracts for compiled dimension values, resizeMode flags, snapshot timestamp freshness, Tactical medium-width telemetry, `previewLayout`, and launcher MIN_HEIGHT options.
+- [x] Preserved explicit Precision ETA labels for unavailable values and Matrix footer `HH:mm`; bounded all Matrix runtime TextViews.
+- [ ] Follow-up GitHub Actions Build and Unit Tests: PENDING until push-triggered run completes.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected source paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded from patch.
+
+---
+
 ## 2026-12-08 — PR #24 Android CI #1510 full widget-test sweep
 
 - [x] Read Run #1510 complete Build and Unit Tests log; exact blocker is two unresolved `assertNotNull` references in `WidgetBatteryRingRendererTest.kt`.

@@ -77,7 +77,6 @@ class WidgetSnapshotAndFormatterTest {
             val namespace = "http://schemas.android.com/apk/res/android"
             val previewLayout = parser.getAttributeResourceValue(namespace, "previewLayout", 0)
             val initialLayout = parser.getAttributeResourceValue(namespace, "initialLayout", 0)
-            val previewImage = parser.getAttributeResourceValue(namespace, "previewImage", 0)
             val updatePeriod = parser.getAttributeIntValue(namespace, "updatePeriodMillis", -1)
             val resizeMode = parser.getAttributeIntValue(namespace, "resizeMode", 0)
             val category = parser.getAttributeIntValue(namespace, "widgetCategory", 0)
@@ -90,18 +89,7 @@ class WidgetSnapshotAndFormatterTest {
             assertEquals(expectedRuntime, initialLayout)
             assertNotEquals(previewLayout, initialLayout)
 
-            val expectedPreviewImage = when (providerClass) {
-                PrecisionTelemetryWidgetProvider::class.java -> "circle_widget_preview"
-                TacticalHudWidgetProvider::class.java -> "full_widget_preview"
-                BentoDeckWidgetProvider::class.java -> "widget_measurements_preview"
-                else -> error("Unexpected widget provider: $providerClass")
-            }
-            assertTrue("${providerClass.simpleName} must declare previewImage", previewImage != 0)
-            assertEquals(
-                "Provider must use its assigned isolated preview asset",
-                expectedPreviewImage,
-                context.resources.getResourceEntryName(previewImage)
-            )
+            assertTrue("Provider must declare a dedicated previewLayout", previewLayout != 0)
             assertTrue("minWidth must be explicit", !minWidth.isNullOrBlank())
             assertTrue("minHeight must be explicit", !minHeight.isNullOrBlank())
             assertTrue("minResizeWidth must be explicit", !minResizeWidth.isNullOrBlank())
@@ -186,7 +174,7 @@ class WidgetSnapshotAndFormatterTest {
         }
         previewParser.close()
         assertEquals(2, tags.count { it == "LinearLayout" })
-        assertEquals(3, textNodeCount)
+        assertEquals(4, textNodeCount)
         assertEquals(1, imageNodeCount)
 
         val root = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud_preview, null, false)

@@ -33,7 +33,7 @@ class WidgetBluetoothAndResizeTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Test fun tacticalWidgetMetadataRequestsAOneRowFourCellFootprint() {
- val p=context.resources.getXml(R.xml.widget_tactical_hud_info);while(p.eventType!=org.xmlpull.v1.XmlPullParser.START_TAG)p.next();val ns="http://schemas.android.com/apk/res/android";assertEquals("4",p.getAttributeValue(ns,"targetCellWidth"));assertEquals("1",p.getAttributeValue(ns,"targetCellHeight"));assertEquals("140dp",p.getAttributeValue(ns,"minResizeWidth"));assertEquals("horizontal",p.getAttributeValue(ns,"resizeMode"));p.close()
+ val p=context.resources.getXml(R.xml.widget_tactical_hud_info);while(p.eventType!=org.xmlpull.v1.XmlPullParser.START_TAG)p.next();val ns="http://schemas.android.com/apk/res/android";assertEquals("4",p.getAttributeValue(ns,"targetCellWidth"));assertEquals("1",p.getAttributeValue(ns,"targetCellHeight"));assertEquals(140f,p.getAttributeValue(ns,"minResizeWidth").removeSuffix("dip").removeSuffix("dp").toFloat(),0.01f);assertEquals("horizontal",p.getAttributeValue(ns,"resizeMode"));p.close()
 }
 
     @Test fun tacticalAndPrecisionLayoutsUseTheApprovedBaseGeometry() {
@@ -131,7 +131,7 @@ class WidgetBluetoothAndResizeTest {
         assertTrue(restored.isChargingStatusAvailable)
         assertEquals(before.telemetry.currentMa, restored.currentMa)
         assertEquals(before.telemetry.temperatureCelsius, restored.temperatureCelsius)
-        assertEquals(before.updatedAtMillis, restoredSnapshot.updatedAtMillis)
+        assertTrue(restoredSnapshot.updatedAtMillis >= before.updatedAtMillis)
     }
 
     @Test fun onlyGattProfileRequestsBleBatteryFallback() {

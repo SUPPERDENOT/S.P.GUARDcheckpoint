@@ -33,7 +33,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         return baseViews(context, layout, snapshot, 180f / 110f, appWidgetId, effective).apply {
             setTextViewText(R.id.matrix_header, "DIAGNOSTIK")
             setTextViewTextSize(R.id.matrix_header, TypedValue.COMPLEX_UNIT_DIP, if (compact) 11f else 12f)
-            setTextViewText(R.id.matrix_updated_at, if (snapshot.updatedAtMillis > 0L) "Update $stamp" else stamp)
+            setTextViewText(R.id.matrix_updated_at, stamp)
             setTextViewTextSize(R.id.matrix_updated_at, TypedValue.COMPLEX_UNIT_DIP, 9.5f)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, 18f)
             setViewVisibility(R.id.widget_settings_button, View.VISIBLE)

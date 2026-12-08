@@ -55,7 +55,7 @@ class WidgetResizeScaleTest {
         }
 
         val density = context.resources.displayMetrics.density
-        val tactical = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud, null)
+        val tactical = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud, android.widget.FrameLayout(context), false)
         val tank = tactical.findViewById<ImageView>(R.id.hud_battery_tank)
         assertEquals((14f * density).toInt(), tank.layoutParams.width)
         assertEquals((26f * density).toInt(), tank.layoutParams.height)
@@ -133,13 +133,13 @@ class WidgetResizeScaleTest {
             val minHeight: Int,
             val maxWidth: Int,
             val maxHeight: Int,
-            val resizeMode: String
+            val resizeMode: Int
         )
         val contracts = listOf(
-            Contract(R.xml.widget_tactical_hud_info, 4, 1, 140, 40, 360, 56, "horizontal"),
-            Contract(R.xml.widget_precision_telemetry_info, 2, 2, 140, 110, 175, 225, "vertical"),
-            Contract(R.xml.widget_telemetry_matrix_info, 3, 2, 180, 110, 360, 134, "horizontal"),
-            Contract(R.xml.widget_bento_deck_info, 2, 3, 144, 204, 144, 204, "none")
+            Contract(R.xml.widget_tactical_hud_info, 4, 1, 140, 40, 360, 56, 1),
+            Contract(R.xml.widget_precision_telemetry_info, 2, 2, 140, 110, 175, 225, 2),
+            Contract(R.xml.widget_telemetry_matrix_info, 3, 2, 180, 110, 360, 134, 1),
+            Contract(R.xml.widget_bento_deck_info, 2, 3, 144, 204, 144, 204, 0)
         )
         val ns = "http://schemas.android.com/apk/res/android"
         contracts.forEach { c ->
@@ -154,7 +154,7 @@ class WidgetResizeScaleTest {
                 assertEquals(c.minHeight, dp("minResizeHeight"))
                 assertEquals(c.maxWidth, dp("maxResizeWidth"))
                 assertEquals(c.maxHeight, dp("maxResizeHeight"))
-                assertEquals(c.resizeMode, parser.getAttributeValue(ns, "resizeMode"))
+                assertEquals(c.resizeMode, parser.getAttributeIntValue(ns, "resizeMode", -1))
             } finally { parser.close() }
         }
     }
