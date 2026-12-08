@@ -19,7 +19,8 @@
 ### Verification status at implementation baseline
 - Android CI #1521 (48050116741, HEAD fe9fad856be584b24d5119b9817613f3900c3304): Anti-Slop UI Audit Gate SUCCESS. Build and Unit Tests job CANCELLED after Kotlin compilation and assembleDebug succeeded; testDebugUnitTest started but was cancelled before producing JUnit XML. No APK artifact was uploaded.
 - Android CI #1522 (48055674791, implementation SHA 9123677be758468548ca81d5901ad7c831689967): Anti-Slop SUCCESS. Kotlin main/test compilation and assembleDebug SUCCESS. testDebugUnitTest FAILURE: 724 total, 720 passed, 4 failed, 0 skipped. JUnit XML uploaded as artifact 16164239320; APK upload skipped. The four failures were stale assertions for bitmap antialias sampling, Bento footer row height, Precision ETA line break, and Matrix two-line ETA suffix; these assertions are corrected in the follow-up.
-- Follow-up CI after assertion corrections: PENDING.
+- Android CI #1523 (48056397544, SHA feef51bb33523b7b4267e332c7f85b7ee374c5ce): Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; 724 tests, 723 passed, 1 failed, 0 skipped. JUnit XML artifact 16164584531. The remaining failure was an overly strict single-pixel bitmap edge sample; replacing it with an outer/inner rim-band visibility assertion, preserving the transparency and no-black-band checks.
+- Follow-up CI after the rim-band assertion: PENDING.
 - Physical HiOS / itel P55 QA: NOT RUN.
 - No P0 protected file, Room schema/DAO/migration, background worker, RECOVERY_HOLD, Gradle dependency, or AndroidManifest component-name change is included in this follow-up diff.
 

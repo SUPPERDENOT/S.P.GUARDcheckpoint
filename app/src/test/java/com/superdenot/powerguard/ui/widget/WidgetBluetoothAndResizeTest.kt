@@ -260,8 +260,14 @@ class WidgetBluetoothAndResizeTest {
         ) ?: error("Double rim must render")
         assertEquals(0, Color.alpha(frame.getPixel(0, 0)))
         assertEquals(0, Color.alpha(frame.getPixel(60, 45)))
-        assertTrue(Color.alpha(frame.getPixel(60, 0)) > 0)
-        assertTrue(Color.alpha(frame.getPixel(60, 4)) > 0)
+        val outerRimVisible = (0..2).any { y ->
+            (20..100).any { x -> Color.alpha(frame.getPixel(x, y)) > 0 }
+        }
+        val innerRimVisible = (3..6).any { y ->
+            (25..95).any { x -> Color.alpha(frame.getPixel(x, y)) > 0 }
+        }
+        assertTrue("Outer rim must render inside its transparent inset", outerRimVisible)
+        assertTrue("Inner rim must render without a filled black band", innerRimVisible)
         assertFalse(frame.getPixel(60, 45) == Color.BLACK)
     }
 

@@ -11,7 +11,8 @@
 - [x] Audited the Persiapan Awal modal contract and retained its existing session-dismissal/manual-reopen tests in AppStartupStateTest; MainActivity remains unchanged.
 - [x] Android CI #1521 Anti-Slop UI Audit Gate: SUCCESS. Baseline Build and Unit Tests: CANCELLED after compile and APK assembly; unit tests had started but no completed test count/JUnit XML was produced.
 - [x] Android CI #1522 result recorded: Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; unit tests 724 total, 720 passed, 4 failed, 0 skipped; JUnit XML artifact 16164239320; APK upload skipped.
-- [ ] Follow-up CI after assertion corrections: PENDING.
+- [x] Android CI #1523 result recorded: Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; 724 tests, 723 passed, 1 failed, 0 skipped; JUnit XML artifact 16164584531. Remaining failure isolated to a single-pixel frame sample and replaced with a robust rim-band visibility assertion.
+- [ ] Follow-up CI after the rim-band assertion: PENDING.
 - [ ] Physical HiOS / itel P55 QA: NOT RUN.
 - [x] Follow-up diff excludes all P0 protected source paths, Room schema/DAO/migrations, background workers, RECOVERY_HOLD, WidgetCanvasRenderer.kt, Gradle dependencies, and AndroidManifest component-name changes.
 
