@@ -14,6 +14,7 @@ import java.util.Locale
 
 /** Horizontal-only 3×2–4×2 matrix preserving every configured metric slot. */
 class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
+    override val configIntentUsesWidgetDataUri = true
     override val resizeBaseWidthDp = 180
     override val resizeBaseHeightDp = 110
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
@@ -43,7 +44,6 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             }
             setTextColor(R.id.matrix_header, palette.foreground); setTextColor(R.id.matrix_pulse_icon, palette.accent)
             setTextColor(R.id.matrix_updated_at, palette.secondary); setTextColor(R.id.widget_settings_button, palette.accent)
-            val cellBackground = if (palette.isDark) R.drawable.bg_widget_metric_cell else R.drawable.bg_widget_metric_cell_light
             val slots = listOf(
                 Triple(R.id.matrix_metric_cell_1, R.id.matrix_metric_1_label, R.id.matrix_metric_1_value),
                 Triple(R.id.matrix_metric_cell_2, R.id.matrix_metric_2_label, R.id.matrix_metric_2_value),
@@ -53,7 +53,6 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             slots.forEachIndexed { index, ids ->
                 val (cellId, labelId, valueId) = ids
                 if (index < (if (two) 2 else 4)) {
-                    setInt(cellId, "setBackgroundResource", cellBackground)
                     setViewVisibility(cellId, if (metrics.getOrNull(index) != null) View.VISIBLE else View.GONE)
                 }
                 val metric = metrics.getOrNull(index)
