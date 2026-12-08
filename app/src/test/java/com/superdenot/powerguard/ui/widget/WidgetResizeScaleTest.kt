@@ -86,8 +86,8 @@ class WidgetResizeScaleTest {
         assertTrue(tankParams.gravity and android.view.Gravity.CENTER_VERTICAL != 0)
         assertEquals(R.id.battery_tank_container, tankContainer.id)
         assertEquals(tankContainer.id, (tank.parent as View).id)
-        assertTrue(WidgetResizeScale.scaledDimensionDp(44, 1.8f, 52) <= 52f)
-        assertTrue(WidgetResizeScale.scaledDimensionDp(80, 1.8f, 96) <= 96f)
+        assertEquals(60f, WidgetResizeScale.scaledDimensionDp(44, 1.8f, 60), 0.001f)
+        assertEquals(116f, WidgetResizeScale.scaledDimensionDp(80, 1.8f, 116), 0.001f)
     }
     @Test fun maxHeightOptionControlsPortraitResizeScale() {
         val options = Bundle().apply {

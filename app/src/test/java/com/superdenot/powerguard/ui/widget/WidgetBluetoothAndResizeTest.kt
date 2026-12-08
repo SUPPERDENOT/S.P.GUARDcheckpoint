@@ -136,6 +136,7 @@ class WidgetBluetoothAndResizeTest {
 
     @Test fun onlyGattProfileRequestsBleBatteryFallback() {
         assertTrue(shouldAttemptGattBatteryRead(BluetoothProfile.GATT))
+        assertTrue(shouldAttemptGattBatteryRead(BluetoothProfile.LE_AUDIO))
         assertTrue(!shouldAttemptGattBatteryRead(BluetoothProfile.HEADSET))
         assertTrue(!shouldAttemptGattBatteryRead(BluetoothProfile.A2DP))
         assertTrue(supportsGattBatteryService(BluetoothDevice.DEVICE_TYPE_LE))
@@ -202,5 +203,77 @@ class WidgetBluetoothAndResizeTest {
         assertTrue(enabled.accessories.isEmpty())
     }
 
+
+    @Test fun bluetoothUnknownBatteryValuesNormalizeToConnectedWithoutPercent() {
+        assertNull(normalizeBluetoothBatteryLevel(-1))
+        assertNull(normalizeBluetoothBatteryLevel(101))
+        assertEquals(0, normalizeBluetoothBatteryLevel(0))
+        assertEquals(100, normalizeBluetoothBatteryLevel(100))
+        val normalized = sortBluetoothAccessories(listOf(
+            BluetoothAccessory("Unknown", "Audio", -1),
+            BluetoothAccessory("Invalid", "Audio", 101)
+        ))
+        assertEquals(listOf(null, null), normalized.map { it.batteryPercent })
+    }
+
+    @Test fun smartSortingPlacesValidPercentagesAscendingBeforeUnknownValues() {
+        val sorted = sortBluetoothAccessories(listOf(
+            BluetoothAccessory("High", "Audio", 82),
+            BluetoothAccessory("Unknown", "BLE", null),
+            BluetoothAccessory("Low", "Audio", 18),
+            BluetoothAccessory("Invalid", "BLE", 101),
+            BluetoothAccessory("Empty", "Audio", 0)
+        ))
+        assertEquals(listOf(0, 18, 82, null, null), sorted.map { it.batteryPercent })
+        assertEquals(listOf("Empty", "Low", "High", "Invalid", "Unknown"), sorted.map { it.name })
+    }
+
+    @Test fun duplicateLeAudioAndClassicProfilesMergeByAddressAndKeepKnownBattery() {
+        val merged = deduplicateBluetoothAccessories(listOf(
+            BluetoothAccessory("TWS Buds", "BLE", null, "HEADSET", "AA:BB:CC:DD:EE:10"),
+            BluetoothAccessory("TWS Buds", "Audio", 64, "HEADSET", "aa:bb:cc:dd:ee:10")
+        ))
+        assertEquals(1, merged.size)
+        assertEquals(64, merged.single().batteryPercent)
+        assertEquals("AA:BB:CC:DD:EE:10", merged.single().address)
+
+        val distinctPhysicalDevices = deduplicateBluetoothAccessories(listOf(
+            BluetoothAccessory("Same Model", "Audio", 40, "HEADSET", "AA:BB:CC:DD:EE:11"),
+            BluetoothAccessory("Same Model", "Audio", 80, "HEADSET", "AA:BB:CC:DD:EE:12")
+        ))
+        assertEquals(2, distinctPhysicalDevices.size)
+    }
+
+    @Test fun bluetoothSecurityExceptionIsPropagatedToPermissionFallback() {
+        val error = runCatching { bluetoothApiCall<Int> { throw SecurityException("permission revoked") } }.exceptionOrNull()
+        assertTrue(error is SecurityException)
+        val denied = bluetoothPermissionDeniedSnapshot(123L)
+        assertFalse(denied.permissionGranted)
+        assertNull(denied.adapterEnabled)
+        assertTrue(denied.accessories.isEmpty())
+        assertEquals(123L, denied.updatedAtMillis)
+    }
+
+    @Test fun bitmapFramesKeepTransparentInsetsAndDoNotPaintBlackBands() {
+        val frame = WidgetFrameRenderer.render(
+            120, 90, 1f, WidgetFrameStyle.DOUBLE_RIM, 0xFF22D3EE.toInt(), 0xFF60A5FA.toInt()
+        ) ?: error("Double rim must render")
+        assertEquals(0, Color.alpha(frame.getPixel(0, 0)))
+        assertEquals(0, Color.alpha(frame.getPixel(60, 45)))
+        assertTrue(Color.alpha(frame.getPixel(60, 1)) > 0)
+        assertTrue(Color.alpha(frame.getPixel(60, 4)) > 0)
+        assertFalse(frame.getPixel(60, 45) == Color.BLACK)
+    }
+
+    @Test fun companionMetricConfigurationIsExclusiveToTelemetryMatrix() {
+        assertTrue(showsCompanionMetricsConfiguration(TelemetryMatrixWidgetProvider::class.java.name))
+        assertFalse(showsCompanionMetricsConfiguration(TacticalHudWidgetProvider::class.java.name))
+        assertFalse(showsCompanionMetricsConfiguration(PrecisionTelemetryWidgetProvider::class.java.name))
+        assertFalse(showsCompanionMetricsConfiguration(BentoDeckWidgetProvider::class.java.name))
+        assertTrue(showsBentoPreviewSimulation(BentoDeckWidgetProvider::class.java.name))
+        assertFalse(showsBentoPreviewSimulation(TelemetryMatrixWidgetProvider::class.java.name))
+        assertFalse(showsBentoPreviewSimulation(TacticalHudWidgetProvider::class.java.name))
+        assertFalse(showsBentoPreviewSimulation(PrecisionTelemetryWidgetProvider::class.java.name))
+    }
 
 }

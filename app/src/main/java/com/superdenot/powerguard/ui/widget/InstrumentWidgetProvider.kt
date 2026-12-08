@@ -54,6 +54,9 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
 
     protected open fun beforeRender(context: Context) = Unit
 
+    /** Provider-owned per-appWidgetId state must be cleared alongside shared widget configuration. */
+    protected open fun onWidgetDeleted(context: Context, appWidgetIds: IntArray) = Unit
+
     protected open fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) = Unit
 
     internal fun applyPreviewResizeScale(context: Context, appWidgetId: Int, views: RemoteViews) {
@@ -66,8 +69,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         super.onDeleted(context, appWidgetIds)
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            try { WidgetConfigStore(context).delete(appWidgetIds) }
-            finally { WidgetTelemetryObserver.stopIfNoWidgets(context); pending.finish() }
+            try {
+                try { WidgetConfigStore(context).delete(appWidgetIds) }
+                finally { onWidgetDeleted(context, appWidgetIds) }
+            } finally { WidgetTelemetryObserver.stopIfNoWidgets(context); pending.finish() }
         }
     }
 

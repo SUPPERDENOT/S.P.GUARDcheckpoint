@@ -3,6 +3,20 @@ package com.superdenot.powerguard.ui.widget
 enum class WidgetBrightnessMode { FOLLOW_APP, LIGHT, DARK, TRUE_BLACK_OLED }
 enum class WidgetAccentPalette { SPG_CYAN, ELECTRIC_COBALT, SYSTEM_DYNAMIC }
 enum class WidgetFrameStyle { THEME_RIM, DOUBLE_RIM, GRADIENT_RIM, NONE }
+
+enum class BentoDeckPreviewMode(val label: String) {
+    EMPTY("Kosong"), ONE_TWS("1 TWS"), THREE_DEVICES("3 Perangkat")
+}
+
+internal fun showsCompanionMetricsConfiguration(providerClassName: String): Boolean =
+    providerClassName == TelemetryMatrixWidgetProvider::class.java.name
+
+internal fun showsBentoPreviewSimulation(providerClassName: String): Boolean =
+    providerClassName == BentoDeckWidgetProvider::class.java.name
+
+internal fun requiresDualWallpaperPreviews(providerClassName: String, style: ResolvedWidgetStyle): Boolean =
+    providerClassName == BentoDeckWidgetProvider::class.java.name || style.requiresDualWallpaperPreview
+
 enum class WidgetSkinPreset(
     val label: String,
     val brightness: WidgetBrightnessMode,

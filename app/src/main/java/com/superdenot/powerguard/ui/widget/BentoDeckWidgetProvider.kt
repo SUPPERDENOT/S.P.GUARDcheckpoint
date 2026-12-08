@@ -29,16 +29,52 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
         createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
 
-    override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot, appWidgetId: Int, config: WidgetConfig): RemoteViews {
+    override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot, appWidgetId: Int, config: WidgetConfig): RemoteViews =
+        renderRemoteViews(context, snapshot, appWidgetId, config, null, useStoredHistory = true, ignorePermissionForPreview = false)
+
+    internal fun createPreviewRemoteViews(
+        context: Context,
+        snapshot: StoredWidgetSnapshot,
+        appWidgetId: Int,
+        config: WidgetConfig,
+        mode: BentoDeckPreviewMode
+    ): RemoteViews {
+        val now = System.currentTimeMillis()
+        val simulated = when (mode) {
+            BentoDeckPreviewMode.EMPTY -> BluetoothAccessorySnapshot(
+                updatedAtMillis = now, permissionGranted = true, adapterEnabled = true
+            )
+            BentoDeckPreviewMode.ONE_TWS -> BluetoothAccessorySnapshot(
+                accessories = listOf(BluetoothAccessory("TWS Preview", "Audio", 76, "HEADSET", "preview-tws")),
+                updatedAtMillis = now, permissionGranted = true, adapterEnabled = true
+            )
+            BentoDeckPreviewMode.THREE_DEVICES -> BluetoothAccessorySnapshot(
+                accessories = listOf(
+                    BluetoothAccessory("Aksesori 18%", "Bluetooth", 18, "GENERIC", "preview-18"),
+                    BluetoothAccessory("TWS 82%", "Audio", 82, "HEADSET", "preview-82"),
+                    BluetoothAccessory("Aksesori", "Bluetooth", null, "GENERIC", "preview-unknown")
+                ),
+                updatedAtMillis = now, permissionGranted = true, adapterEnabled = true
+            )
+        }
+        return renderRemoteViews(context, snapshot, appWidgetId, config, simulated, useStoredHistory = false, ignorePermissionForPreview = true)
+    }
+
+    private fun renderRemoteViews(
+        context: Context,
+        snapshot: StoredWidgetSnapshot,
+        appWidgetId: Int,
+        config: WidgetConfig,
+        bluetoothOverride: BluetoothAccessorySnapshot?,
+        useStoredHistory: Boolean,
+        ignorePermissionForPreview: Boolean
+    ): RemoteViews {
         val store = BluetoothAccessorySnapshotStore(context)
-        val bluetooth = store.read()
+        val bluetooth = bluetoothOverride ?: store.read()
         val reader = BluetoothAccessoryReader(context)
-        val permissionMissing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && (!reader.hasConnectPermission() || !bluetooth.permissionGranted)
+        val permissionMissing = !ignorePermissionForPreview && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && (!reader.hasConnectPermission() || !bluetooth.permissionGranted)
         val adapterEnabled = bluetooth.adapterEnabled == true
-        val accessories = bluetooth.accessories
-            .map { it.copy(batteryPercent = normalizeBluetoothBatteryLevel(it.batteryPercent)) }
-            .distinctBy { it.address?.lowercase(Locale.ROOT) ?: it.name.trim().lowercase(Locale.ROOT) }
-            .sortedWith(compareBy<BluetoothAccessory> { it.batteryPercent == null }.thenBy { it.batteryPercent ?: Int.MAX_VALUE }.thenBy { it.name.lowercase(Locale.ROOT) })
+        val accessories = sortBluetoothAccessories(bluetooth.accessories)
         val palette = WidgetStyleResolver.resolve(config.forProvider(javaClass.name), snapshot.palette, null).palette
         val now = System.currentTimeMillis()
         val stamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(if (bluetooth.updatedAtMillis > 0L) bluetooth.updatedAtMillis else now))
@@ -49,7 +85,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         val visible = if (accessories.size > 3) accessories.drop(currentPage * 3).take(3) else accessories.take(3)
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
-        val last = store.readLastAccessory()
+        val last = if (useStoredHistory) store.readLastAccessory() else null
         val emptyState = when {
             permissionMissing -> "Izin Bluetooth diperlukan"
             bluetooth.adapterEnabled == false -> "Bluetooth sedang mati"
@@ -58,11 +94,13 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             else -> "Belum ada aksesori terhubung"
         }
         val layout = baseViews(context, R.layout.widget_bento_deck, snapshot, 144f / 204f, appWidgetId, config.forProvider(javaClass.name)).apply {
-            setTextViewText(R.id.hub_header, "ᛒ AKSESORIS")
+            setTextViewText(R.id.hub_header, "AKSESORIS")
+            setViewVisibility(R.id.hub_bluetooth_icon, View.VISIBLE)
             setTextViewTextSize(R.id.hub_header, TypedValue.COMPLEX_UNIT_DIP, 10.5f)
             setTextViewText(R.id.hub_updated_at, stamp)
             setTextViewTextSize(R.id.hub_updated_at, TypedValue.COMPLEX_UNIT_DIP, 9.5f)
             setTextColor(R.id.hub_header, palette.foreground)
+            setInt(R.id.hub_bluetooth_icon, "setColorFilter", 0xFF38BDF8.toInt())
             setTextColor(R.id.hub_updated_at, palette.secondary)
             setTextColor(R.id.hub_refresh_button, palette.accent)
             setTextColor(R.id.widget_settings_button, palette.accent)
@@ -91,29 +129,37 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             val displayedPercent = single?.batteryPercent ?: last?.batteryPercent
             val displayedColor = if (historyMode) 0xFF64748B.toInt() else singleColor
             setImageViewBitmap(R.id.hub_accessory_single_ring, WidgetBatteryRingRenderer.render(px(54), displayedPercent, displayedColor, palette.instrumentGaugeOutline(), density))
-            setTextViewText(R.id.hub_accessory_single_percent, displayedPercent?.let { "$it%" } ?: "ᛒ")
-            setTextColor(R.id.hub_accessory_single_percent, if (displayedPercent == null) 0xFF38BDF8.toInt() else palette.foreground)
+            val singleBatteryUnknown = single != null && displayedPercent == null
+            setTextViewText(R.id.hub_accessory_single_percent, displayedPercent?.let { "$it%" }.orEmpty())
+            setViewVisibility(R.id.hub_accessory_single_percent, if (singleBatteryUnknown) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.hub_accessory_single_bluetooth_icon, if (singleBatteryUnknown) View.VISIBLE else View.GONE)
+            setTextColor(R.id.hub_accessory_single_percent, palette.foreground)
             setTextViewText(R.id.hub_accessory_single_name, single?.name ?: last?.name.orEmpty())
             setTextViewText(R.id.hub_accessory_single_detail, when { historyMode -> "Terakhir • ${historyTime}"; single?.batteryPercent != null -> "Baterai ${single.batteryPercent}%"; single != null -> "Terhubung"; else -> "" })
             setTextViewText(R.id.hub_accessory_single_badge, "")
+            setInt(R.id.hub_accessory_single_bluetooth_icon, "setColorFilter", 0xFF38BDF8.toInt())
             setTextColor(R.id.hub_accessory_single_name, palette.foreground)
             setTextColor(R.id.hub_accessory_single_detail, palette.secondary)
             setTextColor(R.id.hub_accessory_single_badge, palette.secondary)
             val rowIds = listOf(
-                Triple(R.id.hub_accessory_1_container, R.id.hub_accessory_1_name, R.id.hub_accessory_1_percent) to R.id.hub_accessory_1_bar,
-                Triple(R.id.hub_accessory_2_container, R.id.hub_accessory_2_name, R.id.hub_accessory_2_percent) to R.id.hub_accessory_2_bar,
-                Triple(R.id.hub_accessory_3_container, R.id.hub_accessory_3_name, R.id.hub_accessory_3_percent) to R.id.hub_accessory_3_bar
+                Triple(R.id.hub_accessory_1_container, R.id.hub_accessory_1_name, R.id.hub_accessory_1_percent) to (R.id.hub_accessory_1_bar to R.id.hub_accessory_1_bluetooth_icon),
+                Triple(R.id.hub_accessory_2_container, R.id.hub_accessory_2_name, R.id.hub_accessory_2_percent) to (R.id.hub_accessory_2_bar to R.id.hub_accessory_2_bluetooth_icon),
+                Triple(R.id.hub_accessory_3_container, R.id.hub_accessory_3_name, R.id.hub_accessory_3_percent) to (R.id.hub_accessory_3_bar to R.id.hub_accessory_3_bluetooth_icon)
             )
             rowIds.forEachIndexed { index, pair ->
                 val (container, nameId, pctId) = pair.first
+                val (barId, bluetoothIconId) = pair.second
                 val accessory = visible.getOrNull(index)
+                val unknownBattery = accessory != null && accessory.batteryPercent == null
                 setViewVisibility(container, if (connected && accessories.size >= 2 && accessory != null) View.VISIBLE else View.GONE)
                 setTextViewText(nameId, accessory?.name.orEmpty())
                 setTextViewText(pctId, accessory?.batteryPercent?.let { "$it%" } ?: "Terhubung")
+                setViewVisibility(bluetoothIconId, if (unknownBattery) View.VISIBLE else View.GONE)
+                setInt(bluetoothIconId, "setColorFilter", 0xFF38BDF8.toInt())
                 setTextColor(nameId, palette.foreground)
-                setTextColor(pctId, palette.secondary)
-                setProgressBar(pair.second, 100, accessory?.batteryPercent ?: 0, false)
-                setViewVisibility(pair.second, if (accessory?.batteryPercent != null) View.VISIBLE else View.INVISIBLE)
+                setTextColor(pctId, if (unknownBattery) 0xFF38BDF8.toInt() else palette.secondary)
+                setProgressBar(barId, 100, accessory?.batteryPercent ?: 0, false)
+                setViewVisibility(barId, if (accessory?.batteryPercent != null) View.VISIBLE else View.INVISIBLE)
                 setTextViewTextSize(nameId, TypedValue.COMPLEX_UNIT_DIP, if (accessories.size == 2) 11.5f else 10.5f)
             }
             val showPager = connected && accessories.size >= 4
@@ -134,6 +180,12 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             }
         }
         return layout
+    }
+
+    override fun onWidgetDeleted(context: Context, appWidgetIds: IntArray) {
+        val editor = context.getSharedPreferences(PREFS_PAGE, Context.MODE_PRIVATE).edit()
+        appWidgetIds.forEach { editor.remove("page_$it") }
+        editor.commit()
     }
 
     companion object { private const val PREFS_PAGE = "spg_widget_bento_pages" }

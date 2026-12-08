@@ -55,7 +55,7 @@ internal class BluetoothAccessoryReader(private val context: Context) {
     fun readConnectedDevices(): BluetoothAccessorySnapshot = try {
         readConnectedDevicesUnsafe()
     } catch (_: SecurityException) {
-        BluetoothAccessorySnapshot(updatedAtMillis = System.currentTimeMillis(), permissionGranted = false, adapterEnabled = null)
+        bluetoothPermissionDeniedSnapshot()
     }
 
     @SuppressLint("MissingPermission")
@@ -68,19 +68,22 @@ internal class BluetoothAccessoryReader(private val context: Context) {
             ?: return BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = null)
         val adapter = manager.adapter
             ?: return BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = null)
-        val adapterEnabled = runCatching { adapter.isEnabled }.getOrNull()
+        val adapterEnabled = bluetoothApiCall { adapter.isEnabled }
         if (adapterEnabled != true) {
             return BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = adapterEnabled)
         }
 
         val devices = linkedMapOf<String, BluetoothAccessory>()
-        val profiles = listOf(
+        val profiles = mutableListOf(
             BluetoothProfile.GATT to "BLE",
             BluetoothProfile.HEADSET to "Headset",
             BluetoothProfile.A2DP to "Audio"
         )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            profiles += BluetoothProfile.LE_AUDIO to "LE Audio"
+        }
         profiles.forEach { (profile, profileName) ->
-            val connected = runCatching { manager.getConnectedDevices(profile) }.getOrNull().orEmpty()
+            val connected = bluetoothApiCall { manager.getConnectedDevices(profile) }.orEmpty()
             connected.forEach { device ->
                 addDevice(devices, device, profileName, shouldAttemptGattBatteryRead(profile))
             }
@@ -88,13 +91,13 @@ internal class BluetoothAccessoryReader(private val context: Context) {
 
         // Some vendor stacks expose the connected state on bonded devices only.
         // This hidden method is best-effort and is never required for normal operation.
-        runCatching { adapter.bondedDevices }.getOrNull().orEmpty().forEach { device ->
-            val connected = runCatching {
+        bluetoothApiCall { adapter.bondedDevices }.orEmpty().forEach { device ->
+            val connected = bluetoothApiCall {
                 BluetoothDevice::class.java.getMethod("isConnected").invoke(device) as? Boolean
-            }.getOrNull() == true
+            } == true
             // The hidden isConnected() result does not identify the profile. Use the
             // public device type only to allow GATT fallback for LE-capable devices.
-            val gattCapable = runCatching { supportsGattBatteryService(device.type) }.getOrDefault(false)
+            val gattCapable = bluetoothApiCall { supportsGattBatteryService(device.type) } ?: false
             if (connected) addDevice(devices, device, "Bluetooth", gattCapable)
         }
 
@@ -109,6 +112,15 @@ internal class BluetoothAccessoryReader(private val context: Context) {
     /** One-shot HEADSET/A2DP profile-proxy read, in addition to the synchronous manager snapshot. */
     @SuppressLint("MissingPermission")
     fun requestProfileProxySnapshot(onSnapshot: (BluetoothAccessorySnapshot) -> Unit) {
+        try {
+            requestProfileProxySnapshotUnsafe(onSnapshot)
+        } catch (_: SecurityException) {
+            onSnapshot(bluetoothPermissionDeniedSnapshot())
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun requestProfileProxySnapshotUnsafe(onSnapshot: (BluetoothAccessorySnapshot) -> Unit) {
         val initial = readConnectedDevices()
         if (!initial.permissionGranted || initial.adapterEnabled != true) {
             onSnapshot(initial)
@@ -121,16 +133,18 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         if (!profileProxyReadInFlight.compareAndSet(false, true)) return
         val merged = linkedMapOf<String, BluetoothAccessory>()
         initial.accessories.forEach { item -> item.address?.let { merged[it] = item } }
-        val pendingProfiles = mutableSetOf(BluetoothProfile.HEADSET, BluetoothProfile.A2DP)
+        val pendingProfiles = mutableSetOf(BluetoothProfile.HEADSET, BluetoothProfile.A2DP).apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(BluetoothProfile.LE_AUDIO)
+        }
         val lock = Any()
         val completed = AtomicBoolean(false)
         val handler = Handler(Looper.getMainLooper())
         var timeout: Runnable? = null
-        fun complete() {
+        fun complete(resultOverride: BluetoothAccessorySnapshot? = null) {
             if (!completed.compareAndSet(false, true)) return
             timeout?.let(handler::removeCallbacks)
             profileProxyReadInFlight.set(false)
-            val result = synchronized(lock) {
+            val result = resultOverride ?: synchronized(lock) {
                 BluetoothAccessorySnapshot(
                     merged.values.sortedBy { it.name.lowercase() },
                     System.currentTimeMillis(),
@@ -148,17 +162,23 @@ internal class BluetoothAccessoryReader(private val context: Context) {
                     runCatching { adapter.closeProfileProxy(profile, proxy) }
                     return
                 }
-                val shouldComplete = synchronized(lock) {
-                    val profileName = when (profile) {
-                        BluetoothProfile.HEADSET -> "Headset"
-                        BluetoothProfile.A2DP -> "Audio"
-                        else -> "Bluetooth"
+                val shouldComplete = try {
+                    val connectedDevices = bluetoothApiCall { proxy.connectedDevices }.orEmpty()
+                    synchronized(lock) {
+                        val profileName = when (profile) {
+                            BluetoothProfile.HEADSET -> "Headset"
+                            BluetoothProfile.A2DP -> "Audio"
+                            BluetoothProfile.LE_AUDIO -> "LE Audio"
+                            else -> "Bluetooth"
+                        }
+                        connectedDevices.forEach { device -> addDevice(merged, device, profileName, gattConnected = false) }
+                        pendingProfiles.remove(profile)
+                        pendingProfiles.isEmpty()
                     }
-                    runCatching { proxy.connectedDevices }.getOrNull().orEmpty().forEach { device ->
-                        addDevice(merged, device, profileName, gattConnected = false)
-                    }
-                    pendingProfiles.remove(profile)
-                    pendingProfiles.isEmpty()
+                } catch (_: SecurityException) {
+                    runCatching { adapter.closeProfileProxy(profile, proxy) }
+                    complete(bluetoothPermissionDeniedSnapshot())
+                    return
                 }
                 runCatching { adapter.closeProfileProxy(profile, proxy) }
                 if (shouldComplete) complete()
@@ -172,7 +192,7 @@ internal class BluetoothAccessoryReader(private val context: Context) {
             }
         }
         pendingProfiles.toList().forEach { profile ->
-            val accepted = runCatching { adapter.getProfileProxy(app, listener, profile) }.getOrDefault(false)
+            val accepted = bluetoothApiCall { adapter.getProfileProxy(app, listener, profile) } ?: false
             if (!accepted) synchronized(lock) { pendingProfiles.remove(profile) }
         }
         if (synchronized(lock) { pendingProfiles.isEmpty() }) complete()
@@ -185,15 +205,18 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         profileName: String,
         gattConnected: Boolean
     ) {
-        val address = runCatching { device.address }.getOrNull() ?: return
+        val address = bluetoothApiCall { device.address } ?: return
         if (BluetoothAccessorySnapshotStore(context).isRecentlyDisconnected(address)) return
-        val name = runCatching {
+        val name = bluetoothApiCall {
             (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) device.alias else null) ?: device.name
-        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "Bluetooth device"
+        }?.takeIf { it.isNotBlank() } ?: "Bluetooth device"
         val icon = classify(device, name)
         val battery = reflectedBatteryLevel(device) ?: BluetoothBatteryLevelCache.read(context, address)
-        val normalizedName = name.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
-        val duplicateKey = target.entries.firstOrNull { (key, item) -> key == address || item.name.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ") == normalizedName }?.key ?: address
+        val normalizedName = normalizeBluetoothAccessoryName(name)
+        val duplicateKey = target.entries.firstOrNull { (key, item) ->
+            key.equals(address, ignoreCase = true) ||
+                ((item.address == null || address.isBlank()) && normalizeBluetoothAccessoryName(item.name) == normalizedName)
+        }?.key ?: address
         val previous = target[duplicateKey]
         target[duplicateKey] = BluetoothAccessory(name, profileName, battery ?: previous?.batteryPercent, icon, address)
         if (battery == null && gattConnected) {
@@ -202,15 +225,15 @@ internal class BluetoothAccessoryReader(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission")
-    private fun reflectedBatteryLevel(device: BluetoothDevice): Int? = runCatching {
+    private fun reflectedBatteryLevel(device: BluetoothDevice): Int? = bluetoothApiCall {
         // getBatteryLevel is not part of the public SDK. Never make it a dependency;
         // hidden-API restrictions or vendor differences simply fall through to cache/GATT.
         BluetoothDevice::class.java.getMethod("getBatteryLevel").invoke(device) as? Int
-    }.getOrNull()?.let(::normalizeBluetoothBatteryLevel)
+    }?.let(::normalizeBluetoothBatteryLevel)
 
     @SuppressLint("MissingPermission")
     private fun classify(device: BluetoothDevice, name: String): String {
-        val deviceClass = runCatching { device.bluetoothClass?.deviceClass ?: 0 }.getOrDefault(0)
+        val deviceClass = bluetoothApiCall { device.bluetoothClass?.deviceClass ?: 0 } ?: 0
         return classifyBluetoothAccessory(name, deviceClass)
     }
 
@@ -244,7 +267,13 @@ private object BluetoothGattBatteryReader {
     @SuppressLint("MissingPermission")
     fun request(context: Context, device: BluetoothDevice) {
         val app = context.applicationContext
-        val address = runCatching { device.address }.getOrNull() ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            ContextCompat.checkSelfPermission(app, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) {
+            BluetoothWidgetSync.refresh(app)
+            return
+        }
+        val address = bluetoothApiCall { device.address } ?: return
         val now = SystemClock.elapsedRealtime()
         val previous = lastAttemptAt.put(address, now)
         if (previous != null && now - previous < 120_000L) return
@@ -260,7 +289,10 @@ private object BluetoothGattBatteryReader {
         val callback = object : BluetoothGattCallback() {
             override fun onConnectionStateChange(connection: BluetoothGatt, status: Int, newState: Int) {
                 if (status == BluetoothGatt.GATT_SUCCESS && newState == BluetoothProfile.STATE_CONNECTED) {
-                    runCatching { connection.discoverServices() }.onFailure { close(connection) }
+                    try { connection.discoverServices() } catch (_: SecurityException) {
+                        close(connection)
+                        BluetoothWidgetSync.refresh(app)
+                    } catch (_: Exception) { close(connection) }
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED || status != BluetoothGatt.GATT_SUCCESS) {
                     close(connection)
                 }
@@ -271,10 +303,17 @@ private object BluetoothGattBatteryReader {
                     close(connection)
                     return
                 }
-                val characteristic = connection.getService(serviceUuid)?.getCharacteristic(levelUuid)
-                if (characteristic == null || !runCatching { connection.readCharacteristic(characteristic) }.getOrDefault(false)) {
+                val characteristic = try {
+                    connection.getService(serviceUuid)?.getCharacteristic(levelUuid)
+                } catch (_: SecurityException) {
                     close(connection)
+                    BluetoothWidgetSync.refresh(app)
+                    return
                 }
+                val readStarted = try { characteristic != null && connection.readCharacteristic(characteristic) }
+                    catch (_: SecurityException) { BluetoothWidgetSync.refresh(app); false }
+                    catch (_: Exception) { false }
+                if (!readStarted) close(connection)
             }
 
             override fun onCharacteristicRead(
@@ -308,7 +347,8 @@ private object BluetoothGattBatteryReader {
         }
         val timeoutTask = Runnable { close(gatt) }
         timeout = timeoutTask
-        gatt = runCatching { device.connectGatt(app, false, callback, BluetoothDevice.TRANSPORT_LE) }.getOrNull()
+        gatt = try { bluetoothApiCall { device.connectGatt(app, false, callback, BluetoothDevice.TRANSPORT_LE) } }
+            catch (_: SecurityException) { BluetoothWidgetSync.refresh(app); null }
         if (gatt == null) {
             activeAddresses.remove(address)
             return
@@ -367,12 +407,65 @@ internal object BluetoothWidgetSync {
 }
 
 
-internal fun shouldAttemptGattBatteryRead(profile: Int): Boolean = profile == BluetoothProfile.GATT
+internal fun shouldAttemptGattBatteryRead(profile: Int): Boolean =
+    profile == BluetoothProfile.GATT ||
+        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && profile == BluetoothProfile.LE_AUDIO)
 
 internal fun supportsGattBatteryService(deviceType: Int): Boolean =
     deviceType == BluetoothDevice.DEVICE_TYPE_LE || deviceType == BluetoothDevice.DEVICE_TYPE_DUAL
 
 internal fun normalizeBluetoothBatteryLevel(level: Int?): Int? = level?.takeIf { it in 0..100 }
+
+internal fun bluetoothPermissionDeniedSnapshot(nowMillis: Long = System.currentTimeMillis()) =
+    BluetoothAccessorySnapshot(updatedAtMillis = nowMillis, permissionGranted = false, adapterEnabled = null)
+
+/** Rethrows permission revocation so the reader can render the explicit Atur Izin state. */
+internal inline fun <T> bluetoothApiCall(block: () -> T): T? = try {
+    block()
+} catch (error: SecurityException) {
+    throw error
+} catch (error: java.lang.reflect.InvocationTargetException) {
+    if (error.targetException is SecurityException) throw error.targetException as SecurityException
+    null
+} catch (_: Exception) {
+    null
+}
+
+internal fun normalizeBluetoothAccessoryName(name: String): String =
+    name.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+
+/** Merge duplicate profile records for one physical accessory; retain the best valid battery value. */
+internal fun deduplicateBluetoothAccessories(items: List<BluetoothAccessory>): List<BluetoothAccessory> {
+    val result = mutableListOf<BluetoothAccessory>()
+    items.forEach { raw ->
+        val item = raw.copy(batteryPercent = normalizeBluetoothBatteryLevel(raw.batteryPercent))
+        val nameKey = normalizeBluetoothAccessoryName(item.name)
+        val index = result.indexOfFirst { existing ->
+            val sameAddress = existing.address != null && item.address != null && existing.address.equals(item.address, true)
+            val sameFallbackName = (existing.address == null || item.address == null) &&
+                normalizeBluetoothAccessoryName(existing.name) == nameKey
+            sameAddress || sameFallbackName
+        }
+        if (index < 0) result += item else {
+            val previous = result[index]
+            result[index] = previous.copy(
+                name = previous.name.takeIf { it.isNotBlank() && it != "Bluetooth device" } ?: item.name,
+                batteryPercent = previous.batteryPercent ?: item.batteryPercent,
+                iconKey = if (previous.iconKey == "GENERIC") item.iconKey else previous.iconKey,
+                address = previous.address ?: item.address
+            )
+        }
+    }
+    return result
+}
+
+/** Known percentages ascend first; unexposed/invalid values are placed after all known values. */
+internal fun sortBluetoothAccessories(items: List<BluetoothAccessory>): List<BluetoothAccessory> =
+    deduplicateBluetoothAccessories(items).sortedWith(
+        compareBy<BluetoothAccessory> { it.batteryPercent == null }
+            .thenBy { it.batteryPercent ?: Int.MAX_VALUE }
+            .thenBy { normalizeBluetoothAccessoryName(it.name) }
+    )
 
 internal fun classifyBluetoothAccessory(name: String, deviceClass: Int): String {
     val normalized = name.lowercase()

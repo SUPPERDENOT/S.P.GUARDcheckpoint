@@ -1,3 +1,29 @@
+## 2026-12-08 — PR #24 Bento preview, Bluetooth contract, and frame follow-up
+
+### Changed
+- Kept the existing four providers as the only widget providers: Tactical HUD, Telemetry Matrix, Precision Telemetry, and Bento Deck.
+- Restricted the **METRIK PENDAMPING** configuration section to Telemetry Matrix. Added Bento-only Kosong / 1 TWS / 3 Perangkat preview simulation; both LIGHT WALLPAPER and DARK WALLPAPER previews are regenerated from the selected mode and current widget configuration without writing simulated data into the live Bluetooth store.
+- Added a dedicated Bluetooth vector glyph for Bento. Battery values outside 0–100 are normalized to unknown and displayed as **Terhubung** with #38BDF8; valid percentages sort low-to-high before unknown values.
+- Added LE Audio profile collection alongside Classic A2DP/HFP and GATT, duplicate-profile merging, explicit SecurityException permission fallback, and per-appWidgetId Bento page cleanup in onDeleted().
+- Set the bg_widget_rim solid layer to @android:color/transparent. Audited bitmap rims through WidgetFrameRenderer; frame styles remain transparent ARGB overlays rather than introducing parallel layer-list assets.
+- Kept the sticky preview surface fully opaque and added 8dp preview allowance (Precision 118dp, Matrix 154dp).
+- Preserved the existing Persiapan Awal permission flow and ON_RESUME refresh. Existing AppStartupStateTest covers session dismissal and explicit reopening from Setelan; MainActivity was not modified in this follow-up.
+
+### Regression coverage added or updated
+- Bluetooth unknown-value normalization, Smart Sorting, LE Audio/Classic profile deduplication, and permission-exception propagation.
+- Bento unknown single/list states, history isolation, all three preview modes, Bluetooth icon geometry, and per-widget page cleanup.
+- Telemetry Matrix two-line battery status and charging/discharging ETA.
+- Precision 2×3 gauge and percentage scaling.
+- All four widget metadata envelopes, all nine widget layout XML resources, transparent frame assets, and bitmap rim transparency.
+
+### Verification status at implementation baseline
+- Android CI #1521 (48050116741, HEAD fe9fad856be584b24d5119b9817613f3900c3304): Anti-Slop UI Audit Gate SUCCESS. Build and Unit Tests job CANCELLED after Kotlin compilation and assembleDebug succeeded; testDebugUnitTest started but was cancelled before producing JUnit XML. No APK artifact was uploaded.
+- Follow-up CI for this change: PENDING.
+- Physical HiOS / itel P55 QA: NOT RUN.
+- No P0 protected file, Room schema/DAO/migration, background worker, RECOVERY_HOLD, Gradle dependency, or AndroidManifest component-name change is included in this follow-up diff.
+
+---
+
 ## 2026-12-08 — PR #24 RemoteViews margin constant correction\n\n- [x] CI #1519 showed `MarginLayoutParams.RIGHT` is not the constant accepted by this RemoteViews API. Switched to `RemoteViews.MARGIN_END`, the documented layout-margin selector.\n- [ ] Follow-up CI: PENDING.\n- [ ] Physical HiOS / itel P55 QA: NOT RUN.\n\n---\n\n## 2026-12-08 — PR #24 RemoteViews margin compatibility follow-up
 
 - [x] CI #1518 identified an unsupported `MarginLayoutParams.END` constant in the Tactical HUD margin call; replaced it with the supported right-margin constant used by the current LTR widget layout.

@@ -157,7 +157,9 @@ private fun WidgetConfigScreen(
     onSave: () -> Unit
 ) {
     val style = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius)
-    val isMatrix = provider.className == TelemetryMatrixWidgetProvider::class.java.name
+    val isMatrix = showsCompanionMetricsConfiguration(provider.className)
+    val isBento = showsBentoPreviewSimulation(provider.className)
+    var bentoPreviewMode by remember(widgetId) { mutableStateOf(BentoDeckPreviewMode.EMPTY) }
     val minimumMetrics = if (isMatrix) 2 else 1
     val maximumMetrics = if (isMatrix) 4 else 2
     val metricSnackbar = remember { SnackbarHostState() }
@@ -173,17 +175,17 @@ private fun WidgetConfigScreen(
             Text(title, color = Color(WidgetStyleResolver.TEXT_LIGHT), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
 
-        // Preview is deliberately outside the LazyColumn: settings scroll without moving the preview.
+        // Sticky preview uses a fully opaque surface; settings text must never bleed through it.
         Column(
             Modifier.fillMaxWidth().background(Color(WidgetStyleResolver.DARK_GRAPHITE))
                 .padding(horizontal = 12.dp).padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            if (style.requiresDualWallpaperPreview) {
-                WidgetPreviewCard(config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, "LIGHT WALLPAPER", provider, widgetId)
-                WidgetPreviewCard(config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP, "DARK WALLPAPER", provider, widgetId)
+            if (requiresDualWallpaperPreviews(provider.className, style)) {
+                WidgetPreviewCard(config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, "LIGHT WALLPAPER", provider, widgetId, bentoPreviewMode)
+                WidgetPreviewCard(config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP, "DARK WALLPAPER", provider, widgetId, bentoPreviewMode)
             } else {
-                WidgetPreviewCard(config, snapshot, style.palette.background, "", provider, widgetId)
+                WidgetPreviewCard(config, snapshot, style.palette.background, "", provider, widgetId, bentoPreviewMode)
             }
         }
 
@@ -192,6 +194,14 @@ private fun WidgetConfigScreen(
             contentPadding = PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 84.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (isBento) item {
+                ConfigSection("SIMULASI PRATINJAU") {
+                    ChoiceGrid(
+                        items = BentoDeckPreviewMode.values().map { it.label to (bentoPreviewMode == it) },
+                        onSelect = { index -> bentoPreviewMode = BentoDeckPreviewMode.values()[index] }
+                    )
+                }
+            }
             item {
                 ConfigSection("SKIN PRESETS") {
                     val presets = WidgetSkinPreset.values().map { preset ->
@@ -234,8 +244,8 @@ private fun WidgetConfigScreen(
                 }
             }
             item {
-                if (isMatrix) ConfigSection("DIAGNOSTIK · PILIH 2–4 METRIK") {
-                    val allowedMetrics = if (isMatrix) WidgetMetric.activeMetrics else WidgetMetric.activeMetrics - WidgetMetric.BATTERY_STATUS
+                if (isMatrix) ConfigSection("METRIK PENDAMPING · PILIH 2–4") {
+                    val allowedMetrics = WidgetMetric.activeMetrics
                     val activeOrder = config.metricOrder.filter { it in allowedMetrics }
                     val activeCount = config.visibleMetrics.count { it in allowedMetrics }
                     activeOrder.forEachIndexed { index, metric ->
@@ -292,8 +302,7 @@ private fun WidgetConfigScreen(
                         }
                     }
                     Text(
-                        if (isMatrix) "Pilih 2–4 metrik yang benar-benar ingin ditampilkan."
-                        else "Pilih maksimal 2 metrik pendamping.",
+                        "Pilih 2–4 metrik pendamping yang benar-benar ingin ditampilkan.",
                         color = Color(WidgetStyleResolver.TEXT_MUTED), fontSize = 10.sp
                     )
                 }
@@ -396,7 +405,8 @@ private fun WidgetPreviewCard(
     wallpaper: Int,
     caption: String,
     provider: ComponentName,
-    widgetId: Int
+    widgetId: Int,
+    bentoPreviewMode: BentoDeckPreviewMode
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val darkWallpaperPreview = caption == "DARK WALLPAPER" && config.brightnessMode == WidgetBrightnessMode.LIGHT
@@ -417,21 +427,27 @@ private fun WidgetPreviewCard(
         ))
         else -> snapshot
     }
-    val remoteViews = remember(previewConfig, previewSnapshot, provider, widgetId) {
+    val remoteViews = remember(previewConfig, previewSnapshot, provider, widgetId, bentoPreviewMode) {
         val widgetProvider = when (provider.className) {
             PrecisionTelemetryWidgetProvider::class.java.name -> PrecisionTelemetryWidgetProvider()
             TacticalHudWidgetProvider::class.java.name -> TacticalHudWidgetProvider()
             TelemetryMatrixWidgetProvider::class.java.name -> TelemetryMatrixWidgetProvider()
             else -> BentoDeckWidgetProvider()
         }
-        val views = widgetProvider.createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
+        val views = if (provider.className == BentoDeckWidgetProvider::class.java.name) {
+            (widgetProvider as BentoDeckWidgetProvider).createPreviewRemoteViews(
+                context, previewSnapshot, widgetId, previewConfig, bentoPreviewMode
+            )
+        } else {
+            widgetProvider.createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
+        }
         widgetProvider.applyPreviewResizeScale(context, widgetId, views)
         views
     }
     val previewHeight = when (provider.className) {
-        PrecisionTelemetryWidgetProvider::class.java.name -> 110.dp
+        PrecisionTelemetryWidgetProvider::class.java.name -> 118.dp
         TacticalHudWidgetProvider::class.java.name -> 48.dp
-        TelemetryMatrixWidgetProvider::class.java.name -> 146.dp
+        TelemetryMatrixWidgetProvider::class.java.name -> 154.dp
         else -> 148.dp
     }
     Column(

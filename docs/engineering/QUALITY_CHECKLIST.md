@@ -1,3 +1,21 @@
+## 2026-12-08 — PR #24 remaining Bento, Bluetooth, frame, and preview closure
+
+- [x] Kept the existing four-provider architecture: Tactical HUD, Telemetry Matrix, Precision Telemetry, and Bento Deck.
+- [x] Restricted METRIK PENDAMPING controls to Telemetry Matrix; added Bento-only Kosong / 1 TWS / 3 Perangkat preview simulation that re-renders both wallpaper previews without mutating the live Bluetooth store.
+- [x] Normalized invalid Bluetooth battery values to unknown; rendered unknown as Terhubung with the Bluetooth glyph #38BDF8; ordered known percentages ascending before unknown values.
+- [x] Added LE Audio profile collection, Classic profile deduplication, guarded Bluetooth API calls, and SecurityException fallback to the permission-guidance state.
+- [x] Added Bento onDeleted() cleanup for page state keyed by appWidgetId.
+- [x] Made bg_widget_rim solid explicitly transparent; added bitmap-frame transparency regression coverage for WidgetFrameRenderer.
+- [x] Kept the sticky preview surface opaque; increased Precision preview allowance to 118dp and Matrix to 154dp.
+- [x] Added/updated regression tests for metadata bounds, Matrix two-line status/ETA, Precision 2×3 scaling, Bento states and simulation, Bluetooth sorting/deduplication/security fallback, XML raw-View sweep, frame transparency, and per-widget cleanup.
+- [x] Audited the Persiapan Awal modal contract and retained its existing session-dismissal/manual-reopen tests in AppStartupStateTest; MainActivity remains unchanged.
+- [x] Android CI #1521 Anti-Slop UI Audit Gate: SUCCESS. Baseline Build and Unit Tests: CANCELLED after compile and APK assembly; unit tests had started but no completed test count/JUnit XML was produced.
+- [ ] Follow-up CI for this implementation: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] Follow-up diff excludes all P0 protected source paths, Room schema/DAO/migrations, background workers, RECOVERY_HOLD, WidgetCanvasRenderer.kt, Gradle dependencies, and AndroidManifest component-name changes.
+
+---
+
 ## 2026-12-08 — PR #24 RemoteViews margin constant correction\n\n- [x] Updated Tactical percentage spacing to use the RemoteViews margin selector rather than a MarginLayoutParams constant.\n- [ ] Follow-up CI: PENDING.\n- [ ] Physical HiOS / itel P55 QA: NOT RUN.\n\n---\n\n## 2026-12-08 — PR #24 RemoteViews margin compatibility follow-up
 
 - [x] Replaced the unavailable `MarginLayoutParams.END` constant with the supported right-margin constant after CI compilation identified the exact API mismatch.

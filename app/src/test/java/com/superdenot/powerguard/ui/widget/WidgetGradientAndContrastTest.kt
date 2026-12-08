@@ -89,4 +89,36 @@ class WidgetGradientAndContrastTest {
             WidgetFrameRenderer.render(320, 180, 1f, WidgetFrameStyle.NONE, 0xFF22D3EE.toInt(), 0xFF60A5FA.toInt())
         )
     }
+
+    @Test fun stealthGlassPreviewPolarityKeepsDarkAndLightWallpapersReadable() {
+        val stealth = WidgetSkinPreset.STEALTH_GLASS.applyTo(WidgetConfig())
+        val darkBackdrop = WidgetPalette.fallback().copy(
+            background = WidgetStyleResolver.DARK_WALLPAPER_BACKDROP,
+            surface = WidgetStyleResolver.DARK_GRAPHITE,
+            foreground = WidgetStyleResolver.TEXT_LIGHT,
+            secondary = WidgetStyleResolver.TEXT_SECONDARY,
+            isDark = true
+        )
+        val lightBackdrop = WidgetPalette.fallback().copy(
+            background = WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP,
+            surface = 0xFFFFFFFF.toInt(),
+            foreground = WidgetStyleResolver.TEXT_DARK,
+            secondary = WidgetStyleResolver.TEXT_SECONDARY_LIGHT,
+            isDark = false
+        )
+        val dark = WidgetStyleResolver.resolve(
+            stealth.copy(brightnessMode = WidgetBrightnessMode.FOLLOW_APP), darkBackdrop, null
+        )
+        val light = WidgetStyleResolver.resolve(
+            stealth.copy(brightnessMode = WidgetBrightnessMode.LIGHT), lightBackdrop, null
+        )
+        assertEquals(WidgetStyleResolver.TEXT_LIGHT, dark.palette.foreground)
+        assertEquals(WidgetStyleResolver.TEXT_DARK, light.palette.foreground)
+        assertEquals(WidgetStyleResolver.TEXT_SECONDARY, dark.palette.secondary)
+        assertEquals(WidgetStyleResolver.TEXT_SECONDARY_LIGHT, light.palette.secondary)
+        assertTrue(requiresDualWallpaperPreviews(BentoDeckWidgetProvider::class.java.name, WidgetStyleResolver.resolve(
+            WidgetConfig(backgroundOpacityPercent = 100), WidgetPalette.fallback(), null
+        )))
+    }
+
 }
