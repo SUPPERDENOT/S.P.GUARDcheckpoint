@@ -1,3 +1,20 @@
+## 2026-12-09 — PR #24 widget gear identity and instrument geometry correction
+
+- [x] Tactical HUD, Telemetry Matrix, and Precision Telemetry Gear PendingIntents include a per-widget data URI and use appWidgetId as request code; Bento Deck retains its existing path.
+- [x] WidgetConfigActivity resolves provider type through AppWidgetManager.getAppWidgetInfo, safely cancels invalid/unbound widget IDs, handles onNewIntent with setIntent, updates the active widget ID, and closes with finishAndRemoveTask().
+- [x] Precision Telemetry metadata is locked to 2×2: 140dp min width / min resize width, 175dp max resize width, 110dp min height / min resize height, 135dp max resize height, and resizeMode none.
+- [x] Precision layout uses 8dp header/content separation, 42×74dp gauge, 8dp start / 14dp end gauge margins, one-line ETA and temperature/SOH, and centered HH:mm footer with 8dp bottom padding.
+- [x] Tactical 2×1 hides only gauge and percentage; 3×1 and 4×1 retain all six metrics across two lines with their requested typography, gauge/percentage sizes, margins, and always-visible Gear. No Tactical clock footer was introduced.
+- [x] Both Telemetry Matrix layouts have no metric-cell inset background; provider no longer assigns tile drawables; header padding is 12dp / 10dp / 8dp and footer is centered with 8dp bottom padding.
+- [x] Removed unused bg_widget_metric_cell.xml and bg_widget_metric_cell_light.xml.
+- [x] Added tests for Gear URI identity, invalid/unbound appWidget IDs, Precision metadata and fixed dimensions, Tactical 2×1 / 3×1 / 4×1 tiers, Matrix two/four metric surfaces, footer alignment, and all widget_* layouts' raw-View prohibition.
+- [x] Bento Deck provider, layout, and metadata files are outside the changed-file set.
+- [x] P0 protected paths, Room schema/DAO/migrations, workers, RECOVERY_HOLD, WidgetCanvasRenderer.kt, Gradle dependencies, AndroidManifest component names, and Persiapan Awal modal are outside the changed-file set.
+- [ ] GitHub Actions Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING on the latest branch HEAD.
+- [ ] Physical launcher / HiOS / itel P55 placement, clipping, Gear routing, and resize QA: NOT RUN.
+
+---
+
 ## 2026-12-08 — PR #24 Tactical spacing and preview sizing closure
 
 - [x] Tactical percentage end margin is 8dp below 175dp, 10dp from 175dp through 259dp, and 12dp from 260dp; XML fallback is 12dp on Android versions without RemoteViews dynamic margin support.
