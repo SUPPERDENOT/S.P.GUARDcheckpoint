@@ -1,3 +1,17 @@
+## 2026-12-09 — PR #24 Precision Telemetry HiOS two-column width calibration
+
+- [x] Precision metadata minWidth/minResizeWidth are 104dp and maxResizeWidth is 122dp; 2×2 target cells, 110–135dp height envelope, and resizeMode=none are preserved.
+- [x] Narrow-layout header uses 8dp horizontal insets, 10dp bold title, 16dp Gear, and content row uses 6dp top margin / 8dp horizontal insets.
+- [x] Left content typography assertions cover 26dp percentage, 10dp status, 9.5dp ETA, and 9dp temperature/SOH.
+- [x] Battery tank and container are 32×64dp with 6dp start / 4dp end margins; centered HH:mm footer retains 6dp bottom inset.
+- [x] Existing unrelated widget and P0 regression assertions are retained without weakening.
+- [ ] Anti-Slop UI Audit Gate and Build and Unit Tests CI: PENDING.
+- [x] Bento Deck provider/layout/metadata files are outside the intended change set.
+- [x] Tactical HUD, Telemetry Matrix, WidgetConfigActivity, and all P0 protected paths are outside the intended change set.
+- [ ] Physical HiOS / itel P55 launcher placement and clipping QA: NOT RUN.
+
+---
+
 ## 2026-12-09 — PR #24 widget gear identity and instrument geometry correction
 
 - [x] Tactical HUD, Telemetry Matrix, and Precision Telemetry Gear PendingIntents include a per-widget data URI and use appWidgetId as request code; Bento Deck retains its existing path.

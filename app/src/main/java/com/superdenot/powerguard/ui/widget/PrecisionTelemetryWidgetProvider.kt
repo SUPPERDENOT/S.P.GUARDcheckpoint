@@ -15,7 +15,7 @@ import java.util.Locale
 /** Fixed 2×2 two-column split card. The upright tank represents battery percentage only. */
 class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
     override val configIntentUsesWidgetDataUri = true
-    override val resizeBaseWidthDp = 140
+    override val resizeBaseWidthDp = 104
     override val resizeBaseHeightDp = 110
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
         createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
@@ -35,11 +35,11 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             etaRaw.startsWith("~") -> etaRaw.removeSuffix(" penuh")
             else -> etaRaw
         }
-        val tankW = 42
-        val tankH = 74
-        val percentSize = 30f
-        val statusSize = 11f
-        val detailSize = 10.5f
+        val tankW = 32
+        val tankH = 64
+        val percentSize = 26f
+        val statusSize = 10f
+        val detailSize = 9.5f
         val temperature = t.temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.1f°C", it) } ?: "—°C"
         val soh = t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
         val compactSecondary = listOfNotNull(temperature, soh).joinToString(" • ")
@@ -60,9 +60,9 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_DIP,percentSize)
             setTextViewTextSize(R.id.battery_status_line,TypedValue.COMPLEX_UNIT_DIP,statusSize)
             setTextViewTextSize(R.id.battery_eta_line,TypedValue.COMPLEX_UNIT_DIP,detailSize)
-            setTextViewTextSize(R.id.metric_line_one,TypedValue.COMPLEX_UNIT_DIP,detailSize)
+            setTextViewTextSize(R.id.metric_line_one,TypedValue.COMPLEX_UNIT_DIP,9f)
             setTextViewTextSize(R.id.metric_line_two,TypedValue.COMPLEX_UNIT_DIP,detailSize)
-            setTextViewTextSize(R.id.widget_settings_button,TypedValue.COMPLEX_UNIT_DIP,18f)
+            setTextViewTextSize(R.id.widget_settings_button,TypedValue.COMPLEX_UNIT_DIP,16f)
             setViewVisibility(R.id.widget_settings_button,View.VISIBLE)
             setTextColor(R.id.precision_header,palette.foreground); setTextColor(R.id.widget_settings_button,palette.accent)
             setTextColor(R.id.battery_percent,palette.foreground); setTextColor(R.id.battery_status_line,palette.secondary)
@@ -71,7 +71,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setViewLayoutWidth(R.id.battery_tank,tankW.toFloat(),TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(R.id.battery_tank,tankH.toFloat(),TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutWidth(R.id.battery_tank_container,42f,TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutWidth(R.id.battery_tank_container,32f,TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(R.id.battery_tank_container,tankH.toFloat(),TypedValue.COMPLEX_UNIT_DIP)
             }
         }

@@ -1,3 +1,17 @@
+## 2026-12-09 — PR #24 Precision Telemetry HiOS two-column width calibration
+
+### Changed
+- Reduced Precision Telemetry metadata width envelope to 104dp minimum / minimum resize and 122dp maximum resize while retaining targetCellWidth=2, targetCellHeight=2, 110–135dp height bounds, and resizeMode=none. The 104dp minimum is intended to map to two cells on the reported five-column HiOS grid.
+- Compressed the split-card content for the narrower footprint: header insets 8dp, title 10dp bold, Gear 16dp, content top gap 6dp, left-column typography 26dp / 10dp / 9.5dp / 9dp, and the right battery tank 32×64dp with 6dp start / 4dp end margins.
+- Kept the centered HH:mm footer and reduced its bottom inset to 6dp. Updated the provider's width baseline and regression assertions for metadata, gauge geometry, typography, margins, and footer spacing.
+- No Tactical HUD, Telemetry Matrix, WidgetConfigActivity, Bento Deck, or P0 runtime path changes are intended.
+
+### Verification
+- Source and regression-test implementation committed; GitHub Actions CI: PENDING.
+- Physical HiOS / itel P55 launcher placement and narrow-width clipping: NOT RUN; user device confirmation is still required.
+
+---
+
 ## 2026-12-09 — PR #24 widget gear identity and instrument geometry correction
 
 ### Changed
