@@ -917,12 +917,14 @@ class WidgetProviderRemoteViewsTest {
             val ns = "http://schemas.android.com/apk/res/android"
             assertEquals("2", parser.getAttributeValue(ns, "targetCellWidth"))
             assertEquals("2", parser.getAttributeValue(ns, "targetCellHeight"))
-            assertEquals("140dp", parser.getAttributeValue(ns, "minWidth"))
-            assertEquals("140dp", parser.getAttributeValue(ns, "minResizeWidth"))
-            assertEquals("175dp", parser.getAttributeValue(ns, "maxResizeWidth"))
-            assertEquals("110dp", parser.getAttributeValue(ns, "minHeight"))
-            assertEquals("110dp", parser.getAttributeValue(ns, "minResizeHeight"))
-            assertEquals("135dp", parser.getAttributeValue(ns, "maxResizeHeight"))
+            fun dimensionDp(name: String): Float =
+                parser.getAttributeValue(ns, name).substringBefore("di").toFloat()
+            assertEquals(140f, dimensionDp("minWidth"), 0.01f)
+            assertEquals(140f, dimensionDp("minResizeWidth"), 0.01f)
+            assertEquals(175f, dimensionDp("maxResizeWidth"), 0.01f)
+            assertEquals(110f, dimensionDp("minHeight"), 0.01f)
+            assertEquals(110f, dimensionDp("minResizeHeight"), 0.01f)
+            assertEquals(135f, dimensionDp("maxResizeHeight"), 0.01f)
             assertEquals("none", parser.getAttributeValue(ns, "resizeMode"))
         } finally { parser.close() }
     }
@@ -933,9 +935,10 @@ class WidgetProviderRemoteViewsTest {
         val unboundIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 9898)
         assertNull(resolveWidgetConfigTarget(context, unboundIntent))
         val widgetId = 9899
-        setWidgetOptions(widgetId, PrecisionTelemetryWidgetProvider::class.java, 140, 110)
         val validIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-        val target = resolveWidgetConfigTarget(context, validIntent)
+        val target = resolveWidgetConfigTarget(context, validIntent) {
+            ComponentName(context, PrecisionTelemetryWidgetProvider::class.java)
+        }
         assertNotNull(target)
         assertEquals(widgetId, target?.appWidgetId)
         assertEquals(ComponentName(context, PrecisionTelemetryWidgetProvider::class.java), target?.provider)
