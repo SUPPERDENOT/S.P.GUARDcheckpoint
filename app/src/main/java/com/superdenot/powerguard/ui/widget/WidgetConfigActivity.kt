@@ -79,26 +79,55 @@ internal fun widgetPreviewHeightDp(providerClassName: String): Int = when (provi
     else -> 148
 }
 
+internal data class WidgetConfigTarget(val appWidgetId: Int, val provider: ComponentName)
+
+internal fun resolveWidgetConfigTarget(
+    context: android.content.Context,
+    sourceIntent: Intent
+): WidgetConfigTarget? {
+    val widgetId = sourceIntent.getIntExtra(
+        AppWidgetManager.EXTRA_APPWIDGET_ID,
+        AppWidgetManager.INVALID_APPWIDGET_ID
+    )
+    if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return null
+    val provider = AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetId)?.provider ?: return null
+    val supportedProviders = setOf(
+        ComponentName(context, PrecisionTelemetryWidgetProvider::class.java),
+        ComponentName(context, TacticalHudWidgetProvider::class.java),
+        ComponentName(context, BentoDeckWidgetProvider::class.java),
+        ComponentName(context, TelemetryMatrixWidgetProvider::class.java)
+    )
+    if (provider !in supportedProviders) return null
+    return WidgetConfigTarget(widgetId, provider)
+}
+
 class WidgetConfigActivity : ComponentActivity() {
     companion object { const val EXTRA_REOPEN = "com.superdenot.powerguard.widget.REOPEN" }
     private val widgetStore by lazy { WidgetConfigStore(this) }
     private val snapshotStore by lazy { WidgetSnapshotStore(this) }
+    private var activeAppWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-        val provider = AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)?.provider
-        val supportedProviders = setOf(
-            ComponentName(this, PrecisionTelemetryWidgetProvider::class.java),
-            ComponentName(this, TacticalHudWidgetProvider::class.java),
-            ComponentName(this, BentoDeckWidgetProvider::class.java),
-            ComponentName(this, TelemetryMatrixWidgetProvider::class.java)
-        )
-        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID || provider == null || provider !in supportedProviders) {
+        renderConfiguration(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        renderConfiguration(intent)
+    }
+
+    private fun renderConfiguration(sourceIntent: Intent) {
+        val target = resolveWidgetConfigTarget(this, sourceIntent)
+        if (target == null) {
             setResult(RESULT_CANCELED)
-            finish()
+            finishAndRemoveTask()
             return
         }
+        activeAppWidgetId = target.appWidgetId
+        val widgetId = activeAppWidgetId
+        val provider = target.provider
         val widgetTitle = when (provider.className) {
             PrecisionTelemetryWidgetProvider::class.java.name -> "Setelan Widget • 2×2 Precision Telemetry"
             TacticalHudWidgetProvider::class.java.name -> "Setelan Widget · 4×1 Status Strip"
@@ -107,7 +136,7 @@ class WidgetConfigActivity : ComponentActivity() {
         }
         BluetoothWidgetSync.refresh(this)
         setContent {
-            var config by remember { mutableStateOf(WidgetConfig().forProvider(provider.className)) }
+            var config by remember(widgetId, provider.className) { mutableStateOf(WidgetConfig().forProvider(provider.className)) }
             var snapshot by remember { mutableStateOf(snapshotStore.readSnapshot()) }
             LaunchedEffect(widgetId, provider.className) {
                 widgetStore.observe(widgetId).collect { config = it.forProvider(provider.className) }
@@ -129,10 +158,9 @@ class WidgetConfigActivity : ComponentActivity() {
                     provider = provider,
                     config = config,
                     snapshot = snapshot,
-                    onBack = { finish() },
+                    onBack = { finishAndRemoveTask() },
                     onConfigChange = { config = it },
                     onSave = {
-                        // Update all three widget footer clocks before config persistence or refresh dispatch.
                         touchWidgetSnapshotForConfigSave(this@WidgetConfigActivity)
                         lifecycleScope.launch {
                             withContext(Dispatchers.IO) { widgetStore.save(widgetId, config) }
