@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.view.Gravity
 import android.view.View
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -136,6 +137,32 @@ class WidgetProviderRemoteViewsTest {
     @Test fun tacticalStatusStripShowsConfiguredCompanionMetricsAndTwoStatusRows() {
  val cfg=WidgetConfig(metricOrder=listOf(WidgetMetric.POWER_W,WidgetMetric.VOLTAGE_V),visibleMetrics=setOf(WidgetMetric.POWER_W,WidgetMetric.VOLTAGE_V));val v=render(TacticalHudWidgetProvider(),config=cfg);assertEquals("84%",v.findViewById<TextView>(R.id.hud_battery_percent).text.toString());assertTrue(v.findViewById<TextView>(R.id.hud_battery_status).text.toString().contains("mA"));assertTrue(v.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("W"));assertTrue(v.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("V"));assertEquals(13f,v.findViewById<View>(R.id.hud_battery_tank).layoutParams.width/context.resources.displayMetrics.density,0.5f);assertEquals(View.VISIBLE,v.findViewById<View>(R.id.widget_settings_button).visibility)
 }
+
+    @Test fun tacticalHudPercentageSpacingMatchesEffectiveWidthTiersAndKeepsTextColumnBalanced() {
+        val cases = listOf(160 to 8f, 175 to 10f, 259 to 10f, 260 to 12f)
+        val density = context.resources.displayMetrics.density
+        cases.forEachIndexed { index, (widthDp, expectedMarginDp) ->
+            val widgetId = 970 + index
+            setWidgetOptions(widgetId, TacticalHudWidgetProvider::class.java, widthDp, 48)
+            val view = render(TacticalHudWidgetProvider(), id = widgetId)
+            val percent = view.findViewById<TextView>(R.id.hud_battery_percent)
+            val percentParams = percent.layoutParams as android.widget.LinearLayout.LayoutParams
+            assertEquals("Percentage end margin at effective width $widthDp dp", expectedMarginDp, percentParams.marginEnd / density, 0.5f)
+            val textColumn = view.findViewById<android.widget.LinearLayout>(R.id.hud_text_column)
+            val columnParams = textColumn.layoutParams as android.widget.LinearLayout.LayoutParams
+            assertEquals("Text column must retain equal-weight expansion", 1f, columnParams.weight, 0f)
+            assertEquals("Text column must keep a 10dp end margin", 10f, columnParams.marginEnd / density, 0.5f)
+            assertEquals("Two-line telemetry column must remain centered", Gravity.CENTER, textColumn.gravity)
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
+        }
+    }
+
+    @Test fun widgetConfigurationPreviewUsesApprovedPrecisionAndMatrixHeights() {
+        assertEquals(132, widgetPreviewHeightDp(PrecisionTelemetryWidgetProvider::class.java.name))
+        assertEquals(168, widgetPreviewHeightDp(TelemetryMatrixWidgetProvider::class.java.name))
+        assertEquals(48, widgetPreviewHeightDp(TacticalHudWidgetProvider::class.java.name))
+        assertEquals(148, widgetPreviewHeightDp(BentoDeckWidgetProvider::class.java.name))
+    }
 
     @Test fun bentoDeckShowsPermissionGuidanceWithoutPhoneTelemetry() {
  shadowOf(context.applicationContext as Application).denyPermissions(Manifest.permission.BLUETOOTH_CONNECT);BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted=false,adapterEnabled=null))

@@ -1,3 +1,17 @@
+## 2026-12-08 — PR #24 Tactical percentage spacing and preview sizing closure
+
+### Changed
+- Set Tactical HUD percentage end margins to 8dp below 175dp, 10dp from 175dp through 259dp, and 12dp at 260dp or wider. The layout XML retains 12dp as the pre-Android 12 fallback.
+- Kept the Tactical telemetry column weighted and centered with a 10dp end margin before the always-visible Gear.
+- Increased the sticky Precision Telemetry configuration preview to 132dp and Telemetry Matrix preview to 168dp through a testable provider-height resolver.
+- Added regression assertions for all three Tactical width tiers (including both breakpoint edges), centered weighted text-column geometry, Gear visibility, and all four preview-height mappings.
+
+### Verification
+- GitHub Actions verification for this commit: pending.
+- Physical HiOS / itel P55 widget visual and resize QA: NOT RUN.
+
+---
+
 ## 2026-12-08 — PR #24 1-Pack alignment, HiOS effective dimensions, and widget content formulas
 
 ### Changed

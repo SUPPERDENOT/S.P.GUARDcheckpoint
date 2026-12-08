@@ -1,3 +1,15 @@
+## 2026-12-08 — PR #24 Tactical spacing and preview sizing closure
+
+- [x] Tactical percentage end margin is 8dp below 175dp, 10dp from 175dp through 259dp, and 12dp from 260dp; XML fallback is 12dp on Android versions without RemoteViews dynamic margin support.
+- [x] Tactical text column remains weighted, centered, and separated from Gear by 10dp; Gear remains visible.
+- [x] Precision Telemetry sticky preview is 132dp and Telemetry Matrix sticky preview is 168dp.
+- [x] Added boundary regression assertions at 160dp, 175dp, 259dp, and 260dp plus preview-height resolver assertions.
+- [ ] GitHub Actions Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING.
+- [ ] Physical HiOS / itel P55 widget visual and resize QA: NOT RUN.
+- [x] P0 protected paths and all unrelated service, persistence, worker, sensor, manifest, and build configuration files excluded.
+
+---
+
 ## 2026-12-08 — PR #24 1-Pack alignment, HiOS effective dimensions, and widget content formulas
 
 - [x] Added `WidgetEffectiveDimensions` using `maxOf(MIN_WIDTH, MAX_WIDTH)` and `maxOf(MIN_HEIGHT, MAX_HEIGHT)`; wired it into Tactical HUD, Telemetry Matrix, Precision Telemetry, Bento Deck, shared resize scaling, and frame sizing.

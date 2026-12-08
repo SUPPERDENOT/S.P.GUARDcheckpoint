@@ -72,6 +72,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal fun widgetPreviewHeightDp(providerClassName: String): Int = when (providerClassName) {
+    PrecisionTelemetryWidgetProvider::class.java.name -> 132
+    TacticalHudWidgetProvider::class.java.name -> 48
+    TelemetryMatrixWidgetProvider::class.java.name -> 168
+    else -> 148
+}
+
 class WidgetConfigActivity : ComponentActivity() {
     companion object { const val EXTRA_REOPEN = "com.superdenot.powerguard.widget.REOPEN" }
     private val widgetStore by lazy { WidgetConfigStore(this) }
@@ -444,12 +451,7 @@ private fun WidgetPreviewCard(
         widgetProvider.applyPreviewResizeScale(context, widgetId, views)
         views
     }
-    val previewHeight = when (provider.className) {
-        PrecisionTelemetryWidgetProvider::class.java.name -> 118.dp
-        TacticalHudWidgetProvider::class.java.name -> 48.dp
-        TelemetryMatrixWidgetProvider::class.java.name -> 154.dp
-        else -> 148.dp
-    }
+    val previewHeight = widgetPreviewHeightDp(provider.className).dp
     Column(
         Modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(10.dp)).padding(7.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)

@@ -60,9 +60,9 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewLayoutWidth(R.id.widget_settings_button, 40f, TypedValue.COMPLEX_UNIT_DIP); setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
             setViewPadding(R.id.hud_content_row, px(8), 0, 0, 0)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, if (small) 6f else 0f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, when { small -> 8f; medium -> 10f; else -> 12f }, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, if (small) 4f else 12f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, if (small) 0f else 10f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, 10f, TypedValue.COMPLEX_UNIT_DIP)
             }
         }
     }
