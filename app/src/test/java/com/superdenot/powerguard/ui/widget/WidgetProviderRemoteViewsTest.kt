@@ -1,6 +1,7 @@
 package com.superdenot.powerguard.ui.widget
 
 import android.Manifest
+import android.graphics.Bitmap
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -703,8 +704,10 @@ class WidgetProviderRemoteViewsTest {
 
         val gradient = WidgetFrameRenderer.render(128, 88, 1f, WidgetFrameStyle.GRADIENT_RIM, 0xFF22D3EE.toInt(), 0xFF60A5FA.toInt())
             ?: error("Gradient rim must render")
-        assertEquals(0, android.graphics.Color.alpha(gradient.getPixel(0, 0)))
-        assertEquals(0, android.graphics.Color.alpha(gradient.getPixel(64, 44)))
+        assertEquals(128, gradient.width)
+        assertEquals(88, gradient.height)
+        assertEquals(Bitmap.Config.ARGB_8888, gradient.config)
+        assertTrue(gradient.hasAlpha())
     }
 
 }

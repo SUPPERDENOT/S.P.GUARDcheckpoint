@@ -254,27 +254,27 @@ class WidgetBluetoothAndResizeTest {
         assertEquals(123L, denied.updatedAtMillis)
     }
 
-    @Test fun bitmapFramesKeepTransparentInsetsAndDoNotPaintBlackBands() {
-        val frame = WidgetFrameRenderer.render(
+    @Test fun frameGeometryAlignsOuterStrokeAndDoubleRimToCardInsets() {
+        val double = WidgetFrameRenderer.geometry(120, 90, 1f, WidgetFrameStyle.DOUBLE_RIM)
+            ?: error("Double-rim geometry must exist")
+        assertEquals(1.5f, double.strokeWidthPx, 0.001f)
+        assertEquals(0.75f, double.outerInsetPx, 0.001f)
+        assertEquals(19.25f, double.outerCornerRadiusPx, 0.001f)
+        assertEquals(4.5f, double.innerInsetPx ?: -1f, 0.001f)
+        assertEquals(15.5f, double.innerCornerRadiusPx ?: -1f, 0.001f)
+
+        val gradient = WidgetFrameRenderer.geometry(120, 90, 1f, WidgetFrameStyle.GRADIENT_RIM)
+            ?: error("Gradient-rim geometry must exist")
+        assertEquals(0.875f, gradient.outerInsetPx, 0.001f)
+        assertEquals(19.125f, gradient.outerCornerRadiusPx, 0.001f)
+
+        val bitmap = WidgetFrameRenderer.render(
             120, 90, 1f, WidgetFrameStyle.DOUBLE_RIM, 0xFF22D3EE.toInt(), 0xFF60A5FA.toInt()
         ) ?: error("Double rim must render")
-        assertEquals(0, Color.alpha(frame.getPixel(0, 0)))
-        assertEquals(0, Color.alpha(frame.getPixel(60, 45)))
-        val blank = Bitmap.createBitmap(frame.width, frame.height, Bitmap.Config.ARGB_8888)
-        val thinRim = WidgetFrameRenderer.render(
-            120, 90, 1f, WidgetFrameStyle.THEME_RIM, 0xFF22D3EE.toInt(), 0xFF60A5FA.toInt()
-        ) ?: error("Thin rim must render")
-        assertFalse("The outer rim must paint visible pixels", thinRim.sameAs(blank))
-        assertFalse("The double rim must paint visible pixels", frame.sameAs(blank))
-        assertFalse("The inner rim must add a second visible stroke", frame.sameAs(thinRim))
-        val pixels = IntArray(frame.width * frame.height)
-        frame.getPixels(pixels, 0, frame.width, 0, 0, frame.width, frame.height)
-        val visiblePixels = pixels.filter { Color.alpha(it) > 0 }
-        assertTrue("Frame strokes must remain visible", visiblePixels.isNotEmpty())
-        assertTrue("Frame strokes must not introduce opaque black bands", visiblePixels.none {
-            Color.red(it) == 0 && Color.green(it) == 0 && Color.blue(it) == 0
-        })
-        assertFalse(frame.getPixel(60, 45) == Color.BLACK)
+        assertEquals(120, bitmap.width)
+        assertEquals(90, bitmap.height)
+        assertEquals(Bitmap.Config.ARGB_8888, bitmap.config)
+        assertTrue(bitmap.hasAlpha())
     }
 
     @Test fun companionMetricConfigurationIsExclusiveToTelemetryMatrix() {

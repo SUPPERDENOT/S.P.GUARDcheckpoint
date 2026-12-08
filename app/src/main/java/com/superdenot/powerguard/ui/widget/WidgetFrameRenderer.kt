@@ -7,31 +7,54 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 
+internal data class WidgetFrameGeometry(
+    val strokeWidthPx: Float,
+    val outerInsetPx: Float,
+    val outerCornerRadiusPx: Float,
+    val innerInsetPx: Float? = null,
+    val innerCornerRadiusPx: Float? = null
+)
+
 /** Crisp accent rims rendered into the existing RemoteViews rim layer. */
 internal object WidgetFrameRenderer {
+    /** Pure geometry keeps bitmap inset alignment independently verifiable in unit tests. */
+    fun geometry(widthPx: Int, heightPx: Int, density: Float, style: WidgetFrameStyle): WidgetFrameGeometry? {
+        if (style == WidgetFrameStyle.NONE || widthPx <= 0 || heightPx <= 0 || density <= 0f) return null
+        val stroke = if (style == WidgetFrameStyle.GRADIENT_RIM) 1.75f * density else 1.5f * density
+        val outerInset = stroke / 2f
+        val cardCornerRadius = 20f * density
+        val innerInset = if (style == WidgetFrameStyle.DOUBLE_RIM) 3f * density + stroke else null
+        return WidgetFrameGeometry(
+            strokeWidthPx = stroke,
+            outerInsetPx = outerInset,
+            outerCornerRadiusPx = (cardCornerRadius - outerInset).coerceAtLeast(0f),
+            innerInsetPx = innerInset,
+            innerCornerRadiusPx = innerInset?.let { (cardCornerRadius - it).coerceAtLeast(0f) }
+        )
+    }
+
     fun render(widthPx: Int, heightPx: Int, density: Float, style: WidgetFrameStyle, primary: Int, secondary: Int): Bitmap? {
-        if (style == WidgetFrameStyle.NONE || widthPx <= 0 || heightPx <= 0) return null
+        val geometry = geometry(widthPx, heightPx, density, style) ?: return null
         val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val stroke = if (style == WidgetFrameStyle.GRADIENT_RIM) 1.75f * density else 1.5f * density
-        val inset = stroke / 2f
-        val cardCornerRadius = 20f * density
-        val outerRadius = (cardCornerRadius - inset).coerceAtLeast(0f)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.style = Paint.Style.STROKE
-            strokeWidth = stroke
+            strokeWidth = geometry.strokeWidthPx
             color = primary
         }
         if (style == WidgetFrameStyle.GRADIENT_RIM) {
             paint.shader = LinearGradient(0f, 0f, widthPx.toFloat(), heightPx.toFloat(), primary, secondary, Shader.TileMode.CLAMP)
         }
-        canvas.drawRoundRect(RectF(inset, inset, widthPx - inset, heightPx - inset), outerRadius, outerRadius, paint)
-        if (style == WidgetFrameStyle.DOUBLE_RIM) {
-            val innerInset = 3f * density + stroke
+        val outerInset = geometry.outerInsetPx
+        canvas.drawRoundRect(
+            RectF(outerInset, outerInset, widthPx - outerInset, heightPx - outerInset),
+            geometry.outerCornerRadiusPx, geometry.outerCornerRadiusPx, paint
+        )
+        geometry.innerInsetPx?.let { innerInset ->
             paint.shader = null
             paint.color = secondary
             paint.strokeWidth = 0.75f * density
-            val innerRadius = (cardCornerRadius - innerInset).coerceAtLeast(0f)
+            val innerRadius = geometry.innerCornerRadiusPx ?: 0f
             canvas.drawRoundRect(
                 RectF(innerInset, innerInset, widthPx - innerInset, heightPx - innerInset),
                 innerRadius, innerRadius, paint
