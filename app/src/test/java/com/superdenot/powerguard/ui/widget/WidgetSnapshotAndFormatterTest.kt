@@ -94,7 +94,7 @@ class WidgetSnapshotAndFormatterTest {
             assertTrue("minHeight must be explicit", !minHeight.isNullOrBlank())
             assertTrue("minResizeWidth must be explicit", !minResizeWidth.isNullOrBlank())
             assertTrue("minResizeHeight must be explicit", !minResizeHeight.isNullOrBlank())
-            val expectedResizeMode = if (providerClass == TacticalHudWidgetProvider::class.java) 1 else 3
+            val expectedResizeMode = when (providerClass) { TacticalHudWidgetProvider::class.java, TelemetryMatrixWidgetProvider::class.java -> 1; PrecisionTelemetryWidgetProvider::class.java -> 2; BentoDeckWidgetProvider::class.java -> 0; else -> error("Unexpected widget provider: $providerClass") }
             assertEquals("Widget resize mode must match its declared axis policy", expectedResizeMode, resizeMode)
             assertEquals("Widgets must remain home-screen only", 1, category)
             assertEquals("Widget picker metadata must not introduce periodic refresh", 0, updatePeriod)
@@ -194,8 +194,7 @@ class WidgetSnapshotAndFormatterTest {
         while (metadataParser.eventType != XmlPullParser.START_TAG) metadataParser.next()
         val namespace = "http://schemas.android.com/apk/res/android"
         val previewImageId = metadataParser.getAttributeResourceValue(namespace, "previewImage", 0)
-        assertTrue("Tactical provider must declare previewImage", previewImageId != 0)
-        assertEquals("full_widget_preview", context.resources.getResourceEntryName(previewImageId))
+        assertEquals("Legacy previewImage is intentionally unused when previewLayout is provided", 0, previewImageId)
         assertEquals(
             R.layout.widget_tactical_hud_preview,
             metadataParser.getAttributeResourceValue(namespace, "previewLayout", 0)

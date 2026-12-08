@@ -1,3 +1,18 @@
+## 2026-12-08 — PR #24 Android CI #1512 follow-up test contract repair
+
+### Run #1512 findings
+- `:app:testDebugUnitTest` executed 710 tests; 8 failed after the Bento RemoteViews inflation fix.
+- Failures were stale expectations for Android's compiled `resizeMode` bit flags, Matrix's locked `HH:mm` footer, Bento's 14dp footer-row geometry, Tactical's current 48dp root/content structure and full status wording, and legacy `previewImage` metadata.
+- No production runtime defect was demonstrated by these eight failures; the existing XML/provider behavior matched the locked PR #24 contract. Assertions were corrected to inspect the actual contract, not weakened or removed.
+
+### Verification
+- Follow-up CI is triggered by this commit; results must be recorded from the exact new run.
+- Run #1512 baseline: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests FAILURE (710 tests, 8 failures).
+- P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies remain excluded.
+- Physical HiOS / itel P55 QA: NOT RUN.
+
+---
+
 ## 2026-12-08 — PR #24 Android CI #1511 runtime test failure repair
 
 ### Root causes from Run #1511

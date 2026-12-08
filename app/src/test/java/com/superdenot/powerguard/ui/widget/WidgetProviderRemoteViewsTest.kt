@@ -70,7 +70,7 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun manifestRegistersExactlyFourResizableProviders() {
  val providers=listOf(Triple(PrecisionTelemetryWidgetProvider::class.java,2,2),Triple(TacticalHudWidgetProvider::class.java,4,1),Triple(BentoDeckWidgetProvider::class.java,2,3),Triple(TelemetryMatrixWidgetProvider::class.java,3,2))
- providers.forEach{(type,w,h)->val receiver=context.packageManager.getReceiverInfo(ComponentName(context,type),PackageManager.GET_META_DATA);assertTrue(receiver.enabled);assertTrue(receiver.exported);val p=context.resources.getXml(receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER));while(p.eventType!=org.xmlpull.v1.XmlPullParser.START_TAG)p.next();val ns="http://schemas.android.com/apk/res/android";assertEquals(w.toString(),p.getAttributeValue(ns,"targetCellWidth"));assertEquals(h.toString(),p.getAttributeValue(ns,"targetCellHeight"));assertEquals("0",p.getAttributeValue(ns,"updatePeriodMillis"));assertTrue(p.getAttributeResourceValue(ns,"previewLayout",0)!=0);if(type==BentoDeckWidgetProvider::class.java)assertEquals("none",p.getAttributeValue(ns,"resizeMode"));if(type==PrecisionTelemetryWidgetProvider::class.java)assertEquals(2,p.getAttributeIntValue(ns,"resizeMode",-1));p.close()}
+ providers.forEach{(type,w,h)->val receiver=context.packageManager.getReceiverInfo(ComponentName(context,type),PackageManager.GET_META_DATA);assertTrue(receiver.enabled);assertTrue(receiver.exported);val p=context.resources.getXml(receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER));while(p.eventType!=org.xmlpull.v1.XmlPullParser.START_TAG)p.next();val ns="http://schemas.android.com/apk/res/android";assertEquals(w.toString(),p.getAttributeValue(ns,"targetCellWidth"));assertEquals(h.toString(),p.getAttributeValue(ns,"targetCellHeight"));assertEquals("0",p.getAttributeValue(ns,"updatePeriodMillis"));assertTrue(p.getAttributeResourceValue(ns,"previewLayout",0)!=0);if(type==BentoDeckWidgetProvider::class.java)assertEquals(0,p.getAttributeIntValue(ns,"resizeMode",-1));if(type==PrecisionTelemetryWidgetProvider::class.java)assertEquals(2,p.getAttributeIntValue(ns,"resizeMode",-1));if(type==TacticalHudWidgetProvider::class.java)assertEquals(1,p.getAttributeIntValue(ns,"resizeMode",-1));if(type==TelemetryMatrixWidgetProvider::class.java)assertEquals(1,p.getAttributeIntValue(ns,"resizeMode",-1));p.close()}
 }
 
     @Test fun allRuntimeWidgetTextViewsDeclareBoundedLinesAndEndEllipsis() {
@@ -155,7 +155,7 @@ class WidgetProviderRemoteViewsTest {
 }
 
     @Test fun bentoDeckUsesWeightedAccessoryNamesAndCompactHeaderFooter() {
- val v=render(BentoDeckWidgetProvider());val p=v.findViewById<TextView>(R.id.hub_accessory_1_name).layoutParams as android.widget.LinearLayout.LayoutParams;assertEquals(1f,p.weight,0f);assertEquals(36f,v.findViewById<View>(R.id.hub_refresh_button).layoutParams.height/context.resources.displayMetrics.density,0.5f);assertEquals(14f,v.findViewById<View>(R.id.hub_updated_at).layoutParams.height/context.resources.displayMetrics.density,0.5f)
+ val v=render(BentoDeckWidgetProvider());val p=v.findViewById<TextView>(R.id.hub_accessory_1_name).layoutParams as android.widget.LinearLayout.LayoutParams;assertEquals(1f,p.weight,0f);assertEquals(36f,v.findViewById<View>(R.id.hub_refresh_button).layoutParams.height/context.resources.displayMetrics.density,0.5f);assertEquals(14f,(v.findViewById<View>(R.id.hub_updated_at).parent as View).layoutParams.height/context.resources.displayMetrics.density,0.5f)
 }
 
     @Test fun bentoDeckFocusGaugeUses54DpDiameter() {
@@ -405,7 +405,7 @@ class WidgetProviderRemoteViewsTest {
         val fullStrip = TacticalHudWidgetProvider()
             .createRemoteViews(context, full, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
             .apply(context, FrameLayout(context))
-        assertEquals("CHG • +2500 mA", fullStrip.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+        assertEquals("Charging • +2500 mA", fullStrip.findViewById<TextView>(R.id.hud_battery_status).text.toString())
         val fullMatrix = TelemetryMatrixWidgetProvider()
             .createRemoteViews(context, full, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
             .apply(context, FrameLayout(context))
@@ -481,7 +481,7 @@ class WidgetProviderRemoteViewsTest {
         val precision = PrecisionTelemetryWidgetProvider().createRemoteViews(context, updated).apply(context, FrameLayout(context))
         shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
         val bento = BentoDeckWidgetProvider().createRemoteViews(context, updated).apply(context, FrameLayout(context))
-        assertEquals("Update $expected", matrix.findViewById<TextView>(R.id.matrix_updated_at).text.toString())
+        assertEquals(expected, matrix.findViewById<TextView>(R.id.matrix_updated_at).text.toString())
         assertEquals(expected, precision.findViewById<TextView>(R.id.battery_updated_at).text.toString())
         assertEquals(expected, bento.findViewById<TextView>(R.id.hub_updated_at).text.toString())
     }

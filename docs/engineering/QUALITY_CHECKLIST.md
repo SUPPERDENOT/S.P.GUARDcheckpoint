@@ -1,3 +1,17 @@
+## 2026-12-08 — PR #24 Android CI #1512 follow-up test contract repair
+
+- [x] Retrieved full Build and Unit Tests log and JUnit XML artifact for Run #1512; baseline 710 tests, 8 failures.
+- [x] Corrected compiled resizeMode bit-flag expectations for Tactical, Matrix, Precision, and Bento.
+- [x] Corrected Matrix footer expectation to exact `HH:mm` with no `Update` prefix.
+- [x] Corrected Bento footer geometry assertion to verify the 14dp parent row while the timestamp TextView fills that row.
+- [x] Updated Tactical geometry test to inspect the actual 48dp root capsule and its content row; corrected full-charge status wording expectation.
+- [x] Replaced legacy Tactical `previewImage` expectation with the configured `previewLayout` contract.
+- [ ] Follow-up GitHub Actions Build and Unit Tests: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected source paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded.
+
+---
+
 ## 2026-12-08 — PR #24 Android CI #1511 runtime failure repair
 
 - [x] Retrieved the complete Build and Unit Tests job log and downloaded the JUnit XML artifact; baseline was 710 tests with 29 failures.
