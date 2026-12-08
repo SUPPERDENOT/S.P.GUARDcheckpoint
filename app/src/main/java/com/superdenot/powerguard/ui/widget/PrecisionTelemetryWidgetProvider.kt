@@ -12,7 +12,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Two-column 2×2 / 2×3 split card. The upright tank represents battery percentage only. */
+/** Fixed 2×2 two-column split card. The upright tank represents battery percentage only. */
 class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
     override val configIntentUsesWidgetDataUri = true
     override val resizeBaseWidthDp = 140
@@ -35,7 +35,6 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             etaRaw.startsWith("~") -> etaRaw.removeSuffix(" penuh")
             else -> etaRaw
         }
-        val etaLabel = if (etaCharging) "Est. Penuh" else "Est. Pakai"
         val tankW = 42
         val tankH = 74
         val percentSize = 30f
