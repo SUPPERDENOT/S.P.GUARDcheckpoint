@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.superdenot.powerguard.PowerGuardTestApplication
 import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI

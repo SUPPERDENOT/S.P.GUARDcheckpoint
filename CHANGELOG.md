@@ -1,3 +1,23 @@
+## 2026-12-08 — PR #24 Android CI #1510 full widget-test sweep and contract correction
+
+### Root cause from Run #1510
+- `:app:compileDebugUnitTestKotlin` failed only because `WidgetBatteryRingRendererTest.kt` called `assertNotNull` twice without importing the JUnit assertion.
+- `:app:compileDebugKotlin` and `:app:assembleDebug` succeeded. `testDebugUnitTest` did not reach execution because test-source compilation stopped first.
+
+### Full test-tree audit and fixes
+- Swept all 92 files under `app/src/test/**` for retired Tactical/Bento IDs, stale phone battery/SOH/DRAIN widget references, duplicate imports, and incompatible Robolectric broadcast accessors.
+- Corrected stale Tactical HUD bounds and typography expectations and Precision Telemetry tank geometry in `WidgetResizeScaleTest.kt`.
+- Replaced the obsolete shared “all resizable widgets” metadata expectation with explicit per-provider footprint/resize-mode contracts.
+- Corrected Bento Deck's implementation metadata and resize base to the locked fixed 2×3 footprint of 144×204dp (`resizeMode=none`).
+- Added a Precision Telemetry regression assertion that unavailable ETA tokens are not rendered and the footer remains HH:mm.
+
+### Verification
+- Follow-up GitHub Actions run: pending.
+- P0 protected paths, manifest component names, and Gradle dependencies: unchanged by this change.
+- Physical HiOS / itel P55 QA: NOT RUN.
+
+---
+
 ## 2026-12-08 — PR #24 Android CI #1509 unit-test compilation repair
 
 ### Fixed

@@ -16,8 +16,8 @@ import java.util.Locale
 
 /** Fixed 2×3 Bluetooth accessory instrument. Phone telemetry is intentionally excluded. */
 class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
-    override val resizeBaseWidthDp = 140
-    override val resizeBaseHeightDp = 185
+    override val resizeBaseWidthDp = 144
+    override val resizeBaseHeightDp = 204
 
     override fun beforeRender(context: Context) {
         val store = BluetoothAccessorySnapshotStore(context)
@@ -57,7 +57,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             last != null -> "Riwayat aksesori tersedia"
             else -> "Belum ada aksesori terhubung"
         }
-        val layout = baseViews(context, R.layout.widget_bento_deck, snapshot, 140f / 185f, appWidgetId, config.forProvider(javaClass.name)).apply {
+        val layout = baseViews(context, R.layout.widget_bento_deck, snapshot, 144f / 204f, appWidgetId, config.forProvider(javaClass.name)).apply {
             setTextViewText(R.id.hub_header, "ᛒ AKSESORIS")
             setTextViewTextSize(R.id.hub_header, TypedValue.COMPLEX_UNIT_DIP, 10.5f)
             setTextViewText(R.id.hub_updated_at, stamp)

@@ -524,4 +524,25 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(second.normalized(), store.read(8802))
     }
 
+    @Test fun precisionTelemetryNeverRendersUnavailableEtaTokensAndKeepsFooterClock() {
+        val unavailable = snapshot.copy(
+            telemetry = snapshot.telemetry.copy(
+                batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+                isChargingStatusAvailable = true,
+                isPowerConnected = false,
+                dischargingEtaMinutes = null,
+                designCapacityMah = null
+            )
+        )
+        val view = PrecisionTelemetryWidgetProvider()
+            .createRemoteViews(context, unavailable)
+            .apply(context, FrameLayout(context))
+        val eta = view.findViewById<TextView>(R.id.battery_eta_line).text.toString()
+        assertFalse(eta.contains("Nonaktif"))
+        assertFalse(eta.contains("~..."))
+        assertEquals("--", eta.substringAfter(" · ", eta))
+        assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}")))
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
+    }
+
 }

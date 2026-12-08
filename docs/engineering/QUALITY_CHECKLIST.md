@@ -1,3 +1,17 @@
+## 2026-12-08 — PR #24 Android CI #1510 full widget-test sweep
+
+- [x] Read Run #1510 complete Build and Unit Tests log; exact blocker is two unresolved `assertNotNull` references in `WidgetBatteryRingRendererTest.kt`.
+- [x] Swept all 92 files under `app/src/test/**` for retired widget IDs, old Bento host-phone/SOH/DRAIN references, duplicate imports, and obsolete Robolectric broadcast APIs.
+- [x] Confirmed remaining `Nonaktif` / `~...` assertions in `WidgetSnapshotAndFormatterTest.kt` exercise generic formatter behavior; added provider-level Precision assertions to ensure unavailable tokens are normalized before rendering.
+- [x] Updated stale Tactical HUD and Precision Telemetry geometry/typography expectations to match current layout contracts.
+- [x] Replaced stale widget metadata bounds assertions with explicit Tactical, Precision, Matrix, and fixed Bento contracts.
+- [x] Aligned Bento Deck provider base dimensions/aspect ratio and XML min/max footprint with fixed 2×3 144×204dp contract.
+- [ ] GitHub Actions follow-up: NOT RUN — pending push-triggered CI.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected source paths, Room schema/DAO/migrations, RECOVERY_HOLD, manifest component names, and Gradle dependencies excluded from patch.
+
+---
+
 ## 2026-12-08 — PR #24 Android CI #1509 test-compilation repair
 
 - [x] Confirmed Run #1509 / ID `47949968932` fails only at `:app:compileDebugUnitTestKotlin`; production Kotlin compilation and `:app:assembleDebug` pass.

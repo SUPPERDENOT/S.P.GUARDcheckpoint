@@ -45,10 +45,10 @@ class WidgetResizeScaleTest {
                 .removeSuffix("dip").removeSuffix("dp").toFloat()
             assertEquals(250f, dimensionDp("minWidth"), 0.01f)
             assertEquals(40f, dimensionDp("minHeight"), 0.01f)
-            assertEquals(110f, dimensionDp("minResizeWidth"), 0.01f)
+            assertEquals(140f, dimensionDp("minResizeWidth"), 0.01f)
             assertEquals(40f, dimensionDp("minResizeHeight"), 0.01f)
             assertEquals(360f, dimensionDp("maxResizeWidth"), 0.01f)
-            assertEquals(76f, dimensionDp("maxResizeHeight"), 0.01f)
+            assertEquals(56f, dimensionDp("maxResizeHeight"), 0.01f)
             assertEquals(1, parser.getAttributeIntValue(ns, "resizeMode", -1))
         } finally {
             parser.close()
@@ -60,7 +60,7 @@ class WidgetResizeScaleTest {
         assertEquals((14f * density).toInt(), tank.layoutParams.width)
         assertEquals((26f * density).toInt(), tank.layoutParams.height)
         assertEquals(48f * density, tactical.layoutParams.height.toFloat(), 0.5f)
-        assertEquals(24f * density, tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize, 0.5f)
+        assertEquals(21f * density, tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize, 0.5f)
         val capsule = (tactical as android.view.ViewGroup).getChildAt(3) as android.widget.FrameLayout
         val content = capsule.getChildAt(0) as LinearLayout
         assertEquals((6f * density).toInt(), content.paddingTop)
@@ -72,15 +72,21 @@ class WidgetResizeScaleTest {
 
     @Test fun precisionTankKeepsBaseGeometryAndHeaderTimestamp() {
         val density = context.resources.displayMetrics.density
-        val scaledDensity = context.resources.displayMetrics.scaledDensity
         val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
         val tank = precision.findViewById<ImageView>(R.id.battery_tank)
-        assertEquals((34f * density).toInt(), tank.layoutParams.width)
-        assertEquals((64f * density).toInt(), tank.layoutParams.height)
-        assertEquals(26f * scaledDensity, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
+        assertEquals((44f * density).toInt(), tank.layoutParams.width)
+        assertEquals((80f * density).toInt(), tank.layoutParams.height)
+        assertEquals(34f * density, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
         assertTrue(precision.findViewById<View>(R.id.battery_updated_at).parent is LinearLayout)
-        assertTrue(WidgetResizeScale.scaledDimensionDp(34, 1.8f, 52) <= 52f)
-        assertTrue(WidgetResizeScale.scaledDimensionDp(64, 1.8f, 96) <= 96f)
+        val rootRow = (precision as android.view.ViewGroup).getChildAt(3) as LinearLayout
+        assertEquals(LinearLayout.HORIZONTAL, rootRow.orientation)
+        val tankContainer = rootRow.getChildAt(1) as android.widget.FrameLayout
+        val tankParams = tank.layoutParams as android.widget.FrameLayout.LayoutParams
+        assertTrue(tankParams.gravity and android.view.Gravity.CENTER_VERTICAL != 0)
+        assertEquals(R.id.battery_tank_container, tankContainer.id)
+        assertEquals(tankContainer.id, (tank.parent as View).id)
+        assertTrue(WidgetResizeScale.scaledDimensionDp(44, 1.8f, 52) <= 52f)
+        assertTrue(WidgetResizeScale.scaledDimensionDp(80, 1.8f, 96) <= 96f)
     }
     @Test fun maxHeightOptionControlsPortraitResizeScale() {
         val options = Bundle().apply {
@@ -118,24 +124,37 @@ class WidgetResizeScaleTest {
     }
 
 
-    @Test fun allResizableWidgetMetadataHasTheRequestedHardBounds() {
-        data class Bounds(val id: Int, val minWidth: Int, val minHeight: Int, val maxWidth: Int, val maxHeight: Int)
-        val cases = listOf(
-            Bounds(R.xml.widget_precision_telemetry_info, 110, 110, 360, 146),
-            Bounds(R.xml.widget_telemetry_matrix_info, 110, 110, 360, 146),
-            Bounds(R.xml.widget_bento_deck_info, 180, 110, 360, 148)
+    @Test fun allWidgetMetadataMatchesTheLockedFootprintsAndResizePolicies() {
+        data class Contract(
+            val id: Int,
+            val targetWidth: Int,
+            val targetHeight: Int,
+            val minWidth: Int,
+            val minHeight: Int,
+            val maxWidth: Int,
+            val maxHeight: Int,
+            val resizeMode: String
+        )
+        val contracts = listOf(
+            Contract(R.xml.widget_tactical_hud_info, 4, 1, 140, 40, 360, 56, "horizontal"),
+            Contract(R.xml.widget_precision_telemetry_info, 2, 2, 140, 110, 175, 225, "vertical"),
+            Contract(R.xml.widget_telemetry_matrix_info, 3, 2, 180, 110, 360, 134, "horizontal"),
+            Contract(R.xml.widget_bento_deck_info, 2, 3, 144, 204, 144, 204, "none")
         )
         val ns = "http://schemas.android.com/apk/res/android"
-        cases.forEach { c ->
+        contracts.forEach { c ->
             val parser = context.resources.getXml(c.id)
             try {
                 while (parser.eventType != XmlPullParser.START_TAG && parser.eventType != XmlPullParser.END_DOCUMENT) parser.next()
-                fun dp(name: String) = parser.getAttributeValue(ns, name).removeSuffix("dip").removeSuffix("dp").toFloat().toInt()
+                fun dp(name: String) = parser.getAttributeValue(ns, name)
+                    .removeSuffix("dip").removeSuffix("dp").toFloat().toInt()
+                assertEquals(c.targetWidth.toString(), parser.getAttributeValue(ns, "targetCellWidth"))
+                assertEquals(c.targetHeight.toString(), parser.getAttributeValue(ns, "targetCellHeight"))
                 assertEquals(c.minWidth, dp("minResizeWidth"))
                 assertEquals(c.minHeight, dp("minResizeHeight"))
                 assertEquals(c.maxWidth, dp("maxResizeWidth"))
                 assertEquals(c.maxHeight, dp("maxResizeHeight"))
-                assertEquals(3, parser.getAttributeIntValue(ns, "resizeMode", -1))
+                assertEquals(c.resizeMode, parser.getAttributeValue(ns, "resizeMode"))
             } finally { parser.close() }
         }
     }
