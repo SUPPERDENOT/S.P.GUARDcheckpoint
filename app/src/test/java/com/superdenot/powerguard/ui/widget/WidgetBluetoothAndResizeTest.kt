@@ -260,14 +260,20 @@ class WidgetBluetoothAndResizeTest {
         ) ?: error("Double rim must render")
         assertEquals(0, Color.alpha(frame.getPixel(0, 0)))
         assertEquals(0, Color.alpha(frame.getPixel(60, 45)))
-        val outerRimVisible = (0..2).any { y ->
-            (20..100).any { x -> Color.alpha(frame.getPixel(x, y)) > 0 }
-        }
-        val innerRimVisible = (3..6).any { y ->
-            (25..95).any { x -> Color.alpha(frame.getPixel(x, y)) > 0 }
-        }
-        assertTrue("Outer rim must render inside its transparent inset", outerRimVisible)
-        assertTrue("Inner rim must render without a filled black band", innerRimVisible)
+        val blank = Bitmap.createBitmap(frame.width, frame.height, Bitmap.Config.ARGB_8888)
+        val thinRim = WidgetFrameRenderer.render(
+            120, 90, 1f, WidgetFrameStyle.THEME_RIM, 0xFF22D3EE.toInt(), 0xFF60A5FA.toInt()
+        ) ?: error("Thin rim must render")
+        assertFalse("The outer rim must paint visible pixels", thinRim.sameAs(blank))
+        assertFalse("The double rim must paint visible pixels", frame.sameAs(blank))
+        assertFalse("The inner rim must add a second visible stroke", frame.sameAs(thinRim))
+        val pixels = IntArray(frame.width * frame.height)
+        frame.getPixels(pixels, 0, frame.width, 0, 0, frame.width, frame.height)
+        val visiblePixels = pixels.filter { Color.alpha(it) > 0 }
+        assertTrue("Frame strokes must remain visible", visiblePixels.isNotEmpty())
+        assertTrue("Frame strokes must not introduce opaque black bands", visiblePixels.none {
+            Color.red(it) == 0 && Color.green(it) == 0 && Color.blue(it) == 0
+        })
         assertFalse(frame.getPixel(60, 45) == Color.BLACK)
     }
 
