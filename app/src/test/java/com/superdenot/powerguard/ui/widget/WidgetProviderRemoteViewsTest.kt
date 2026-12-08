@@ -286,6 +286,24 @@ class WidgetProviderRemoteViewsTest {
  val cfg=WidgetConfig(metricOrder=listOf(WidgetMetric.TEMPERATURE_C,WidgetMetric.VOLTAGE_V,WidgetMetric.CURRENT_MA,WidgetMetric.SOH_PERCENT),visibleMetrics=setOf(WidgetMetric.TEMPERATURE_C,WidgetMetric.VOLTAGE_V,WidgetMetric.CURRENT_MA,WidgetMetric.SOH_PERCENT));val v=render(TelemetryMatrixWidgetProvider(),config=cfg);assertEquals("34.2°C",v.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("4.12 V",v.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString());assertEquals("+1850 mA",v.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("96%",v.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString());assertTrue(v.findViewById<TextView>(R.id.matrix_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}")))
 }
 
+    @Test fun telemetryMatrixRemovesMetricTileBackgroundsFromBothGridModes() {
+        val fourConfig = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V, WidgetMetric.CURRENT_MA, WidgetMetric.SOH_PERCENT),
+            visibleMetrics = setOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V, WidgetMetric.CURRENT_MA, WidgetMetric.SOH_PERCENT)
+        )
+        val four = render(TelemetryMatrixWidgetProvider(), config = fourConfig)
+        listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2, R.id.matrix_metric_cell_3, R.id.matrix_metric_cell_4)
+            .forEach { assertNull("Four-slot Matrix cells must have no inset drawable", four.findViewById<View>(it).background) }
+
+        val twoConfig = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W)
+        )
+        val two = render(TelemetryMatrixWidgetProvider(), config = twoConfig)
+        assertNull(two.findViewById<View>(R.id.matrix_metric_cell_1).background)
+        assertNull(two.findViewById<View>(R.id.matrix_metric_cell_2).background)
+    }
+
     @Test fun telemetryMatrixTwoSelectedMetricsDoNotAutoBackfillUncheckedMetrics() {
         val config = WidgetConfig(
             metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V),
@@ -587,6 +605,7 @@ class WidgetProviderRemoteViewsTest {
     @Test fun precisionMatrixAndBentoHeaderFooterUseApprovedInsetsAndCenteredClocks() {
         val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
         val matrix = LayoutInflater.from(context).inflate(R.layout.widget_telemetry_matrix, null)
+        val matrixTwo = LayoutInflater.from(context).inflate(R.layout.widget_telemetry_matrix_two, null)
         val bento = LayoutInflater.from(context).inflate(R.layout.widget_bento_deck, null)
         val density = context.resources.displayMetrics.density
         assertEquals(8f, precision.findViewById<View>(R.id.precision_header_row).paddingTop / density, 0.5f)
@@ -600,6 +619,12 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(8f, matrixHeader.paddingTop / density, 0.5f)
         assertEquals(8f, matrix.findViewById<View>(R.id.matrix_updated_at).paddingBottom / density, 0.5f)
         assertEquals(Gravity.CENTER, matrix.findViewById<TextView>(R.id.matrix_updated_at).gravity)
+        val matrixTwoHeader = matrixTwo.findViewById<View>(R.id.matrix_header).parent as View
+        assertEquals(12f, matrixTwoHeader.paddingStart / density, 0.5f)
+        assertEquals(10f, matrixTwoHeader.paddingEnd / density, 0.5f)
+        assertEquals(8f, matrixTwoHeader.paddingTop / density, 0.5f)
+        assertEquals(8f, matrixTwo.findViewById<View>(R.id.matrix_updated_at).paddingBottom / density, 0.5f)
+        assertEquals(Gravity.CENTER, matrixTwo.findViewById<TextView>(R.id.matrix_updated_at).gravity)
         assertEquals(10f, (bento.findViewById<View>(R.id.hub_header).parent as View).paddingTop / density, 0.5f)
         assertEquals(10f, (bento.findViewById<View>(R.id.hub_updated_at).parent as View).paddingBottom / density, 0.5f)
     }
@@ -638,6 +663,16 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(4f, params.marginStart / density, 0.5f)
             assertEquals(Gravity.CENTER, textColumn.gravity)
             assertEquals(if (widthDp == 140) 8f else if (widthDp == 175) 6f else 10f, params.marginEnd / density, 0.5f)
+            assertEquals(if (widthDp < 175) 9.5f else if (widthDp < 260) 9.5f else 12f,
+                view.findViewById<TextView>(R.id.hud_battery_status).textSize / density, 0.5f)
+            if (widthDp >= 175) {
+                val tankParams = view.findViewById<View>(R.id.hud_battery_tank).layoutParams as android.widget.LinearLayout.LayoutParams
+                val percentParams = view.findViewById<View>(R.id.hud_battery_percent).layoutParams as android.widget.LinearLayout.LayoutParams
+                assertEquals(if (widthDp < 260) 2f else 5f, tankParams.marginEnd / density, 0.5f)
+                assertEquals(if (widthDp < 260) 6f else 12f, percentParams.marginEnd / density, 0.5f)
+                assertEquals(if (widthDp < 260) 15f else 21f,
+                    view.findViewById<TextView>(R.id.hud_battery_percent).textSize / density, 0.5f)
+            }
             val gear = view.findViewById<TextView>(R.id.widget_settings_button)
             assertEquals(if (widthDp < 260) 16f else 20f, gear.textSize / density, 0.5f)
         }
