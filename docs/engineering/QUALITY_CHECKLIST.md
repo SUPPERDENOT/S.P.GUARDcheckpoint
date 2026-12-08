@@ -10,7 +10,9 @@
 - [x] Added/updated tests for effective dimensions, all provider metadata envelopes, Tactical width tiers, Matrix 259/260dp labels and tile geometry, Precision 164/165dp tiers and tank sizes, and 10dp insets.
 - [x] Android CI #1530: Anti-Slop UI Audit Gate SUCCESS; Kotlin compilation and `assembleDebug` SUCCESS; 730 tests executed, 725 passed, 5 failed, 0 errors, 0 skipped.
 - [x] Corrected the five stale assertions to the new 58dp Bento ring, combined Precision temperature/SOH, effective MIN/MAX height fixture, new Precision/Bento metadata bounds, and standalone Precision header / 42×76dp geometry.
-- [ ] Follow-up CI Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING.
+- [x] Android CI #1531 completed on corrected implementation SHA `dccdcc2c318d87c8251ffcf04f5b148a780344e7`: both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` SUCCESS; 730/730 tests passed, 0 failed/errors/skipped; `assembleDebug` SUCCESS.
+- [x] APK artifact `android-debug-apk` ID `16181674131`; `app-debug.apk` 18,929,248 bytes; JUnit report artifact ID `16183207136`.
+- [ ] CI after this documentation-only verification update: PENDING.
 - [ ] Physical HiOS / itel P55 1-Pack 4×6 placement, resize, clipping, and side-by-side baseline QA: NOT RUN.
 - [x] P0 protected paths and build configuration excluded from the approved scope.
 
