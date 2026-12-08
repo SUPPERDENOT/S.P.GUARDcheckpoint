@@ -37,7 +37,7 @@ class WidgetBluetoothAndResizeTest {
 }
 
     @Test fun tacticalAndPrecisionLayoutsUseTheApprovedBaseGeometry() {
- val d=context.resources.displayMetrics.density;val tactical=LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud,null);assertEquals((14*d).toInt(),tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.width);assertEquals((26*d).toInt(),tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.height);assertEquals(21*d,tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize,0.5f);val precision=LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry,null);assertEquals((42*d).toInt(),precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.width);assertEquals((76*d).toInt(),precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.height);assertEquals(30*d,precision.findViewById<TextView>(R.id.battery_percent).textSize,0.5f);assertTrue(precision.findViewById<View>(R.id.precision_header_row).parent === precision);assertEquals(android.widget.LinearLayout.HORIZONTAL,(precision.findViewById<View>(R.id.precision_content_row) as android.widget.LinearLayout).orientation)
+ val d=context.resources.displayMetrics.density;val tactical=LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud,null);assertEquals((14*d).toInt(),tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.width);assertEquals((26*d).toInt(),tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.height);assertEquals(21*d,tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize,0.5f);val precision=LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry,null);assertEquals((42*d).toInt(),precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.width);assertEquals((74*d).toInt(),precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.height);assertEquals(30*d,precision.findViewById<TextView>(R.id.battery_percent).textSize,0.5f);assertTrue(precision.findViewById<View>(R.id.precision_header_row).parent === precision.findViewById<View>(R.id.precision_content_stack));assertEquals(android.widget.LinearLayout.HORIZONTAL,(precision.findViewById<View>(R.id.precision_content_row) as android.widget.LinearLayout).orientation)
 }
 
     @Test fun effectiveDimensionsUseTheLargerLauncherMinimumOrMaximumOnBothAxes() {
@@ -92,8 +92,8 @@ class WidgetBluetoothAndResizeTest {
         assertEquals(140f, dp(precision.getValue("minResizeWidth")), 0.01f)
         assertEquals(110f, dp(precision.getValue("minResizeHeight")), 0.01f)
         assertEquals(175f, dp(precision.getValue("maxResizeWidth")), 0.01f)
-        assertEquals(192f, dp(precision.getValue("maxResizeHeight")), 0.01f)
-        assertEquals(2, resizeMode(R.xml.widget_precision_telemetry_info))
+        assertEquals(135f, dp(precision.getValue("maxResizeHeight")), 0.01f)
+        assertEquals(0, resizeMode(R.xml.widget_precision_telemetry_info))
         val bento = attrs(R.xml.widget_bento_deck_info)
         assertEquals(126f, dp(bento.getValue("minWidth")), 0.01f)
         assertEquals(185f, dp(bento.getValue("minHeight")), 0.01f)
