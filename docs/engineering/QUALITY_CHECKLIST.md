@@ -10,7 +10,8 @@
 - [x] Added/updated regression tests for metadata bounds, Matrix two-line status/ETA, Precision 2×3 scaling, Bento states and simulation, Bluetooth sorting/deduplication/security fallback, XML raw-View sweep, frame transparency, and per-widget cleanup.
 - [x] Audited the Persiapan Awal modal contract and retained its existing session-dismissal/manual-reopen tests in AppStartupStateTest; MainActivity remains unchanged.
 - [x] Android CI #1521 Anti-Slop UI Audit Gate: SUCCESS. Baseline Build and Unit Tests: CANCELLED after compile and APK assembly; unit tests had started but no completed test count/JUnit XML was produced.
-- [ ] Follow-up CI for this implementation: PENDING.
+- [x] Android CI #1522 result recorded: Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; unit tests 724 total, 720 passed, 4 failed, 0 skipped; JUnit XML artifact 16164239320; APK upload skipped.
+- [ ] Follow-up CI after assertion corrections: PENDING.
 - [ ] Physical HiOS / itel P55 QA: NOT RUN.
 - [x] Follow-up diff excludes all P0 protected source paths, Room schema/DAO/migrations, background workers, RECOVERY_HOLD, WidgetCanvasRenderer.kt, Gradle dependencies, and AndroidManifest component-name changes.
 

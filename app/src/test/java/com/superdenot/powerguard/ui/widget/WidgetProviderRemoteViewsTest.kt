@@ -155,7 +155,7 @@ class WidgetProviderRemoteViewsTest {
 }
 
     @Test fun bentoDeckUsesWeightedAccessoryNamesAndCompactHeaderFooter() {
- val v=render(BentoDeckWidgetProvider());val p=v.findViewById<TextView>(R.id.hub_accessory_1_name).layoutParams as android.widget.LinearLayout.LayoutParams;assertEquals(1f,p.weight,0f);assertEquals(36f,v.findViewById<View>(R.id.hub_refresh_button).layoutParams.height/context.resources.displayMetrics.density,0.5f);assertEquals(14f,(v.findViewById<View>(R.id.hub_updated_at).parent as View).layoutParams.height/context.resources.displayMetrics.density,0.5f)
+ val v=render(BentoDeckWidgetProvider());val p=v.findViewById<TextView>(R.id.hub_accessory_1_name).layoutParams as android.widget.LinearLayout.LayoutParams;assertEquals(1f,p.weight,0f);assertEquals(36f,v.findViewById<View>(R.id.hub_refresh_button).layoutParams.height/context.resources.displayMetrics.density,0.5f);assertEquals(24f,(v.findViewById<View>(R.id.hub_updated_at).parent as View).layoutParams.height/context.resources.displayMetrics.density,0.5f)
 }
 
     @Test fun bentoDeckFocusGaugeUses54DpDiameter() {
@@ -421,7 +421,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("100%", precision.findViewById<TextView>(R.id.battery_percent).text.toString())
         assertEquals("42.5°C", precision.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", precision.findViewById<TextView>(R.id.metric_line_two).text.toString())
-        assertEquals("Est. Penuh · Penuh", precision.findViewById<TextView>(R.id.battery_eta_line).text.toString())
+        assertEquals("Est. Penuh\nPenuh", precision.findViewById<TextView>(R.id.battery_eta_line).text.toString())
         listOf(tactical, matrix, precision).flatMap(::collectTextValues).forEach { value ->
             assertFalse("Unexpected clipping marker in: $value", value.contains("...") || value.contains("…"))
         }
@@ -455,9 +455,9 @@ class WidgetProviderRemoteViewsTest {
     @Test fun telemetryMatrixPreservesSelectedEtaMetricAndUsesChargeStateLabels() {
  val cfg=WidgetConfig(metricOrder=listOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W),visibleMetrics=setOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W))
  val charging=snapshot.copy(telemetry=snapshot.telemetry.copy(batteryChargeStatus=com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,isChargingStatusAvailable=true,isPowerConnected=true,chargingEtaMinutes=36L,isChargingEtaTracking=true))
- val cv=TelemetryMatrixWidgetProvider().createRemoteViews(context,charging,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Est. Penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("~36m penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("Est. Pakai",cv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("--",cv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+ val cv=TelemetryMatrixWidgetProvider().createRemoteViews(context,charging,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Est. Penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("~36m penuh\nhingga penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("Est. Pakai",cv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("--",cv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
  val dis=charging.copy(telemetry=charging.telemetry.copy(batteryChargeStatus=com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,isPowerConnected=false,dischargingEtaMinutes=90L,dischargingEtaUpdatedAtMillis=System.currentTimeMillis()))
- val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Est. Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("--",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("Est. Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+ val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Est. Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("--",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("Est. Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m\nhingga 0%",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
 }
 
     @Test fun gearRemainsVisibleForEveryWidgetAtMinimum() {

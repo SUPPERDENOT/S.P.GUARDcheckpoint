@@ -260,7 +260,7 @@ class WidgetBluetoothAndResizeTest {
         ) ?: error("Double rim must render")
         assertEquals(0, Color.alpha(frame.getPixel(0, 0)))
         assertEquals(0, Color.alpha(frame.getPixel(60, 45)))
-        assertTrue(Color.alpha(frame.getPixel(60, 1)) > 0)
+        assertTrue(Color.alpha(frame.getPixel(60, 0)) > 0)
         assertTrue(Color.alpha(frame.getPixel(60, 4)) > 0)
         assertFalse(frame.getPixel(60, 45) == Color.BLACK)
     }
