@@ -1,3 +1,16 @@
+## 2026-12-08 — PR #24 Android CI #1513 runtime regression repair
+
+- [x] Retrieved Run #1513 JUnit XML and complete Build and Unit Tests log; 710 tests executed, 23 failures.
+- [x] Replaced unsupported raw `View` divider nodes in Bento RemoteViews with supported `ImageView` nodes; kept both separators and dimensions.
+- [x] Bounded every TextView in both Matrix runtime layouts with `maxLines` and `ellipsize="end"`.
+- [x] Corrected Matrix runtime footer to the required `HH:mm` timestamp without an `Update` prefix.
+- [x] Corrected stale assertions for compact Precision ETA labels/unavailable state and Tactical preview's graphite ColorDrawable.
+- [ ] Follow-up GitHub Actions Build and Unit Tests: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded.
+
+---
+
 ## 2026-12-08 — PR #24 Android CI #1512 follow-up test contract repair
 
 - [x] Retrieved full Build and Unit Tests log and JUnit XML artifact for Run #1512; baseline 710 tests, 8 failures.

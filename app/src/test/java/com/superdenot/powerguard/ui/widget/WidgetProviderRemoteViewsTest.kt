@@ -123,7 +123,7 @@ class WidgetProviderRemoteViewsTest {
 }
 
     @Test fun tankGaugeSplitCardUsesBatteryPercentageAndMeasuredCompanionMetrics() {
- val v=render(PrecisionTelemetryWidgetProvider());assertEquals("84%",v.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals("Unknown",v.findViewById<TextView>(R.id.battery_status_line).text.toString());assertEquals("34.2°C",v.findViewById<TextView>(R.id.metric_line_one).text.toString());assertEquals("SOH 96%",v.findViewById<TextView>(R.id.metric_line_two).text.toString());assertEquals("Est. Pakai · --",v.findViewById<TextView>(R.id.battery_eta_line).text.toString());val tank=v.findViewById<View>(R.id.battery_tank);assertEquals(44f,tank.layoutParams.width/context.resources.displayMetrics.density,0.5f);assertEquals(80f,tank.layoutParams.height/context.resources.displayMetrics.density,0.5f);val row=(v as ViewGroup).getChildAt(3) as android.widget.LinearLayout;assertEquals(android.widget.LinearLayout.HORIZONTAL,row.orientation);assertEquals(R.id.battery_tank_container,(row.getChildAt(1) as View).id)
+ val v=render(PrecisionTelemetryWidgetProvider());assertEquals("84%",v.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals("Unknown",v.findViewById<TextView>(R.id.battery_status_line).text.toString());assertEquals("34.2°C",v.findViewById<TextView>(R.id.metric_line_one).text.toString());assertEquals("SOH 96%",v.findViewById<TextView>(R.id.metric_line_two).text.toString());assertEquals("--",v.findViewById<TextView>(R.id.battery_eta_line).text.toString());val tank=v.findViewById<View>(R.id.battery_tank);assertEquals(44f,tank.layoutParams.width/context.resources.displayMetrics.density,0.5f);assertEquals(80f,tank.layoutParams.height/context.resources.displayMetrics.density,0.5f);val row=(v as ViewGroup).getChildAt(3) as android.widget.LinearLayout;assertEquals(android.widget.LinearLayout.HORIZONTAL,row.orientation);assertEquals(R.id.battery_tank_container,(row.getChildAt(1) as View).id)
 }
 
     @Test fun tacticalStatusStripShowsConfiguredCompanionMetricsAndTwoStatusRows() {
@@ -416,7 +416,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("100%", precision.findViewById<TextView>(R.id.battery_percent).text.toString())
         assertEquals("42.5°C", precision.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", precision.findViewById<TextView>(R.id.metric_line_two).text.toString())
-        assertEquals("Estimasi Penuh · Penuh", precision.findViewById<TextView>(R.id.battery_eta_line).text.toString())
+        assertEquals("Est. Penuh · Penuh", precision.findViewById<TextView>(R.id.battery_eta_line).text.toString())
         listOf(tactical, matrix, precision).flatMap(::collectTextValues).forEach { value ->
             assertFalse("Unexpected clipping marker in: $value", value.contains("...") || value.contains("…"))
         }

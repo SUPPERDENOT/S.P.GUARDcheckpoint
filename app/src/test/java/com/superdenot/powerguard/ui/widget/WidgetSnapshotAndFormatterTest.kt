@@ -179,7 +179,7 @@ class WidgetSnapshotAndFormatterTest {
 
         val root = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud_preview, null, false)
         assertTrue("Compact Status Strip preview must have its static graphite surface", root.background != null)
-        assertTrue(root.background is android.graphics.drawable.GradientDrawable)
+        assertEquals(android.graphics.Color.parseColor("#FF172231"), (root.background as android.graphics.drawable.ColorDrawable).color)
         assertTrue(root is FrameLayout)
         val capsuleRoot = root as FrameLayout
         assertEquals(1, capsuleRoot.childCount)

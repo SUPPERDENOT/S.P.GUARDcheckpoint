@@ -1,3 +1,20 @@
+## 2026-12-08 — PR #24 Android CI #1513 runtime regression repair
+
+### Root causes from Run #1513
+- Retrieved the full JUnit XML artifact and Build and Unit Tests log: 710 tests executed, 23 failures.
+- Seventeen Bento RemoteViews failures shared an unsupported raw `android.view.View` divider in `widget_bento_deck.xml`; replaced both divider nodes with supported `ImageView` nodes while preserving the 1dp separators.
+- Matrix runtime layout had unbounded TextViews in its header, controls, hidden compatibility slots, selection hint, and footer. Added explicit `maxLines` and end-ellipsis to every remaining TextView in both Matrix layouts.
+- Matrix provider prepended `Update ` to its timestamp despite the locked `HH:mm` footer contract; corrected the runtime text to the timestamp alone.
+- Corrected stale assertions to match compact-width `Est. Penuh`, Precision's unavailable ETA token `--`, and the preview's actual static graphite ColorDrawable.
+
+### Verification
+- Run #1513 baseline: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests FAILURE (710 tests, 23 failures).
+- Follow-up CI triggered by this commit: PENDING; record exact test count and both job conclusions from the new run.
+- P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies are excluded.
+- Physical HiOS / itel P55 QA: NOT RUN.
+
+---
+
 ## 2026-12-08 — PR #24 Android CI #1512 follow-up test contract repair
 
 ### Run #1512 findings
