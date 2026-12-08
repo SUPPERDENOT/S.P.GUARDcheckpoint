@@ -8,7 +8,9 @@
 - [x] Bento metadata locked to 2×3 / `126–168dp × 185–225dp`; single accessory uses a centered 58dp ring; Refresh/Gear are each 24×36dp; simulation selector is directly above Save.
 - [x] Precision, Matrix, and Bento header/footer surfaces use 10dp top/bottom inset baselines.
 - [x] Added/updated tests for effective dimensions, all provider metadata envelopes, Tactical width tiers, Matrix 259/260dp labels and tile geometry, Precision 164/165dp tiers and tank sizes, and 10dp insets.
-- [ ] Android CI Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING.
+- [x] Android CI #1530: Anti-Slop UI Audit Gate SUCCESS; Kotlin compilation and `assembleDebug` SUCCESS; 730 tests executed, 725 passed, 5 failed, 0 errors, 0 skipped.
+- [x] Corrected the five stale assertions to the new 58dp Bento ring, combined Precision temperature/SOH, effective MIN/MAX height fixture, new Precision/Bento metadata bounds, and standalone Precision header / 42×76dp geometry.
+- [ ] Follow-up CI Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING.
 - [ ] Physical HiOS / itel P55 1-Pack 4×6 placement, resize, clipping, and side-by-side baseline QA: NOT RUN.
 - [x] P0 protected paths and build configuration excluded from the approved scope.
 

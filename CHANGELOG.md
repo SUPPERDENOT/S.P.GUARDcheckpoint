@@ -10,7 +10,9 @@
 - Updated `DESIGN.md`, regression tests, and this checklist to the approved PR #24 HiOS layout contract.
 
 ### Verification
-- Source/test changes are committed on the PR #24 development branch; CI verification is pending the push-triggered workflow.
+- Android CI #1530 (Run `48093483702`, implementation SHA `d639787ec8a97136f53aa7e30174eaa2b3f9c21d`): Anti-Slop UI Audit Gate SUCCESS; Kotlin compilation and `assembleDebug` SUCCESS; `testDebugUnitTest` executed 730 tests (725 passed, 5 failed, 0 errors, 0 skipped).
+- The five failures were stale regression expectations after the new contract: Bento ring 54dp vs 58dp; Precision compact temperature-only vs combined temperature/SOH; resize-scale fixture omitted `MIN_HEIGHT` after effective `maxOf(MIN, MAX)` handling; metadata expected old Precision/Bento bounds; Precision base layout expected old 44×80dp and nested header. Updated assertions to the new explicit contract without removing coverage.
+- Follow-up CI after these test corrections: PENDING.
 - Physical HiOS / itel P55 1-Pack 4×6 visual and resize QA: NOT RUN.
 - P0 protected paths, Room schema/DAO/migrations, background workers, `RECOVERY_HOLD`, `WidgetCanvasRenderer.kt`, Gradle dependencies, and AndroidManifest component names remain excluded.
 

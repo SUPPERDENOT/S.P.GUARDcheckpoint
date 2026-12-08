@@ -75,19 +75,21 @@ class WidgetResizeScaleTest {
         val density = context.resources.displayMetrics.density
         val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
         val tank = precision.findViewById<ImageView>(R.id.battery_tank)
-        assertEquals((44f * density).toInt(), tank.layoutParams.width)
-        assertEquals((80f * density).toInt(), tank.layoutParams.height)
-        assertEquals(34f * density, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
-        assertTrue(precision.findViewById<View>(R.id.battery_updated_at).parent is LinearLayout)
-        val rootRow = (precision as android.view.ViewGroup).getChildAt(3) as LinearLayout
+        assertEquals((42f * density).toInt(), tank.layoutParams.width)
+        assertEquals((76f * density).toInt(), tank.layoutParams.height)
+        assertEquals(30f * density, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
+        val root = precision.findViewById<View>(R.id.widget_root)
+        assertTrue(precision.findViewById<View>(R.id.precision_header_row).parent === root)
+        assertTrue(precision.findViewById<View>(R.id.battery_updated_at).parent === root)
+        val rootRow = precision.findViewById<LinearLayout>(R.id.precision_content_row)
         assertEquals(LinearLayout.HORIZONTAL, rootRow.orientation)
         val tankContainer = rootRow.getChildAt(1) as android.widget.FrameLayout
         val tankParams = tank.layoutParams as android.widget.FrameLayout.LayoutParams
         assertTrue(tankParams.gravity and android.view.Gravity.CENTER_VERTICAL != 0)
         assertEquals(R.id.battery_tank_container, tankContainer.id)
         assertEquals(tankContainer.id, (tank.parent as View).id)
-        assertEquals(60f, WidgetResizeScale.scaledDimensionDp(44, 1.8f, 60), 0.001f)
-        assertEquals(116f, WidgetResizeScale.scaledDimensionDp(80, 1.8f, 116), 0.001f)
+        assertEquals(60f, WidgetResizeScale.scaledDimensionDp(42, 1.8f, 60), 0.001f)
+        assertEquals(118f, WidgetResizeScale.scaledDimensionDp(76, 1.8f, 118), 0.001f)
     }
     @Test fun maxHeightOptionControlsPortraitResizeScale() {
         val options = Bundle().apply {
@@ -109,6 +111,7 @@ class WidgetResizeScaleTest {
         cases.forEach { c ->
             val options = Bundle().apply {
                 putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,c.width)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,c.height)
                 putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,c.height)
             }
             val scale=WidgetResizeScale.from(options,280,148)
@@ -138,9 +141,9 @@ class WidgetResizeScaleTest {
         )
         val contracts = listOf(
             Contract(R.xml.widget_tactical_hud_info, 4, 1, 140, 40, 360, 56, 1),
-            Contract(R.xml.widget_precision_telemetry_info, 2, 2, 140, 110, 175, 205, 2),
+            Contract(R.xml.widget_precision_telemetry_info, 2, 2, 140, 110, 175, 192, 2),
             Contract(R.xml.widget_telemetry_matrix_info, 3, 2, 180, 110, 360, 134, 1),
-            Contract(R.xml.widget_bento_deck_info, 2, 3, 110, 185, 148, 225, 0)
+            Contract(R.xml.widget_bento_deck_info, 2, 3, 126, 185, 168, 225, 0)
         )
         val ns = "http://schemas.android.com/apk/res/android"
         contracts.forEach { c ->

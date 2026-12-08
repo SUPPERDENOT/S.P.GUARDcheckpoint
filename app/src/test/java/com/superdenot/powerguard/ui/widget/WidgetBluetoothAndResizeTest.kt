@@ -228,8 +228,8 @@ class WidgetBluetoothAndResizeTest {
         assertEquals(Bitmap.Config.ARGB_8888, bitmap.config)
     }
 
-    @Test fun accessoryRingUses54DpFocusDiameter() {
- val ring=WidgetBatteryRingRenderer.render(64,100,Color.WHITE,Color.GRAY,density=2f);assertEquals(0,Color.alpha(ring.getPixel(32,0)));val v=LayoutInflater.from(context).inflate(R.layout.widget_bento_deck,null);assertEquals(54f,v.findViewById<View>(R.id.hub_accessory_single_ring).layoutParams.width/context.resources.displayMetrics.density,0.5f)
+    @Test fun accessoryRingUses58DpFocusDiameter() {
+ val ring=WidgetBatteryRingRenderer.render(64,100,Color.WHITE,Color.GRAY,density=2f);assertEquals(0,Color.alpha(ring.getPixel(32,0)));val v=LayoutInflater.from(context).inflate(R.layout.widget_bento_deck,null);assertEquals(58f,v.findViewById<View>(R.id.hub_accessory_single_ring).layoutParams.width/context.resources.displayMetrics.density,0.5f)
 }
 
     @Test fun tankGaugeRendererReturnsRequestedBitmapDimensions() {
