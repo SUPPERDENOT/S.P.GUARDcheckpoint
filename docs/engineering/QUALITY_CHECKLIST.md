@@ -4,7 +4,7 @@
 - [x] Tactical text column remains weighted, centered, and separated from Gear by 10dp; Gear remains visible.
 - [x] Precision Telemetry sticky preview is 132dp and Telemetry Matrix sticky preview is 168dp.
 - [x] Added boundary regression assertions at 160dp, 175dp, 259dp, and 260dp plus preview-height resolver assertions.
-- [ ] GitHub Actions Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING.
+- [x] Android CI #1534 (Run ID `48100945760`): Anti-Slop UI Audit Gate and Build and Unit Tests SUCCESS; 732/732 unit tests passed, 0 failed/errors/skipped; `assembleDebug` SUCCESS. APK artifact ID `16186881949`; JUnit report artifact ID `16187440125`.
 - [ ] Physical HiOS / itel P55 widget visual and resize QA: NOT RUN.
 - [x] P0 protected paths and all unrelated service, persistence, worker, sensor, manifest, and build configuration files excluded.
 

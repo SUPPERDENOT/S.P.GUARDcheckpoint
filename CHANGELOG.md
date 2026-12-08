@@ -7,7 +7,7 @@
 - Added regression assertions for all three Tactical width tiers (including both breakpoint edges), centered weighted text-column geometry, Gear visibility, and all four preview-height mappings.
 
 ### Verification
-- GitHub Actions verification for this commit: pending.
+- Android CI #1534 (Run ID `48100945760`, implementation SHA `87b2a07f80c1713dbf893c438040031280469450`): `Anti-Slop UI Audit Gate` SUCCESS; `Build and Unit Tests` SUCCESS; `assembleDebug` SUCCESS; JUnit XML reports 732 passed / 0 failed / 0 errors / 0 skipped across 94 suites. APK artifact ID `16186881949`; JUnit report artifact ID `16187440125`.
 - Physical HiOS / itel P55 widget visual and resize QA: NOT RUN.
 
 ---
