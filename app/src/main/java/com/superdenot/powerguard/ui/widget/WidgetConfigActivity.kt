@@ -83,14 +83,17 @@ internal data class WidgetConfigTarget(val appWidgetId: Int, val provider: Compo
 
 internal fun resolveWidgetConfigTarget(
     context: android.content.Context,
-    sourceIntent: Intent
+    sourceIntent: Intent,
+    providerLookup: (Int) -> ComponentName? = { widgetId ->
+        AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetId)?.provider
+    }
 ): WidgetConfigTarget? {
     val widgetId = sourceIntent.getIntExtra(
         AppWidgetManager.EXTRA_APPWIDGET_ID,
         AppWidgetManager.INVALID_APPWIDGET_ID
     )
     if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return null
-    val provider = AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetId)?.provider ?: return null
+    val provider = providerLookup(widgetId) ?: return null
     val supportedProviders = setOf(
         ComponentName(context, PrecisionTelemetryWidgetProvider::class.java),
         ComponentName(context, TacticalHudWidgetProvider::class.java),
