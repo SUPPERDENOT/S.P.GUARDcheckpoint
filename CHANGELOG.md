@@ -1,3 +1,20 @@
+## 2026-12-09 — PR #24 widget gear identity and instrument geometry correction
+
+### Changed
+- Tactical HUD, Telemetry Matrix, and Precision Telemetry now give each Gear PendingIntent a per-widget URI identity (powerguard://widget/config/{appWidgetId}), use the widget ID as request code, and route top-task reuse through onNewIntent. Bento Deck keeps its existing Gear PendingIntent path.
+- WidgetConfigActivity now resolves widget type from AppWidgetManager.getAppWidgetInfo(appWidgetId)?.provider, rejects invalid/unbound IDs safely, refreshes its active widget ID on onNewIntent, and removes its task on close.
+- Precision Telemetry is locked to the 2×2 envelope (140–175dp × 110–135dp, no resize), with a 42×74dp gauge, 8dp header/content gap, 8dp start / 14dp end gauge margins, one-line ETA and temperature/SOH, and a centered HH:mm footer.
+- Tactical HUD now hides only the gauge and percentage in the <175dp tier. The 175–259dp tier retains the 11×20dp gauge, 15dp percentage, and all six telemetry fields across two 9.5dp lines; the >=260dp tier uses the 14×26dp gauge, 21dp percentage, and 12dp telemetry. Gear remains visible in every tier; the widget has no clock footer.
+- Telemetry Matrix no longer paints metric-cell inset tiles in either the four-slot or two-slot layout. Header insets are 12dp start / 10dp end / 8dp top; the HH:mm footer is centered with 8dp bottom padding. Removed the now-unused dark/light metric-cell drawables.
+- Added regression coverage for widget-specific Gear URIs, invalid/unbound configuration IDs, the fixed Precision metadata/layout, all Tactical width tiers, both Matrix grid modes, centered clocks, and a reflection-based sweep of all widget_* layouts for raw <View> tags.
+
+### Verification
+- GitHub Actions Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING for the latest branch HEAD.
+- Physical launcher / HiOS / itel P55 visual and resize QA: NOT RUN.
+- No Bento Deck source/layout/provider metadata changes and no P0 protected-path changes are included in this task diff.
+
+---
+
 ## 2026-12-08 — PR #24 Tactical percentage spacing and preview sizing closure
 
 ### Changed
