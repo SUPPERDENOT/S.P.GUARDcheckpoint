@@ -1,3 +1,20 @@
+## 2026-12-08 — PR #24 HiOS widget footprint and telemetry refinement
+
+### Changed
+- Tightened Precision Telemetry's vertical resize ceiling to 205dp and adjusted its expanded 2×3 typography/tank geometry; removed the dangling ETA separator by rendering the label and value on separate lines.
+- Updated Bento Deck's fixed 2×3 metadata envelope to 110–148dp × 185–225dp and increased safe content insets.
+- Centered Tactical HUD telemetry content and applied width-tiered percentage spacing.
+- Telemetry Matrix formats battery status and valid ETA values on two lines.
+- WidgetConfigActivity now hides companion-metric controls for non-Matrix widgets, uses the requested widget-specific titles, and gives a brief save confirmation.
+
+### Verification
+- Implementation is committed on the PR #24 branch; CI is required to validate compilation and regression coverage.
+- Layer-list frame assets are not present in `res/drawable`; current widget rims are rendered by `WidgetFrameRenderer` as transparent ARGB bitmaps. No fictitious XML layer-list assets were introduced.
+- Physical HiOS / itel P55 QA: NOT RUN.
+- P0 protected paths and Android build configuration are excluded.
+
+---
+
 ## 2026-12-08 — PR #24 Android CI #1514 final Tactical preview assertion
 
 - [x] Retrieved Run #1514 JUnit XML and complete Build and Unit Tests log; 710 tests executed, exactly 1 failure.

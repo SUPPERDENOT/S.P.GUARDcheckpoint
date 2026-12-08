@@ -57,7 +57,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hud_battery_status, View.VISIBLE); setViewVisibility(R.id.hud_metric_line, View.VISIBLE); setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, if (small) 16f else if (medium) 18f else 20f)
             setViewLayoutWidth(R.id.widget_settings_button, 40f, TypedValue.COMPLEX_UNIT_DIP); setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
-            setViewPadding(R.id.hud_content_row, px(8), 0, px(40), 0)
+            setViewPadding(R.id.hud_content_row, px(8), 0, 0, 0)\n            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setViewLayoutMargin(R.id.hud_battery_percent, android.view.ViewGroup.MarginLayoutParams.END, (if (small) 6 else if (medium) 10 else 12).toFloat(), TypedValue.COMPLEX_UNIT_DIP)
         }
     }
 }

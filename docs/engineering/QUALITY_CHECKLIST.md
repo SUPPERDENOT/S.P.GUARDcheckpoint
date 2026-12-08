@@ -1,3 +1,15 @@
+## 2026-12-08 — PR #24 HiOS widget footprint and telemetry refinement
+
+- [x] Updated Precision and Bento widget metadata envelopes to the approved resize bounds.
+- [x] Updated Tactical HUD content alignment and responsive percentage spacing.
+- [x] Updated Precision ETA presentation and expanded gauge sizing; Matrix status/ETA values use two-line formatting.
+- [x] Companion-metric controls are restricted to Telemetry Matrix; save confirmation and widget-specific titles updated.
+- [ ] Android unit tests, debug build, and Anti-Slop UI Audit Gate: pending push-triggered CI.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, manifest component names, and Gradle dependencies excluded.
+
+---
+
 ## 2026-12-08 — PR #24 Android CI #1514 final Tactical preview assertion
 
 - [x] Retrieved Run #1514 JUnit XML and complete Build and Unit Tests log; 710 tests executed, exactly 1 failure.

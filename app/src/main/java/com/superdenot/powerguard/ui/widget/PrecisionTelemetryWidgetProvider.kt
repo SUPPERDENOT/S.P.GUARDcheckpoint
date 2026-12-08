@@ -37,12 +37,12 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         }
         val etaLabel = if (etaCharging) "Est. Penuh" else "Est. Pakai"
         val height = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110) else 110
-        val expanded = height >= 150
-        val tankW = if (expanded) 52 else 44
-        val tankH = if (expanded) 96 else 80
-        val percentSize = if (expanded) 34f else 28f
-        val statusSize = if (expanded) 12.5f else 11f
-        val detailSize = if (expanded) 12f else 10.5f
+        val expanded = height >= 170
+        val tankW = if (expanded) 60 else 44
+        val tankH = if (expanded) 116 else 80
+        val percentSize = if (expanded) 40f else 28f
+        val statusSize = if (expanded) 13f else 11f
+        val detailSize = if (expanded) 13f else 10.5f
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val time = if (snapshot.updatedAtMillis <= 0L) "--:--" else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis))
@@ -50,7 +50,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.precision_header, "▣ SPG BATERAI")
             setTextViewText(R.id.battery_percent, WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent))
             setTextViewText(R.id.battery_status_line, WidgetTelemetryFormatter.batteryChargeLabel(t))
-            setTextViewText(R.id.battery_eta_line, if (etaValue == "--") "--" else "$etaLabel · $etaValue")
+            setTextViewText(R.id.battery_eta_line, if (etaValue == "--") "--" else "$etaLabel\\n$etaValue")
             setTextViewText(R.id.metric_line_one, companion.getOrNull(0)?.let { WidgetTelemetryFormatter.companionMetricValue(it,t) }.orEmpty())
             setTextViewText(R.id.metric_line_two, companion.getOrNull(1)?.let { WidgetTelemetryFormatter.companionMetricValue(it,t) }.orEmpty())
             setViewVisibility(R.id.metric_line_one, if (companion.isNotEmpty()) View.VISIBLE else View.GONE)

@@ -10,7 +10,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
-import android.widget.FrameLayout
+import android.widget.FrameLayout\nimport android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
@@ -92,9 +92,9 @@ class WidgetConfigActivity : ComponentActivity() {
             return
         }
         val widgetTitle = when (provider.className) {
-            PrecisionTelemetryWidgetProvider::class.java.name -> "Setelan Widget · 2×2 Telemetry"
+            PrecisionTelemetryWidgetProvider::class.java.name -> "Setelan Widget • 2×2 Precision Telemetry"
             TacticalHudWidgetProvider::class.java.name -> "Setelan Widget · 4×1 Status Strip"
-            TelemetryMatrixWidgetProvider::class.java.name -> "Setelan Widget · 2×2 Telemetry Matrix"
+            TelemetryMatrixWidgetProvider::class.java.name -> "Setelan Widget • 3×2 Telemetry Matrix"
             else -> "Setelan Widget · 2×3 Bento Deck Aksesori"
         }
         BluetoothWidgetSync.refresh(this)
@@ -134,7 +134,7 @@ class WidgetConfigActivity : ComponentActivity() {
                             sendBroadcast(update)
                             val resultIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                             setResult(Activity.RESULT_OK, resultIntent)
-                            finishAndRemoveTask()
+                            Toast.makeText(this@WidgetConfigActivity, "Tersimpan", Toast.LENGTH_SHORT).show()\n                            finishAndRemoveTask()
                         }
                     }
                 )
@@ -232,7 +232,7 @@ private fun WidgetConfigScreen(
                 }
             }
             item {
-                ConfigSection(if (isMatrix) "DIAGNOSTIK · PILIH 2–4 METRIK" else "METRIK PENDAMPING · MAKS 2") {
+                if (isMatrix) ConfigSection("DIAGNOSTIK · PILIH 2–4 METRIK") {
                     val allowedMetrics = if (isMatrix) WidgetMetric.activeMetrics else WidgetMetric.activeMetrics - WidgetMetric.BATTERY_STATUS
                     val activeOrder = config.metricOrder.filter { it in allowedMetrics }
                     val activeCount = config.visibleMetrics.count { it in allowedMetrics }

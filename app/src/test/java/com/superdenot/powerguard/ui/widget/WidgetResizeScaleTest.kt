@@ -138,9 +138,9 @@ class WidgetResizeScaleTest {
         )
         val contracts = listOf(
             Contract(R.xml.widget_tactical_hud_info, 4, 1, 140, 40, 360, 56, 1),
-            Contract(R.xml.widget_precision_telemetry_info, 2, 2, 140, 110, 175, 225, 2),
+            Contract(R.xml.widget_precision_telemetry_info, 2, 2, 140, 110, 175, 205, 2),
             Contract(R.xml.widget_telemetry_matrix_info, 3, 2, 180, 110, 360, 134, 1),
-            Contract(R.xml.widget_bento_deck_info, 2, 3, 144, 204, 144, 204, 0)
+            Contract(R.xml.widget_bento_deck_info, 2, 3, 110, 185, 148, 225, 0)
         )
         val ns = "http://schemas.android.com/apk/res/android"
         contracts.forEach { c ->
