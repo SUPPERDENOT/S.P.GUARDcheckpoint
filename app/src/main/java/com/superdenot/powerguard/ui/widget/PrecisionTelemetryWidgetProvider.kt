@@ -3,6 +3,7 @@ package com.superdenot.powerguard.ui.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.os.Build
+import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -37,7 +38,19 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         }
         val tankW = 32
         val tankH = 64
-        val percentSize = 34f
+        val safePercent = t.batteryPercent?.takeIf { it in 0..100 }
+        val percentText = safePercent?.let { "$it%" } ?: WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent)
+        val options = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+        } else Bundle.EMPTY
+        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+        val activeWidth = if (minWidth > 0) minWidth else maxWidth
+        val percentSize = when {
+            percentText.length >= 4 && activeWidth in 1 until 135 -> 24f
+            percentText.length >= 4 || activeWidth in 1 until 135 -> 26f
+            else -> 34f
+        }
         val statusSize = 10f
         val detailSize = 9.5f
         val temperature = t.temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.1f°C", it) } ?: "—°C"
@@ -48,7 +61,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val time = if (snapshot.updatedAtMillis <= 0L) "--:--" else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis))
         return baseViews(context, R.layout.widget_precision_telemetry, snapshot, 104f / 110f, appWidgetId, effective).apply {
             setTextViewText(R.id.precision_header, "SPG BATERAI")
-            setTextViewText(R.id.battery_percent, WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent))
+            setTextViewText(R.id.battery_percent, percentText)
             setTextViewText(R.id.battery_status_line, WidgetTelemetryFormatter.batteryChargeLabel(t))
             setTextViewText(R.id.battery_eta_line, etaValue)
             setTextViewText(R.id.metric_line_one, compactSecondary)
@@ -58,6 +71,8 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.battery_updated_at, time)
             setImageViewBitmap(R.id.battery_tank, WidgetTankGaugeRenderer.render(px(tankW),px(tankH),t.batteryPercent?.toFloat(),resolveWidgetBatteryRingColor(t.temperatureCelsius,t.batteryChargeStatus,palette.accent),palette.instrumentGaugeOutline(),density,cornerRadiusDp=8f,strokeWidthDp=1.5f))
             setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_DIP,percentSize)
+            setBoolean(R.id.battery_percent, "setIncludeFontPadding", false)
+            setInt(R.id.battery_percent, "setMaxLines", 1)
             setTextViewTextSize(R.id.battery_status_line,TypedValue.COMPLEX_UNIT_DIP,statusSize)
             setTextViewTextSize(R.id.battery_eta_line,TypedValue.COMPLEX_UNIT_DIP,detailSize)
             setTextViewTextSize(R.id.metric_line_one,TypedValue.COMPLEX_UNIT_DIP,detailSize)
