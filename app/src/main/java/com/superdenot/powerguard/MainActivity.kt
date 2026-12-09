@@ -58,6 +58,7 @@ import com.superdenot.powerguard.ui.theme.EmeraldCharge
 import com.superdenot.powerguard.ui.theme.StatusReadyGreen
 import com.superdenot.powerguard.ui.theme.StatusErrorRed
 import com.superdenot.powerguard.ui.viewmodel.PowerGuardViewModel
+import com.superdenot.powerguard.data.ThemePreferences
 import com.superdenot.powerguard.data.repository.ChargerProfileStore
 import com.superdenot.powerguard.ui.widget.BluetoothWidgetSync
 import com.superdenot.powerguard.ui.widget.WidgetBenchmarkSnapshot
@@ -195,6 +196,9 @@ class MainActivity : ComponentActivity() {
                     vm.setAppForeground(false)
                 }
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+                    // Reconcile this Activity's reactive theme state with the last persisted selection.
+                    // This keeps an older task instance from rendering a stale theme after returning to it.
+                    vm.setThemePackConfig(ThemePreferences(context).read())
                     vm.startMonitorIfCharging()
                     BluetoothWidgetSync.refresh(context)
                     vm.refreshSystemReadinessPermissions()
