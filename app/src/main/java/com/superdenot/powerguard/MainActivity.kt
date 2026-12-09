@@ -65,6 +65,7 @@ import com.superdenot.powerguard.ui.widget.WidgetBenchmarkSnapshot
 import com.superdenot.powerguard.ui.widget.WidgetDeepLinkContract
 import com.superdenot.powerguard.ui.widget.WidgetPalette
 import com.superdenot.powerguard.ui.widget.WidgetStyleResolver
+import com.superdenot.powerguard.ui.widget.WidgetRefreshDispatcher
 import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
 import com.superdenot.powerguard.ui.widget.WidgetTelemetrySnapshot
 
@@ -251,6 +252,7 @@ class MainActivity : ComponentActivity() {
                         surface = WidgetStyleResolver.resolveFollowAppSurface(appPalette)
                     )
                     widgetSnapshotStore.updateTheme(synchronizedPalette)
+                    WidgetRefreshDispatcher.refreshAll(context)
                 }
                 val monitoringEnabled by vm.batteryMonitoringEnabled.collectAsState()
                 val headerStatus = resolveMonitoringHeaderStatus(
