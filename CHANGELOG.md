@@ -8,7 +8,10 @@
 
 ### Verification
 - Regression coverage updated for theme/frame parity, near-white accent contrast, explicit palette overrides, Tactical width-tier typography/margins, Matrix header insets, and the zero-margin Gear alignment.
-- GitHub Actions on the final documentation-updated HEAD: PENDING.
+- Android CI #1594 / Run ID 48294716432 validated implementation HEAD 42a93fde0d30696109e0dcc87cde04237de033c0: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS; assembleDebug and testDebugUnitTest completed.
+- JUnit XML: 747 tests passed, 0 failures, 0 errors, 0 skipped across 94 suites.
+- Artifacts: android-debug-apk ID 16280525190 (18,928,358-byte app-debug.apk); android-unit-test-reports ID 16279573488 (278,441 bytes).
+- Protected-path compare against base 2ee54d4017b4129c4e06fa608e0421d9bc8e3b25: 0 diff on all explicitly protected P0, Precision Telemetry, Bento Deck, and widget metadata files. All 9 widget_*.xml layouts: 0 raw <View tags.
 - Physical HiOS / itel P55 verification: NOT RUN; CI is not a substitute for launcher QA.
 
 ---

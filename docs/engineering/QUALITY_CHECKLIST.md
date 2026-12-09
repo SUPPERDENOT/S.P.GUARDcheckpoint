@@ -7,8 +7,8 @@
 - [x] Configuration previews now use the same unmodified saved config and app-theme snapshot as launcher rendering on both wallpaper backdrops; CARD TAP ACTION / Refresh Widget remains intact.
 - [x] Matrix 3×2 header uses 12dp start / 8dp end padding and 0dp Gear end margin; two-metric layout remains untouched.
 - [x] Tactical HUD <185dp uses 9.5dp centered rows, textScaleX 1.0, 6dp / 4dp margins, 2dp second-row gap, gauge/percent GONE; 185–259dp uses 8.5dp rows, 2dp / 4dp margins and preserves 11×20dp gauge / 15dp percentage; >=260dp remains unchanged.
-- [ ] Focused unit tests, Android build, and Anti-Slop UI Audit Gate: PENDING exact pushed HEAD.
-- [ ] Protected-path zero-diff audit and nine-layout raw-<View scan: PENDING exact pushed HEAD.
+- [x] Android CI #1594 / Run ID 48294716432 on implementation HEAD 42a93fde0d30696109e0dcc87cde04237de033c0: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS; assembleDebug SUCCESS.
+- [x] Protected-path compare against base: 0 diff on all protected paths; all 9 widget_*.xml layouts scanned with 0 raw <View tags.
 - [ ] Physical HiOS / itel P55 visual and resize QA: NOT RUN.
 
 ---
