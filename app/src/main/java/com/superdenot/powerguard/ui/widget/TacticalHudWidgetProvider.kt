@@ -47,9 +47,9 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val etaRaw = if (status == "Discharging") WidgetTelemetryFormatter.batteryEta(t) else WidgetTelemetryFormatter.chargingEta(t)
         val eta = etaRaw.takeIf { it !in setOf("~...", "Menunggu data", "Belum tersedia", "Nonaktif", "Mengisi daya") }
             ?: t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
-        val line1 = if (small) listOfNotNull(current, temp).joinToString(" • ")
+        val line1 = if (small) listOfNotNull(current?.replace(" mA", "mA"), temp).joinToString(" ")
             else listOfNotNull(status, current, temp).joinToString(" • ")
-        val line2 = if (small) listOfNotNull(power, voltage).joinToString(" • ")
+        val line2 = if (small) listOfNotNull(power?.replace(" W", "W"), voltage?.replace(" V", "V")).joinToString(" ")
             else listOfNotNull(power, voltage, eta).joinToString(" • ")
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
