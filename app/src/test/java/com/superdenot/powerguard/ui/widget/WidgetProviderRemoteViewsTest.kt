@@ -128,7 +128,7 @@ class WidgetProviderRemoteViewsTest {
                         if (viewId !in matrixMetricTextViewIds) {
                             assertEquals("Runtime widget text must use end ellipsis: layout=$layoutId viewId=$viewId", 3, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                         }
-                        if (viewId.endsWith("hud_battery_status") || viewId.endsWith("hud_metric_line")) {
+                        if (viewId == R.id.hud_battery_status || viewId == R.id.hud_metric_line) {
                             assertEquals("Tactical telemetry must remain two concise single lines", 1, parser.getAttributeIntValue(androidNs, "maxLines", -1))
                         }
                     }
