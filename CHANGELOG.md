@@ -3,15 +3,18 @@
 ### Implemented
 - Frame strokes now resolve from the saved per-widget accent palette independently of battery status/thermal colors: SPG CYAN (#22D3EE / #0284C7), ELECTRIC COBALT (#3B82F6 / #1D4ED8), and SYSTEM DYNAMIC (system_accent1_400 on API 31+ with a luminance-guarded #38BDF8 fallback). The shared base renderer is used by both the configuration preview and home-screen widget render.
 - Added the seventh CARD TAP ACTION option, Refresh Widget. The saved enum remains per appWidgetId in WidgetConfigStore. The root PendingIntent is an explicit broadcast to the owning widget provider with unique powerguard://widget/tap-refresh/{appWidgetId} data and requestCode appWidgetId + 20,000. The provider rereads the stored battery snapshot, refreshes the Bluetooth snapshot through the provider's existing beforeRender hook, updates both snapshot timestamps, and rerenders only the target widget without launching MainActivity. Invalid widget IDs are ignored safely.
-- Tactical HUD now classifies its horizontal tier from OPTION_APPWIDGET_MIN_WIDTH when available, falling back to MAX_WIDTH only when MIN_WIDTH is absent. The <185dp tier hides gauge/percentage and shows concise current+temperature and power+voltage rows; 185–259dp and >=260dp retain their medium/full layouts.
+- Tactical HUD now classifies its horizontal tier from OPTION_APPWIDGET_MIN_WIDTH when available, falling back to MAX_WIDTH only when MIN_WIDTH is absent. The 2×1 tier (<185dp) hides gauge/percentage and shows current+temperature and power+voltage rows; 3×1 is 185–259dp; 4×1 is >=260dp. Provider metadata minWidth and resize baseline are aligned at 260dp, while minResizeWidth remains 140dp.
 - Precision Telemetry retains the 104–122dp 2×2 envelope and existing 32×64dp gauge position/margins. Percentage is now 34dp bold and top-aligned; temperature and SOH are separate 9.5dp rows, with SOH hidden when unavailable.
 - Bento Deck footer was changed to a bottom-centered HH:mm layer; the 2×3 provider metadata and Bluetooth/accessory rendering logic were not changed.
 
 ### Verification
 - Regression tests added/updated for palette-specific frame colors, per-widget refresh PendingIntent identity and persistence, Tactical portrait-width tier selection/no-ellipsis, Precision 34dp and optional SOH row, and Bento centered clock geometry.
-- GitHub Actions Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING on this implementation commit.
+- CI #1580 (Run ID `48241832541`, HEAD `065157c66ef8ed7a9d9e2b1004ea9f1897a7e6cc`): Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS.
+- JUnit XML: 739 tests, 0 failures, 0 errors, 0 skipped across 94 suites. Debug APK assembled successfully.
+- Artifacts: `android-debug-apk` ID `16254004023` (18,029,645 bytes); `android-unit-test-reports` ID `16255150580`.
+- Final compare against base `0131a762c19b1ec6c38d170629be3a6e742904e1`: 0 diff on all protected P0 paths, `widget_bento_deck_info.xml`, BentoDeckWidgetProvider, TelemetryMatrixWidgetProvider, and WidgetConfigActivity. All 9 `widget_*.xml` layouts contain 0 raw `<View` tags.
+- PR #24 remains OPEN and unmerged. No force-push or merge to main was performed.
 - Physical HiOS / itel P55 launcher validation: NOT RUN. CI cannot establish launcher-specific cell allocation or visual clipping.
-- Protected P0 paths and widget_bento_deck_info.xml are intended to remain unchanged; exact compare verification is recorded after the final diff review.
 
 ---
 

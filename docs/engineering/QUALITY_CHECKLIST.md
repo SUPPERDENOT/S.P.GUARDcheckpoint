@@ -4,13 +4,14 @@
 - [x] The same base renderer supplies preview and home-screen rim colors.
 - [x] CARD TAP ACTION includes Refresh Widget; enum persistence remains per appWidgetId; explicit provider broadcast uses unique URI and request code; invalid IDs are ignored.
 - [x] Refresh rerenders only the target widget, invokes existing provider beforeRender, and updates the battery/Bluetooth snapshot timestamps without opening MainActivity.
-- [x] Tactical HUD uses MIN_WIDTH-first tier classification; <185dp hides gauge and percentage; 185–259dp and >=260dp retain medium/full sizing.
+- [x] Tactical HUD uses MIN_WIDTH-first tier classification; <185dp hides gauge and percentage; 185–259dp is medium; >=260dp is full. Metadata minWidth and resize baseline are 260dp; minResizeWidth remains 140dp.
 - [x] Precision Telemetry remains locked 2×2 with unchanged 32×64dp gauge geometry; percentage is 34dp; temperature and optional SOH occupy separate 9.5dp rows.
 - [x] Bento Deck HH:mm is bottom-centered; provider metadata, accessory list, and Bluetooth logic are unchanged.
 - [x] Regression tests updated/added without removing unrelated assertions.
-- [ ] Anti-Slop UI Audit Gate: PENDING.
-- [ ] Build and Unit Tests / JUnit XML / APK artifact: PENDING.
-- [ ] Final compare confirms 0 diff on P0 and widget_bento_deck_info.xml: PENDING.
+- [x] CI #1580 / Run ID 48241832541: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS.
+- [x] JUnit XML: 739 tests, 0 failures, 0 errors, 0 skipped across 94 suites.
+- [x] APK artifact `android-debug-apk` ID 16254004023, 18,029,645 bytes; JUnit artifact ID 16255150580.
+- [x] Final compare against base 0131a762: 0 diff on all P0 paths, Bento Deck metadata/provider, Tactical-independent protected providers, Telemetry Matrix, and WidgetConfigActivity; 9 widget layouts checked, 0 raw `<View`.
 - [ ] Physical HiOS / itel P55 placement, clipping, palette preview-to-home parity, and refresh interaction: NOT RUN.
 
 ---
