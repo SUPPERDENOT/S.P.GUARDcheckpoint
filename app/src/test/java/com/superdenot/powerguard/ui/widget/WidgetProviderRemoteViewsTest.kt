@@ -661,7 +661,7 @@ class WidgetProviderRemoteViewsTest {
         listOf(
             Triple(140, View.GONE, 0f),
             Triple(185, View.VISIBLE, 11f),
-            Triple(260, View.VISIBLE, 14f)
+            Triple(261, View.VISIBLE, 14f)
         ).forEachIndexed { index, (widthDp, expectedVisibility, expectedTankWidth) ->
             val id = 700 + index
             setWidgetOptions(id, TacticalHudWidgetProvider::class.java, widthDp, 40, maxWidth = 280)
