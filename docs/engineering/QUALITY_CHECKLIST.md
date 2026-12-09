@@ -6,7 +6,7 @@
 - [x] Corrected Bento Deck ONE_TWS preview assertions to require 76% in the ring and hide the duplicate detail row.
 - [x] Corrected the THREE_DEVICES preview fixture so it supplies three distinct accessory labels before suffix normalization is asserted.
 - [x] Corrected the LIGHT frame-accent assertion to preserve an already-readable theme accent rather than requiring an unnecessary color shift.
-- [ ] Corrective HEAD Android CI: PENDING.
+- [x] CI #1590 narrowed the remaining failure to stale Tactical `<185dp` inset/font expectations (4dp / 9.5dp instead of the required 10dp / 8.5dp); corrected those boundary assertions.
 - [ ] Final JUnit counts and `android-debug-apk` artifact: PENDING.
 - [ ] Protected-path diff audit and all-nine-widget-layout raw-`<View` sweep: PENDING final commit review / CI.
 - [ ] Physical HiOS / itel P55 retest: NOT RUN.

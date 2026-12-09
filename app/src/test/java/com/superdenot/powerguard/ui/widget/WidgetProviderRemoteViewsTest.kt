@@ -795,10 +795,10 @@ class WidgetProviderRemoteViewsTest {
             val textColumn = view.findViewById<android.widget.LinearLayout>(R.id.hud_text_column)
             val params = textColumn.layoutParams as android.widget.LinearLayout.LayoutParams
             assertEquals(1f, params.weight, 0f)
-            assertEquals(4f, params.marginStart / density, 0.5f)
+            assertEquals(if (widthDp < 185) 10f else 4f, params.marginStart / density, 0.5f)
             assertEquals(Gravity.CENTER, textColumn.gravity)
             assertEquals(if (widthDp == 140) 8f else if (widthDp == 185) 6f else 10f, params.marginEnd / density, 0.5f)
-            assertEquals(if (widthDp < 175) 9.5f else if (widthDp < 260) 9.5f else 12f,
+            assertEquals(if (widthDp < 185) 8.5f else if (widthDp < 260) 9.5f else 12f,
                 view.findViewById<TextView>(R.id.hud_battery_status).textSize / density, 0.5f)
             if (widthDp >= 175) {
                 val tankParams = view.findViewById<View>(R.id.hud_battery_tank).layoutParams as android.widget.LinearLayout.LayoutParams

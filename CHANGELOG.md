@@ -13,7 +13,7 @@
 - No widget rendering logic, service, sensor, persistence, app theme, or build configuration was changed.
 
 ### Verification
-- Corrective commit and exact-HEAD GitHub Actions verification: PENDING.
+- First corrective CI #1590 reduced the suite to 1 remaining stale assertion: the same Tactical width-tier test expected the old 4dp compact inset and 9.5dp compact font. The approved `<185dp` contract is 10dp start inset and 8.5dp text; these expectations are now aligned in the next follow-up.
 - Protected-path diff for this follow-up and all-nine-widget-layout raw-`<View` sweep: PENDING final commit review / CI.
 - Physical HiOS / itel P55 retest: NOT RUN.
 - Debug APK and final JUnit artifact IDs / final test count: PENDING CI.
