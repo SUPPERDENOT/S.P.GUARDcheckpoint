@@ -698,7 +698,7 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(1f, params.weight, 0f)
             assertEquals(4f, params.marginStart / density, 0.5f)
             assertEquals(Gravity.CENTER, textColumn.gravity)
-            assertEquals(if (widthDp == 140) 8f else if (widthDp == 175) 6f else 10f, params.marginEnd / density, 0.5f)
+            assertEquals(if (widthDp == 140) 8f else if (widthDp == 185) 6f else 10f, params.marginEnd / density, 0.5f)
             assertEquals(if (widthDp < 175) 9.5f else if (widthDp < 260) 9.5f else 12f,
                 view.findViewById<TextView>(R.id.hud_battery_status).textSize / density, 0.5f)
             if (widthDp >= 175) {
