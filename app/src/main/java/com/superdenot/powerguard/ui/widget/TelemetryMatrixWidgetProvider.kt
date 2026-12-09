@@ -2,6 +2,7 @@ package com.superdenot.powerguard.ui.widget
 
 import android.appwidget.AppWidgetManager
 import android.os.Build
+import android.os.Bundle
 import android.content.Context
 import android.util.TypedValue
 import android.view.View
@@ -24,8 +25,13 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val metrics = effective.orderedVisibleMetrics().take(4)
         val t = snapshot.telemetry
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, t.temperatureCelsius).palette
-        val dimensions = WidgetEffectiveDimensions.forWidget(context, appWidgetId, 180, 110)
-        val compact = dimensions.widthDp < 260
+        val options = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+        } else Bundle.EMPTY
+        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+        val activeWidth = if (minWidth > 0) minWidth else maxWidth
+        val compact = activeWidth < 220
         val charging = t.batteryChargeStatus == BatteryChargeStatus.CHARGING || (t.batteryChargeStatus == BatteryChargeStatus.FULL && t.isPowerConnected)
         val two = metrics.size == 2
         val layout = if (two) R.layout.widget_telemetry_matrix_two else R.layout.widget_telemetry_matrix
@@ -74,7 +80,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 }
                 setTextViewText(labelId,label); setTextViewText(valueId,valueText)
                 setViewVisibility(labelId,if(metric == null) View.GONE else View.VISIBLE); setViewVisibility(valueId,if(metric == null) View.GONE else View.VISIBLE)
-                setTextViewTextSize(labelId,TypedValue.COMPLEX_UNIT_DIP,if(compact) 10.5f else 11.5f)
+                setTextViewTextSize(labelId,TypedValue.COMPLEX_UNIT_DIP,if(compact) 9f else 9.5f)
                 setTextViewTextSize(valueId,TypedValue.COMPLEX_UNIT_DIP,if(compact) 14f else 16f)
                 setTextColor(labelId,palette.secondary); setTextColor(valueId,palette.foreground)
             }
