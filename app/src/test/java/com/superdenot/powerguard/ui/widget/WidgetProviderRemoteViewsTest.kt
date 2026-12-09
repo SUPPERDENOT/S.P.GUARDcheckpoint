@@ -1262,4 +1262,88 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.GONE, view.findViewById<View>(R.id.metric_line_two).visibility)
     }
 
+
+    @Test
+    fun precisionTelemetryKeepsNinetyNineAtThirtyFourDpAndScalesOneHundredAtTwentySixDp() {
+        val density = context.resources.displayMetrics.density
+        val provider = PrecisionTelemetryWidgetProvider()
+        val config = WidgetConfig()
+        val ninetyNineId = 1001
+        val oneHundredId = 1002
+        setWidgetOptions(ninetyNineId, PrecisionTelemetryWidgetProvider::class.java, 140, 110)
+        setWidgetOptions(oneHundredId, PrecisionTelemetryWidgetProvider::class.java, 140, 110)
+
+        val ninetyNine = provider.createRemoteViews(
+            context, snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = 99)), ninetyNineId, config
+        ).apply(context, FrameLayout(context))
+        val oneHundred = provider.createRemoteViews(
+            context, snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = 100)), oneHundredId, config
+        ).apply(context, FrameLayout(context))
+
+        assertEquals("99%", ninetyNine.findViewById<TextView>(R.id.battery_percent).text.toString())
+        assertEquals(34f, ninetyNine.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.1f)
+        assertEquals("100%", oneHundred.findViewById<TextView>(R.id.battery_percent).text.toString())
+        assertEquals(26f, oneHundred.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.1f)
+        assertEquals(1, oneHundred.findViewById<TextView>(R.id.battery_percent).maxLines)
+        assertFalse(oneHundred.findViewById<TextView>(R.id.battery_percent).includeFontPadding)
+    }
+
+    @Test
+    fun telemetryMatrixThreeByTwoSeparatesStatusDeepSleepAndEtaIntoNonEllipsizedRows() {
+        val widgetId = 1003
+        setWidgetOptions(widgetId, TelemetryMatrixWidgetProvider::class.java, 190, 110, maxWidth = 280)
+        val config = WidgetConfig(
+            metricOrder = listOf(
+                WidgetMetric.BATTERY_STATUS,
+                WidgetMetric.DEEP_SLEEP_PERCENT,
+                WidgetMetric.CHARGING_ETA,
+                WidgetMetric.CURRENT_MA
+            ),
+            visibleMetrics = setOf(
+                WidgetMetric.BATTERY_STATUS,
+                WidgetMetric.DEEP_SLEEP_PERCENT,
+                WidgetMetric.CHARGING_ETA,
+                WidgetMetric.CURRENT_MA
+            )
+        )
+        val charging = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryPercent = 100,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true,
+            isPowerConnected = true,
+            sleepPercent = 42f,
+            chargingEtaMinutes = 107L,
+            isChargingEtaTracking = true
+        ))
+        val view = TelemetryMatrixWidgetProvider().createRemoteViews(context, charging, widgetId, config)
+            .apply(context, FrameLayout(context))
+        val statusValue = view.findViewById<TextView>(R.id.matrix_metric_1_value)
+        val statusSubtitle = view.findViewById<TextView>(R.id.matrix_metric_1_subtitle)
+        val sleepValue = view.findViewById<TextView>(R.id.matrix_metric_2_value)
+        val etaValue = view.findViewById<TextView>(R.id.matrix_metric_3_value)
+        val etaSubtitle = view.findViewById<TextView>(R.id.matrix_metric_3_subtitle)
+
+        assertEquals("Status Baterai", view.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
+        assertEquals("100%", statusValue.text.toString())
+        assertEquals("Charging", statusSubtitle.text.toString())
+        assertEquals("Deep Sleep %", view.findViewById<TextView>(R.id.matrix_metric_2_label).text.toString())
+        assertEquals("42%", sleepValue.text.toString())
+        assertFalse(sleepValue.text.toString().contains("Sleep"))
+        assertEquals("Estimasi Penuh", view.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
+        assertEquals("~1j 47m", etaValue.text.toString())
+        assertEquals("menuju penuh", etaSubtitle.text.toString())
+        listOf(statusValue, statusSubtitle, sleepValue, etaValue, etaSubtitle).forEach {
+            assertFalse(it.text.toString().contains("..."))
+            assertEquals(1, it.maxLines)
+            assertNull(it.ellipsize)
+        }
+        val gear = view.findViewById<TextView>(R.id.widget_settings_button)
+        val header = gear.parent as View
+        assertEquals(8f, header.paddingEnd / context.resources.displayMetrics.density, 0.5f)
+        val content = header.parent as View
+        val contentParams = content.layoutParams as android.widget.FrameLayout.LayoutParams
+        assertEquals(0f, contentParams.rightMargin / context.resources.displayMetrics.density, 0.5f)
+        val gearParams = gear.layoutParams as android.widget.LinearLayout.LayoutParams
+        assertEquals(0f, gearParams.marginEnd / context.resources.displayMetrics.density, 0.5f)
+    }
 }
