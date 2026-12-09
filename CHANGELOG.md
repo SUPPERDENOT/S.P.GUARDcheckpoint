@@ -1,3 +1,18 @@
+## 2026-12-09 — PR #24 manual refresh, Matrix compact typography, Tactical HUD width tiers
+
+### Implemented
+- CARD TAP ACTION = Refresh Widget now performs a one-shot BatteryMonitorEngine read with the stored BatteryCurrentScaleSettings multiplier and protocol detection disabled, preserves the current SOH and existing standby-average context, refreshes the Bluetooth accessory snapshot, and writes one fresh widget telemetry snapshot. The existing snapshot dispatcher then requests full updates for every active widget provider; no new polling loop, worker, alarm, wake lock, or service lifecycle change was added.
+- The explicit per-widget PendingIntent identity and separate Gear action are retained. A successful tap shows “Widget diperbarui”; a failed sample reports a failure Toast and leaves the last persisted sensor snapshot intact.
+- Telemetry Matrix now resolves compact typography from OPTION_APPWIDGET_MIN_WIDTH first, falling back to MAX_WIDTH. Widths below 220dp use 9dp labels / 14dp values; wider cards use 9.5dp / 16dp. Metric labels and values are single-line without font padding. The existing four-metric first-run selection and per-widget user selections remain intact.
+- Tactical HUD below 185dp hides the battery tank, percentage, and Gear, allocating the capsule to centered two-line telemetry with 9.5dp text and 8dp text-column insets. The 185–259dp tier keeps the tank, percentage and Gear, uses 8.5dp text, 2dp side insets and a 3dp second-row gap; compact bullet separators are used below 225dp. Its 16dp Gear glyph retains a 48dp interactive target in the medium tier. The >=260dp tier is unchanged.
+- FOLLOW APP SYSTEM_DYNAMIC contrast now checks the actual resolved widget surface color before accepting a theme accent. Near-white accents on light surfaces resolve to #334155 for Gear and both frame stops. WidgetFrameRenderer has no bitmap cache; frames are rendered from the current resolved colors on every render, so no cache-key invalidation change was needed.
+
+### Verification
+- Regression tests cover explicit per-widget refresh intent identity, Matrix 3×2 / 4×2 typography, single-line metric text and honest unavailable defaults, Tactical HUD 2×1 / 3×1 visibility and spacing, and FOLLOW APP surface-aware accent parity.
+- Android CI, JUnit XML counts, APK artifact, protected-path zero-diff scan, and nine-layout raw <View scan: PENDING on the pushed task HEAD.
+- Physical HiOS / itel P55 refresh, theme-change, and resize QA: NOT RUN. Automated CI is not launcher validation.
+
+---
 ## 2026-12-09 — PR #24 FOLLOW APP / Telemetry Matrix Gear / Tactical HUD calibration
 
 ### Implemented
