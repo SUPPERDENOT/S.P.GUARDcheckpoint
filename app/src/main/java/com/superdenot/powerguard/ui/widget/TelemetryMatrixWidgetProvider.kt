@@ -81,7 +81,9 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     useEta && charging -> "--"
                     fullEta -> WidgetTelemetryFormatter.chargingEta(t)
                     useEta -> WidgetTelemetryFormatter.batteryEta(t)
-                    else -> WidgetTelemetryFormatter.metricValue(metric, t)
+                    else -> WidgetTelemetryFormatter.metricValue(metric, t).let { value ->
+                        if (metric == WidgetMetric.DEEP_SLEEP_PERCENT) value.removePrefix("Sleep ").trim() else value
+                    }
                 }
                 val calibrating = raw in setOf("Menunggu data", "Belum tersedia", "~...")
                 val etaDuration = raw.removeSuffix(" penuh")
