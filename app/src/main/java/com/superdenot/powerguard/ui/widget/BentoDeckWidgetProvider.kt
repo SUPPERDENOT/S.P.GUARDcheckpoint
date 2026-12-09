@@ -54,7 +54,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             )
             BentoDeckPreviewMode.THREE_DEVICES -> BluetoothAccessorySnapshot(
                 accessories = listOf(
-                    BluetoothAccessory("Aksesori 18%", "Bluetooth", 18, "GENERIC", "preview-18"),
+                    BluetoothAccessory("Aksesoris 18%", "Bluetooth", 18, "GENERIC", "preview-18"),
                     BluetoothAccessory("TWS 82%", "Audio", 82, "HEADSET", "preview-82"),
                     BluetoothAccessory("Aksesori", "Bluetooth", null, "GENERIC", "preview-unknown")
                 ),

@@ -1,3 +1,25 @@
+## 2026-12-09 — PR #24 Android CI #1588 unit-test assertion correction
+
+### Root cause
+- Android compilation and `:app:assembleDebug` completed successfully; `:app:testDebugUnitTest` failed with 4 assertion failures in `WidgetProviderRemoteViewsTest`.
+- JUnit XML recorded 746 tests: 742 passed, 4 failed, 0 errors, 0 skipped.
+- Tactical HUD assertions expected the pre-format compact strings and omitted the status label, formatter spacing/separators, and SOH fallback now rendered by the provider.
+- Bento Deck ONE_TWS preview assertion expected the removed duplicate `Baterai 76%` detail although the valid 76% value is already visible in the ring.
+- Bento Deck THREE_DEVICES preview fixture used `Aksesori` twice, so the set-based assertion observed only two unique names; the preview fixture label is corrected to `Aksesoris 18%` to exercise three distinct labels and suffix cleanup.
+- Frame accent assertion incorrectly required the theme accent to change on LIGHT surfaces even when the resolver determined it already met the 3:1 rim contrast target.
+
+### Corrective changes
+- Updated only the affected regression expectations in `WidgetProviderRemoteViewsTest.kt`, added explicit assertions that ONE_TWS displays 76% in the ring and hides the duplicate detail row, and corrected the THREE_DEVICES preview fixture label.
+- No widget rendering logic, service, sensor, persistence, app theme, or build configuration was changed.
+
+### Verification
+- Corrective commit and exact-HEAD GitHub Actions verification: PENDING.
+- Protected-path diff for this follow-up and all-nine-widget-layout raw-`<View` sweep: PENDING final commit review / CI.
+- Physical HiOS / itel P55 retest: NOT RUN.
+- Debug APK and final JUnit artifact IDs / final test count: PENDING CI.
+
+---
+
 ## 2026-12-09 — PR #24 physical QA follow-up: Tactical HUD, frame palette, Bento Deck
 
 ### Fixed

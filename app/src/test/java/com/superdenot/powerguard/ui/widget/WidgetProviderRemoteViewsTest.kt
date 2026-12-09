@@ -776,14 +776,14 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals(expectedTankWidth, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / density, 0.5f)
             }
             if (widthDp < 185) {
-                assertEquals("+1907mA 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+                assertEquals("Charging • +1907 mA • 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
             } else {
                 assertEquals("Charging • +1907 mA • 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
             }
             val secondLine = view.findViewById<TextView>(R.id.hud_metric_line).text.toString()
             assertTrue(secondLine.contains("+8.1W") || secondLine.contains("+8.1 W"))
             assertTrue(secondLine.contains("4.24V") || secondLine.contains("4.24 V"))
-            if (widthDp < 185) assertEquals("+8.1W 4.24V", secondLine)
+            if (widthDp < 185) assertEquals("+8.1 W • 4.24 V • SOH 88%", secondLine)
             else assertTrue(secondLine.contains("~43m") || secondLine.contains("SOH 88%"))
             if (widthDp < 185) {
                 val widthPx = (widthDp * density).toInt()
@@ -970,7 +970,8 @@ class WidgetProviderRemoteViewsTest {
         val one = provider.createPreviewRemoteViews(context, snapshot, 91, WidgetConfig(), BentoDeckPreviewMode.ONE_TWS)
             .apply(context, FrameLayout(context))
         assertEquals("TWS Preview", one.findViewById<TextView>(R.id.hub_accessory_single_name).text.toString())
-        assertEquals("Baterai 76%", one.findViewById<TextView>(R.id.hub_accessory_single_detail).text.toString())
+        assertEquals("76%", one.findViewById<TextView>(R.id.hub_accessory_single_percent).text.toString())
+        assertEquals(View.GONE, one.findViewById<View>(R.id.hub_accessory_single_detail).visibility)
 
         val three = provider.createPreviewRemoteViews(context, snapshot, 91, WidgetConfig(), BentoDeckPreviewMode.THREE_DEVICES)
             .apply(context, FrameLayout(context))
@@ -1142,7 +1143,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(themeAccent, dynamic.secondary)
         val lightDynamic = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SYSTEM_DYNAMIC, themeAccent, false)
         assertEquals(WidgetStyleResolver.resolveFrameAccent(themeAccent, false), lightDynamic.primary)
-        assertTrue(lightDynamic.primary != themeAccent)
+        assertEquals(themeAccent, lightDynamic.primary)
     }
 
     @Test fun refreshWidgetCardTapUsesPerWidgetExplicitBroadcastIdentity() {

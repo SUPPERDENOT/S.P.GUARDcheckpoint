@@ -1,3 +1,18 @@
+## 2026-12-09 — PR #24 CI #1588 test correction
+
+- [x] Inspected the failed Build and Unit Tests job log and downloaded JUnit XML artifact `16261658667`.
+- [x] Confirmed compilation and `:app:assembleDebug` succeeded; `:app:testDebugUnitTest` failed with 4 assertion failures in `WidgetProviderRemoteViewsTest` (746 total, 742 passed, 4 failed, 0 errors, 0 skipped).
+- [x] Corrected Tactical HUD compact-row assertions to match the actual two-line status/current/temperature and power/voltage/SOH output.
+- [x] Corrected Bento Deck ONE_TWS preview assertions to require 76% in the ring and hide the duplicate detail row.
+- [x] Corrected the THREE_DEVICES preview fixture so it supplies three distinct accessory labels before suffix normalization is asserted.
+- [x] Corrected the LIGHT frame-accent assertion to preserve an already-readable theme accent rather than requiring an unnecessary color shift.
+- [ ] Corrective HEAD Android CI: PENDING.
+- [ ] Final JUnit counts and `android-debug-apk` artifact: PENDING.
+- [ ] Protected-path diff audit and all-nine-widget-layout raw-`<View` sweep: PENDING final commit review / CI.
+- [ ] Physical HiOS / itel P55 retest: NOT RUN.
+
+---
+
 ## 2026-12-09 — PR #24 physical QA follow-up
 
 - [x] Tactical HUD `<185dp`: all six metric slots retained across two rows; gauge and percentage remain `GONE`; 8.5dp text, `includeFontPadding=false`, `maxLines=1`, centered compact rows, and 10dp / 8dp text-column insets.
