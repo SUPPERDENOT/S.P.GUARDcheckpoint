@@ -26,7 +26,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
         val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
         // HiOS may report landscape width in MAX_WIDTH while portrait MIN_WIDTH is the active strip.
-        val activeWidth = if (minWidth > 0) minWidth else maxWidth.takeIf { it > 0 } ?: 250
+        val activeWidth = if (minWidth > 0) minWidth else maxWidth.takeIf { it > 0 } ?: 260
         val small = activeWidth < 185
         val medium = activeWidth in 185..259
         val tankW = if (medium) 11 else 14
