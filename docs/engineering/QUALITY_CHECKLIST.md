@@ -1,3 +1,18 @@
+## 2026-12-09 — PR #24 manual refresh / Matrix / Tactical HUD follow-up
+
+- [x] Audited current branch source, existing widget refresh flow, app-theme palette path, and protected-path scope before implementation.
+- [x] Manual Refresh Widget uses the existing one-shot BatteryMonitorEngine read with stored current calibration and protocol detection disabled, existing SOH/standby-average context, fresh Bluetooth accessory read, and the existing all-provider snapshot dispatcher. No continuous sampling, worker, alarm, wake lock, or BatteryMonitorService lifecycle change was added.
+- [x] Explicit per-widget PendingIntent remains component-targeted and uniquely identified; success and failure provide a Toast.
+- [x] Telemetry Matrix uses MIN_WIDTH-first active-width resolution; below 220dp: 9dp labels / 14dp values; at or above 220dp: 9.5dp labels / 16dp values; all four metric slots use single-line text with font padding disabled and unavailable XML defaults.
+- [x] Tactical HUD <185dp hides tank, percentage and Gear; uses 9.5dp centered lines and 8dp text-column margins. The 185–259dp tier keeps Gear and gauge, uses 8.5dp text, 2dp side margins and a 3dp second-row gap; compact separators apply below 225dp. Medium Gear keeps a 48dp touch width and a 16dp glyph.
+- [x] FOLLOW APP SYSTEM_DYNAMIC contrast is checked against the actual resolved light surface; near-white accents resolve to #334155 for Gear and frame stops.
+- [x] WidgetFrameRenderer has no cache; every render creates a bitmap using the currently resolved colors, so stale bitmap cache invalidation is N/A.
+- [ ] Android CI Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING exact pushed HEAD.
+- [ ] JUnit XML totals and android-debug-apk artifact details: PENDING CI completion.
+- [ ] P0 / protected-path zero-diff and nine widget-layout raw <View scan: PENDING final compare.
+- [ ] Physical HiOS / itel P55 tap, theme-change, and resize QA: NOT RUN.
+
+---
 ## 2026-12-09 — PR #24 FOLLOW APP / Matrix Gear / Tactical HUD batch
 
 - [x] Re-read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and scripts/ui-audit.sh.
