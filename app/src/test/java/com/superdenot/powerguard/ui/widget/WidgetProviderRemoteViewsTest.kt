@@ -778,7 +778,8 @@ class WidgetProviderRemoteViewsTest {
         setWidgetOptions(compactId, TelemetryMatrixWidgetProvider::class.java, 180, 110, maxWidth = 259)
         val compact = TelemetryMatrixWidgetProvider().createRemoteViews(context, charging, compactId, config).apply(context, FrameLayout(context))
         assertEquals("Estimasi Penuh", compact.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
-        assertEquals("~56m\nhingga penuh", compact.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("~56m", compact.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("menuju penuh", compact.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
         val wideId = 955
         setWidgetOptions(wideId, TelemetryMatrixWidgetProvider::class.java, 220, 110, maxWidth = 280)
         val wide = TelemetryMatrixWidgetProvider().createRemoteViews(context, charging, wideId, config).apply(context, FrameLayout(context))
@@ -893,9 +894,9 @@ class WidgetProviderRemoteViewsTest {
     @Test fun telemetryMatrixPreservesSelectedEtaMetricAndUsesChargeStateLabels() {
  val cfg=WidgetConfig(metricOrder=listOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W),visibleMetrics=setOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W))
  val charging=snapshot.copy(telemetry=snapshot.telemetry.copy(batteryChargeStatus=com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,isChargingStatusAvailable=true,isPowerConnected=true,chargingEtaMinutes=36L,isChargingEtaTracking=true))
- val cv=TelemetryMatrixWidgetProvider().createRemoteViews(context,charging,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Est. Penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("~36m\nhingga penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("Est. Pakai",cv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("--",cv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+ val cv=TelemetryMatrixWidgetProvider().createRemoteViews(context,charging,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("~36m",cv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("menuju penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals("Estimasi Pakai",cv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("--",cv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
  val dis=charging.copy(telemetry=charging.telemetry.copy(batteryChargeStatus=com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,isPowerConnected=false,dischargingEtaMinutes=90L,dischargingEtaUpdatedAtMillis=System.currentTimeMillis()))
- val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Est. Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("--",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("Est. Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m\nhingga 0%",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+ val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("--",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("Estimasi Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("tersisa",dv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
 }
 
     @Test fun gearVisibilityMatchesMinimumFootprintContracts() {
