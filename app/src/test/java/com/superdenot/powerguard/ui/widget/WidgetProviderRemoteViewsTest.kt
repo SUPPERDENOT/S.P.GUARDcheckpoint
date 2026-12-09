@@ -172,7 +172,7 @@ class WidgetProviderRemoteViewsTest {
         val tankContainer = view.findViewById<View>(R.id.battery_tank_container)
         assertEquals(32f, tankContainer.layoutParams.width / density, 0.5f)
         assertEquals(64f, tankContainer.layoutParams.height / density, 0.5f)
-        assertEquals(26f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+        assertEquals(34f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertEquals(10f, view.findViewById<TextView>(R.id.battery_status_line).textSize / density, 0.5f)
         assertEquals(9.5f, view.findViewById<TextView>(R.id.battery_eta_line).textSize / density, 0.5f)
         assertEquals(9f, view.findViewById<TextView>(R.id.metric_line_one).textSize / density, 0.5f)
