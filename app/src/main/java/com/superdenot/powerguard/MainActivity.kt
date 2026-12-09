@@ -53,6 +53,7 @@ import com.superdenot.powerguard.ui.dashboard.selectDashboardLiveState
 import com.superdenot.powerguard.ui.analytics.PopupDetectorOpenTrigger
 import com.superdenot.powerguard.ui.analytics.popupDetectorLaunchRoute
 import com.superdenot.powerguard.ui.theme.PowerGuardTheme
+import com.superdenot.powerguard.ui.theme.ThemePackConfig
 import com.superdenot.powerguard.ui.theme.AmberThermal
 import com.superdenot.powerguard.ui.theme.EmeraldCharge
 import com.superdenot.powerguard.ui.theme.StatusReadyGreen
@@ -131,6 +132,7 @@ class MainActivity : ComponentActivity() {
                 val systemDark = isSystemInDarkTheme()
                 val widgetSnapshotStore = remember(context) { WidgetSnapshotStore(context) }
                 var widgetUiActive by remember { mutableStateOf(false) }
+                var lastWidgetThemeSync by remember { mutableStateOf<Pair<ThemePackConfig, Boolean>?>(null) }
                 val latestHealth by vm.latestHealth.collectAsState()
                 val standbyAudit by vm.standbyAuditHistory.collectAsState()
                 val chargerProfiles by ChargerProfileStore.observe(context).collectAsState(initial = emptyList())
@@ -247,12 +249,15 @@ class MainActivity : ComponentActivity() {
                 }
                 LaunchedEffect(widgetUiActive, themePackConfig, systemDark) {
                     if (!widgetUiActive) return@LaunchedEffect
+                    val themeSyncKey = themePackConfig to systemDark
+                    if (lastWidgetThemeSync == themeSyncKey) return@LaunchedEffect
                     val appPalette = WidgetPalette.fromTheme(themePackConfig, systemDark)
                     val synchronizedPalette = appPalette.copy(
                         surface = WidgetStyleResolver.resolveFollowAppSurface(appPalette)
                     )
                     widgetSnapshotStore.updateTheme(synchronizedPalette)
                     WidgetRefreshDispatcher.refreshAll(context)
+                    lastWidgetThemeSync = themeSyncKey
                 }
                 val monitoringEnabled by vm.batteryMonitoringEnabled.collectAsState()
                 val headerStatus = resolveMonitoringHeaderStatus(
