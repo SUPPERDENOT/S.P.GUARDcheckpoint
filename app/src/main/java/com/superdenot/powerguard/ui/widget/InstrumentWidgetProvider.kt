@@ -180,7 +180,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     setOnClickPendingIntent(R.id.widget_root, refresh)
                 } else {
                     setOnClickPendingIntent(R.id.widget_root,
-                        WidgetDeepLinkContract.createPendingIntent(context, cardAction, REQUEST_CARD_TAP_BASE + appWidgetId))
+                        WidgetDeepLinkContract.createPendingIntent(context, requireNotNull(cardAction), REQUEST_CARD_TAP_BASE + appWidgetId))
                 }
             }
         }
