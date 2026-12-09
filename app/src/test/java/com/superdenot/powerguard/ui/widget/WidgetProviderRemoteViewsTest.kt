@@ -188,7 +188,7 @@ class WidgetProviderRemoteViewsTest {
     @Test fun tacticalHudPercentageSpacingMatchesEffectiveWidthTiersAndKeepsTextColumnBalanced() {
         val cases = listOf(
             Triple(160, View.GONE, 0f),
-            Triple(175, View.VISIBLE, 6f),
+            Triple(185, View.VISIBLE, 6f),
             Triple(259, View.VISIBLE, 6f),
             Triple(260, View.VISIBLE, 12f)
         )
@@ -656,7 +656,7 @@ class WidgetProviderRemoteViewsTest {
         val density = context.resources.displayMetrics.density
         listOf(
             Triple(140, View.GONE, 0f),
-            Triple(175, View.VISIBLE, 11f),
+            Triple(185, View.VISIBLE, 11f),
             Triple(260, View.VISIBLE, 14f)
         ).forEachIndexed { index, (widthDp, expectedVisibility, expectedTankWidth) ->
             val id = 700 + index

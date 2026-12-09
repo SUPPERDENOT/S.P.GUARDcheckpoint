@@ -24,10 +24,11 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         val pending = goAsync()
+        val providerClass = javaClass
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 val manager = AppWidgetManager.getInstance(context)
-                val component = android.content.ComponentName(context, javaClass)
+                val component = android.content.ComponentName(context, providerClass)
                 if (appWidgetId !in manager.getAppWidgetIds(component)) return@launch
                 beforeRender(context)
                 val now = System.currentTimeMillis()
