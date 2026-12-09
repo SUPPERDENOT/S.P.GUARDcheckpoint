@@ -119,11 +119,8 @@ class WidgetProviderRemoteViewsTest {
                     if (parser.eventType == XmlPullParser.START_TAG && parser.name == "TextView") {
                         assertTrue("Runtime TextView line count must be bounded", parser.getAttributeIntValue(androidNs, "maxLines", -1) in 1..2)
                         val viewId = parser.getAttributeValue(androidNs, "id").orEmpty()
-                        val structuredMatrixCell = layoutId == R.layout.widget_telemetry_matrix && viewId.contains("matrix_metric_")
-                        if (!structuredMatrixCell) {
+                        if (!viewId.contains("matrix_metric_")) {
                             assertEquals("Runtime widget text must use end ellipsis: layout=$layoutId view=$viewId", 3, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
-                        } else {
-                            assertEquals("Structured Matrix rows must not ellipsize", -1, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                         }
                         if (viewId.contains("matrix_metric_")) {
                             assertEquals("Matrix metric slots must remain on one line", 1, parser.getAttributeIntValue(androidNs, "maxLines", -1))
@@ -1376,4 +1373,40 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("~1j 47m", dischargingView.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
         assertEquals("tersisa", dischargingView.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
     }
+
+    @Test
+    fun telemetryMatrixMainGridMetricRowsAreSingleLineAndNeverEllipsize() {
+        val parser = context.resources.getLayout(R.layout.widget_telemetry_matrix)
+        val androidNs = "http://schemas.android.com/apk/res/android"
+        var metricTextViews = 0
+        try {
+            while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+                if (parser.eventType == XmlPullParser.START_TAG && parser.name == "TextView") {
+                    val viewId = parser.getAttributeValue(androidNs, "id").orEmpty()
+                    if (viewId.contains("matrix_metric_")) {
+                        metricTextViews++
+                        assertEquals(1, parser.getAttributeIntValue(androidNs, "maxLines", -1))
+                        assertEquals(-1, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
+                        assertEquals("false", parser.getAttributeValue(androidNs, "includeFontPadding"))
+                    }
+                }
+                parser.next()
+            }
+        } finally {
+            parser.close()
+        }
+        assertEquals(12, metricTextViews)
+    }
+
+    @Test
+    fun twoMetricMatrixRetainsEndEllipsisForItsLegacyTwoRowLayout() {
+        val view = LayoutInflater.from(context).inflate(R.layout.widget_telemetry_matrix_two, FrameLayout(context), false)
+        listOf(
+            R.id.matrix_metric_1_label, R.id.matrix_metric_1_value,
+            R.id.matrix_metric_2_label, R.id.matrix_metric_2_value
+        ).forEach { id ->
+            assertEquals(android.text.TextUtils.TruncateAt.END, view.findViewById<TextView>(id).ellipsize)
+        }
+    }
+
 }
