@@ -11,7 +11,8 @@
 - [x] Added regression tests for 99% / 100% font sizes, Matrix three-row content / right inset, tinted FOLLOW APP theme surfaces, and sequential ThemePreferences saves.
 - [x] Corrected the legacy Precision Telemetry typography assertion to the new 34dp normal-width contract; the dedicated 99% / 100% adaptive-size test remains unchanged.
 - [x] Investigated CI #1638 attempt 1 timeout from logs; re-ran the cancelled job, downloaded JUnit XML from attempt 2, and corrected the single stale assertion (757 tests, 1 failure before correction).
-- [ ] Final green CI run, final JUnit totals and APK artifact from the post-fix HEAD: PENDING.
+- [x] Corrected post-fix CI Run #1641 (`48392311680`) on HEAD `8f5a5d6fafc602be7290c3cd8046833c474824e5`: both jobs SUCCESS; JUnit XML 757/757 passed, 0 failures/errors/skipped; APK artifact `16330005932` (18,035,008 bytes); JUnit artifact `16330235449`.
+- [ ] Final documentation-updated HEAD CI and artifact verification after these documentation-only commits: PENDING.
 - [ ] Final GitHub Actions on the final documentation-updated HEAD: NOT RUN / PENDING.
 - [ ] Final JUnit XML and debug APK artifact from the last green run: NOT RUN / PENDING.
 - [ ] Final compare proving 0 diff on every P0 and locked path, and 0 raw `<View` in all 9 widget layouts: NOT RUN / PENDING.
