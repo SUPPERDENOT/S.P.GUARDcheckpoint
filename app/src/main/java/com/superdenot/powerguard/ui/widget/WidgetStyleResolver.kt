@@ -97,6 +97,9 @@ object WidgetStyleResolver {
         )
     }
 
+    internal fun resolveFrameAccent(color: Int, darkSurface: Boolean): Int =
+        contrastAdjustedAccent(color, darkSurface)
+
     private fun contrastAdjustedAccent(color: Int, darkSurface: Boolean): Int {
         val backdrop = if (darkSurface) DARK_WALLPAPER_BACKDROP else LIGHT_WALLPAPER_BACKDROP
         val backdropLuminance = relativeLuminance(backdrop)
