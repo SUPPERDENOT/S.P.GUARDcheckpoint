@@ -759,7 +759,7 @@ class WidgetProviderRemoteViewsTest {
         }
     }
 
-    @Test fun matrixUsesEffectiveWidth260DpForExpandedLabelsAndDurationOnlyEta() {
+    @Test fun matrixUsesMinWidth220DpForExpandedLabelsAndDurationOnlyEta() {
         val config = WidgetConfig(
             metricOrder = listOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
             visibleMetrics = setOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V)
@@ -775,7 +775,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("Est. Penuh", compact.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
         assertEquals("~56m\nhingga penuh", compact.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         val wideId = 955
-        setWidgetOptions(wideId, TelemetryMatrixWidgetProvider::class.java, 180, 110, maxWidth = 260)
+        setWidgetOptions(wideId, TelemetryMatrixWidgetProvider::class.java, 220, 110, maxWidth = 280)
         val wide = TelemetryMatrixWidgetProvider().createRemoteViews(context, charging, wideId, config).apply(context, FrameLayout(context))
         assertEquals("Estimasi Penuh", wide.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
         val cell = wide.findViewById<View>(R.id.matrix_metric_cell_1)
@@ -844,11 +844,11 @@ class WidgetProviderRemoteViewsTest {
             if (expectedVisibility == View.VISIBLE) {
                 assertEquals(expectedTankWidth, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / density, 0.5f)
             }
-            assertEquals("Charging • +1907 mA • 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+            assertEquals(if (widthDp < 225) "Charging•+1907mA•39.4°C" else "Charging • +1907 mA • 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
             val secondLine = view.findViewById<TextView>(R.id.hud_metric_line).text.toString()
             assertTrue(secondLine.contains("+8.1W") || secondLine.contains("+8.1 W"))
             assertTrue(secondLine.contains("4.24V") || secondLine.contains("4.24 V"))
-            if (widthDp < 185) assertEquals("+8.1 W • 4.24 V • ~43m penuh", secondLine)
+            if (widthDp < 185) assertEquals("+8.1W•4.24V•~43m penuh", secondLine)
             else assertTrue(secondLine.contains("~43m") || secondLine.contains("SOH 88%"))
             if (widthDp < 185) {
                 val widthPx = (widthDp * density).toInt()
@@ -864,9 +864,10 @@ class WidgetProviderRemoteViewsTest {
             val textColumn = view.findViewById<android.widget.LinearLayout>(R.id.hud_text_column)
             val params = textColumn.layoutParams as android.widget.LinearLayout.LayoutParams
             assertEquals(1f, params.weight, 0f)
-            assertEquals(if (widthDp < 185) 6f else if (widthDp < 260) 2f else 4f, params.marginStart / density, 0.5f)
+            assertEquals(if (widthDp < 185) 8f else if (widthDp < 260) 2f else 4f, params.marginStart / density, 0.5f)
             assertEquals(Gravity.CENTER, textColumn.gravity)
-            assertEquals(if (widthDp < 260) 4f else 10f, params.marginEnd / density, 0.5f)
+            assertEquals(if (widthDp < 185) 8f else if (widthDp < 260) 2f else 10f, params.marginEnd / density, 0.5f)
+            assertEquals(if (widthDp < 185) View.GONE else View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
             assertEquals(if (widthDp < 185) 9.5f else if (widthDp < 260) 8.5f else 12f,
                 view.findViewById<TextView>(R.id.hud_battery_status).textSize / density, 0.5f)
             if (widthDp >= 175) {
@@ -878,6 +879,8 @@ class WidgetProviderRemoteViewsTest {
                     view.findViewById<TextView>(R.id.hud_battery_percent).textSize / density, 0.5f)
             }
             val gear = view.findViewById<TextView>(R.id.widget_settings_button)
+            assertEquals(if (widthDp in 185..259) 48f else 40f, gear.layoutParams.width / density, 0.5f)
+            assertEquals(if (widthDp in 185..259) 6f else 0f, gear.paddingEnd / density, 0.5f)
             assertEquals(if (widthDp < 260) 16f else 20f, gear.textSize / density, 0.5f)
         }
     }
@@ -890,9 +893,25 @@ class WidgetProviderRemoteViewsTest {
  val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Est. Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("--",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("Est. Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m\nhingga 0%",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
 }
 
-    @Test fun gearRemainsVisibleForEveryWidgetAtMinimum() {
- val list=listOf(TacticalHudWidgetProvider(),PrecisionTelemetryWidgetProvider(),TelemetryMatrixWidgetProvider(),BentoDeckWidgetProvider()).map{render(it)};list.forEach{assertEquals(View.VISIBLE,it.findViewById<View>(R.id.widget_settings_button).visibility)}
-}
+    @Test fun gearVisibilityMatchesMinimumFootprintContracts() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        val tacticalId = 994
+        setWidgetOptions(tacticalId, TacticalHudWidgetProvider::class.java, 160, 40, maxWidth = 260)
+        val tactical = render(TacticalHudWidgetProvider(), id = tacticalId)
+        assertEquals(View.GONE, tactical.findViewById<View>(R.id.widget_settings_button).visibility)
+
+        val precisionId = 995
+        setWidgetOptions(precisionId, PrecisionTelemetryWidgetProvider::class.java, 104, 110)
+        val matrixId = 996
+        setWidgetOptions(matrixId, TelemetryMatrixWidgetProvider::class.java, 180, 110)
+        val bentoId = 997
+        setWidgetOptions(bentoId, BentoDeckWidgetProvider::class.java, 168, 204)
+        listOf(
+            render(PrecisionTelemetryWidgetProvider(), id = precisionId),
+            render(TelemetryMatrixWidgetProvider(), id = matrixId),
+            render(BentoDeckWidgetProvider(), id = bentoId)
+        ).forEach { assertEquals(View.VISIBLE, it.findViewById<View>(R.id.widget_settings_button).visibility) }
+    }
 
 
     @Test fun worstCaseWidgetValuesRemainFiniteAndNoTrailingSeparators() {
