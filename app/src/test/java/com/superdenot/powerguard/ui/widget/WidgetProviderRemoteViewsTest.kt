@@ -551,7 +551,7 @@ class WidgetProviderRemoteViewsTest {
         val density = context.resources.displayMetrics.density
         assertEquals(32f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
         assertEquals(64f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
-        assertEquals(34f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+        assertEquals(26f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
         assertEquals("34.2°C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
@@ -757,7 +757,7 @@ class WidgetProviderRemoteViewsTest {
             val density = context.resources.displayMetrics.density
             assertEquals(32f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
             assertEquals(64f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
-            assertEquals(34f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+            assertEquals(26f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         }
     }
 
