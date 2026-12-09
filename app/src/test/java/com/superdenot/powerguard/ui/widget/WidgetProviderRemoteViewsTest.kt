@@ -362,7 +362,7 @@ class WidgetProviderRemoteViewsTest {
             .createRemoteViews(context, missingTemperature, AppWidgetManager.INVALID_APPWIDGET_ID, config)
             .apply(context, FrameLayout(context))
         assertEquals("—°C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
-        assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).let { it.text.toString() })
+        assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
         assertFalse(view.findViewById<TextView>(R.id.metric_line_one).text.toString().contains("Suhu"))
     }
@@ -678,6 +678,17 @@ class WidgetProviderRemoteViewsTest {
             assertTrue(secondLine.contains("4.24 V"))
             if (widthDp < 185) assertEquals("+8.1W 4.24V", secondLine)
             else assertTrue(secondLine.contains("~43m") || secondLine.contains("SOH 88%"))
+            if (widthDp < 185) {
+                val widthPx = (widthDp * density).toInt()
+                val heightPx = (48 * density).toInt()
+                view.measure(
+                    View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY)
+                )
+                view.layout(0, 0, widthPx, heightPx)
+                assertEquals(0, view.findViewById<TextView>(R.id.hud_battery_status).layout.getEllipsisCount(0))
+                assertEquals(0, view.findViewById<TextView>(R.id.hud_metric_line).layout.getEllipsisCount(0))
+            }
             val textColumn = view.findViewById<android.widget.LinearLayout>(R.id.hud_text_column)
             val params = textColumn.layoutParams as android.widget.LinearLayout.LayoutParams
             assertEquals(1f, params.weight, 0f)
