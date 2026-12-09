@@ -1,3 +1,20 @@
+## 2026-12-09 — PR #24 widget frame palette, refresh tap, compact HUD, Precision Telemetry, Bento clock
+
+### Implemented
+- Frame strokes now resolve from the saved per-widget accent palette independently of battery status/thermal colors: SPG CYAN (#22D3EE / #0284C7), ELECTRIC COBALT (#3B82F6 / #1D4ED8), and SYSTEM DYNAMIC (system_accent1_400 on API 31+ with a luminance-guarded #38BDF8 fallback). The shared base renderer is used by both the configuration preview and home-screen widget render.
+- Added the seventh CARD TAP ACTION option, Refresh Widget. The saved enum remains per appWidgetId in WidgetConfigStore. The root PendingIntent is an explicit broadcast to the owning widget provider with unique powerguard://widget/tap-refresh/{appWidgetId} data and requestCode appWidgetId + 20,000. The provider rereads the stored battery snapshot, refreshes the Bluetooth snapshot through the provider's existing beforeRender hook, updates both snapshot timestamps, and rerenders only the target widget without launching MainActivity. Invalid widget IDs are ignored safely.
+- Tactical HUD now classifies its horizontal tier from OPTION_APPWIDGET_MIN_WIDTH when available, falling back to MAX_WIDTH only when MIN_WIDTH is absent. The <185dp tier hides gauge/percentage and shows concise current+temperature and power+voltage rows; 185–259dp and >=260dp retain their medium/full layouts.
+- Precision Telemetry retains the 104–122dp 2×2 envelope and existing 32×64dp gauge position/margins. Percentage is now 34dp bold and top-aligned; temperature and SOH are separate 9.5dp rows, with SOH hidden when unavailable.
+- Bento Deck footer was changed to a bottom-centered HH:mm layer; the 2×3 provider metadata and Bluetooth/accessory rendering logic were not changed.
+
+### Verification
+- Regression tests added/updated for palette-specific frame colors, per-widget refresh PendingIntent identity and persistence, Tactical portrait-width tier selection/no-ellipsis, Precision 34dp and optional SOH row, and Bento centered clock geometry.
+- GitHub Actions Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING on this implementation commit.
+- Physical HiOS / itel P55 launcher validation: NOT RUN. CI cannot establish launcher-specific cell allocation or visual clipping.
+- Protected P0 paths and widget_bento_deck_info.xml are intended to remain unchanged; exact compare verification is recorded after the final diff review.
+
+---
+
 ## 2026-12-09 — PR #24 Precision Telemetry HiOS width / CI #1560 closure
 
 ### Final result

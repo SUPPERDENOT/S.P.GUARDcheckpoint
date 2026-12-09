@@ -1,3 +1,20 @@
+## 2026-12-09 — PR #24 widget frame palette, refresh tap, compact HUD, Precision Telemetry, Bento clock
+
+- [x] Frame accent resolution is explicit per saved palette and independent from battery status/thermal color: SPG CYAN #22D3EE/#0284C7; ELECTRIC COBALT #3B82F6/#1D4ED8; SYSTEM DYNAMIC system_accent1_400 with luminance-guarded #38BDF8 fallback.
+- [x] The same base renderer supplies preview and home-screen rim colors.
+- [x] CARD TAP ACTION includes Refresh Widget; enum persistence remains per appWidgetId; explicit provider broadcast uses unique URI and request code; invalid IDs are ignored.
+- [x] Refresh rerenders only the target widget, invokes existing provider beforeRender, and updates the battery/Bluetooth snapshot timestamps without opening MainActivity.
+- [x] Tactical HUD uses MIN_WIDTH-first tier classification; <185dp hides gauge and percentage; 185–259dp and >=260dp retain medium/full sizing.
+- [x] Precision Telemetry remains locked 2×2 with unchanged 32×64dp gauge geometry; percentage is 34dp; temperature and optional SOH occupy separate 9.5dp rows.
+- [x] Bento Deck HH:mm is bottom-centered; provider metadata, accessory list, and Bluetooth logic are unchanged.
+- [x] Regression tests updated/added without removing unrelated assertions.
+- [ ] Anti-Slop UI Audit Gate: PENDING.
+- [ ] Build and Unit Tests / JUnit XML / APK artifact: PENDING.
+- [ ] Final compare confirms 0 diff on P0 and widget_bento_deck_info.xml: PENDING.
+- [ ] Physical HiOS / itel P55 placement, clipping, palette preview-to-home parity, and refresh interaction: NOT RUN.
+
+---
+
 ## 2026-12-09 — PR #24 Precision Telemetry HiOS width / CI #1560 closure
 
 - [x] Root cause CI #1560: seven stale Precision Telemetry assertions; all corrected without weakening unrelated tests.
