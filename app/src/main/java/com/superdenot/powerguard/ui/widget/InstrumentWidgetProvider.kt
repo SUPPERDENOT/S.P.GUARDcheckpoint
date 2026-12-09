@@ -4,16 +4,23 @@ import com.superdenot.powerguard.R
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
+import android.widget.Toast
+import com.superdenot.powerguard.data.repository.BatteryCurrentScaleSettings
+import com.superdenot.powerguard.domain.engine.BatteryMonitorEngine
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal fun widgetTapRefreshRequestCode(appWidgetId: Int): Int = appWidgetId + 20_000
 
@@ -31,31 +38,55 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             super.onReceive(context, intent)
             return
         }
+        val app = context.applicationContext
         val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         val pending = goAsync()
         val providerClass = javaClass
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                val manager = AppWidgetManager.getInstance(context)
-                val component = android.content.ComponentName(context, providerClass)
+                val manager = AppWidgetManager.getInstance(app)
+                val component = ComponentName(app, providerClass)
                 if (appWidgetId !in manager.getAppWidgetIds(component)) return@launch
-                beforeRender(context)
-                BluetoothAccessorySnapshotStore(context).write(BluetoothAccessoryReader(context).readConnectedDevices())
-                val now = System.currentTimeMillis()
-                WidgetSnapshotStore(context).touchSnapshotTimestamp(now)
-                BluetoothAccessorySnapshotStore(context).touchSnapshotTimestamp(now)
-                val snapshot = WidgetSnapshotStore(context).readSnapshot()
-                val config = WidgetConfigStore(context).read(appWidgetId)
-                val views = createRemoteViews(context, snapshot, appWidgetId, config)
-                applyResizeScale(views, WidgetResizeScale.from(manager.getAppWidgetOptions(appWidgetId), resizeBaseWidthDp, resizeBaseHeightDp))
-                manager.updateAppWidget(appWidgetId, views)
+
+                val store = WidgetSnapshotStore(app)
+                val engine = BatteryMonitorEngine(app) { BatteryCurrentScaleSettings.read(app).multiplier }
+                val state = engine.readCurrentState(includeProtocolDetection = false)
+                val soh = store.readSnapshot().telemetry.sohPercent
+                val (averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis) =
+                    WidgetStandbyEtaReader.read(app)
+
+                BluetoothAccessorySnapshotStore(app).write(BluetoothAccessoryReader(app).readConnectedDevices())
+                store.updateTelemetry(
+                    WidgetTelemetrySnapshot.from(
+                        state,
+                        soh,
+                        averageDischargeCurrentMa,
+                        averageDischargeCurrentUpdatedAtMillis
+                    ),
+                    forceImmediate = true
+                )
+                WidgetTelemetryObserver.ensureStarted(app)
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(app, "Widget diperbarui", Toast.LENGTH_SHORT).show()
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w("PowerGuard", "Manual widget refresh failed", error)
+                WidgetRefreshDispatcher.requestRefresh(
+                    app,
+                    isCharging = WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging,
+                    forceImmediate = true
+                )
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(app, "Gagal memperbarui widget", Toast.LENGTH_SHORT).show()
+                }
             } finally {
                 pending.finish()
             }
         }
     }
-
     protected open val resizeBaseWidthDp: Int = 180
     protected open val resizeBaseHeightDp: Int = 140
     protected open val configIntentUsesWidgetDataUri: Boolean = false
