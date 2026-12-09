@@ -1129,16 +1129,20 @@ class WidgetProviderRemoteViewsTest {
     }
 
 
-    @Test fun widgetFrameAccentColorsFollowSavedPaletteAndNeverUseBatteryAlertPink() {
-        val cyan = WidgetFrameRenderer.resolveAccentColors(context, WidgetAccentPalette.SPG_CYAN)
+    @Test fun widgetFrameAccentColorsFollowSavedPaletteAndApplicationTheme() {
+        val themeAccent = 0xFFB45309.toInt()
+        val cyan = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SPG_CYAN, themeAccent, true)
         assertEquals(0xFF22D3EE.toInt(), cyan.primary)
         assertEquals(0xFF0284C7.toInt(), cyan.secondary)
-        val cobalt = WidgetFrameRenderer.resolveAccentColors(context, WidgetAccentPalette.ELECTRIC_COBALT)
+        val cobalt = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.ELECTRIC_COBALT, themeAccent, true)
         assertEquals(0xFF3B82F6.toInt(), cobalt.primary)
-        assertEquals(0xFF1D4ED8.toInt(), cobalt.secondary)
-        val dynamic = WidgetFrameRenderer.resolveAccentColors(context, WidgetAccentPalette.SYSTEM_DYNAMIC)
-        assertTrue(dynamic.primary != 0xFFF43F5E.toInt())
-        assertTrue(WidgetFrameRenderer.isReadableOnInstrumentSurface(dynamic.primary))
+        assertEquals(WidgetStyleResolver.resolveFrameAccent(0xFF1D4ED8.toInt(), true), cobalt.secondary)
+        val dynamic = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SYSTEM_DYNAMIC, themeAccent, true)
+        assertEquals(themeAccent, dynamic.primary)
+        assertEquals(themeAccent, dynamic.secondary)
+        val lightDynamic = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SYSTEM_DYNAMIC, themeAccent, false)
+        assertEquals(WidgetStyleResolver.resolveFrameAccent(themeAccent, false), lightDynamic.primary)
+        assertTrue(lightDynamic.primary != themeAccent)
     }
 
     @Test fun refreshWidgetCardTapUsesPerWidgetExplicitBroadcastIdentity() {
