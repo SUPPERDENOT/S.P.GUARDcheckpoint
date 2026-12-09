@@ -49,6 +49,8 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 val component = ComponentName(app, providerClass)
                 if (appWidgetId !in manager.getAppWidgetIds(component)) return@launch
 
+                // Start the passive observer before the one-shot sample so its initial StateFlow emission cannot overwrite fresh sensor data.
+                WidgetTelemetryObserver.ensureStarted(app)
                 val store = WidgetSnapshotStore(app)
                 val engine = BatteryMonitorEngine(app) { BatteryCurrentScaleSettings.read(app).multiplier }
                 val state = engine.readCurrentState(includeProtocolDetection = false)
@@ -66,7 +68,6 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     ),
                     forceImmediate = true
                 )
-                WidgetTelemetryObserver.ensureStarted(app)
                 withContext(Dispatchers.Main) {
                     Toast.makeText(app, "Widget diperbarui", Toast.LENGTH_SHORT).show()
                 }
