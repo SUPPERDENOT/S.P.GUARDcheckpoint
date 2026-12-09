@@ -167,7 +167,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setOnClickPendingIntent(R.id.widget_settings_button, createConfigPendingIntent(context, appWidgetId))
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 val cardAction = config.cardTapAction.toAction()
-                if (cardAction == null) {
+                if (config.cardTapAction == WidgetCardTapAction.OFF) {
                     setOnClickPendingIntent(R.id.widget_root, null)
                 } else if (config.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
                     val refreshIntent = Intent(context, javaClass)
