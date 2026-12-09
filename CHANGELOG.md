@@ -1,3 +1,23 @@
+## 2026-12-10 — PR #24 theme state, FOLLOW APP canvas, Precision 100%, and Telemetry Matrix rows
+
+### Implemented
+- Precision Telemetry now derives the percentage font from the actual rendered string and widget minimum width: 0–99% remains 34dp at normal width, 100%+ uses 26dp, and a 4+ character value on a sub-135dp width uses 24dp. The locked Precision Telemetry XML and metadata are unchanged.
+- Theme & Gauge Save remains an in-process state update: ThemePickerDialogs calls the existing save callback, and PowerGuardViewModel persists the ThemePackConfig then publishes it through its StateFlow. No MainActivity launch exists in either theme dialog Save path in this branch. MainActivity now reconciles its reactive theme state with ThemePreferences on resume so a resumed older task cannot keep displaying a stale saved theme.
+- Both theme dialogs now explicitly use opaque Material surfaces and a 0.65 window dim amount. MainActivity synchronizes the active theme's tinted widget surface, accent, secondary accent, and light/dark polarity into the existing widget palette snapshot; the existing snapshot store persists these values and requests a full update of active widgets.
+- FOLLOW APP now resolves a theme-keyed canvas surface for Midnight Pink/Green/Violet/Cyan, AMOLED Pure, Monochrome dark/light, and Nordic Frost light. WidgetFrameRenderer receives the actual resolved surface for SYSTEM_DYNAMIC contrast; explicit SPG CYAN and ELECTRIC COBALT palettes and manual LIGHT/DARK/TRUE BLACK OLED modes remain separate.
+- Telemetry Matrix's four-metric layout now separates label, main value, and optional subtitle. Battery percentage/status, Deep Sleep percentage, and ETA duration/status no longer share a newline in the main 3×2 / 4×2 grid. Empty subtitles are GONE; metric text is single-line and has no ellipsis. The card's right outer inset is removed, the header retains an 8dp end inset, the Gear glyph is end-aligned, and HH:mm remains centered in the footer.
+- Added regression coverage for 99%/100% font tiers, three-row Matrix content and Gear insets, theme-tinted FOLLOW APP surfaces, and sequential ThemePreferences saves.
+
+### Back-stack verification boundary
+- Source review confirms that saving a theme does not launch a new MainActivity instance; it updates the existing ViewModel StateFlow. This follow-up does not change the locked AndroidManifest or Activity launch mode. The resume reconciliation protects the displayed theme if an older MainActivity instance is resumed, but launcher/device back-stack behavior still requires runtime verification.
+
+### Verification
+- GitHub Actions, JUnit XML, final artifact IDs, and protected-path comparison: PENDING on the final documentation-updated HEAD.
+- Physical-device visual/back-stack QA on HiOS / itel P55: NOT RUN.
+- Precision Telemetry XML/info, Bento Deck, Tactical HUD, WidgetConfigActivity, widget metadata, service/receiver, Room, worker, RECOVERY_HOLD, and other locked paths are intended to remain unchanged; final compare is pending.
+
+---
+
 ## 2026-12-09 — PR #24 manual refresh, Matrix compact typography, Tactical HUD width tiers
 
 ### Implemented
