@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.os.Build
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import com.superdenot.powerguard.R
@@ -32,7 +33,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val tankW = if (medium) 11 else 14
         val tankH = if (medium) 20 else 26
         val percentSize = if (small || medium) 15f else 21f
-        val textSize = if (small || medium) 9.5f else 12f
+        val textSize = if (small) 8.5f else if (medium) 9.5f else 12f
         val status = when (t.batteryChargeStatus) {
             BatteryChargeStatus.CHARGING -> "Charging"
             BatteryChargeStatus.DISCHARGING -> "Discharging"
@@ -45,12 +46,11 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val power = WidgetTelemetryFormatter.power(t.powerWatt)
         val voltage = WidgetTelemetryFormatter.voltage(t.voltageMv)
         val etaRaw = if (status == "Discharging") WidgetTelemetryFormatter.batteryEta(t) else WidgetTelemetryFormatter.chargingEta(t)
-        val eta = etaRaw.takeIf { it !in setOf("~...", "Menunggu data", "Belum tersedia", "Nonaktif", "Mengisi daya") }
+        val eta = etaRaw.takeIf { it !in setOf("~...", "Menunggu data", "Belum tersedia", "Nonaktif", "Mengisi daya", "--", "Unknown") }
             ?: t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
-        val line1 = if (small) listOfNotNull(current?.replace(" mA", "mA"), temp).joinToString(" ")
-            else listOfNotNull(status, current, temp).joinToString(" • ")
-        val line2 = if (small) listOfNotNull(power?.replace(" W", "W"), voltage?.replace(" V", "V")).joinToString(" ")
-            else listOfNotNull(power, voltage, eta).joinToString(" • ")
+            ?: "SOH --%"
+        val line1 = listOf(status, current ?: "-- mA", temp ?: "--°C").joinToString(" • ")
+        val line2 = listOf(power ?: "-- W", voltage ?: "-- V", eta).joinToString(" • ")
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         return baseViews(context, R.layout.widget_tactical_hud, snapshot, 260f / 48f, appWidgetId, effective).apply {
@@ -69,11 +69,15 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, if (small || medium) 16f else 20f)
             setViewLayoutWidth(R.id.widget_settings_button, 40f, TypedValue.COMPLEX_UNIT_DIP)
             setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
-            setViewPadding(R.id.hud_content_row, px(8), 0, 0, 0)
+            setViewPadding(R.id.hud_content_row, px(if (small) 0 else 8), 0, px(40), 0)
+            setFloat(R.id.hud_battery_status, "setTextScaleX", if (small) 0.78f else 1f)
+            setFloat(R.id.hud_metric_line, "setTextScaleX", if (small) 0.78f else 1f)
+            setInt(R.id.hud_battery_status, "setGravity", if (small) Gravity.CENTER else Gravity.START)
+            setInt(R.id.hud_metric_line, "setGravity", if (small) Gravity.CENTER else Gravity.START)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setViewLayoutMargin(R.id.hud_battery_tank, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 2f; else -> 5f }, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 6f; else -> 12f }, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, 4f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, if (small) 10f else 4f, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, when { small -> 8f; medium -> 6f; else -> 10f }, TypedValue.COMPLEX_UNIT_DIP)
             }
         }
