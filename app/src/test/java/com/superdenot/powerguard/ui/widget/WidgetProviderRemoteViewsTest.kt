@@ -39,6 +39,12 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
 class WidgetProviderRemoteViewsTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
+    private val matrixMetricTextViewIds = setOf(
+        R.id.matrix_metric_1_label, R.id.matrix_metric_1_value, R.id.matrix_metric_1_subtitle,
+        R.id.matrix_metric_2_label, R.id.matrix_metric_2_value, R.id.matrix_metric_2_subtitle,
+        R.id.matrix_metric_3_label, R.id.matrix_metric_3_value, R.id.matrix_metric_3_subtitle,
+        R.id.matrix_metric_4_label, R.id.matrix_metric_4_value, R.id.matrix_metric_4_subtitle
+    )
     private val snapshot = StoredWidgetSnapshot(
         telemetry = WidgetTelemetrySnapshot(
             batteryPercent = 84, currentMa = 1850, voltageMv = 4120, powerWatt = 7.4f,
@@ -118,11 +124,10 @@ class WidgetProviderRemoteViewsTest {
                 while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                     if (parser.eventType == XmlPullParser.START_TAG && parser.name == "TextView") {
                         assertTrue("Runtime TextView line count must be bounded", parser.getAttributeIntValue(androidNs, "maxLines", -1) in 1..2)
-                        val viewId = parser.getAttributeValue(androidNs, "id").orEmpty()
-                        if (!viewId.contains("matrix_metric_")) {
-                            assertEquals("Runtime widget text must use end ellipsis: layout=$layoutId view=$viewId", 3, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
-                        }
-                        if (viewId.contains("matrix_metric_")) {
+                        val viewId = parser.getAttributeResourceValue(androidNs, "id", 0)
+                        if (viewId !in matrixMetricTextViewIds) {
+                            assertEquals("Runtime widget text must use end ellipsis: layout=$layoutId viewId=$viewId", 3, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
+                        } else {
                             assertEquals("Matrix metric slots must remain on one line", 1, parser.getAttributeIntValue(androidNs, "maxLines", -1))
                         }
                         if (viewId.endsWith("hud_battery_status") || viewId.endsWith("hud_metric_line")) {
@@ -1382,8 +1387,8 @@ class WidgetProviderRemoteViewsTest {
         try {
             while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                 if (parser.eventType == XmlPullParser.START_TAG && parser.name == "TextView") {
-                    val viewId = parser.getAttributeValue(androidNs, "id").orEmpty()
-                    if (viewId.contains("matrix_metric_")) {
+                    val viewId = parser.getAttributeResourceValue(androidNs, "id", 0)
+                    if (viewId in matrixMetricTextViewIds) {
                         metricTextViews++
                         assertEquals(1, parser.getAttributeIntValue(androidNs, "maxLines", -1))
                         assertEquals(-1, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
