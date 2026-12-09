@@ -85,7 +85,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-condensed"
                     android:text="--%"
-                    android:textSize="30dp"
+                    android:textSize="26dp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="end"
@@ -95,7 +95,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Discharging"
-                    android:textSize="11dp"
+                    android:textSize="10dp"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:includeFontPadding="false" />
@@ -104,7 +104,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="~8j 21m"
-                    android:textSize="10.5dp"
+                    android:textSize="9.5dp"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:includeFontPadding="false" />
@@ -113,7 +113,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="35.9°C • SOH 89%"
-                    android:textSize="10.5dp"
+                    android:textSize="9dp"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:includeFontPadding="false" />

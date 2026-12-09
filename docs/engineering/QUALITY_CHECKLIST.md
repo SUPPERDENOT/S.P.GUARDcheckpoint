@@ -1,3 +1,14 @@
+## 2026-12-09 — PR #24 Precision Telemetry XML default typography alignment
+
+- [x] CI #1561 JUnit XML inspected: 736 tests, 2 failures, 0 errors; both failures identify the inflated XML percentage default (30dp) conflicting with the approved 26dp value.
+- [x] XML fallback typography aligned to runtime contract: percentage 26dp, status 10dp, ETA 9.5dp, temperature/SOH 9dp.
+- [x] No tests removed, skipped, relaxed, or rewritten to accept the old values.
+- [ ] Anti-Slop UI Audit Gate and Build and Unit Tests on XML-corrective HEAD: PENDING.
+- [x] HiOS metadata, 2×2 footprint, gauge dimensions/margins, header/footer geometry remain preserved.
+- [ ] Physical HiOS / itel P55 launcher placement and clipping QA: NOT RUN.
+
+---
+
 ## 2026-12-09 — PR #24 CI #1560 stale Precision Telemetry assertions
 
 - [x] Inspected Build and Unit Tests job log and downloaded JUnit XML artifact; confirmed 736 tests executed, 7 failures, 0 errors.

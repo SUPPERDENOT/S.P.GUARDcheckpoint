@@ -1,3 +1,16 @@
+## 2026-12-09 — PR #24 Precision Telemetry XML default typography alignment
+
+### Root cause and correction
+- CI #1561 reduced the suite failures from 7 to 2 (736 tests, 2 failed, 0 errors). Both remaining failures expected 26dp percentage text but found 30dp in the inflated XML layout.
+- The runtime RemoteViews provider already applied the approved compact typography, but the XML fallback/default layout still declared 30dp percentage, 11dp status, 10.5dp ETA, and 10.5dp temperature/SOH. Updated those four XML defaults to 26dp, 10dp, 9.5dp, and 9dp respectively; no assertions were removed or weakened.
+
+### Verification
+- CI #1561 (Run ID `48195059479`): Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests FAILURE only on the two XML-default typography assertions. JUnit XML: 736 tests, 2 failures, 0 errors. APK upload skipped; JUnit artifact ID `16233336557`.
+- Corrective XML resource commit pushed; replacement GitHub Actions run: PENDING.
+- Physical HiOS / itel P55 launcher placement and clipping: NOT RUN.
+
+---
+
 ## 2026-12-09 — PR #24 CI #1560 stale Precision Telemetry assertions
 
 ### Root cause and correction
