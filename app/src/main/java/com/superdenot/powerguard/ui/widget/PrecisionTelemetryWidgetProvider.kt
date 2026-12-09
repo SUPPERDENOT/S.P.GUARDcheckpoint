@@ -71,7 +71,6 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.battery_updated_at, time)
             setImageViewBitmap(R.id.battery_tank, WidgetTankGaugeRenderer.render(px(tankW),px(tankH),t.batteryPercent?.toFloat(),resolveWidgetBatteryRingColor(t.temperatureCelsius,t.batteryChargeStatus,palette.accent),palette.instrumentGaugeOutline(),density,cornerRadiusDp=8f,strokeWidthDp=1.5f))
             setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_DIP,percentSize)
-            setBoolean(R.id.battery_percent, "setIncludeFontPadding", false)
             setInt(R.id.battery_percent, "setMaxLines", 1)
             setTextViewTextSize(R.id.battery_status_line,TypedValue.COMPLEX_UNIT_DIP,statusSize)
             setTextViewTextSize(R.id.battery_eta_line,TypedValue.COMPLEX_UNIT_DIP,detailSize)
