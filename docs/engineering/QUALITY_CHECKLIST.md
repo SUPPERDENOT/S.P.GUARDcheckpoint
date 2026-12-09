@@ -1,3 +1,22 @@
+## 2026-12-10 — PR #24 theme state / FOLLOW APP canvas / Matrix rows / Precision percentage
+
+- [x] Re-read the applicable project standards and inspect the current PR #24 branch implementation before editing.
+- [x] Precision Telemetry percentage sizing is derived from the actual display string and MIN_WIDTH-first active width: 99% at 140dp remains 34dp; 100% at 140dp is 26dp; extra-narrow 4+ character values use 24dp. `widget_precision_telemetry.xml` and its provider metadata are not changed.
+- [x] Theme save path remains reactive and in-process: the dialog invokes its callback, ViewModel persists the latest ThemePackConfig and updates StateFlow; no MainActivity launch is present in the Save path. MainActivity reconciles the persisted theme on resume.
+- [x] Theme picker/configuration dialog surfaces explicitly use alpha 1.0 and the Dialog window dim amount is 0.65.
+- [x] The app's existing widget palette snapshot persists the resolved surface, accent, secondary accent and dark/light polarity, then requests updates through the existing all-active-widget dispatcher.
+- [x] FOLLOW APP uses deterministic tinted canvas tokens for Midnight Pink/Green/Violet/Cyan, AMOLED Pure, Monochrome dark/light and Nordic Frost light; system dynamic frame contrast receives the actual resolved surface. Explicit accent overrides and manual brightness modes remain separate.
+- [x] Telemetry Matrix 3×2 / 4×2 four-cell layout has label/value/optional-subtitle rows; status, Deep Sleep and ETA are separated without ellipsis. Gear is end-aligned with the header's 8dp inset and the footer clock remains centered.
+- [x] Added regression tests for 99% / 100% font sizes, Matrix three-row content / right inset, tinted FOLLOW APP theme surfaces, and sequential ThemePreferences saves.
+- [ ] Final GitHub Actions on the final documentation-updated HEAD: NOT RUN / PENDING.
+- [ ] Final JUnit XML and debug APK artifact from the last green run: NOT RUN / PENDING.
+- [ ] Final compare proving 0 diff on every P0 and locked path, and 0 raw `<View` in all 9 widget layouts: NOT RUN / PENDING.
+- [ ] Physical HiOS / itel P55 dialog opacity, theme-save/back-stack, 100% clipping, Matrix 3×2 and resize QA: NOT RUN.
+
+**Back-stack evidence boundary:** current ThemePickerDialogs Save invokes the existing callback; PowerGuardViewModel persists the selected config and updates its StateFlow. No MainActivity launch exists in that save path. Resume reconciliation protects an older resumed instance from stale theme state, but physical launcher/back-stack behavior is not yet verified. AndroidManifest and Activity launch mode remain unchanged.
+
+---
+
 ## 2026-12-09 — PR #24 manual refresh / Matrix / Tactical HUD follow-up
 
 - [x] Audited current branch source, existing widget refresh flow, app-theme palette path, and protected-path scope before implementation.
