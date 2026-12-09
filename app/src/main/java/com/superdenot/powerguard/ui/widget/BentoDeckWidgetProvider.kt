@@ -14,6 +14,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** Removes a duplicated trailing battery percentage from an accessory's display name. */
+internal fun String.withoutBatteryPercentSuffix(): String =
+    replace(Regex("""\s+(?:100|[1-9]?\d)%$"""), "").trimEnd()
+
 /** Fixed 2×3 Bluetooth accessory instrument. Phone telemetry is intentionally excluded. */
 class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
     override val resizeBaseWidthDp = 144
@@ -123,12 +127,13 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hub_accessory_list, if (connected && accessories.size >= 2) View.VISIBLE else View.GONE)
             val single = accessories.singleOrNull().takeIf { connected }
             val historyTime = last?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it.updatedAtMillis)) }
+            val livePercent = single?.batteryPercent?.takeIf { it in 0..100 }
+            val displayedPercent = if (single != null) livePercent else last?.batteryPercent?.takeIf { it in 0..100 }
             val singleColor = when {
-                single?.batteryPercent == null -> 0xFF38BDF8.toInt()
-                single?.batteryPercent?.let { it <= 20 } == true -> 0xFFF59E0B.toInt()
+                livePercent == null -> 0xFF38BDF8.toInt()
+                livePercent <= 20 -> 0xFFF59E0B.toInt()
                 else -> 0xFF10B981.toInt()
             }
-            val displayedPercent = single?.batteryPercent ?: last?.batteryPercent
             val displayedColor = if (historyMode) 0xFF64748B.toInt() else singleColor
             setImageViewBitmap(R.id.hub_accessory_single_ring, WidgetBatteryRingRenderer.render(px(singleRingSizeDp), displayedPercent, displayedColor, palette.instrumentGaugeOutline(), density))
             setTextViewTextSize(R.id.hub_accessory_single_percent, TypedValue.COMPLEX_UNIT_DIP, 15f)
@@ -138,13 +143,18 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 setViewLayoutWidth(R.id.hub_accessory_single_ring, singleRingSizeDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(R.id.hub_accessory_single_ring, singleRingSizeDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             }
-            val singleBatteryUnknown = single != null && displayedPercent == null
+            val singleBatteryUnknown = single != null && livePercent == null
             setTextViewText(R.id.hub_accessory_single_percent, displayedPercent?.let { "$it%" }.orEmpty())
             setViewVisibility(R.id.hub_accessory_single_percent, if (singleBatteryUnknown) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.hub_accessory_single_bluetooth_icon, if (singleBatteryUnknown) View.VISIBLE else View.GONE)
             setTextColor(R.id.hub_accessory_single_percent, palette.foreground)
-            setTextViewText(R.id.hub_accessory_single_name, single?.name ?: last?.name.orEmpty())
-            setTextViewText(R.id.hub_accessory_single_detail, when { historyMode -> "Terakhir • ${historyTime}"; single?.batteryPercent != null -> "Baterai ${single.batteryPercent}%"; single != null -> "Terhubung"; else -> "" })
+            setTextViewText(R.id.hub_accessory_single_name, (single?.name ?: last?.name.orEmpty()).withoutBatteryPercentSuffix())
+            setTextViewText(R.id.hub_accessory_single_detail, when {
+                historyMode -> "Terakhir • ${historyTime}"
+                singleBatteryUnknown -> "Terhubung"
+                else -> ""
+            })
+            setViewVisibility(R.id.hub_accessory_single_detail, if (historyMode || singleBatteryUnknown) View.VISIBLE else View.GONE)
             setTextViewText(R.id.hub_accessory_single_badge, "")
             setInt(R.id.hub_accessory_single_bluetooth_icon, "setColorFilter", 0xFF38BDF8.toInt())
             setTextColor(R.id.hub_accessory_single_name, palette.foreground)
@@ -161,7 +171,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 val accessory = visible.getOrNull(index)
                 val unknownBattery = accessory != null && accessory.batteryPercent == null
                 setViewVisibility(container, if (connected && accessories.size >= 2 && accessory != null) View.VISIBLE else View.GONE)
-                setTextViewText(nameId, accessory?.name.orEmpty())
+                setTextViewText(nameId, accessory?.name.orEmpty().withoutBatteryPercentSuffix())
                 setTextViewText(pctId, accessory?.batteryPercent?.let { "$it%" } ?: "Terhubung")
                 setViewVisibility(bluetoothIconId, if (unknownBattery) View.VISIBLE else View.GONE)
                 setInt(bluetoothIconId, "setColorFilter", 0xFF38BDF8.toInt())
