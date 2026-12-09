@@ -1,3 +1,16 @@
+## 2026-12-09 — PR #24 Precision Telemetry HiOS width / CI #1560 closure
+
+### Final result
+- Root cause #1 (CI #1560): seven stale tests retained the previous Precision Telemetry metadata and geometry contract. Updated only the relevant assertions and provider canvas baseline.
+- Root cause #2 (CI #1561): two layout-inflation tests still observed the XML fallback percentage default at 30dp while the approved contract is 26dp. Aligned XML defaults to the runtime typography: 26dp percentage, 10dp status, 9.5dp ETA, 9dp temperature/SOH.
+- CI #1562 (Run ID `48195493870`, HEAD `31306679ca6b3bcf90ded7acb7b5676c896d9d17`): both Anti-Slop UI Audit Gate and Build and Unit Tests completed SUCCESS.
+- JUnit XML: 736 tests, 0 failures, 0 errors, 0 skipped across 94 suites. Debug APK assembled successfully.
+- Artifacts: `android-debug-apk` ID `16234741208`; `android-unit-test-reports` ID `16233057761`.
+- PR #24 remains OPEN and unmerged. No force-push or merge to main was performed.
+- Physical HiOS / itel P55 launcher placement and clipping QA: NOT RUN; automated CI does not prove launcher cell placement.
+
+---
+
 ## 2026-12-09 — PR #24 Precision Telemetry XML default typography alignment
 
 ### Root cause and correction

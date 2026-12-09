@@ -1,3 +1,17 @@
+## 2026-12-09 — PR #24 Precision Telemetry HiOS width / CI #1560 closure
+
+- [x] Root cause CI #1560: seven stale Precision Telemetry assertions; all corrected without weakening unrelated tests.
+- [x] Root cause CI #1561: XML fallback typography retained stale 30dp percentage; XML defaults now match 26dp / 10dp / 9.5dp / 9dp runtime contract.
+- [x] Precision metadata remains 104dp minWidth/minResizeWidth, 122dp maxResizeWidth, 110–135dp height, 2×2 target, resizeMode=none.
+- [x] Gauge remains 32×64dp with 6dp / 4dp margins; header horizontal padding 8dp; footer centered with 6dp bottom padding.
+- [x] CI #1562 / Run ID 48195493870: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS.
+- [x] JUnit XML: 736 tests, 0 failures, 0 errors, 0 skipped across 94 suites; debug APK assembled.
+- [x] Artifacts: android-debug-apk ID 16234741208; android-unit-test-reports ID 16233057761.
+- [x] Bento Deck files, Tactical HUD, Telemetry Matrix, WidgetConfigActivity, and P0 protected paths remain unchanged relative to the requested base.
+- [ ] Physical HiOS / itel P55 launcher placement and clipping QA: NOT RUN.
+
+---
+
 ## 2026-12-09 — PR #24 Precision Telemetry XML default typography alignment
 
 - [x] CI #1561 JUnit XML inspected: 736 tests, 2 failures, 0 errors; both failures identify the inflated XML percentage default (30dp) conflicting with the approved 26dp value.
