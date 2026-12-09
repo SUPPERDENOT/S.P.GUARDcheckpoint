@@ -28,12 +28,16 @@ internal object WidgetFrameRenderer {
     fun resolveAccentColors(
         palette: WidgetAccentPalette,
         appThemeAccent: Int,
-        darkSurface: Boolean
+        darkSurface: Boolean,
+        surfaceColor: Int = 0xFFFFFFFF.toInt()
     ): WidgetFrameAccentColors {
         val stops = when (palette) {
             WidgetAccentPalette.SPG_CYAN -> SPG_CYAN to SPG_CYAN_SECONDARY
             WidgetAccentPalette.ELECTRIC_COBALT -> ELECTRIC_COBALT to ELECTRIC_COBALT_SECONDARY
-            WidgetAccentPalette.SYSTEM_DYNAMIC -> WidgetStyleResolver.resolveSystemDynamicAccent(appThemeAccent, darkSurface) to appThemeAccent
+            WidgetAccentPalette.SYSTEM_DYNAMIC -> {
+                val safeAccent = WidgetStyleResolver.resolveSystemDynamicAccent(appThemeAccent, darkSurface, surfaceColor)
+                safeAccent to safeAccent
+            }
         }
         return WidgetFrameAccentColors(
             primary = WidgetStyleResolver.resolveFrameAccent(stops.first, darkSurface),
