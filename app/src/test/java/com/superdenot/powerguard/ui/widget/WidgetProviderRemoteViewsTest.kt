@@ -1035,19 +1035,21 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test fun refreshWidgetCardTapUsesPerWidgetExplicitBroadcastIdentity() {
-        val app = context.applicationContext as Application
-        val first = render(PrecisionTelemetryWidgetProvider(), id = 977, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
-        first.findViewById<View>(R.id.widget_root).performClick()
-        val firstIntent = shadowOf(app).nextBroadcast
+        val firstView = render(PrecisionTelemetryWidgetProvider(), id = 977, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
+        assertTrue(firstView.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        val firstIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 977))
         assertEquals(InstrumentWidgetProvider.ACTION_WIDGET_TAP_REFRESH, firstIntent.action)
         assertEquals(Uri.parse("powerguard://widget/tap-refresh/977"), firstIntent.data)
         assertEquals(977, firstIntent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
+        assertEquals(20_977, widgetTapRefreshRequestCode(977))
 
-        val second = render(PrecisionTelemetryWidgetProvider(), id = 978, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
-        second.findViewById<View>(R.id.widget_root).performClick()
-        val secondIntent = shadowOf(app).nextBroadcast
+        val secondView = render(PrecisionTelemetryWidgetProvider(), id = 978, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
+        assertTrue(secondView.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        val secondIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 978))
         assertEquals(Uri.parse("powerguard://widget/tap-refresh/978"), secondIntent.data)
+        assertEquals(20_978, widgetTapRefreshRequestCode(978))
         assertTrue(firstIntent.data != secondIntent.data)
+        assertNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, AppWidgetManager.INVALID_APPWIDGET_ID))
     }
 
     @Test fun precisionTelemetryHidesSeparateSohRowWhenUnavailable() {

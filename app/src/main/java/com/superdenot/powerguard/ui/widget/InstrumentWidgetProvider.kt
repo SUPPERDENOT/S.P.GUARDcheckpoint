@@ -15,6 +15,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
+internal fun widgetTapRefreshRequestCode(appWidgetId: Int): Int = appWidgetId + 20_000
+
+internal fun createWidgetTapRefreshIntent(context: Context, providerClass: Class<*>, appWidgetId: Int): Intent? {
+    if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return null
+    return Intent(context, providerClass)
+        .setAction(InstrumentWidgetProvider.ACTION_WIDGET_TAP_REFRESH)
+        .setData(Uri.parse("powerguard://widget/tap-refresh/$appWidgetId"))
+        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+}
+
 abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     final override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_WIDGET_TAP_REFRESH) {
@@ -172,11 +182,8 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 if (config.cardTapAction == WidgetCardTapAction.OFF) {
                     setOnClickPendingIntent(R.id.widget_root, null)
                 } else if (config.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
-                    val refreshIntent = Intent(context, javaClass)
-                        .setAction(ACTION_WIDGET_TAP_REFRESH)
-                        .setData(Uri.parse("powerguard://widget/tap-refresh/$appWidgetId"))
-                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                    val refresh = PendingIntent.getBroadcast(context, appWidgetId + REQUEST_CARD_REFRESH_BASE, refreshIntent,
+                    val refreshIntent = requireNotNull(createWidgetTapRefreshIntent(context, javaClass, appWidgetId))
+                    val refresh = PendingIntent.getBroadcast(context, widgetTapRefreshRequestCode(appWidgetId), refreshIntent,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                     setOnClickPendingIntent(R.id.widget_root, refresh)
                 } else {
@@ -214,7 +221,6 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         const val ACTION_WIDGET_TAP_REFRESH = "com.superdenot.powerguard.ACTION_WIDGET_TAP_REFRESH"
         private const val REQUEST_CONFIG_BASE = 520000
         private const val REQUEST_CARD_TAP_BASE = 530000
-        private const val REQUEST_CARD_REFRESH_BASE = 20000
     }
 }
 
