@@ -373,14 +373,14 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun precisionWidgetRemainsFixedAtTwoByTwoEvenWhenHostReportsTallerBounds() {
         val id = 951
-        setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, 140, 110, maxHeight = 185)
+        setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, 104, 110, maxHeight = 185)
         val view = PrecisionTelemetryWidgetProvider()
             .createRemoteViews(context, snapshot, id, WidgetConfig())
             .apply(context, FrameLayout(context))
         val density = context.resources.displayMetrics.density
-        assertEquals(42f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
-        assertEquals(74f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
-        assertEquals(30f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+        assertEquals(32f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
+        assertEquals(64f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
+        assertEquals(26f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertEquals(View.GONE, view.findViewById<View>(R.id.metric_line_two).visibility)
     }
 
@@ -576,14 +576,14 @@ class WidgetProviderRemoteViewsTest {
     @Test fun precisionTelemetryUsesFixedGaugeDimensionsAtCompactAndExpandedHostHeights() {
         listOf(164, 165, 192).forEachIndexed { index, maxHeight ->
             val id = 952 + index
-            setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, 140, 110, maxHeight = maxHeight)
+            setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, 104, 110, maxHeight = maxHeight)
             val view = PrecisionTelemetryWidgetProvider()
                 .createRemoteViews(context, snapshot, id, WidgetConfig())
                 .apply(context, FrameLayout(context))
             val density = context.resources.displayMetrics.density
-            assertEquals(42f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
-            assertEquals(74f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
-            assertEquals(30f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+            assertEquals(32f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
+            assertEquals(64f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
+            assertEquals(26f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         }
     }
 
@@ -620,9 +620,9 @@ class WidgetProviderRemoteViewsTest {
         val bento = LayoutInflater.from(context).inflate(R.layout.widget_bento_deck, null)
         val density = context.resources.displayMetrics.density
         assertEquals(8f, precision.findViewById<View>(R.id.precision_header_row).paddingTop / density, 0.5f)
-        assertEquals(10f, precision.findViewById<View>(R.id.precision_header_row).paddingStart / density, 0.5f)
-        assertEquals(10f, precision.findViewById<View>(R.id.precision_header_row).paddingEnd / density, 0.5f)
-        assertEquals(8f, precision.findViewById<View>(R.id.battery_updated_at).paddingBottom / density, 0.5f)
+        assertEquals(8f, precision.findViewById<View>(R.id.precision_header_row).paddingStart / density, 0.5f)
+        assertEquals(8f, precision.findViewById<View>(R.id.precision_header_row).paddingEnd / density, 0.5f)
+        assertEquals(6f, precision.findViewById<View>(R.id.battery_updated_at).paddingBottom / density, 0.5f)
         assertEquals(Gravity.CENTER, precision.findViewById<TextView>(R.id.battery_updated_at).gravity)
         val matrixHeader = matrix.findViewById<View>(R.id.matrix_header).parent as View
         assertEquals(12f, matrixHeader.paddingStart / density, 0.5f)

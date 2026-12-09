@@ -75,9 +75,9 @@ class WidgetResizeScaleTest {
         val density = context.resources.displayMetrics.density
         val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
         val tank = precision.findViewById<ImageView>(R.id.battery_tank)
-        assertEquals((42f * density).toInt(), tank.layoutParams.width)
-        assertEquals((74f * density).toInt(), tank.layoutParams.height)
-        assertEquals(30f * density, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
+        assertEquals((32f * density).toInt(), tank.layoutParams.width)
+        assertEquals((64f * density).toInt(), tank.layoutParams.height)
+        assertEquals(26f * density, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
         val root = precision.findViewById<View>(R.id.widget_root)
         assertTrue(precision.findViewById<View>(R.id.precision_header_row).parent === precision.findViewById<View>(R.id.precision_content_stack))
         assertTrue(precision.findViewById<View>(R.id.battery_updated_at).parent === precision.findViewById<View>(R.id.precision_content_stack))
@@ -141,7 +141,7 @@ class WidgetResizeScaleTest {
         )
         val contracts = listOf(
             Contract(R.xml.widget_tactical_hud_info, 4, 1, 140, 40, 360, 56, 1),
-            Contract(R.xml.widget_precision_telemetry_info, 2, 2, 140, 110, 175, 135, 0),
+            Contract(R.xml.widget_precision_telemetry_info, 2, 2, 104, 110, 122, 135, 0),
             Contract(R.xml.widget_telemetry_matrix_info, 3, 2, 180, 110, 360, 134, 1),
             Contract(R.xml.widget_bento_deck_info, 2, 3, 126, 185, 168, 225, 0)
         )

@@ -1,3 +1,16 @@
+## 2026-12-09 — PR #24 CI #1560 stale Precision Telemetry assertions
+
+- [x] Inspected Build and Unit Tests job log and downloaded JUnit XML artifact; confirmed 736 tests executed, 7 failures, 0 errors.
+- [x] All seven failures traced to stale Precision Telemetry expectations in three test classes; no Kotlin/resource compilation failure.
+- [x] Updated only affected Precision Telemetry test expectations to 104dp / 122dp metadata, 32×64dp gauge, 26dp percentage, 8dp header horizontal padding, and 6dp footer bottom padding.
+- [x] Corrected provider's RemoteViews canvas ratio to 104/110; unrelated widget and resize-helper assertions remain intact.
+- [ ] Anti-Slop UI Audit Gate and Build and Unit Tests on corrective HEAD: PENDING.
+- [x] Precision metadata, height bounds, 2×2 target cells, and resizeMode=none preserved.
+- [x] Bento Deck files and P0 protected paths excluded from intended diff.
+- [ ] Physical HiOS / itel P55 launcher placement and clipping QA: NOT RUN.
+
+---
+
 ## 2026-12-09 — PR #24 Precision Telemetry HiOS two-column width calibration
 
 - [x] Precision metadata minWidth/minResizeWidth are 104dp and maxResizeWidth is 122dp; 2×2 target cells, 110–135dp height envelope, and resizeMode=none are preserved.

@@ -46,7 +46,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val time = if (snapshot.updatedAtMillis <= 0L) "--:--" else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis))
-        return baseViews(context, R.layout.widget_precision_telemetry, snapshot, 140f / 110f, appWidgetId, effective).apply {
+        return baseViews(context, R.layout.widget_precision_telemetry, snapshot, 104f / 110f, appWidgetId, effective).apply {
             setTextViewText(R.id.precision_header, "SPG BATERAI")
             setTextViewText(R.id.battery_percent, WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent))
             setTextViewText(R.id.battery_status_line, WidgetTelemetryFormatter.batteryChargeLabel(t))

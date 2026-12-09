@@ -1,3 +1,18 @@
+## 2026-12-09 — PR #24 CI #1560 stale Precision Telemetry assertions
+
+### Root cause and correction
+- CI #1560 compiled Kotlin and assembled the debug APK successfully, then failed in `:app:testDebugUnitTest`: 736 tests completed, 7 failed, 0 errors. All seven failures were stale assertions in three widget test classes that still expected the previous Precision Telemetry contract (140dp / 175dp width, 42×74dp gauge, 30dp percentage, and 10dp header horizontal padding).
+- Updated only Precision Telemetry assertions in `WidgetBluetoothAndResizeTest`, `WidgetResizeScaleTest`, and `WidgetProviderRemoteViewsTest` to the approved 104dp / 122dp metadata, 32×64dp gauge, 26dp percentage, 8dp header inset, and 6dp footer inset. Existing Tactical HUD, Telemetry Matrix, Bento Deck, and generic resize-helper assertions remain unchanged.
+- Corrected the Precision provider's RemoteViews canvas aspect baseline from 140/110 to 104/110 so it matches the actual fixed metadata footprint.
+
+### Verification
+- CI #1560 (Run ID `48142226393`): Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests FAILURE from the seven stale assertions above. JUnit XML: 736 tests, 7 failures, 0 errors. APK upload skipped because the unit-test task failed; JUnit artifact ID `16208285596`.
+- Corrective source/test commit pushed; replacement GitHub Actions run: PENDING.
+- Physical HiOS / itel P55 launcher placement and narrow-width clipping: NOT RUN.
+- Protected Bento Deck and P0 paths remain outside the intended change set.
+
+---
+
 ## 2026-12-09 — PR #24 Precision Telemetry HiOS two-column width calibration
 
 ### Changed
