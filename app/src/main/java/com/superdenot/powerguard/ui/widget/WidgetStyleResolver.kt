@@ -58,7 +58,7 @@ object WidgetStyleResolver {
         val accent = when (normalized.accentPalette) {
             WidgetAccentPalette.SPG_CYAN -> ELECTRIC_CYAN
             WidgetAccentPalette.ELECTRIC_COBALT -> ELECTRIC_COBALT
-            WidgetAccentPalette.SYSTEM_DYNAMIC -> resolveSystemDynamicAccent(appPalette.accent, base.isDark)
+            WidgetAccentPalette.SYSTEM_DYNAMIC -> resolveSystemDynamicAccent(appPalette.accent, base.isDark, base.surface)
         }
         val foreground = if (base.isDark) TEXT_LIGHT else TEXT_DARK
         val secondary = if (base.isDark) TEXT_SECONDARY else TEXT_SECONDARY_LIGHT
@@ -99,10 +99,14 @@ object WidgetStyleResolver {
     }
 
     /** Resolves SYSTEM_DYNAMIC once for the active card polarity so Gear and frame share a contrast-safe color. */
-    internal fun resolveSystemDynamicAccent(color: Int, darkSurface: Boolean): Int {
+    internal fun resolveSystemDynamicAccent(
+        color: Int,
+        darkSurface: Boolean,
+        surfaceColor: Int = 0xFFFFFFFF.toInt()
+    ): Int {
         if (!darkSurface && contrastRatio(
                 relativeLuminance(color),
-                relativeLuminance(0xFFFFFFFF.toInt())
+                relativeLuminance(surfaceColor)
             ) < 3.0
         ) return LIGHT_SURFACE_ACCENT_FALLBACK
         return contrastAdjustedAccent(color, darkSurface)
