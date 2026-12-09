@@ -38,7 +38,7 @@ object WidgetStyleResolver {
     fun resolve(config: WidgetConfig, appPalette: WidgetPalette, temperatureCelsius: Float?): ResolvedWidgetStyle {
         val normalized = config.normalized()
         val base = when (normalized.brightnessMode) {
-            WidgetBrightnessMode.FOLLOW_APP -> appPalette
+            WidgetBrightnessMode.FOLLOW_APP -> appPalette.copy(surface = resolveFollowAppSurface(appPalette))
             WidgetBrightnessMode.LIGHT -> appPalette.copy(
                 background = 0xFFF4F7FB.toInt(), surface = 0xFFFFFFFF.toInt(),
                 foreground = TEXT_DARK, secondary = TEXT_DARK,
@@ -96,6 +96,25 @@ object WidgetStyleResolver {
             badgeColor = if (base.isDark) effectiveAccent else contrastAdjustedAccent(effectiveAccent, false),
             frameStyle = normalized.frameStyle
         )
+    }
+
+    /** Theme-keyed canvas tokens keep FOLLOW APP tinted without consulting Android's night-mode flag. */
+    internal fun resolveFollowAppSurface(palette: WidgetPalette): Int {
+        val accent = palette.accent
+        val background = palette.background
+        return when {
+            accent == 0xFFF472B6.toInt() -> 0xFF281B22.toInt()
+            accent == 0xFF34D399.toInt() -> 0xFF11221B.toInt()
+            accent == 0xFF9D7BFF.toInt() || accent == 0xFFA78BFA.toInt() -> 0xFF1E1B2E.toInt()
+            accent == 0xFF38BDF8.toInt() && background == 0xFF0C1318.toInt() -> 0xFF0F1E28.toInt()
+            background == 0xFF000000.toInt() -> 0xFF000000.toInt()
+            palette.isDark && (accent == 0xFFE5E5E5.toInt() || accent == 0xFFE4E4E7.toInt()) ->
+                0xFF18181B.toInt()
+            !palette.isDark && (background == 0xFFF1F5F9.toInt() ||
+                background == 0xFFF5F5F4.toInt() || background == 0xFFF8FAFC.toInt()) ->
+                0xFFF8FAFC.toInt()
+            else -> palette.surface
+        }
     }
 
     /** Resolves SYSTEM_DYNAMIC once for the active card polarity so Gear and frame share a contrast-safe color. */
