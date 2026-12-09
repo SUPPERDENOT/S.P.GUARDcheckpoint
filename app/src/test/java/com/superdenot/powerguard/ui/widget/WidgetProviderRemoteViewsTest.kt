@@ -1308,7 +1308,7 @@ class WidgetProviderRemoteViewsTest {
             )
         )
         val charging = snapshot.copy(telemetry = snapshot.telemetry.copy(
-            batteryPercent = 100,
+            batteryPercent = 55,
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
             isChargingStatusAvailable = true,
             isPowerConnected = true,
@@ -1325,7 +1325,7 @@ class WidgetProviderRemoteViewsTest {
         val etaSubtitle = view.findViewById<TextView>(R.id.matrix_metric_3_subtitle)
 
         assertEquals("Status Baterai", view.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
-        assertEquals("100%", statusValue.text.toString())
+        assertEquals("55%", statusValue.text.toString())
         assertEquals("Charging", statusSubtitle.text.toString())
         assertEquals("Deep Sleep %", view.findViewById<TextView>(R.id.matrix_metric_2_label).text.toString())
         assertEquals("42%", sleepValue.text.toString())
