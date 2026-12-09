@@ -1346,5 +1346,34 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(0f, contentParams.rightMargin / context.resources.displayMetrics.density, 0.5f)
         val gearParams = gear.layoutParams as android.widget.LinearLayout.LayoutParams
         assertEquals(0f, gearParams.marginEnd / context.resources.displayMetrics.density, 0.5f)
+
+        val discharging = charging.copy(telemetry = charging.telemetry.copy(
+            batteryPercent = 55,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            isPowerConnected = false,
+            dischargingEtaMinutes = 107L,
+            dischargingEtaUpdatedAtMillis = System.currentTimeMillis()
+        ))
+        val dischargingConfig = config.copy(
+            metricOrder = listOf(
+                WidgetMetric.BATTERY_STATUS,
+                WidgetMetric.DEEP_SLEEP_PERCENT,
+                WidgetMetric.BATTERY_ETA,
+                WidgetMetric.CURRENT_MA
+            ),
+            visibleMetrics = setOf(
+                WidgetMetric.BATTERY_STATUS,
+                WidgetMetric.DEEP_SLEEP_PERCENT,
+                WidgetMetric.BATTERY_ETA,
+                WidgetMetric.CURRENT_MA
+            )
+        )
+        val dischargingView = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, discharging, widgetId, dischargingConfig)
+            .apply(context, FrameLayout(context))
+        assertEquals("55%", dischargingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("Discharging", dischargingView.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
+        assertEquals("~1j 47m", dischargingView.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+        assertEquals("tersisa", dischargingView.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
     }
 }
