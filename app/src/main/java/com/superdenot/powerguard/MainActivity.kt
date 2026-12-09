@@ -196,9 +196,9 @@ class MainActivity : ComponentActivity() {
                     vm.setAppForeground(false)
                 }
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-                    // Reconcile this Activity's reactive theme state with the last persisted selection.
-                    // This keeps an older task instance from rendering a stale theme after returning to it.
-                    vm.setThemePackConfig(ThemePreferences(context).read())
+                    // Reconcile an older task instance with the last saved theme before it becomes visible.
+                    val persistedTheme = ThemePreferences(context).read()
+                    if (persistedTheme != themePackConfig) vm.setThemePackConfig(persistedTheme)
                     vm.startMonitorIfCharging()
                     BluetoothWidgetSync.refresh(context)
                     vm.refreshSystemReadinessPermissions()
