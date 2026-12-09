@@ -121,7 +121,7 @@ class WidgetProviderRemoteViewsTest {
                         val viewId = parser.getAttributeValue(androidNs, "id").orEmpty()
                         val structuredMatrixCell = layoutId == R.layout.widget_telemetry_matrix && viewId.contains("matrix_metric_")
                         if (!structuredMatrixCell) {
-                            assertEquals("Runtime widget text must use end ellipsis", 3, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
+                            assertEquals("Runtime widget text must use end ellipsis: layout=$layoutId view=$viewId", 3, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                         } else {
                             assertEquals("Structured Matrix rows must not ellipsize", -1, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                         }
