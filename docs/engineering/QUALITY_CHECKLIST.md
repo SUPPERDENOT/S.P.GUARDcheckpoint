@@ -7,9 +7,10 @@
 - [x] Tactical HUD <185dp hides tank, percentage and Gear; uses 9.5dp centered lines and 8dp text-column margins. The 185–259dp tier keeps Gear and gauge, uses 8.5dp text, 2dp side margins and a 3dp second-row gap; compact separators apply below 225dp. Medium Gear keeps a 48dp touch width and a 16dp glyph.
 - [x] FOLLOW APP SYSTEM_DYNAMIC contrast is checked against the actual resolved light surface; near-white accents resolve to #334155 for Gear and frame stops.
 - [x] WidgetFrameRenderer has no cache; every render creates a bitmap using the currently resolved colors, so stale bitmap cache invalidation is N/A.
-- [ ] Android CI Anti-Slop UI Audit Gate and Build and Unit Tests: PENDING exact pushed HEAD.
-- [ ] JUnit XML totals and android-debug-apk artifact details: PENDING CI completion.
-- [ ] P0 / protected-path zero-diff and nine widget-layout raw <View scan: PENDING final compare.
+- [x] GitHub Actions run #1603 (48330879595) on implementation HEAD `9fafb1e2ac87fa5cb4986e6aed430308792b4635`: `Anti-Slop UI Audit Gate` and `Build and Unit Tests` both completed `SUCCESS`.
+- [x] JUnit XML: 751 total, 751 passed, 0 failed, 0 errors, 0 skipped (94 suite files).
+- [x] Debug APK artifact `android-debug-apk`: ID `16299615828`, 18,030,563 bytes (17.19 MiB).
+- [x] Protected P0 / locked paths: 0 diff against `f47846b3`; nine widget layout XML files: 0 raw `<View`.
 - [ ] Physical HiOS / itel P55 tap, theme-change, and resize QA: NOT RUN.
 
 ---
