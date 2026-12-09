@@ -69,6 +69,20 @@ class WidgetGradientAndContrastTest {
         assertEquals(WidgetStyleResolver.ELECTRIC_COBALT, explicitCobalt.palette.accent)
     }
 
+    @Test fun followAppNearWhiteAccentUsesTheActualLightSurfaceForGearAndFrame() {
+        val nearWhite = 0xFFE5E5E5.toInt()
+        val lightSurface = 0xFFF1F5F9.toInt()
+        val palette = WidgetPalette.fallback().copy(surface = lightSurface, accent = nearWhite, isDark = false)
+        val resolved = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.FOLLOW_APP, accentPalette = WidgetAccentPalette.SYSTEM_DYNAMIC),
+            palette,
+            null
+        )
+        assertEquals(0xFF334155.toInt(), resolved.palette.accent)
+        val frame = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SYSTEM_DYNAMIC, resolved.palette.accent, resolved.palette.isDark)
+        assertEquals(0xFF334155.toInt(), frame.primary)
+        assertEquals(0xFF334155.toInt(), frame.secondary)
+    }
     @Test fun explicitFramePalettesKeepApprovedDarkAndLightAccentVariants() {
         val cyanDark = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SPG_CYAN, 0xFFD96B2B.toInt(), true)
         val cobaltDark = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.ELECTRIC_COBALT, 0xFFD96B2B.toInt(), true)
