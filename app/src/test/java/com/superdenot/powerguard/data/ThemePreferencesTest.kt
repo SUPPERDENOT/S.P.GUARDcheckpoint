@@ -128,4 +128,19 @@ class ThemePreferencesTest {
         assertEquals(BatteryGaugeModel.ARC, BatteryGaugeModel.fromKey("not-a-model"))
         assertEquals(ChargingArcAnimation.ENERGY_SWEEP, ChargingArcAnimation.fromKey(null))
     }
+
+    @Test
+    fun sequentialThemeSavesRestoreOnlyTheMostRecentlyCommittedSelection() {
+        val preferences = ThemePreferences(context)
+        val first = ThemePackConfig.MidnightViolet(midnightAccent = MidnightAccent.PINK)
+        val second = ThemePackConfig.MidnightViolet(midnightAccent = MidnightAccent.GREEN)
+
+        preferences.save(first)
+        assertEquals(first, preferences.read())
+        preferences.save(second)
+
+        assertEquals(second, preferences.read())
+        assertEquals(MidnightAccent.GREEN, (preferences.read() as ThemePackConfig.MidnightViolet).midnightAccent)
+    }
+
 }
