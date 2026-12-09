@@ -12,7 +12,7 @@ import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 /** Horizontal-only one-row instrument capsule with three calibrated width tiers. */
 class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
     override val configIntentUsesWidgetDataUri = true
-    override val resizeBaseWidthDp = 250
+    override val resizeBaseWidthDp = 260
     override val resizeBaseHeightDp = 40
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
         createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
@@ -53,7 +53,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             else listOfNotNull(power, voltage, eta).joinToString(" • ")
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
-        return baseViews(context, R.layout.widget_tactical_hud, snapshot, 250f / 48f, appWidgetId, effective).apply {
+        return baseViews(context, R.layout.widget_tactical_hud, snapshot, 260f / 48f, appWidgetId, effective).apply {
             setImageViewBitmap(R.id.hud_battery_tank, WidgetTankGaugeRenderer.render(px(tankW), px(tankH), t.batteryPercent?.toFloat(), resolveWidgetBatteryRingColor(t.temperatureCelsius, t.batteryChargeStatus, palette.accent), palette.instrumentGaugeOutline(), density, cornerRadiusDp=3f, strokeWidthDp=1.5f))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) { setViewLayoutWidth(R.id.hud_battery_tank, tankW.toFloat(), TypedValue.COMPLEX_UNIT_DIP); setViewLayoutHeight(R.id.hud_battery_tank, tankH.toFloat(), TypedValue.COMPLEX_UNIT_DIP) }
             setTextViewText(R.id.hud_battery_percent, WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent))

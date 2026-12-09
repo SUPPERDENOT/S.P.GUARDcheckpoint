@@ -43,7 +43,7 @@ class WidgetResizeScaleTest {
             assertEquals("1", parser.getAttributeValue(ns, "targetCellHeight"))
             fun dimensionDp(name: String): Float = parser.getAttributeValue(ns, name)
                 .removeSuffix("dip").removeSuffix("dp").toFloat()
-            assertEquals(250f, dimensionDp("minWidth"), 0.01f)
+            assertEquals(260f, dimensionDp("minWidth"), 0.01f)
             assertEquals(40f, dimensionDp("minHeight"), 0.01f)
             assertEquals(140f, dimensionDp("minResizeWidth"), 0.01f)
             assertEquals(40f, dimensionDp("minResizeHeight"), 0.01f)

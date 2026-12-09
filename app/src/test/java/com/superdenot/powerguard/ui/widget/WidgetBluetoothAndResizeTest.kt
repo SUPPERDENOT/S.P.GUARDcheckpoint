@@ -71,7 +71,7 @@ class WidgetBluetoothAndResizeTest {
         }
         fun dp(value: String) = value.removeSuffix("dip").removeSuffix("dp").toFloat()
         val tactical = attrs(R.xml.widget_tactical_hud_info)
-        assertEquals(250f, dp(tactical.getValue("minWidth")), 0.01f)
+        assertEquals(260f, dp(tactical.getValue("minWidth")), 0.01f)
         assertEquals(40f, dp(tactical.getValue("minHeight")), 0.01f)
         assertEquals(40f, dp(tactical.getValue("minResizeHeight")), 0.01f)
         assertEquals(140f, dp(tactical.getValue("minResizeWidth")), 0.01f)
