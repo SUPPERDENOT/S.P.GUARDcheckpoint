@@ -167,20 +167,26 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     @Suppress("UNUSED_PARAMETER")
     protected fun baseViews(context: Context, layoutId: Int, snapshot: StoredWidgetSnapshot, aspectRatio: Float,
         appWidgetId: Int, config: WidgetConfig): RemoteViews {
-        val style = WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius)
+        val normalizedConfig = config.normalized()
+        val style = WidgetStyleResolver.resolve(normalizedConfig, snapshot.palette, snapshot.telemetry.temperatureCelsius)
+        val canvasColor = if (normalizedConfig.brightnessMode == WidgetBrightnessMode.FOLLOW_APP) {
+            style.palette.surface
+        } else {
+            style.palette.background
+        }
         aspectRatio.coerceAtLeast(1f)
         return RemoteViews(context.packageName, layoutId).apply {
             setImageViewResource(R.id.widget_surface, R.drawable.bg_widget_outer_shell)
-            setInt(R.id.widget_surface, "setColorFilter", style.palette.surface)
+            setInt(R.id.widget_surface, "setColorFilter", canvasColor)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
             val opacity = config.normalized().backgroundOpacityPercent
             val scrimAlpha = if (opacity in 1 until 40) (102 - style.backgroundAlpha).coerceIn(0, 102) else 0
             setImageViewResource(R.id.widget_low_opacity_scrim, R.drawable.bg_widget_outer_shell)
-            setInt(R.id.widget_low_opacity_scrim, "setColorFilter", style.palette.surface)
+            setInt(R.id.widget_low_opacity_scrim, "setColorFilter", canvasColor)
             setInt(R.id.widget_low_opacity_scrim, "setImageAlpha", scrimAlpha)
             setViewVisibility(R.id.widget_low_opacity_scrim, if (scrimAlpha > 0) View.VISIBLE else View.GONE)
             val density = context.resources.displayMetrics.density
-            val frameAccent = WidgetFrameRenderer.resolveAccentColors(config.normalized().accentPalette, style.palette.accent, style.palette.isDark, style.palette.surface)
+            val frameAccent = WidgetFrameRenderer.resolveAccentColors(normalizedConfig.accentPalette, style.palette.accent, style.palette.isDark, canvasColor)
             when (style.frameStyle) {
                 WidgetFrameStyle.THEME_RIM -> {
                     setImageViewResource(R.id.widget_rim, R.drawable.bg_widget_rim)
