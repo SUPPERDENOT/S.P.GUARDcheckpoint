@@ -23,6 +23,31 @@ import org.robolectric.annotation.Config
 class WidgetGradientAndContrastTest {
     @get:Rule val temporaryFolder = TemporaryFolder()
 
+    @Test fun systemDynamicFrameUsesApplicationThemeAccentAndAdaptsLightPolarity() {
+        val terracotta = 0xFFD96B2B.toInt()
+        val dark = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SYSTEM_DYNAMIC, terracotta, true)
+        val light = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SYSTEM_DYNAMIC, terracotta, false)
+        assertEquals(terracotta, dark.primary)
+        assertEquals(terracotta, dark.secondary)
+        assertEquals(WidgetStyleResolver.resolveFrameAccent(terracotta, false), light.primary)
+        assertEquals(light.primary, light.secondary)
+        assertTrue(light.primary != terracotta)
+    }
+
+    @Test fun explicitFramePalettesKeepApprovedDarkAndLightAccentVariants() {
+        val cyanDark = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SPG_CYAN, 0xFFD96B2B.toInt(), true)
+        val cobaltDark = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.ELECTRIC_COBALT, 0xFFD96B2B.toInt(), true)
+        assertEquals(0xFF22D3EE.toInt(), cyanDark.primary)
+        assertEquals(0xFF0284C7.toInt(), cyanDark.secondary)
+        assertEquals(0xFF3B82F6.toInt(), cobaltDark.primary)
+        assertEquals(WidgetStyleResolver.resolveFrameAccent(0xFF1D4ED8.toInt(), true), cobaltDark.secondary)
+        val cyanLight = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SPG_CYAN, 0xFFD96B2B.toInt(), false)
+        val cobaltLight = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.ELECTRIC_COBALT, 0xFFD96B2B.toInt(), false)
+        assertEquals(WidgetStyleResolver.resolveFrameAccent(0xFF22D3EE.toInt(), false), cyanLight.primary)
+        assertEquals(WidgetStyleResolver.resolveFrameAccent(0xFF3B82F6.toInt(), false), cobaltLight.primary)
+        assertEquals(WidgetStyleResolver.resolveFrameAccent(0xFF1D4ED8.toInt(), false), cobaltLight.secondary)
+    }
+
     @Test fun gradientRimPersistsAndRetainsBothThemeColorStops() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         try {
