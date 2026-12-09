@@ -13,7 +13,8 @@
 - Source review confirms that saving a theme does not launch a new MainActivity instance; it updates the existing ViewModel StateFlow. This follow-up does not change the locked AndroidManifest or Activity launch mode. The resume reconciliation protects the displayed theme if an older MainActivity instance is resumed, but launcher/device back-stack behavior still requires runtime verification.
 
 ### Verification
-- GitHub Actions, JUnit XML, final artifact IDs, and protected-path comparison: PENDING on the final documentation-updated HEAD.
+- CI #1638 attempt 1 reached the workflow's 30-minute `timeout-minutes` while `:app:testDebugUnitTest` was active; it did not report a failing test before cancellation. Re-running the cancelled job completed 757 tests and exposed one stale legacy assertion in `tankGaugeSplitCardUsesBatteryPercentageAndMeasuredCompanionMetrics`: the normal-width `84%` default is now 34dp, not 26dp. The assertion was corrected to 34dp; dedicated 99% / 100% adaptive-size assertions remain intact.
+- GitHub Actions, final JUnit XML, final debug APK artifact IDs, and protected-path comparison: PENDING on the final documentation-updated HEAD.
 - Physical-device visual/back-stack QA on HiOS / itel P55: NOT RUN.
 - Precision Telemetry XML/info, Bento Deck, Tactical HUD, WidgetConfigActivity, widget metadata, service/receiver, Room, worker, RECOVERY_HOLD, and other locked paths are intended to remain unchanged; final compare is pending.
 
