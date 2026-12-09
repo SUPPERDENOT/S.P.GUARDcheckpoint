@@ -743,6 +743,11 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(8f, matrix.findViewById<View>(R.id.matrix_updated_at).paddingBottom / density, 0.5f)
         val matrixGearParams = matrix.findViewById<View>(R.id.widget_settings_button).layoutParams as android.widget.LinearLayout.LayoutParams
         assertEquals(0f, matrixGearParams.marginEnd / density, 0.5f)
+        val renderedMatrix = TelemetryMatrixWidgetProvider().createRemoteViews(
+            context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()
+        ).apply(context, FrameLayout(context))
+        val renderedGearParams = renderedMatrix.findViewById<View>(R.id.widget_settings_button).layoutParams as android.widget.LinearLayout.LayoutParams
+        assertEquals(0f, renderedGearParams.marginEnd / density, 0.5f)
         assertEquals(Gravity.CENTER, matrix.findViewById<TextView>(R.id.matrix_updated_at).gravity)
         val matrixTwoHeader = matrixTwo.findViewById<View>(R.id.matrix_header).parent as View
         assertEquals(12f, matrixTwoHeader.paddingStart / density, 0.5f)
