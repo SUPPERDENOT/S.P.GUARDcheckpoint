@@ -1,3 +1,18 @@
+## 2026-12-09 — PR #24 physical QA follow-up: Tactical HUD, frame palette, Bento Deck
+
+### Fixed
+- Tactical HUD `<185dp` now retains all six diagnostic slots across two centered rows: charge state, current, temperature, power, voltage, and charging/discharging ETA with SOH fallback (`SOH --%` when unavailable). Gauge and percentage remain hidden; compact text uses 8.5dp, single-line bounds, disabled font padding, and horizontal text compression.
+- Frame accent resolution now uses the active application theme accent for `SYSTEM_DYNAMIC`, and applies surface-aware contrast for dark and LIGHT polarity. Explicit SPG CYAN and ELECTRIC COBALT stops remain supported; preview and launcher rendering share the same `baseViews` resolver.
+- Bento Deck hides duplicate single-device battery detail when a valid 0–100% level is already inside the ring. Unknown live battery level retains the Bluetooth icon and `Terhubung` label. Multi-device names and the 3-device preview strip a trailing battery percentage so the right-side capsule remains the only percentage label.
+- Bento Deck provider metadata and the 2×3 footprint are unchanged. Precision Telemetry and Telemetry Matrix implementation files remain outside this follow-up.
+
+### Verification
+- Regression coverage added for all six compact Tactical HUD values, text geometry/typography, theme-derived frame colors and LIGHT contrast, single-device known/unknown battery states, multi-device duplicate labels, preview simulation, and raw `<View` prohibition across all nine widget layouts.
+- Source and regression tests are committed on the existing PR #24 branch. GitHub Actions CI verification: PENDING on the final documentation-updated HEAD.
+- Physical-device retest after this fix: PENDING. The 2026-12-09 itel P55 / HiOS QA findings are the input evidence; no post-fix device result is claimed.
+
+---
+
 ## 2026-12-09 — PR #24 widget frame palette, refresh tap, compact HUD, Precision Telemetry, Bento clock
 
 ### Implemented
