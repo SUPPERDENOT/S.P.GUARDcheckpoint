@@ -3,7 +3,7 @@
 ### Root cause
 - Android compilation and `:app:assembleDebug` completed successfully; `:app:testDebugUnitTest` failed with 4 assertion failures in `WidgetProviderRemoteViewsTest`.
 - JUnit XML recorded 746 tests: 742 passed, 4 failed, 0 errors, 0 skipped.
-- Tactical HUD assertions expected the pre-format compact strings and omitted the status label, formatter spacing/separators, and SOH fallback now rendered by the provider.
+- Tactical HUD assertions expected the pre-format compact strings and omitted the status label, formatter spacing/separators, and third-row field (the available charging ETA; SOH is only the fallback when ETA is unavailable).
 - Bento Deck ONE_TWS preview assertion expected the removed duplicate `Baterai 76%` detail although the valid 76% value is already visible in the ring.
 - Bento Deck THREE_DEVICES preview fixture used `Aksesori` twice, so the set-based assertion observed only two unique names; the preview fixture label is corrected to `Aksesoris 18%` to exercise three distinct labels and suffix cleanup.
 - Frame accent assertion incorrectly required the theme accent to change on LIGHT surfaces even when the resolver determined it already met the 3:1 rim contrast target.

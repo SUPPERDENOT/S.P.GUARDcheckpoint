@@ -2,7 +2,7 @@
 
 - [x] Inspected the failed Build and Unit Tests job log and downloaded JUnit XML artifact `16261658667`.
 - [x] Confirmed compilation and `:app:assembleDebug` succeeded; `:app:testDebugUnitTest` failed with 4 assertion failures in `WidgetProviderRemoteViewsTest` (746 total, 742 passed, 4 failed, 0 errors, 0 skipped).
-- [x] Corrected Tactical HUD compact-row assertions to match the actual two-line status/current/temperature and power/voltage/SOH output.
+- [x] Corrected Tactical HUD compact-row assertions to match the actual two-line status/current/temperature and power/voltage/charging-ETA output.
 - [x] Corrected Bento Deck ONE_TWS preview assertions to require 76% in the ring and hide the duplicate detail row.
 - [x] Corrected the THREE_DEVICES preview fixture so it supplies three distinct accessory labels before suffix normalization is asserted.
 - [x] Corrected the LIGHT frame-accent assertion to preserve an already-readable theme accent rather than requiring an unnecessary color shift.

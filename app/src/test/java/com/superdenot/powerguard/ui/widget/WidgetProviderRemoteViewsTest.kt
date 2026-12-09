@@ -775,15 +775,11 @@ class WidgetProviderRemoteViewsTest {
             if (expectedVisibility == View.VISIBLE) {
                 assertEquals(expectedTankWidth, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / density, 0.5f)
             }
-            if (widthDp < 185) {
-                assertEquals("Charging • +1907 mA • 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
-            } else {
-                assertEquals("Charging • +1907 mA • 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
-            }
+            assertEquals("Charging • +1907 mA • 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
             val secondLine = view.findViewById<TextView>(R.id.hud_metric_line).text.toString()
             assertTrue(secondLine.contains("+8.1W") || secondLine.contains("+8.1 W"))
             assertTrue(secondLine.contains("4.24V") || secondLine.contains("4.24 V"))
-            if (widthDp < 185) assertEquals("+8.1 W • 4.24 V • SOH 88%", secondLine)
+            if (widthDp < 185) assertEquals("+8.1 W • 4.24 V • ~43m penuh", secondLine)
             else assertTrue(secondLine.contains("~43m") || secondLine.contains("SOH 88%"))
             if (widthDp < 185) {
                 val widthPx = (widthDp * density).toInt()
