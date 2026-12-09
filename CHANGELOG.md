@@ -8,8 +8,10 @@
 - FOLLOW APP SYSTEM_DYNAMIC contrast now checks the actual resolved widget surface color before accepting a theme accent. Near-white accents on light surfaces resolve to #334155 for Gear and both frame stops. WidgetFrameRenderer has no bitmap cache; frames are rendered from the current resolved colors on every render, so no cache-key invalidation change was needed.
 
 ### Verification
-- Regression tests cover explicit per-widget refresh intent identity, Matrix 3×2 / 4×2 typography, single-line metric text and honest unavailable defaults, Tactical HUD 2×1 / 3×1 visibility and spacing, and FOLLOW APP surface-aware accent parity.
-- Android CI, JUnit XML counts, APK artifact, protected-path zero-diff scan, and nine-layout raw <View scan: PENDING on the pushed task HEAD.
+- JUnit XML: **751 tests, 751 passed, 0 failures, 0 errors, 0 skipped** across 94 suite files. The report includes passing refresh-intent, Matrix typography/default, Tactical HUD tier, and FOLLOW APP contrast regressions.
+- Debug APK artifact `android-debug-apk`: ID `16299615828`, size `18,030,563 bytes` (17.19 MiB), expires `2026-12-23T15:02:46Z`.
+- Protected P0 / locked files: **0 diff** against task base `f47846b3`; the compare contains only the nine permitted source, layout, test, and documentation files. Nine widget layouts: **0 raw `<View`**.
+- GitHub Actions run #1603 (run ID 48330879595) on code HEAD `9fafb1e2ac87fa5cb4986e6aed430308792b4635`: `Anti-Slop UI Audit Gate` and `Build and Unit Tests` both completed `SUCCESS`. The follow-up commits after this run only update documentation; final branch-head verification is reported separately.
 - Physical HiOS / itel P55 refresh, theme-change, and resize QA: NOT RUN. Automated CI is not launcher validation.
 
 ---
