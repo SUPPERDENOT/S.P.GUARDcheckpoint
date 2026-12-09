@@ -7,8 +7,9 @@
 - [x] Corrected the THREE_DEVICES preview fixture so it supplies three distinct accessory labels before suffix normalization is asserted.
 - [x] Corrected the LIGHT frame-accent assertion to preserve an already-readable theme accent rather than requiring an unnecessary color shift.
 - [x] CI #1590 narrowed the remaining failure to stale Tactical `<185dp` inset/font expectations (4dp / 9.5dp instead of the required 10dp / 8.5dp); corrected those boundary assertions.
-- [ ] Final JUnit counts and `android-debug-apk` artifact: PENDING.
-- [ ] Protected-path diff audit and all-nine-widget-layout raw-`<View` sweep: PENDING final commit review / CI.
+- [x] Android CI #1591 / Run ID `48272637972`: both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` SUCCESS on source/test HEAD `71d584dd67521491d508a24524c43c32b7fa3f05`.
+- [x] `testDebugUnitTest`: 746/746 passed, 0 failures, 0 errors, 0 skipped across 94 XML suites; `assembleDebug`: SUCCESS.
+- [x] Follow-up diff against pre-fix HEAD: 0 changes to all protected paths; all 9 `widget_*.xml` layouts scanned, 0 raw `<View` elements.
 - [ ] Physical HiOS / itel P55 retest: NOT RUN.
 
 ---

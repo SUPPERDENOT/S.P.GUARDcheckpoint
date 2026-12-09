@@ -13,10 +13,13 @@
 - No widget rendering logic, service, sensor, persistence, app theme, or build configuration was changed.
 
 ### Verification
-- First corrective CI #1590 reduced the suite to 1 remaining stale assertion: the same Tactical width-tier test expected the old 4dp compact inset and 9.5dp compact font. The approved `<185dp` contract is 10dp start inset and 8.5dp text; these expectations are now aligned in the next follow-up.
-- Protected-path diff for this follow-up and all-nine-widget-layout raw-`<View` sweep: PENDING final commit review / CI.
+- First corrective CI #1590 reduced the suite to 1 remaining stale assertion: the same Tactical width-tier test expected the old 4dp compact inset and 9.5dp compact font. The approved `<185dp` contract is 10dp start inset and 8.5dp text; those boundary expectations were corrected in commit `71d584dd67521491d508a24524c43c32b7fa3f05`.
+- Android CI #1591 / Run ID `48272637972` on that source/test HEAD: `Anti-Slop UI Audit Gate` SUCCESS; `Build and Unit Tests` SUCCESS; `:app:testDebugUnitTest` and `:app:assembleDebug` completed successfully.
+- JUnit XML: 746 tests passed, 0 failed, 0 errors, 0 skipped across 94 suites.
+- Artifacts: `android-debug-apk` ID `16268530748` (18,029,644 bytes); `android-unit-test-reports` ID `16268765300` (274,947 bytes).
+- Protected-path diff against pre-fix HEAD `4b145a4abae7a7f36f4aecbf26787a4dfb0db1b2`: 0 protected paths changed in this follow-up; all 9 `widget_*.xml` layouts were scanned and contain 0 raw `<View` elements.
 - Physical HiOS / itel P55 retest: NOT RUN.
-- Debug APK and final JUnit artifact IDs / final test count: PENDING CI.
+- Physical HiOS / itel P55 retest: NOT RUN; CI is not a substitute for launcher/device QA.
 
 ---
 
