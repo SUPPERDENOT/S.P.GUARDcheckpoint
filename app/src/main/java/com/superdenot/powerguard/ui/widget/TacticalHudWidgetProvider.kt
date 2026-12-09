@@ -69,7 +69,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, if (small || medium) 16f else 20f)
             setViewLayoutWidth(R.id.widget_settings_button, 40f, TypedValue.COMPLEX_UNIT_DIP)
             setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
-            setViewPadding(R.id.hud_content_row, px(if (small) 0 else 8), 0, px(40), 0)
+            setViewPadding(R.id.hud_content_row, if (small) 0 else px(8), 0, px(40), 0)
             setFloat(R.id.hud_battery_status, "setTextScaleX", if (small) 0.78f else 1f)
             setFloat(R.id.hud_metric_line, "setTextScaleX", if (small) 0.78f else 1f)
             setInt(R.id.hud_battery_status, "setGravity", if (small) Gravity.CENTER else Gravity.START)
