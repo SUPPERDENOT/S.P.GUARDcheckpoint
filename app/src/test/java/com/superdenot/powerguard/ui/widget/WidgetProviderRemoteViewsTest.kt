@@ -121,7 +121,7 @@ class WidgetProviderRemoteViewsTest {
                         assertEquals("Runtime widget text must use end ellipsis", 3, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                         val viewId = parser.getAttributeValue(androidNs, "id").orEmpty()
                         if (viewId.contains("matrix_metric_")) {
-                            assertEquals("Matrix metric slots must allow two bounded lines", 2, parser.getAttributeIntValue(androidNs, "maxLines", -1))
+                            assertEquals("Matrix metric slots must remain on one line", 1, parser.getAttributeIntValue(androidNs, "maxLines", -1))
                         }
                         if (viewId.endsWith("hud_battery_status") || viewId.endsWith("hud_metric_line")) {
                             assertEquals("Tactical telemetry must remain two concise single lines", 1, parser.getAttributeIntValue(androidNs, "maxLines", -1))
@@ -223,11 +223,12 @@ class WidgetProviderRemoteViewsTest {
         val density = context.resources.displayMetrics.density
         assertEquals(View.GONE, view.findViewById<View>(R.id.hud_battery_tank).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.hud_battery_percent).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.widget_settings_button).visibility)
         assertTrue(status.text.toString().contains("Discharging"))
-        assertTrue(status.text.toString().contains("-555 mA"))
+        assertTrue(status.text.toString().contains("-555mA"))
         assertTrue(status.text.toString().contains("39.6°C"))
-        assertTrue(metrics.text.toString().contains("-2.2 W"))
-        assertTrue(metrics.text.toString().contains("3.96 V"))
+        assertTrue(metrics.text.toString().contains("-2.2W"))
+        assertTrue(metrics.text.toString().contains("3.96V"))
         assertTrue(metrics.text.toString().contains("SOH 96%"))
         listOf(status, metrics).forEach {
             assertEquals(9.5f, it.textSize / density, 0.1f)
@@ -239,8 +240,8 @@ class WidgetProviderRemoteViewsTest {
         val column = view.findViewById<android.widget.LinearLayout>(R.id.hud_text_column)
         val params = column.layoutParams as android.widget.LinearLayout.LayoutParams
         assertEquals(1f, params.weight, 0f)
-        assertEquals(6f, params.marginStart / density, 0.5f)
-        assertEquals(4f, params.marginEnd / density, 0.5f)
+        assertEquals(8f, params.marginStart / density, 0.5f)
+        assertEquals(8f, params.marginEnd / density, 0.5f)
         assertEquals(Gravity.CENTER, column.gravity)
         val secondLineParams = metrics.layoutParams as android.widget.LinearLayout.LayoutParams
         assertEquals(2f, secondLineParams.topMargin / density, 0.5f)
@@ -268,10 +269,16 @@ class WidgetProviderRemoteViewsTest {
             val textColumn = view.findViewById<android.widget.LinearLayout>(R.id.hud_text_column)
             val columnParams = textColumn.layoutParams as android.widget.LinearLayout.LayoutParams
             assertEquals(1f, columnParams.weight, 0f)
-            assertEquals(if (widthDp < 185) 6f else if (widthDp < 260) 2f else 4f, columnParams.marginStart / density, 0.5f)
-            assertEquals(if (widthDp < 260) 4f else 10f, columnParams.marginEnd / density, 0.5f)
+            assertEquals(if (widthDp < 185) 8f else if (widthDp < 260) 2f else 4f, columnParams.marginStart / density, 0.5f)
+            assertEquals(if (widthDp < 185) 8f else if (widthDp < 260) 2f else 10f, columnParams.marginEnd / density, 0.5f)
+            assertEquals(if (widthDp < 185) View.GONE else View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
             assertEquals(Gravity.CENTER, textColumn.gravity)
-            assertEquals(if (widthDp < 260) 16f else 20f, view.findViewById<TextView>(R.id.widget_settings_button).textSize / density, 0.5f)
+            val secondLineParams = view.findViewById<TextView>(R.id.hud_metric_line).layoutParams as android.widget.LinearLayout.LayoutParams
+            assertEquals(if (widthDp < 185) 2f else if (widthDp < 260) 3f else 0f, secondLineParams.topMargin / density, 0.5f)
+            val gear = view.findViewById<TextView>(R.id.widget_settings_button)
+            assertEquals(if (widthDp in 185..259) 48f else 40f, gear.layoutParams.width / density, 0.5f)
+            assertEquals(if (widthDp in 185..259) 6f else 0f, gear.paddingEnd / density, 0.5f)
+            assertEquals(if (widthDp < 260) 16f else 20f, gear.textSize / density, 0.5f)
         }
     }
 
@@ -401,6 +408,59 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(view.findViewById<View>(R.id.hub_refresh_button).hasOnClickListeners())
     }
 
+    @Test fun cardTapRefreshUsesExplicitProviderIntentAndUniqueWidgetRequestCodes() {
+        val firstId = 990
+        val secondId = 991
+        val first = requireNotNull(createWidgetTapRefreshIntent(context, TelemetryMatrixWidgetProvider::class.java, firstId))
+        val second = requireNotNull(createWidgetTapRefreshIntent(context, TelemetryMatrixWidgetProvider::class.java, secondId))
+        assertEquals(ComponentName(context, TelemetryMatrixWidgetProvider::class.java), first.component)
+        assertEquals(InstrumentWidgetProvider.ACTION_WIDGET_TAP_REFRESH, first.action)
+        assertEquals(firstId, first.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
+        assertEquals(firstId + 20_000, widgetTapRefreshRequestCode(firstId))
+        assertTrue(widgetTapRefreshRequestCode(firstId) != widgetTapRefreshRequestCode(secondId))
+        assertTrue(first.data != second.data)
+        val view = render(TelemetryMatrixWidgetProvider(), id = firstId, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
+        assertTrue(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertTrue(view.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
+    }
+
+    @Test fun telemetryMatrixUsesThreeByTwoAndFourByTwoTypographyTiers() {
+        val density = context.resources.displayMetrics.density
+        val threeByTwoId = 992
+        setWidgetOptions(threeByTwoId, TelemetryMatrixWidgetProvider::class.java, 190, 110, maxWidth = 280)
+        val compact = render(TelemetryMatrixWidgetProvider(), id = threeByTwoId)
+        val compactLabel = compact.findViewById<TextView>(R.id.matrix_metric_1_label)
+        val compactValue = compact.findViewById<TextView>(R.id.matrix_metric_1_value)
+        assertEquals(9f, compactLabel.textSize / density, 0.1f)
+        assertEquals(14f, compactValue.textSize / density, 0.1f)
+        assertEquals(1, compactLabel.maxLines)
+        assertEquals(1, compactValue.maxLines)
+        assertFalse(compactLabel.includeFontPadding)
+        assertFalse(compactValue.includeFontPadding)
+
+        val fourByTwoId = 993
+        setWidgetOptions(fourByTwoId, TelemetryMatrixWidgetProvider::class.java, 230, 110, maxWidth = 280)
+        val full = render(TelemetryMatrixWidgetProvider(), id = fourByTwoId)
+        val fullLabel = full.findViewById<TextView>(R.id.matrix_metric_1_label)
+        val fullValue = full.findViewById<TextView>(R.id.matrix_metric_1_value)
+        assertEquals(9.5f, fullLabel.textSize / density, 0.1f)
+        assertEquals(16f, fullValue.textSize / density, 0.1f)
+        val gear = full.findViewById<TextView>(R.id.widget_settings_button)
+        assertEquals(18f, gear.textSize / density, 0.1f)
+        val header = gear.parent as View
+        assertEquals(12f, header.paddingStart / density, 0.5f)
+        assertEquals(8f, header.paddingEnd / density, 0.5f)
+        val gearParams = gear.layoutParams as android.widget.LinearLayout.LayoutParams
+        assertEquals(0f, gearParams.marginEnd / density, 0.5f)
+    }
+
+    @Test fun telemetryMatrixXmlUsesUnavailableDefaultsUntilLiveSnapshotArrives() {
+        val view = LayoutInflater.from(context).inflate(R.layout.widget_telemetry_matrix, FrameLayout(context), false)
+        assertEquals("—°C", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("— V", view.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("— mA", view.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+        assertEquals("--%", view.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString())
+    }
     @Test fun telemetryMatrixPreservesFourSlotsAndFooterTimestamp() {
  val cfg=WidgetConfig(metricOrder=listOf(WidgetMetric.TEMPERATURE_C,WidgetMetric.VOLTAGE_V,WidgetMetric.CURRENT_MA,WidgetMetric.SOH_PERCENT),visibleMetrics=setOf(WidgetMetric.TEMPERATURE_C,WidgetMetric.VOLTAGE_V,WidgetMetric.CURRENT_MA,WidgetMetric.SOH_PERCENT));val v=render(TelemetryMatrixWidgetProvider(),config=cfg);assertEquals("34.2°C",v.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("4.12 V",v.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString());assertEquals("+1850 mA",v.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("96%",v.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString());assertTrue(v.findViewById<TextView>(R.id.matrix_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}")))
 }
