@@ -1,3 +1,21 @@
+## 2026-12-09 — PR #24 physical QA follow-up
+
+- [x] Tactical HUD `<185dp`: all six metric slots retained across two rows; gauge and percentage remain `GONE`; 8.5dp text, `includeFontPadding=false`, `maxLines=1`, centered compact rows, and 10dp / 8dp text-column insets.
+- [x] Tactical HUD 185–259dp and >=260dp tier rules remain unchanged.
+- [x] `SYSTEM_DYNAMIC` frame accent follows the application theme accent; dark/LIGHT surface contrast is resolved by the shared frame accent resolver.
+- [x] SPG CYAN and ELECTRIC COBALT preserve their approved dark/light color stops.
+- [x] Widget configuration preview and launcher use the same provider `baseViews` rendering path for frame colors.
+- [x] Bento Deck single-device duplicate battery detail is hidden only when a valid live level is shown in the ring; unavailable level retains `Terhubung`.
+- [x] Bento Deck multi-device labels and 3-device preview strip only a trailing battery percentage; right-side percentage/progress remains.
+- [x] Bento Deck 2×3 metadata and Precision Telemetry / Telemetry Matrix protected files remain unchanged.
+- [x] Regression tests added without removing or relaxing previous assertions.
+- [x] All nine `widget_*.xml` layout resources are checked for raw `<View` elements.
+- [ ] Anti-Slop UI Audit Gate: PENDING exact pushed HEAD.
+- [ ] Build and Unit Tests: PENDING exact pushed HEAD; JUnit XML counts and APK artifact to be recorded after CI.
+- [ ] Physical HiOS / itel P55 retest after fix: NOT RUN.
+
+---
+
 ## 2026-12-09 — PR #24 widget frame palette, refresh tap, compact HUD, Precision Telemetry, Bento clock
 
 - [x] Frame accent resolution is explicit per saved palette and independent from battery status/thermal color: SPG CYAN #22D3EE/#0284C7; ELECTRIC COBALT #3B82F6/#1D4ED8; SYSTEM DYNAMIC system_accent1_400 with luminance-guarded #38BDF8 fallback.
