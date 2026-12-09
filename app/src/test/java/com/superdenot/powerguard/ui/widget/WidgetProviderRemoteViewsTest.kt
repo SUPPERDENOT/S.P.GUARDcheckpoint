@@ -82,6 +82,27 @@ class WidgetProviderRemoteViewsTest {
  providers.forEach{(type,w,h)->val receiver=context.packageManager.getReceiverInfo(ComponentName(context,type),PackageManager.GET_META_DATA);assertTrue(receiver.enabled);assertTrue(receiver.exported);val p=context.resources.getXml(receiver.metaData.getInt(AppWidgetManager.META_DATA_APPWIDGET_PROVIDER));while(p.eventType!=org.xmlpull.v1.XmlPullParser.START_TAG)p.next();val ns="http://schemas.android.com/apk/res/android";assertEquals(w.toString(),p.getAttributeValue(ns,"targetCellWidth"));assertEquals(h.toString(),p.getAttributeValue(ns,"targetCellHeight"));assertEquals("0",p.getAttributeValue(ns,"updatePeriodMillis"));assertTrue(p.getAttributeResourceValue(ns,"previewLayout",0)!=0);if(type==BentoDeckWidgetProvider::class.java)assertEquals(0,p.getAttributeIntValue(ns,"resizeMode",-1));if(type==PrecisionTelemetryWidgetProvider::class.java)assertEquals(0,p.getAttributeIntValue(ns,"resizeMode",-1));if(type==TacticalHudWidgetProvider::class.java)assertEquals(1,p.getAttributeIntValue(ns,"resizeMode",-1));if(type==TelemetryMatrixWidgetProvider::class.java)assertEquals(1,p.getAttributeIntValue(ns,"resizeMode",-1));p.close()}
 }
 
+    @Test fun allWidgetLayoutsAvoidRawViewElements() {
+        val layouts = listOf(
+            R.layout.widget_precision_telemetry, R.layout.widget_precision_telemetry_preview,
+            R.layout.widget_tactical_hud, R.layout.widget_tactical_hud_preview,
+            R.layout.widget_bento_deck, R.layout.widget_bento_deck_preview,
+            R.layout.widget_telemetry_matrix, R.layout.widget_telemetry_matrix_preview,
+            R.layout.widget_telemetry_matrix_two
+        )
+        layouts.forEach { layoutId ->
+            val parser = context.resources.getLayout(layoutId)
+            try {
+                while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+                    if (parser.eventType == XmlPullParser.START_TAG) {
+                        assertFalse("Widget layouts must not declare raw <View> elements", parser.name == "View")
+                    }
+                    parser.next()
+                }
+            } finally { parser.close() }
+        }
+    }
+
     @Test fun allRuntimeWidgetTextViewsDeclareBoundedLinesAndEndEllipsis() {
         val layouts = listOf(
             R.layout.widget_precision_telemetry,
@@ -188,6 +209,42 @@ class WidgetProviderRemoteViewsTest {
         assertFalse(collectTextValues(view).any { it.matches(Regex("\\d{2}:\\d{2}")) })
     }
 
+    @Test fun tacticalHudTwoByOneKeepsAllSixMetricsAndCentersTheCompactRows() {
+        val id = 980
+        setWidgetOptions(id, TacticalHudWidgetProvider::class.java, 160, 40, maxWidth = 280)
+        val compactSnapshot = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            currentMa = -555, voltageMv = 3960, powerWatt = -2.2f, temperatureCelsius = 39.6f,
+            sohPercent = 96f, batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING
+        ))
+        val view = TacticalHudWidgetProvider().createRemoteViews(context, compactSnapshot, id, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        val status = view.findViewById<TextView>(R.id.hud_battery_status)
+        val metrics = view.findViewById<TextView>(R.id.hud_metric_line)
+        val density = context.resources.displayMetrics.density
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hud_battery_tank).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hud_battery_percent).visibility)
+        assertTrue(status.text.toString().contains("Discharging"))
+        assertTrue(status.text.toString().contains("-555 mA"))
+        assertTrue(status.text.toString().contains("39.6°C"))
+        assertTrue(metrics.text.toString().contains("-2.2 W"))
+        assertTrue(metrics.text.toString().contains("3.96 V"))
+        assertTrue(metrics.text.toString().contains("SOH 96%"))
+        listOf(status, metrics).forEach {
+            assertEquals(8.5f, it.textSize / density, 0.1f)
+            assertFalse(it.includeFontPadding)
+            assertEquals(1, it.maxLines)
+            assertEquals(Gravity.CENTER, it.gravity)
+            assertEquals(0.78f, it.textScaleX, 0.01f)
+        }
+        val column = view.findViewById<android.widget.LinearLayout>(R.id.hud_text_column)
+        val params = column.layoutParams as android.widget.LinearLayout.LayoutParams
+        assertEquals(1f, params.weight, 0f)
+        assertEquals(10f, params.marginStart / density, 0.5f)
+        assertEquals(8f, params.marginEnd / density, 0.5f)
+        assertEquals(Gravity.CENTER, column.gravity)
+        assertEquals(0, view.findViewById<View>(R.id.hud_content_row).paddingStart)
+    }
+
     @Test fun tacticalHudPercentageSpacingMatchesEffectiveWidthTiersAndKeepsTextColumnBalanced() {
         val cases = listOf(
             Triple(160, View.GONE, 0f),
@@ -209,8 +266,8 @@ class WidgetProviderRemoteViewsTest {
             val textColumn = view.findViewById<android.widget.LinearLayout>(R.id.hud_text_column)
             val columnParams = textColumn.layoutParams as android.widget.LinearLayout.LayoutParams
             assertEquals(1f, columnParams.weight, 0f)
-            assertEquals(4f, columnParams.marginStart / density, 0.5f)
-            assertEquals(if (widthDp < 175) 8f else if (widthDp < 260) 6f else 10f, columnParams.marginEnd / density, 0.5f)
+            assertEquals(if (widthDp < 185) 10f else 4f, columnParams.marginStart / density, 0.5f)
+            assertEquals(if (widthDp < 185) 8f else if (widthDp < 260) 6f else 10f, columnParams.marginEnd / density, 0.5f)
             assertEquals(Gravity.CENTER, textColumn.gravity)
             assertEquals(if (widthDp < 260) 16f else 20f, view.findViewById<TextView>(R.id.widget_settings_button).textSize / density, 0.5f)
         }
@@ -235,8 +292,54 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun bentoDeckShowsSingleAccessoryWithHybridFocusRing() {
  shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT);BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(accessories=listOf(BluetoothAccessory("Wireless Earbuds","Audio",75,"HEADSET")),updatedAtMillis=1700000000000L,permissionGranted=true,adapterEnabled=true))
- val v=render(BentoDeckWidgetProvider());assertEquals(View.GONE,v.findViewById<View>(R.id.hub_accessory_list).visibility);assertEquals(View.VISIBLE,v.findViewById<View>(R.id.hub_accessory_single).visibility);assertEquals("75%",v.findViewById<TextView>(R.id.hub_accessory_single_percent).text.toString());assertEquals("Wireless Earbuds",v.findViewById<TextView>(R.id.hub_accessory_single_name).text.toString());assertEquals("Baterai 75%",v.findViewById<TextView>(R.id.hub_accessory_single_detail).text.toString());assertEquals(android.widget.LinearLayout.VERTICAL,(v.findViewById<View>(R.id.hub_accessory_single) as android.widget.LinearLayout).orientation);assertEquals(1,v.findViewById<TextView>(R.id.hub_accessory_single_name).maxLines);assertEquals(58f,v.findViewById<View>(R.id.hub_accessory_single_ring).layoutParams.width/context.resources.displayMetrics.density,0.5f)
+ val v=render(BentoDeckWidgetProvider());assertEquals(View.GONE,v.findViewById<View>(R.id.hub_accessory_list).visibility);assertEquals(View.VISIBLE,v.findViewById<View>(R.id.hub_accessory_single).visibility);assertEquals("75%",v.findViewById<TextView>(R.id.hub_accessory_single_percent).text.toString());assertEquals("Wireless Earbuds",v.findViewById<TextView>(R.id.hub_accessory_single_name).text.toString());assertEquals(View.GONE,v.findViewById<View>(R.id.hub_accessory_single_detail).visibility);assertEquals(android.widget.LinearLayout.VERTICAL,(v.findViewById<View>(R.id.hub_accessory_single) as android.widget.LinearLayout).orientation);assertEquals(1,v.findViewById<TextView>(R.id.hub_accessory_single_name).maxLines);assertEquals(58f,v.findViewById<View>(R.id.hub_accessory_single_ring).layoutParams.width/context.resources.displayMetrics.density,0.5f)
 }
+
+    @Test fun bentoDeckShowsConnectedWhenSingleAccessoryBatteryIsUnavailable() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(
+            accessories = listOf(BluetoothAccessory("TWS", "Audio", null, "HEADSET")),
+            permissionGranted = true, adapterEnabled = true
+        ))
+        val view = render(BentoDeckWidgetProvider())
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_single_percent).visibility)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_single_bluetooth_icon).visibility)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_single_detail).visibility)
+        assertEquals("Terhubung", view.findViewById<TextView>(R.id.hub_accessory_single_detail).text.toString())
+    }
+
+    @Test fun bentoDeckRemovesTrailingPercentFromMultiAccessoryNamesAndKeepsRightSideValues() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(
+            accessories = listOf(
+                BluetoothAccessory("Aksesoris 18%", "Bluetooth", 18, "GENERIC"),
+                BluetoothAccessory("TWS 82%", "Audio", 82, "HEADSET")
+            ), permissionGranted = true, adapterEnabled = true
+        ))
+        val view = render(BentoDeckWidgetProvider())
+        val names = setOf(
+            view.findViewById<TextView>(R.id.hub_accessory_1_name).text.toString(),
+            view.findViewById<TextView>(R.id.hub_accessory_2_name).text.toString()
+        )
+        val percentages = setOf(
+            view.findViewById<TextView>(R.id.hub_accessory_1_percent).text.toString(),
+            view.findViewById<TextView>(R.id.hub_accessory_2_percent).text.toString()
+        )
+        assertEquals(setOf("Aksesoris", "TWS"), names)
+        assertEquals(setOf("18%", "82%"), percentages)
+    }
+
+    @Test fun bentoDeckPreviewSimulationAlsoCleansMultiAccessoryNames() {
+        val view = BentoDeckWidgetProvider().createPreviewRemoteViews(
+            context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig(), BentoDeckPreviewMode.THREE_DEVICES
+        ).apply(context, FrameLayout(context))
+        val names = setOf(
+            view.findViewById<TextView>(R.id.hub_accessory_1_name).text.toString(),
+            view.findViewById<TextView>(R.id.hub_accessory_2_name).text.toString(),
+            view.findViewById<TextView>(R.id.hub_accessory_3_name).text.toString()
+        )
+        assertEquals(setOf("Aksesoris", "TWS", "Aksesori"), names)
+    }
 
     @Test fun bentoDeckUsesMaximumReportedLauncherBoundsForItsFixedRingFootprint() {
         shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
