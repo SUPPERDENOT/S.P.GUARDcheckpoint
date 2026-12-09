@@ -112,7 +112,6 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setTextViewText(slot.subtitleId, subtitleText)
                     setViewVisibility(slot.subtitleId, if (subtitleText.isBlank()) View.GONE else View.VISIBLE)
                     setTextViewTextSize(slot.subtitleId, TypedValue.COMPLEX_UNIT_DIP, 9.5f)
-                    setBoolean(slot.subtitleId, "setIncludeFontPadding", false)
                     setInt(slot.subtitleId, "setMaxLines", 1)
                     setTextColor(slot.subtitleId, palette.secondary)
                 }
@@ -123,8 +122,6 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     else -> if (compact) 13.5f else 15.5f
                 }
                 setTextViewTextSize(slot.valueId, TypedValue.COMPLEX_UNIT_DIP, valueSize)
-                setBoolean(slot.labelId, "setIncludeFontPadding", false)
-                setBoolean(slot.valueId, "setIncludeFontPadding", false)
                 setInt(slot.labelId, "setMaxLines", 1)
                 setInt(slot.valueId, "setMaxLines", if (two) 2 else 1)
                 setTextColor(slot.labelId, palette.secondary)
