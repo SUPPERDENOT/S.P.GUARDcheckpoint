@@ -31,6 +31,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 val component = android.content.ComponentName(context, providerClass)
                 if (appWidgetId !in manager.getAppWidgetIds(component)) return@launch
                 beforeRender(context)
+                BluetoothAccessorySnapshotStore(context).write(BluetoothAccessoryReader(context).readConnectedDevices())
                 val now = System.currentTimeMillis()
                 WidgetSnapshotStore(context).touchSnapshotTimestamp(now)
                 BluetoothAccessorySnapshotStore(context).touchSnapshotTimestamp(now)
