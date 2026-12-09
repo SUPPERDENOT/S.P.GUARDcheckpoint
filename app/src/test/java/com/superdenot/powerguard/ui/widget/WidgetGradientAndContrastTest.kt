@@ -14,6 +14,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import com.superdenot.powerguard.PowerGuardTestApplication
+import com.superdenot.powerguard.ui.theme.MidnightAccent
+import com.superdenot.powerguard.ui.theme.MonochromeVariant
+import com.superdenot.powerguard.ui.theme.NordicFrostAccent
+import com.superdenot.powerguard.ui.theme.ThemePackConfig
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -50,7 +54,8 @@ class WidgetGradientAndContrastTest {
         val frame = WidgetFrameRenderer.resolveAccentColors(
             WidgetAccentPalette.SYSTEM_DYNAMIC,
             resolved.palette.accent,
-            resolved.palette.isDark
+            resolved.palette.isDark,
+            resolved.palette.surface
         )
         assertEquals(resolved.palette.accent, frame.primary)
         assertEquals(resolved.palette.accent, frame.secondary)
@@ -79,7 +84,7 @@ class WidgetGradientAndContrastTest {
             null
         )
         assertEquals(0xFF334155.toInt(), resolved.palette.accent)
-        val frame = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SYSTEM_DYNAMIC, resolved.palette.accent, resolved.palette.isDark)
+        val frame = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SYSTEM_DYNAMIC, resolved.palette.accent, resolved.palette.isDark, resolved.palette.surface)
         assertEquals(0xFF334155.toInt(), frame.primary)
         assertEquals(0xFF334155.toInt(), frame.secondary)
     }
@@ -193,6 +198,31 @@ class WidgetGradientAndContrastTest {
         assertTrue(requiresDualWallpaperPreviews(BentoDeckWidgetProvider::class.java.name, WidgetStyleResolver.resolve(
             WidgetConfig(backgroundOpacityPercent = 100), WidgetPalette.fallback(), null
         )))
+    }
+
+
+    @Test
+    fun followAppUsesTintedThemeCanvasTokensIndependentOfSystemNightMode() {
+        val cases = listOf(
+            ThemePackConfig.MidnightViolet(midnightAccent = MidnightAccent.PINK) to 0xFF281B22.toInt(),
+            ThemePackConfig.MidnightViolet(midnightAccent = MidnightAccent.GREEN) to 0xFF11221B.toInt(),
+            ThemePackConfig.MidnightViolet(midnightAccent = MidnightAccent.VIOLET) to 0xFF1E1B2E.toInt(),
+            ThemePackConfig.MidnightViolet(midnightAccent = MidnightAccent.CYAN) to 0xFF0F1E28.toInt(),
+            ThemePackConfig.AmoledPure() to 0xFF000000.toInt(),
+            ThemePackConfig.Monochrome(MonochromeVariant.DARK_CHARCOAL) to 0xFF18181B.toInt(),
+            ThemePackConfig.Monochrome(MonochromeVariant.LIGHT_PAPER) to 0xFFF8FAFC.toInt(),
+            ThemePackConfig.NordicFrost(NordicFrostAccent.COBALT_STEEL) to 0xFFF8FAFC.toInt()
+        )
+        cases.forEach { (theme, expectedSurface) ->
+            val paletteDay = WidgetPalette.fromTheme(theme, systemDark = false)
+            val paletteNight = WidgetPalette.fromTheme(theme, systemDark = true)
+            val config = WidgetConfig(brightnessMode = WidgetBrightnessMode.FOLLOW_APP)
+            val resolvedDay = WidgetStyleResolver.resolve(config, paletteDay, null)
+            val resolvedNight = WidgetStyleResolver.resolve(config, paletteNight, null)
+            assertEquals(expectedSurface, resolvedDay.palette.surface)
+            assertEquals(expectedSurface, resolvedNight.palette.surface)
+            assertEquals(resolvedDay.palette.surface, resolvedNight.palette.surface)
+        }
     }
 
 }
