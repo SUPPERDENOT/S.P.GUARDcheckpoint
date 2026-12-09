@@ -5,7 +5,8 @@
 - [x] Theme save path remains reactive and in-process: the dialog invokes its callback, ViewModel persists the latest ThemePackConfig and updates StateFlow; no MainActivity launch is present in the Save path. MainActivity reconciles the persisted theme on resume.
 - [x] Theme picker/configuration dialog surfaces explicitly use alpha 1.0 and the Dialog window dim amount is 0.65.
 - [x] The app's existing widget palette snapshot persists the resolved surface, accent, secondary accent and dark/light polarity, then requests updates through the existing all-active-widget dispatcher.
-- [x] FOLLOW APP uses deterministic tinted canvas tokens for Midnight Pink/Green/Violet/Cyan, AMOLED Pure, Monochrome dark/light and Nordic Frost light; system dynamic frame contrast receives the actual resolved surface. Explicit accent overrides and manual brightness modes remain separate.
+- [x] FOLLOW APP uses deterministic tinted canvas tokens for Midnight Pink/Green/Violet/Cyan, AMOLED Pure, Monochrome dark/light and Nordic Frost light; system dynamic frame contrast receives the actual rendered canvas. Manual LIGHT/DARK/TRUE BLACK OLED modes retain their prior background canvas and explicit accent overrides remain separate.
+- [x] Dynamic RemoteViews sizing uses supported actions only; `includeFontPadding=false` is defined in XML (including the locked Precision Telemetry layout), not invoked through unsupported reflection. Deep Sleep values omit the redundant `Sleep ` prefix.
 - [x] Telemetry Matrix 3×2 / 4×2 four-cell layout has label/value/optional-subtitle rows; status, Deep Sleep and ETA are separated without ellipsis. Gear is end-aligned with the header's 8dp inset and the footer clock remains centered.
 - [x] Added regression tests for 99% / 100% font sizes, Matrix three-row content / right inset, tinted FOLLOW APP theme surfaces, and sequential ThemePreferences saves.
 - [ ] Final GitHub Actions on the final documentation-updated HEAD: NOT RUN / PENDING.
