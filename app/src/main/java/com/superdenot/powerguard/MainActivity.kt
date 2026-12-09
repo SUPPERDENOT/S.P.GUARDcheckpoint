@@ -64,6 +64,7 @@ import com.superdenot.powerguard.ui.widget.BluetoothWidgetSync
 import com.superdenot.powerguard.ui.widget.WidgetBenchmarkSnapshot
 import com.superdenot.powerguard.ui.widget.WidgetDeepLinkContract
 import com.superdenot.powerguard.ui.widget.WidgetPalette
+import com.superdenot.powerguard.ui.widget.WidgetStyleResolver
 import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
 import com.superdenot.powerguard.ui.widget.WidgetTelemetrySnapshot
 
@@ -245,7 +246,11 @@ class MainActivity : ComponentActivity() {
                 }
                 LaunchedEffect(widgetUiActive, themePackConfig, systemDark) {
                     if (!widgetUiActive) return@LaunchedEffect
-                    widgetSnapshotStore.updateTheme(WidgetPalette.fromTheme(themePackConfig, systemDark))
+                    val appPalette = WidgetPalette.fromTheme(themePackConfig, systemDark)
+                    val synchronizedPalette = appPalette.copy(
+                        surface = WidgetStyleResolver.resolveFollowAppSurface(appPalette)
+                    )
+                    widgetSnapshotStore.updateTheme(synchronizedPalette)
                 }
                 val monitoringEnabled by vm.batteryMonitoringEnabled.collectAsState()
                 val headerStatus = resolveMonitoringHeaderStatus(
