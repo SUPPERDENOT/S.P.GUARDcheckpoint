@@ -51,8 +51,11 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val eta = etaRaw.takeIf { it !in setOf("~...", "Menunggu data", "Belum tersedia", "Nonaktif", "Mengisi daya", "--", "Unknown") }
             ?: t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
             ?: "SOH --%"
-        val line1 = listOf(status, current ?: "-- mA", temp ?: "--°C").joinToString(" • ")
-        val line2 = listOf(power ?: "-- W", voltage ?: "-- V", eta).joinToString(" • ")
+        val compactSeparators = small || (medium && resolvedWidth < 225)
+        val separator = if (compactSeparators) "•" else " • "
+        fun compactIfNeeded(value: String): String = if (compactSeparators) value.replace(" ", "") else value
+        val line1 = listOf(status, compactIfNeeded(current ?: "-- mA"), compactIfNeeded(temp ?: "--°C")).joinToString(separator)
+        val line2 = listOf(compactIfNeeded(power ?: "-- W"), compactIfNeeded(voltage ?: "-- V"), eta).joinToString(separator)
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         return baseViews(context, R.layout.widget_tactical_hud, snapshot, 260f / 48f, appWidgetId, effective).apply {
@@ -67,11 +70,12 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hud_battery_percent, if (small) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.hud_battery_status, View.VISIBLE)
             setViewVisibility(R.id.hud_metric_line, View.VISIBLE)
-            setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
+            setViewVisibility(R.id.widget_settings_button, if (small) View.GONE else View.VISIBLE)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, if (small || medium) 16f else 20f)
-            setViewLayoutWidth(R.id.widget_settings_button, 40f, TypedValue.COMPLEX_UNIT_DIP)
+            setViewLayoutWidth(R.id.widget_settings_button, if (medium) 48f else 40f, TypedValue.COMPLEX_UNIT_DIP)
             setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
-            setViewPadding(R.id.hud_content_row, if (small) 0 else px(8), 0, px(40), 0)
+            setViewPadding(R.id.widget_settings_button, 0, 0, if (medium) px(6) else 0, 0)
+            setViewPadding(R.id.hud_content_row, if (small) 0 else px(8), 0, if (small) px(8) else if (medium) px(48) else px(40), 0)
             setFloat(R.id.hud_battery_status, "setTextScaleX", 1f)
             setFloat(R.id.hud_metric_line, "setTextScaleX", 1f)
             setInt(R.id.hud_battery_status, "setGravity", if (small) Gravity.CENTER else Gravity.START)
@@ -79,9 +83,10 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setViewLayoutMargin(R.id.hud_battery_tank, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 2f; else -> 5f }, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 6f; else -> 12f }, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, when { small -> 6f; medium -> 2f; else -> 4f }, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, if (small || medium) 4f else 10f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_metric_line, RemoteViews.MARGIN_TOP, if (small) 2f else 0f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, when { small -> 8f; medium -> 2f; else -> 4f }, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, when { small -> 8f; medium -> 2f; else -> 10f }, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_metric_line, RemoteViews.MARGIN_TOP, when { small -> 2f; medium -> 3f; else -> 0f }, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.widget_settings_button, RemoteViews.MARGIN_END, 0f, TypedValue.COMPLEX_UNIT_DIP)
             }
         }
     }
