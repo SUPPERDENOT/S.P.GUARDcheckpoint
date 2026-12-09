@@ -14,7 +14,8 @@
 
 ### Verification
 - CI #1638 attempt 1 reached the workflow's 30-minute `timeout-minutes` while `:app:testDebugUnitTest` was active; it did not report a failing test before cancellation. Re-running the cancelled job completed 757 tests and exposed one stale legacy assertion in `tankGaugeSplitCardUsesBatteryPercentageAndMeasuredCompanionMetrics`: the normal-width `84%` default is now 34dp, not 26dp. The assertion was corrected to 34dp; dedicated 99% / 100% adaptive-size assertions remain intact.
-- GitHub Actions, final JUnit XML, final debug APK artifact IDs, and protected-path comparison: PENDING on the final documentation-updated HEAD.
+- CI retry on the corrected test assertion: Run #1641 (`48392311680`) completed with both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` = SUCCESS at HEAD `8f5a5d6fafc602be7290c3cd8046833c474824e5`. JUnit XML: 757 tests, 757 passed, 0 failures, 0 errors, 0 skipped. Debug APK artifact ID `16330005932`, size `18,035,008` bytes; JUnit artifact ID `16330235449`.
+- Final documentation-updated HEAD CI and artifact verification: PENDING (documentation-only commits after Run #1641).
 - Physical-device visual/back-stack QA on HiOS / itel P55: NOT RUN.
 - Precision Telemetry XML/info, Bento Deck, Tactical HUD, WidgetConfigActivity, widget metadata, service/receiver, Room, worker, RECOVERY_HOLD, and other locked paths are intended to remain unchanged; final compare is pending.
 
