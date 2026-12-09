@@ -41,9 +41,11 @@ class WidgetConfigStoreTest {
                 backgroundOpacityPercent = 15,
                 frameStyle = WidgetFrameStyle.GRADIENT_RIM
             )
+            val refresh = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET)
             store.save(101, first)
             store.save(202, second)
             store.save(303, gradient)
+            store.save(404, refresh)
 
             assertEquals(first.normalized(), store.read(101))
             assertEquals(WidgetCardTapAction.OFF, store.read(101).cardTapAction)
@@ -52,7 +54,9 @@ class WidgetConfigStoreTest {
             assertEquals(listOf(WidgetMetric.SOH_PERCENT, WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_STATUS), store.read(101).orderedVisibleMetrics())
             assertEquals(second.normalized(), store.read(202))
             assertEquals(gradient.normalized(), store.read(303))
+            assertEquals(refresh.normalized(), store.read(404))
             assertEquals(WidgetFrameStyle.GRADIENT_RIM, store.read(303).frameStyle)
+            assertEquals(WidgetCardTapAction.REFRESH_WIDGET, store.read(404).cardTapAction)
 
             store.delete(intArrayOf(101))
             assertEquals(WidgetConfig(), store.read(101))

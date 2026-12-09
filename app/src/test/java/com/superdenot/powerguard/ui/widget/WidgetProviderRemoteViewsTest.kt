@@ -195,7 +195,7 @@ class WidgetProviderRemoteViewsTest {
         val density = context.resources.displayMetrics.density
         cases.forEachIndexed { index, (widthDp, expectedVisibility, expectedPercentMargin) ->
             val widgetId = 970 + index
-            setWidgetOptions(widgetId, TacticalHudWidgetProvider::class.java, 140, 40, maxWidth = widthDp)
+            setWidgetOptions(widgetId, TacticalHudWidgetProvider::class.java, widthDp, 40, maxWidth = 280)
             val view = render(TacticalHudWidgetProvider(), id = widgetId)
             val percent = view.findViewById<TextView>(R.id.hud_battery_percent)
             val percentParams = percent.layoutParams as android.widget.LinearLayout.LayoutParams
@@ -361,8 +361,9 @@ class WidgetProviderRemoteViewsTest {
         val view = PrecisionTelemetryWidgetProvider()
             .createRemoteViews(context, missingTemperature, AppWidgetManager.INVALID_APPWIDGET_ID, config)
             .apply(context, FrameLayout(context))
-        assertEquals("—°C • SOH 96%", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
-        assertEquals(View.GONE, view.findViewById<View>(R.id.metric_line_two).visibility)
+        assertEquals("—°C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
+        assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).let { it.text.toString() })
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
         assertFalse(view.findViewById<TextView>(R.id.metric_line_one).text.toString().contains("Suhu"))
     }
 
@@ -380,8 +381,10 @@ class WidgetProviderRemoteViewsTest {
         val density = context.resources.displayMetrics.density
         assertEquals(32f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
         assertEquals(64f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
-        assertEquals(26f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
-        assertEquals(View.GONE, view.findViewById<View>(R.id.metric_line_two).visibility)
+        assertEquals(34f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
+        assertEquals("34.2°C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
+        assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
     }
 
     @Test fun cardTapUsesConfiguredDestinationAndGearRemainsSeparate() {
@@ -638,6 +641,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(Gravity.CENTER, matrixTwo.findViewById<TextView>(R.id.matrix_updated_at).gravity)
         assertEquals(10f, (bento.findViewById<View>(R.id.hub_header).parent as View).paddingTop / density, 0.5f)
         assertEquals(10f, (bento.findViewById<View>(R.id.hub_updated_at).parent as View).paddingBottom / density, 0.5f)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, bento.findViewById<View>(R.id.hub_updated_at).layoutParams.width)
+        assertEquals(Gravity.CENTER, bento.findViewById<TextView>(R.id.hub_updated_at).gravity)
     }
 
     @Test fun tacticalHudUsesExactTwoThreeAndFourColumnVisibilityAndMetricTiers() {
@@ -655,7 +660,7 @@ class WidgetProviderRemoteViewsTest {
             Triple(260, View.VISIBLE, 14f)
         ).forEachIndexed { index, (widthDp, expectedVisibility, expectedTankWidth) ->
             val id = 700 + index
-            setWidgetOptions(id, TacticalHudWidgetProvider::class.java, 140, 40, maxWidth = widthDp)
+            setWidgetOptions(id, TacticalHudWidgetProvider::class.java, widthDp, 40, maxWidth = 280)
             val view = TacticalHudWidgetProvider().createRemoteViews(context, data, id, WidgetConfig())
                 .apply(context, FrameLayout(context))
             assertEquals(expectedVisibility, view.findViewById<View>(R.id.hud_battery_tank).visibility)
@@ -663,11 +668,16 @@ class WidgetProviderRemoteViewsTest {
             if (expectedVisibility == View.VISIBLE) {
                 assertEquals(expectedTankWidth, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / density, 0.5f)
             }
-            assertEquals("Charging • +1907 mA • 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+            if (widthDp < 185) {
+                assertEquals("+1907mA 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+            } else {
+                assertEquals("Charging • +1907 mA • 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+            }
             val secondLine = view.findViewById<TextView>(R.id.hud_metric_line).text.toString()
             assertTrue(secondLine.contains("+8.1 W"))
             assertTrue(secondLine.contains("4.24 V"))
-            assertTrue(secondLine.contains("~43m") || secondLine.contains("SOH 88%"))
+            if (widthDp < 185) assertEquals("+8.1W 4.24V", secondLine)
+            else assertTrue(secondLine.contains("~43m") || secondLine.contains("SOH 88%"))
             val textColumn = view.findViewById<android.widget.LinearLayout>(R.id.hud_text_column)
             val params = textColumn.layoutParams as android.widget.LinearLayout.LayoutParams
             assertEquals(1f, params.weight, 0f)
@@ -998,6 +1008,44 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(88, gradient.height)
         assertEquals(Bitmap.Config.ARGB_8888, gradient.config)
         assertTrue(gradient.hasAlpha())
+    }
+
+
+    @Test fun widgetFrameAccentColorsFollowSavedPaletteAndNeverUseBatteryAlertPink() {
+        val cyan = WidgetFrameRenderer.resolveAccentColors(context, WidgetAccentPalette.SPG_CYAN)
+        assertEquals(0xFF22D3EE.toInt(), cyan.primary)
+        assertEquals(0xFF0284C7.toInt(), cyan.secondary)
+        val cobalt = WidgetFrameRenderer.resolveAccentColors(context, WidgetAccentPalette.ELECTRIC_COBALT)
+        assertEquals(0xFF3B82F6.toInt(), cobalt.primary)
+        assertEquals(0xFF1D4ED8.toInt(), cobalt.secondary)
+        val dynamic = WidgetFrameRenderer.resolveAccentColors(context, WidgetAccentPalette.SYSTEM_DYNAMIC)
+        assertTrue(dynamic.primary != 0xFFF43F5E.toInt())
+        assertTrue(WidgetFrameRenderer.isReadableOnInstrumentSurface(dynamic.primary))
+    }
+
+    @Test fun refreshWidgetCardTapUsesPerWidgetExplicitBroadcastIdentity() {
+        val app = context.applicationContext as Application
+        val first = render(PrecisionTelemetryWidgetProvider(), id = 977, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
+        first.findViewById<View>(R.id.widget_root).performClick()
+        val firstIntent = shadowOf(app).nextBroadcast
+        assertEquals(InstrumentWidgetProvider.ACTION_WIDGET_TAP_REFRESH, firstIntent.action)
+        assertEquals(Uri.parse("powerguard://widget/tap-refresh/977"), firstIntent.data)
+        assertEquals(977, firstIntent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
+
+        val second = render(PrecisionTelemetryWidgetProvider(), id = 978, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
+        second.findViewById<View>(R.id.widget_root).performClick()
+        val secondIntent = shadowOf(app).nextBroadcast
+        assertEquals(Uri.parse("powerguard://widget/tap-refresh/978"), secondIntent.data)
+        assertTrue(firstIntent.data != secondIntent.data)
+    }
+
+    @Test fun precisionTelemetryHidesSeparateSohRowWhenUnavailable() {
+        val missingSoh = snapshot.copy(telemetry = snapshot.telemetry.copy(sohPercent = null))
+        val view = PrecisionTelemetryWidgetProvider().createRemoteViews(
+            context, missingSoh, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()
+        ).apply(context, FrameLayout(context))
+        assertEquals("34.2°C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
+        assertEquals(View.GONE, view.findViewById<View>(R.id.metric_line_two).visibility)
     }
 
 }
