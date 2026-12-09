@@ -28,6 +28,7 @@ object WidgetStyleResolver {
     const val TEXT_MUTED = 0xFF9EADBE.toInt()
     const val TEXT_SECONDARY = 0xFFCBD5E1.toInt()
     const val TEXT_SECONDARY_LIGHT = 0xFF334155.toInt()
+    const val LIGHT_SURFACE_ACCENT_FALLBACK = 0xFF334155.toInt()
     const val TEXT_SLATE = 0xFF64748B.toInt()
     const val LOW_OPACITY_ACCENT_LIGHT = 0xFF0369A1.toInt()
     const val LOW_OPACITY_ACCENT_DARK = 0xFF38BDF8.toInt()
@@ -36,11 +37,6 @@ object WidgetStyleResolver {
 
     fun resolve(config: WidgetConfig, appPalette: WidgetPalette, temperatureCelsius: Float?): ResolvedWidgetStyle {
         val normalized = config.normalized()
-        val accent = when (normalized.accentPalette) {
-            WidgetAccentPalette.SPG_CYAN -> ELECTRIC_CYAN
-            WidgetAccentPalette.ELECTRIC_COBALT -> ELECTRIC_COBALT
-            WidgetAccentPalette.SYSTEM_DYNAMIC -> appPalette.accent
-        }
         val base = when (normalized.brightnessMode) {
             WidgetBrightnessMode.FOLLOW_APP -> appPalette
             WidgetBrightnessMode.LIGHT -> appPalette.copy(
@@ -58,6 +54,11 @@ object WidgetStyleResolver {
                 foreground = TEXT_LIGHT, secondary = TEXT_LIGHT,
                 accentForeground = 0xFF000000.toInt(), isDark = true
             )
+        }
+        val accent = when (normalized.accentPalette) {
+            WidgetAccentPalette.SPG_CYAN -> ELECTRIC_CYAN
+            WidgetAccentPalette.ELECTRIC_COBALT -> ELECTRIC_COBALT
+            WidgetAccentPalette.SYSTEM_DYNAMIC -> resolveSystemDynamicAccent(appPalette.accent, base.isDark)
         }
         val foreground = if (base.isDark) TEXT_LIGHT else TEXT_DARK
         val secondary = if (base.isDark) TEXT_SECONDARY else TEXT_SECONDARY_LIGHT
@@ -95,6 +96,16 @@ object WidgetStyleResolver {
             badgeColor = if (base.isDark) effectiveAccent else contrastAdjustedAccent(effectiveAccent, false),
             frameStyle = normalized.frameStyle
         )
+    }
+
+    /** Resolves SYSTEM_DYNAMIC once for the active card polarity so Gear and frame share a contrast-safe color. */
+    internal fun resolveSystemDynamicAccent(color: Int, darkSurface: Boolean): Int {
+        if (!darkSurface && contrastRatio(
+                relativeLuminance(color),
+                relativeLuminance(0xFFFFFFFF.toInt())
+            ) < 3.0
+        ) return LIGHT_SURFACE_ACCENT_FALLBACK
+        return contrastAdjustedAccent(color, darkSurface)
     }
 
     internal fun resolveFrameAccent(color: Int, darkSurface: Boolean): Int =

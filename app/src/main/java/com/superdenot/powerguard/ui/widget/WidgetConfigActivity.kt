@@ -447,25 +447,9 @@ private fun WidgetPreviewCard(
     bentoPreviewMode: BentoDeckPreviewMode
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val darkWallpaperPreview = caption == "DARK WALLPAPER" && config.brightnessMode == WidgetBrightnessMode.LIGHT
-    val lightWallpaperPreview = caption == "LIGHT WALLPAPER" && config.backgroundOpacityPercent < WidgetStyleResolver.LOW_OPACITY_THRESHOLD_PERCENT
-    val previewConfig = when {
-        darkWallpaperPreview -> config.copy(brightnessMode = WidgetBrightnessMode.FOLLOW_APP)
-        lightWallpaperPreview -> config.copy(brightnessMode = WidgetBrightnessMode.LIGHT)
-        else -> config
-    }
-    val previewSnapshot = when {
-        darkWallpaperPreview -> snapshot.copy(palette = snapshot.palette.copy(
-            background = WidgetStyleResolver.DARK_GRAPHITE, surface = WidgetStyleResolver.SURFACE_GRAPHITE,
-            foreground = WidgetStyleResolver.TEXT_LIGHT, secondary = WidgetStyleResolver.TEXT_SECONDARY, isDark = true
-        ))
-        lightWallpaperPreview -> snapshot.copy(palette = snapshot.palette.copy(
-            background = WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, surface = 0xFFFFFFFF.toInt(),
-            foreground = WidgetStyleResolver.TEXT_DARK, secondary = WidgetStyleResolver.TEXT_SECONDARY_LIGHT, isDark = false
-        ))
-        else -> snapshot
-    }
-    val remoteViews = remember(previewConfig, previewSnapshot, provider, widgetId, bentoPreviewMode) {
+    // Wallpaper is only the preview backdrop. Keep the saved widget config and persisted
+    // application-theme palette identical to launcher rendering on both preview cards.
+    val remoteViews = remember(config, snapshot, provider, widgetId, bentoPreviewMode) {
         val widgetProvider = when (provider.className) {
             PrecisionTelemetryWidgetProvider::class.java.name -> PrecisionTelemetryWidgetProvider()
             TacticalHudWidgetProvider::class.java.name -> TacticalHudWidgetProvider()
@@ -474,10 +458,10 @@ private fun WidgetPreviewCard(
         }
         val views = if (provider.className == BentoDeckWidgetProvider::class.java.name) {
             (widgetProvider as BentoDeckWidgetProvider).createPreviewRemoteViews(
-                context, previewSnapshot, widgetId, previewConfig, bentoPreviewMode
+                context, snapshot, widgetId, config, bentoPreviewMode
             )
         } else {
-            widgetProvider.createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
+            widgetProvider.createRemoteViews(context, snapshot, widgetId, config)
         }
         widgetProvider.applyPreviewResizeScale(context, widgetId, views)
         views

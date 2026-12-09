@@ -104,8 +104,8 @@ class WidgetStyleResolverTest {
     @Test fun rimAccentTracksSelectedPaletteWithoutThermalInference() {
         val below = WidgetStyleResolver.resolve(WidgetConfig(), appPalette, 39.9f)
         val atThreshold = WidgetStyleResolver.resolve(WidgetConfig(), appPalette, 40f)
-        assertEquals(appPalette.accent, below.rimColor)
-        assertEquals(appPalette.accent, atThreshold.rimColor)
+        assertEquals(WidgetStyleResolver.resolveSystemDynamicAccent(appPalette.accent, false), below.rimColor)
+        assertEquals(WidgetStyleResolver.resolveSystemDynamicAccent(appPalette.accent, false), atThreshold.rimColor)
     }
 
     @Test fun allFourFrameStylesResolveWithTheSelectedAccent() {

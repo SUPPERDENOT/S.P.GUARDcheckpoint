@@ -27,13 +27,15 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
         val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
         // HiOS may report landscape width in MAX_WIDTH while portrait MIN_WIDTH is the active strip.
-        val activeWidth = if (minWidth > 0) minWidth else maxWidth.takeIf { it > 0 } ?: 260
-        val small = activeWidth < 185
-        val medium = activeWidth in 185..259
+        val activeWidth = if (minWidth > 0) minWidth else maxWidth
+        // Preserve the full-width default until Android supplies the widget's actual bounds.
+        val resolvedWidth = activeWidth.takeIf { it > 0 } ?: 260
+        val small = resolvedWidth < 185
+        val medium = resolvedWidth in 185..259
         val tankW = if (medium) 11 else 14
         val tankH = if (medium) 20 else 26
         val percentSize = if (small || medium) 15f else 21f
-        val textSize = if (small) 8.5f else if (medium) 9.5f else 12f
+        val textSize = if (small) 9.5f else if (medium) 8.5f else 12f
         val status = when (t.batteryChargeStatus) {
             BatteryChargeStatus.CHARGING -> "Charging"
             BatteryChargeStatus.DISCHARGING -> "Discharging"
@@ -70,15 +72,16 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewLayoutWidth(R.id.widget_settings_button, 40f, TypedValue.COMPLEX_UNIT_DIP)
             setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
             setViewPadding(R.id.hud_content_row, if (small) 0 else px(8), 0, px(40), 0)
-            setFloat(R.id.hud_battery_status, "setTextScaleX", if (small) 0.78f else 1f)
-            setFloat(R.id.hud_metric_line, "setTextScaleX", if (small) 0.78f else 1f)
+            setFloat(R.id.hud_battery_status, "setTextScaleX", 1f)
+            setFloat(R.id.hud_metric_line, "setTextScaleX", 1f)
             setInt(R.id.hud_battery_status, "setGravity", if (small) Gravity.CENTER else Gravity.START)
             setInt(R.id.hud_metric_line, "setGravity", if (small) Gravity.CENTER else Gravity.START)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setViewLayoutMargin(R.id.hud_battery_tank, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 2f; else -> 5f }, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 6f; else -> 12f }, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, if (small) 10f else 4f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, when { small -> 8f; medium -> 6f; else -> 10f }, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, when { small -> 6f; medium -> 2f; else -> 4f }, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, if (small || medium) 4f else 10f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_metric_line, RemoteViews.MARGIN_TOP, if (small) 2f else 0f, TypedValue.COMPLEX_UNIT_DIP)
             }
         }
     }

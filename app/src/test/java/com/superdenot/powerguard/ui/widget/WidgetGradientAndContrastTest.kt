@@ -29,9 +29,44 @@ class WidgetGradientAndContrastTest {
         val light = WidgetFrameRenderer.resolveAccentColors(WidgetAccentPalette.SYSTEM_DYNAMIC, terracotta, false)
         assertEquals(terracotta, dark.primary)
         assertEquals(terracotta, dark.secondary)
-        assertEquals(WidgetStyleResolver.resolveFrameAccent(terracotta, false), light.primary)
+        assertEquals(WidgetStyleResolver.resolveSystemDynamicAccent(terracotta, false), light.primary)
         assertEquals(light.primary, light.secondary)
         assertTrue(light.primary != terracotta)
+    }
+
+    @Test fun nearWhiteSystemDynamicAccentUsesSharedDarkSlateForLightGearAndFrame() {
+        val nearWhite = 0xFFE5E5E5.toInt()
+        val lightAppPalette = WidgetPalette.fallback().copy(
+            surface = 0xFFFFFFFF.toInt(),
+            accent = nearWhite,
+            isDark = false
+        )
+        val resolved = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.FOLLOW_APP, accentPalette = WidgetAccentPalette.SYSTEM_DYNAMIC),
+            lightAppPalette,
+            null
+        )
+        assertEquals(0xFF334155.toInt(), resolved.palette.accent)
+        val frame = WidgetFrameRenderer.resolveAccentColors(
+            WidgetAccentPalette.SYSTEM_DYNAMIC,
+            resolved.palette.accent,
+            resolved.palette.isDark
+        )
+        assertEquals(resolved.palette.accent, frame.primary)
+        assertEquals(resolved.palette.accent, frame.secondary)
+
+        val explicitCyan = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.SPG_CYAN),
+            lightAppPalette,
+            null
+        )
+        val explicitCobalt = WidgetStyleResolver.resolve(
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, accentPalette = WidgetAccentPalette.ELECTRIC_COBALT),
+            lightAppPalette,
+            null
+        )
+        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, explicitCyan.palette.accent)
+        assertEquals(WidgetStyleResolver.ELECTRIC_COBALT, explicitCobalt.palette.accent)
     }
 
     @Test fun explicitFramePalettesKeepApprovedDarkAndLightAccentVariants() {

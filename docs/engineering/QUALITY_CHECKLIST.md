@@ -1,3 +1,18 @@
+## 2026-12-09 — PR #24 FOLLOW APP / Matrix Gear / Tactical HUD batch
+
+- [x] Re-read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and scripts/ui-audit.sh.
+- [x] Read upstream Android android-dev, android-testing, android-ux, and Anti-Slop antislop-ui / antislop-human source guidance from the supplied archives.
+- [x] Confirmed application theme palette is persisted through WidgetPalette.fromTheme(themePackConfig, systemDark) and WidgetSnapshotStore.updateTheme; systemDark only affects the app's own SYSTEM appearance selection.
+- [x] Unified SYSTEM_DYNAMIC contrast resolution for Gear and frame; near-white accents on light surfaces use #334155; explicit SPG_CYAN / ELECTRIC_COBALT remain overrides.
+- [x] Configuration previews now use the same unmodified saved config and app-theme snapshot as launcher rendering on both wallpaper backdrops; CARD TAP ACTION / Refresh Widget remains intact.
+- [x] Matrix 3×2 header uses 12dp start / 8dp end padding and 0dp Gear end margin; two-metric layout remains untouched.
+- [x] Tactical HUD <185dp uses 9.5dp centered rows, textScaleX 1.0, 6dp / 4dp margins, 2dp second-row gap, gauge/percent GONE; 185–259dp uses 8.5dp rows, 2dp / 4dp margins and preserves 11×20dp gauge / 15dp percentage; >=260dp remains unchanged.
+- [ ] Focused unit tests, Android build, and Anti-Slop UI Audit Gate: PENDING exact pushed HEAD.
+- [ ] Protected-path zero-diff audit and nine-layout raw-<View scan: PENDING exact pushed HEAD.
+- [ ] Physical HiOS / itel P55 visual and resize QA: NOT RUN.
+
+---
+
 ## 2026-12-09 — PR #24 CI #1588 test correction
 
 - [x] Inspected the failed Build and Unit Tests job log and downloaded JUnit XML artifact `16261658667`.

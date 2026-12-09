@@ -33,7 +33,7 @@ internal object WidgetFrameRenderer {
         val stops = when (palette) {
             WidgetAccentPalette.SPG_CYAN -> SPG_CYAN to SPG_CYAN_SECONDARY
             WidgetAccentPalette.ELECTRIC_COBALT -> ELECTRIC_COBALT to ELECTRIC_COBALT_SECONDARY
-            WidgetAccentPalette.SYSTEM_DYNAMIC -> appThemeAccent to appThemeAccent
+            WidgetAccentPalette.SYSTEM_DYNAMIC -> WidgetStyleResolver.resolveSystemDynamicAccent(appThemeAccent, darkSurface) to appThemeAccent
         }
         return WidgetFrameAccentColors(
             primary = WidgetStyleResolver.resolveFrameAccent(stops.first, darkSurface),

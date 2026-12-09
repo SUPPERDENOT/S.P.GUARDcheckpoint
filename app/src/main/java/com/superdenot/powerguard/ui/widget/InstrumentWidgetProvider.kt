@@ -148,7 +148,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setInt(R.id.widget_low_opacity_scrim, "setImageAlpha", scrimAlpha)
             setViewVisibility(R.id.widget_low_opacity_scrim, if (scrimAlpha > 0) View.VISIBLE else View.GONE)
             val density = context.resources.displayMetrics.density
-            val frameAccent = WidgetFrameRenderer.resolveAccentColors(config.normalized().accentPalette, snapshot.palette.accent, style.palette.isDark)
+            val frameAccent = WidgetFrameRenderer.resolveAccentColors(config.normalized().accentPalette, style.palette.accent, style.palette.isDark)
             when (style.frameStyle) {
                 WidgetFrameStyle.THEME_RIM -> {
                     setImageViewResource(R.id.widget_rim, R.drawable.bg_widget_rim)

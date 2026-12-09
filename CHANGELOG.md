@@ -1,3 +1,18 @@
+## 2026-12-09 — PR #24 FOLLOW APP / Telemetry Matrix Gear / Tactical HUD calibration
+
+### Implemented
+- Unified SYSTEM_DYNAMIC accent resolution with the effective widget card polarity. Near-white theme accents on a light card resolve to #334155; the same resolved accent is supplied to the Gear and frame renderer. Explicit SPG_CYAN and ELECTRIC_COBALT remain manual palette overrides.
+- Removed synthetic palette/polarity substitutions from WidgetConfigActivity preview. Both wallpaper previews now render the unchanged saved widget configuration and persisted application-theme palette, matching the launcher rendering path. CARD TAP ACTION, including Refresh Widget, remains available.
+- Telemetry Matrix 3×2 header end padding is 8dp, retaining 12dp start padding; its Gear has explicit 0dp end margin. The two-metric layout and its separate header geometry are unchanged.
+- Tactical HUD <185dp: gauge and percentage remain GONE; both metric rows use 9.5dp, textScaleX 1.0, centered gravity, 6dp/4dp text-column margins, and 2dp second-line top spacing. The 185–259dp tier keeps the 11×20dp gauge and 15dp bold percentage, with 8.5dp rows and 2dp/4dp margins. The >=260dp tier retains its prior typography and spacing.
+
+### Verification
+- Regression coverage updated for theme/frame parity, near-white accent contrast, explicit palette overrides, Tactical width-tier typography/margins, Matrix header insets, and the zero-margin Gear alignment.
+- GitHub Actions on the final documentation-updated HEAD: PENDING.
+- Physical HiOS / itel P55 verification: NOT RUN; CI is not a substitute for launcher QA.
+
+---
+
 ## 2026-12-09 — PR #24 Android CI #1588 unit-test assertion correction
 
 ### Root cause
