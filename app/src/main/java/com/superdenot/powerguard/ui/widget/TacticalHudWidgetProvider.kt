@@ -20,10 +20,15 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val effective = config.forProvider(javaClass.name)
         val t = snapshot.telemetry
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, t.temperatureCelsius).palette
-        val dimensions = WidgetEffectiveDimensions.forWidget(context, appWidgetId, 250, 40)
-        val effectiveWidth = dimensions.widthDp
-        val small = effectiveWidth < 175
-        val medium = effectiveWidth in 175..259
+        val options = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+        } else android.os.Bundle.EMPTY
+        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+        // HiOS may report landscape width in MAX_WIDTH while portrait MIN_WIDTH is the active strip.
+        val activeWidth = if (minWidth > 0) minWidth else maxWidth.takeIf { it > 0 } ?: 250
+        val small = activeWidth < 185
+        val medium = activeWidth in 185..259
         val tankW = if (medium) 11 else 14
         val tankH = if (medium) 20 else 26
         val percentSize = if (small || medium) 15f else 21f
@@ -39,11 +44,13 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val temp = t.temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(java.util.Locale.US, "%.1f°C", it) }
         val power = WidgetTelemetryFormatter.power(t.powerWatt)
         val voltage = WidgetTelemetryFormatter.voltage(t.voltageMv)
-        val line1 = listOfNotNull(status, current, temp).joinToString(" • ")
         val etaRaw = if (status == "Discharging") WidgetTelemetryFormatter.batteryEta(t) else WidgetTelemetryFormatter.chargingEta(t)
         val eta = etaRaw.takeIf { it !in setOf("~...", "Menunggu data", "Belum tersedia", "Nonaktif", "Mengisi daya") }
             ?: t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
-        val line2 = listOfNotNull(power, voltage, eta).joinToString(" • ")
+        val line1 = if (small) listOfNotNull(current, temp).joinToString(" • ")
+            else listOfNotNull(status, current, temp).joinToString(" • ")
+        val line2 = if (small) listOfNotNull(power, voltage).joinToString(" • ")
+            else listOfNotNull(power, voltage, eta).joinToString(" • ")
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         return baseViews(context, R.layout.widget_tactical_hud, snapshot, 250f / 48f, appWidgetId, effective).apply {

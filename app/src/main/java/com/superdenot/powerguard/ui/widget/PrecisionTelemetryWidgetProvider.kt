@@ -37,12 +37,12 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         }
         val tankW = 32
         val tankH = 64
-        val percentSize = 26f
+        val percentSize = 34f
         val statusSize = 10f
         val detailSize = 9.5f
         val temperature = t.temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.1f°C", it) } ?: "—°C"
         val soh = t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
-        val compactSecondary = listOfNotNull(temperature, soh).joinToString(" • ")
+        val compactSecondary = temperature
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val time = if (snapshot.updatedAtMillis <= 0L) "--:--" else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis))
@@ -52,15 +52,15 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.battery_status_line, WidgetTelemetryFormatter.batteryChargeLabel(t))
             setTextViewText(R.id.battery_eta_line, etaValue)
             setTextViewText(R.id.metric_line_one, compactSecondary)
-            setTextViewText(R.id.metric_line_two, "")
+            setTextViewText(R.id.metric_line_two, soh.orEmpty())
             setViewVisibility(R.id.metric_line_one, View.VISIBLE)
-            setViewVisibility(R.id.metric_line_two, View.GONE)
+            setViewVisibility(R.id.metric_line_two, if (soh != null) View.VISIBLE else View.GONE)
             setTextViewText(R.id.battery_updated_at, time)
             setImageViewBitmap(R.id.battery_tank, WidgetTankGaugeRenderer.render(px(tankW),px(tankH),t.batteryPercent?.toFloat(),resolveWidgetBatteryRingColor(t.temperatureCelsius,t.batteryChargeStatus,palette.accent),palette.instrumentGaugeOutline(),density,cornerRadiusDp=8f,strokeWidthDp=1.5f))
             setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_DIP,percentSize)
             setTextViewTextSize(R.id.battery_status_line,TypedValue.COMPLEX_UNIT_DIP,statusSize)
             setTextViewTextSize(R.id.battery_eta_line,TypedValue.COMPLEX_UNIT_DIP,detailSize)
-            setTextViewTextSize(R.id.metric_line_one,TypedValue.COMPLEX_UNIT_DIP,9f)
+            setTextViewTextSize(R.id.metric_line_one,TypedValue.COMPLEX_UNIT_DIP,detailSize)
             setTextViewTextSize(R.id.metric_line_two,TypedValue.COMPLEX_UNIT_DIP,detailSize)
             setTextViewTextSize(R.id.widget_settings_button,TypedValue.COMPLEX_UNIT_DIP,16f)
             setViewVisibility(R.id.widget_settings_button,View.VISIBLE)

@@ -47,7 +47,8 @@ enum class WidgetMetric(val label: String) {
 
 enum class WidgetCardTapAction(val label: String, val deepLinkValue: String) {
     OVERVIEW("Ringkasan", "overview"), CHARGING("Pengisian", "charging"), ANALYSIS("Analisis", "analysis"),
-    POPUP_CHECK("Cek Pop-Up", "popup_detector"), CHARGER_30D("Uji Charger 30d", "charger_benchmark_30d"), OFF("Nonaktif", "off")
+    POPUP_CHECK("Cek Pop-Up", "popup_detector"), CHARGER_30D("Uji Charger 30d", "charger_benchmark_30d"),
+    REFRESH_WIDGET("Refresh Widget", "refresh_widget"), OFF("Nonaktif", "off")
 }
 
 data class WidgetConfig(
