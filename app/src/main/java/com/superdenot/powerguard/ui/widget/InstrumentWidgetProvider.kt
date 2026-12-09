@@ -16,6 +16,34 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 abstract class InstrumentWidgetProvider : AppWidgetProvider() {
+    final override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION_WIDGET_TAP_REFRESH) {
+            super.onReceive(context, intent)
+            return
+        }
+        val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                val manager = AppWidgetManager.getInstance(context)
+                val component = android.content.ComponentName(context, javaClass)
+                if (appWidgetId !in manager.getAppWidgetIds(component)) return@launch
+                beforeRender(context)
+                val now = System.currentTimeMillis()
+                WidgetSnapshotStore(context).touchSnapshotTimestamp(now)
+                BluetoothAccessorySnapshotStore(context).touchSnapshotTimestamp(now)
+                val snapshot = WidgetSnapshotStore(context).readSnapshot()
+                val config = WidgetConfigStore(context).read(appWidgetId)
+                val views = createRemoteViews(context, snapshot, appWidgetId, config)
+                applyResizeScale(views, WidgetResizeScale.from(manager.getAppWidgetOptions(appWidgetId), resizeBaseWidthDp, resizeBaseHeightDp))
+                manager.updateAppWidget(appWidgetId, views)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
     protected open val resizeBaseWidthDp: Int = 180
     protected open val resizeBaseHeightDp: Int = 140
     protected open val configIntentUsesWidgetDataUri: Boolean = false
@@ -108,10 +136,11 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setInt(R.id.widget_low_opacity_scrim, "setImageAlpha", scrimAlpha)
             setViewVisibility(R.id.widget_low_opacity_scrim, if (scrimAlpha > 0) View.VISIBLE else View.GONE)
             val density = context.resources.displayMetrics.density
+            val frameAccent = WidgetFrameRenderer.resolveAccentColors(context, config.normalized().accentPalette)
             when (style.frameStyle) {
                 WidgetFrameStyle.THEME_RIM -> {
                     setImageViewResource(R.id.widget_rim, R.drawable.bg_widget_rim)
-                    setInt(R.id.widget_rim, "setColorFilter", style.rimColor)
+                    setInt(R.id.widget_rim, "setColorFilter", frameAccent.primary)
                     setViewVisibility(R.id.widget_rim, View.VISIBLE)
                 }
                 WidgetFrameStyle.DOUBLE_RIM, WidgetFrameStyle.GRADIENT_RIM -> {
@@ -122,7 +151,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     val heightDp = dimensions.heightDp
                     val frameWidthPx = (widthDp * density).toInt().coerceAtLeast(1)
                     val frameHeightPx = (heightDp * density).toInt().coerceAtLeast(1)
-                    val frame = WidgetFrameRenderer.render(frameWidthPx, frameHeightPx, density, style.frameStyle, style.rimColor, style.rimSecondaryColor)
+                    val frame = WidgetFrameRenderer.render(frameWidthPx, frameHeightPx, density, style.frameStyle, frameAccent.primary, frameAccent.secondary)
                     if (frame != null) {
                         frame.density = context.resources.displayMetrics.densityDpi
                         setImageViewBitmap(R.id.widget_rim, frame)
@@ -140,6 +169,14 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 val cardAction = config.cardTapAction.toAction()
                 if (cardAction == null) {
                     setOnClickPendingIntent(R.id.widget_root, null)
+                } else if (config.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
+                    val refreshIntent = Intent(context, javaClass)
+                        .setAction(ACTION_WIDGET_TAP_REFRESH)
+                        .setData(Uri.parse("powerguard://widget/tap-refresh/$appWidgetId"))
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                    val refresh = PendingIntent.getBroadcast(context, appWidgetId + REQUEST_CARD_REFRESH_BASE, refreshIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                    setOnClickPendingIntent(R.id.widget_root, refresh)
                 } else {
                     setOnClickPendingIntent(R.id.widget_root,
                         WidgetDeepLinkContract.createPendingIntent(context, cardAction, REQUEST_CARD_TAP_BASE + appWidgetId))
@@ -172,8 +209,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        const val ACTION_WIDGET_TAP_REFRESH = "com.superdenot.powerguard.ACTION_WIDGET_TAP_REFRESH"
         private const val REQUEST_CONFIG_BASE = 520000
         private const val REQUEST_CARD_TAP_BASE = 530000
+        private const val REQUEST_CARD_REFRESH_BASE = 20000
     }
 }
 
@@ -183,5 +222,5 @@ private fun WidgetCardTapAction.toAction(): WidgetDeepLinkContract.Action? = whe
     WidgetCardTapAction.ANALYSIS -> WidgetDeepLinkContract.Action.ANALYSIS
     WidgetCardTapAction.POPUP_CHECK -> WidgetDeepLinkContract.Action.POPUP_DETECTOR
     WidgetCardTapAction.CHARGER_30D -> WidgetDeepLinkContract.Action.CHARGER_BENCHMARK_30D
-    WidgetCardTapAction.OFF -> null
+    WidgetCardTapAction.REFRESH_WIDGET, WidgetCardTapAction.OFF -> null
 }
