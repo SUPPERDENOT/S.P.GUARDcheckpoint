@@ -147,8 +147,13 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             TacticalHudWidgetProvider::class.java -> R.layout.widget_tactical_hud
             else -> return
         }
+        val matrixUsesRimAsRippleSurface = providerClass == TelemetryMatrixWidgetProvider::class.java
         val partial = RemoteViews(context.packageName, layoutId).apply {
-            setImageViewResource(R.id.widget_ripple_overlay, drawableId)
+            if (matrixUsesRimAsRippleSurface) {
+                setInt(R.id.widget_rim, "setBackgroundResource", drawableId)
+            } else {
+                setImageViewResource(R.id.widget_ripple_overlay, drawableId)
+            }
             if (updateConfirmation) {
                 val footerId = when (providerClass) {
                     PrecisionTelemetryWidgetProvider::class.java -> R.id.battery_updated_at
