@@ -462,7 +462,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(widgetTapRefreshRequestCode(firstId) != widgetTapRefreshRequestCode(secondId))
         assertTrue(first.data != second.data)
         val view = render(TelemetryMatrixWidgetProvider(), id = firstId, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
-        assertTrue(view.findViewById<View>(R.id.widget_action_overlay).hasOnClickListeners())
+        assertTrue(view.findViewById<View>(R.id.widget_ripple_overlay).hasOnClickListeners())
         assertTrue(view.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
     }
 
