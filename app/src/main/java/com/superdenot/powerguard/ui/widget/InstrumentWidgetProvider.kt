@@ -256,9 +256,18 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             style.palette.background
         }
         aspectRatio.coerceAtLeast(1f)
+        val matrixUsesRimAsRippleSurface =
+            layoutId == R.layout.widget_telemetry_matrix || layoutId == R.layout.widget_telemetry_matrix_two
+        val legacyTwoMetricMatrix = layoutId == R.layout.widget_telemetry_matrix_two
         return RemoteViews(context.packageName, layoutId).apply {
-            setViewVisibility(R.id.widget_ripple_overlay, View.GONE)
-            setViewVisibility(R.id.widget_action_overlay, View.GONE)
+            if (!legacyTwoMetricMatrix) {
+                setViewVisibility(R.id.widget_ripple_overlay, View.GONE)
+                setViewVisibility(R.id.widget_action_overlay, View.GONE)
+                setOnClickPendingIntent(R.id.widget_ripple_overlay, null)
+                setOnClickPendingIntent(R.id.widget_action_overlay, null)
+            }
+            setInt(R.id.widget_rim, "setBackgroundResource", android.R.color.transparent)
+            setOnClickPendingIntent(R.id.widget_rim, null)
             setImageViewResource(R.id.widget_surface, R.drawable.bg_widget_outer_shell)
             setInt(R.id.widget_surface, "setColorFilter", canvasColor)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
@@ -299,9 +308,11 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setContentDescription(R.id.widget_settings_button, "Pengaturan widget")
             setOnClickPendingIntent(R.id.widget_settings_button, createConfigPendingIntent(context, appWidgetId))
             setOnClickPendingIntent(R.id.widget_root, null)
-            setOnClickPendingIntent(R.id.widget_action_overlay, null)
-            setImageViewResource(R.id.widget_ripple_overlay, R.drawable.widget_card_ripple)
-            setOnClickPendingIntent(R.id.widget_ripple_overlay, null)
+            if (!legacyTwoMetricMatrix) {
+                setOnClickPendingIntent(R.id.widget_action_overlay, null)
+                setImageViewResource(R.id.widget_ripple_overlay, R.drawable.widget_card_ripple)
+                setOnClickPendingIntent(R.id.widget_ripple_overlay, null)
+            }
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 val cardAction = config.cardTapAction.toAction()
                 when (config.cardTapAction) {
@@ -310,13 +321,25 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                         val refreshIntent = requireNotNull(createWidgetTapRefreshIntent(context, javaClass, appWidgetId))
                         val refresh = PendingIntent.getBroadcast(context, widgetTapRefreshRequestCode(appWidgetId), refreshIntent,
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-                        setViewVisibility(R.id.widget_ripple_overlay, View.VISIBLE)
-                        setOnClickPendingIntent(R.id.widget_ripple_overlay, refresh)
+                        if (matrixUsesRimAsRippleSurface) {
+                            setInt(R.id.widget_rim, "setBackgroundResource", R.drawable.widget_card_ripple)
+                            setViewVisibility(R.id.widget_rim, View.VISIBLE)
+                            setOnClickPendingIntent(R.id.widget_rim, refresh)
+                        } else {
+                            setViewVisibility(R.id.widget_ripple_overlay, View.VISIBLE)
+                            setOnClickPendingIntent(R.id.widget_ripple_overlay, refresh)
+                        }
                     }
                     else -> {
-                        setViewVisibility(R.id.widget_action_overlay, View.VISIBLE)
-                        setOnClickPendingIntent(R.id.widget_action_overlay,
-                            WidgetDeepLinkContract.createPendingIntent(context, requireNotNull(cardAction), REQUEST_CARD_TAP_BASE + appWidgetId))
+                        val navigation = WidgetDeepLinkContract.createPendingIntent(
+                            context, requireNotNull(cardAction), REQUEST_CARD_TAP_BASE + appWidgetId
+                        )
+                        if (legacyTwoMetricMatrix) {
+                            setOnClickPendingIntent(R.id.widget_root, navigation)
+                        } else {
+                            setViewVisibility(R.id.widget_action_overlay, View.VISIBLE)
+                            setOnClickPendingIntent(R.id.widget_action_overlay, navigation)
+                        }
                     }
                 }
             }
