@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 internal fun widgetTapRefreshRequestCode(appWidgetId: Int): Int = appWidgetId + 20_000
@@ -27,7 +28,7 @@ internal fun widgetTapRefreshRequestCode(appWidgetId: Int): Int = appWidgetId + 
 internal fun createWidgetTapRefreshIntent(context: Context, providerClass: Class<*>, appWidgetId: Int): Intent? {
     if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return null
     return Intent(context, providerClass)
-        .setAction(InstrumentWidgetProvider.ACTION_WIDGET_TAP_REFRESH)
+        .setAction(InstrumentWidgetProvider.ACTION_MANUAL_REFRESH_WIDGET)
         .setData(Uri.parse("powerguard://widget/tap-refresh/$appWidgetId"))
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
 }
@@ -59,6 +60,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     WidgetStandbyEtaReader.read(app)
 
                 BluetoothAccessorySnapshotStore(app).write(BluetoothAccessoryReader(app).readConnectedDevices())
+                WidgetManualRefreshFeedback.mark(app, appWidgetId)
                 store.updateTelemetry(
                     WidgetTelemetrySnapshot.from(
                         state,
@@ -71,6 +73,8 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 withContext(Dispatchers.Main) {
                     Toast.makeText(app, "Widget diperbarui", Toast.LENGTH_SHORT).show()
                 }
+                delay(WidgetManualRefreshFeedback.CONFIRMATION_WINDOW_MS)
+                WidgetRefreshDispatcher.requestRefresh(app, state.isCharging, forceImmediate = true)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -144,8 +148,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                try { WidgetConfigStore(context).delete(appWidgetIds) }
-                finally { onWidgetDeleted(context, appWidgetIds) }
+                try {
+                    WidgetConfigStore(context).delete(appWidgetIds)
+                    appWidgetIds.forEach { WidgetManualRefreshFeedback.clear(context, it) }
+                } finally { onWidgetDeleted(context, appWidgetIds) }
             } finally { WidgetTelemetryObserver.stopIfNoWidgets(context); pending.finish() }
         }
     }
@@ -176,6 +182,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         }
         aspectRatio.coerceAtLeast(1f)
         return RemoteViews(context.packageName, layoutId).apply {
+            setBoolean(R.id.widget_root, "setActivated", normalizedConfig.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET)
             setImageViewResource(R.id.widget_surface, R.drawable.bg_widget_outer_shell)
             setInt(R.id.widget_surface, "setColorFilter", canvasColor)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
@@ -217,6 +224,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setOnClickPendingIntent(R.id.widget_settings_button, createConfigPendingIntent(context, appWidgetId))
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 val cardAction = config.cardTapAction.toAction()
+                setBoolean(R.id.widget_root, "setActivated", config.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET)
                 if (config.cardTapAction == WidgetCardTapAction.OFF) {
                     setOnClickPendingIntent(R.id.widget_root, null)
                 } else if (config.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
@@ -256,9 +264,43 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        const val ACTION_WIDGET_TAP_REFRESH = "com.superdenot.powerguard.ACTION_WIDGET_TAP_REFRESH"
+        const val ACTION_MANUAL_REFRESH_WIDGET = "com.superdenot.powerguard.ACTION_MANUAL_REFRESH_WIDGET"
+        const val ACTION_WIDGET_TAP_REFRESH = ACTION_MANUAL_REFRESH_WIDGET
         private const val REQUEST_CONFIG_BASE = 520000
         private const val REQUEST_CARD_TAP_BASE = 530000
+    }
+}
+
+/** Per-widget, short-lived confirmation shown only after an explicit manual refresh succeeds. */
+internal object WidgetManualRefreshFeedback {
+    const val CONFIRMATION_WINDOW_MS = 2_000L
+    private const val PREFERENCES = "spg_widget_manual_refresh_feedback"
+    private const val KEY_PREFIX = "confirmed_at_"
+
+    fun mark(context: Context, appWidgetId: Int, nowMillis: Long = System.currentTimeMillis()) {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+            .edit().putLong(KEY_PREFIX + appWidgetId, nowMillis).apply()
+    }
+
+    fun displayText(context: Context, appWidgetId: Int, fallback: String, nowMillis: Long = System.currentTimeMillis()): String {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return fallback
+        val prefs = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        val key = KEY_PREFIX + appWidgetId
+        val confirmedAt = prefs.getLong(key, 0L)
+        val age = nowMillis - confirmedAt
+        if (confirmedAt > 0L && age in 0 until CONFIRMATION_WINDOW_MS) {
+            val stamp = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(confirmedAt))
+            return "✓ $stamp"
+        }
+        if (confirmedAt > 0L && age >= CONFIRMATION_WINDOW_MS) prefs.edit().remove(key).apply()
+        return fallback
+    }
+
+    fun clear(context: Context, appWidgetId: Int) {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+            .edit().remove(KEY_PREFIX + appWidgetId).apply()
     }
 }
 
