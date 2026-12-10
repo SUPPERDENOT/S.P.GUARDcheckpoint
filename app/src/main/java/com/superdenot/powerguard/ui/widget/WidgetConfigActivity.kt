@@ -3,6 +3,8 @@ package com.superdenot.powerguard.ui.widget
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.graphics.drawable.ColorDrawable
+import android.view.WindowManager
 import androidx.core.content.ContextCompat
 
 import android.app.Activity
@@ -13,6 +15,7 @@ import android.os.Bundle
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -114,7 +117,22 @@ class WidgetConfigActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        window.setBackgroundDrawable(ColorDrawable(0xFF0B1120.toInt()))
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = closeWithoutTransition()
+        })
         renderConfiguration(intent)
+    }
+
+    private fun closeWithoutTransition() {
+        if (Build.VERSION.SDK_INT >= 34) {
+            overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
+        finishAndRemoveTask()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -127,7 +145,7 @@ class WidgetConfigActivity : ComponentActivity() {
         val target = resolveWidgetConfigTarget(this, sourceIntent)
         if (target == null) {
             setResult(RESULT_CANCELED)
-            finishAndRemoveTask()
+            closeWithoutTransition()
             return
         }
         configLoadJob?.cancel()
@@ -165,7 +183,7 @@ class WidgetConfigActivity : ComponentActivity() {
                     provider = provider,
                     config = config,
                     snapshot = snapshot,
-                    onBack = { finishAndRemoveTask() },
+                    onBack = { closeWithoutTransition() },
                     onConfigChange = { config = it },
                     onSave = {
                         touchWidgetSnapshotForConfigSave(this@WidgetConfigActivity)
@@ -178,7 +196,7 @@ class WidgetConfigActivity : ComponentActivity() {
                             val resultIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                             setResult(Activity.RESULT_OK, resultIntent)
                             Toast.makeText(this@WidgetConfigActivity, "Tersimpan", Toast.LENGTH_SHORT).show()
-                            finishAndRemoveTask()
+                            closeWithoutTransition()
                         }
                     }
                 )
