@@ -209,10 +209,8 @@ class WidgetProviderRemoteViewsTest {
             chargingEtaMinutes = null,
             isChargingEtaTracking = true
         ))
-        val compact = render(PrecisionTelemetryWidgetProvider(), id, WidgetConfig(),).let {
-            PrecisionTelemetryWidgetProvider().createRemoteViews(context, compactSnapshot, id, WidgetConfig())
-                .apply(context, FrameLayout(context))
-        }
+        val compact = PrecisionTelemetryWidgetProvider().createRemoteViews(context, compactSnapshot, id, WidgetConfig())
+            .apply(context, FrameLayout(context))
         val density = context.resources.displayMetrics.density
         assertEquals("Menghitung", compact.findViewById<TextView>(R.id.battery_eta_line).text.toString())
         assertEquals(9.5f, compact.findViewById<TextView>(R.id.battery_eta_line).textSize / density, 0.1f)
