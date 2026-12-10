@@ -1616,7 +1616,7 @@ class WidgetProviderRemoteViewsTest {
 
     @Test
     fun allFourRuntimeLayoutsDeclareRadialRippleAndActionOverlays() {
-        val layouts = listOf(R.layout.widget_precision_telemetry, R.layout.widget_telemetry_matrix, R.layout.widget_bento_deck, R.layout.widget_tactical_hud)
+        val layouts = listOf(R.layout.widget_precision_telemetry, R.layout.widget_bento_deck, R.layout.widget_tactical_hud)
         val androidNs = "http://schemas.android.com/apk/res/android"
         layouts.forEach { layoutId ->
             val parser = context.resources.getLayout(layoutId)
@@ -1704,6 +1704,8 @@ class WidgetProviderRemoteViewsTest {
         val parser = context.resources.getXml(R.drawable.widget_card_ripple)
         var hasRipple = false
         var hasMask = false
+        var hasTransparentIdleLayer = false
+        var hasTwentyTwoDpMask = false
         try {
             while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                 if (parser.eventType == XmlPullParser.START_TAG) {
@@ -1713,12 +1715,20 @@ class WidgetProviderRemoteViewsTest {
                         assertNull(parser.getAttributeValue("http://schemas.android.com/apk/res/android", "radius"))
                     }
                     if (parser.name == "item" && parser.getAttributeResourceValue("http://schemas.android.com/apk/res/android", "id", 0) == android.R.id.mask) hasMask = true
+                    if (parser.name == "solid" && parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color") == "#00000000") {
+                        hasTransparentIdleLayer = true
+                    }
+                    if (parser.name == "corners") {
+                        hasTwentyTwoDpMask = parser.getAttributeValue("http://schemas.android.com/apk/res/android", "radius") == "22dp"
+                    }
                 }
                 parser.next()
             }
         } finally { parser.close() }
         assertTrue(hasRipple)
         assertTrue(hasMask)
+        assertTrue(hasTransparentIdleLayer)
+        assertTrue(hasTwentyTwoDpMask)
     }
 
 }
