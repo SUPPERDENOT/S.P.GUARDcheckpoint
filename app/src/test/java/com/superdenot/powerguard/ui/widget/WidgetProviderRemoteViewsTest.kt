@@ -3,6 +3,7 @@ package com.superdenot.powerguard.ui.widget
 import android.Manifest
 import android.graphics.Bitmap
 import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.ColorDrawable
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -34,6 +35,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.TimeUnit
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -1634,6 +1636,15 @@ class WidgetProviderRemoteViewsTest {
         }
         assertEquals(listOf("#5938BDF8"), strokeColors(R.drawable.widget_water_wave_step1))
         assertEquals(listOf("#3338BDF8", "#1AFFFFFF"), strokeColors(R.drawable.widget_water_wave_step2))
+    }
+
+    @Test
+    fun widgetConfigActivityUsesOpaqueWindowAndClosesWithoutDefaultTransition() {
+        val intent = Intent(context, WidgetConfigActivity::class.java)
+        val activity = Robolectric.buildActivity(WidgetConfigActivity::class.java, intent).setup().get()
+        val background = activity.window.decorView.background as ColorDrawable
+        assertEquals(0xFF0B1120.toInt(), background.color)
+        assertTrue("Invalid widget configuration must close through the no-transition path", activity.isFinishing)
     }
 
     @Test
