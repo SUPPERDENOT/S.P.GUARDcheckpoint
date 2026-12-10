@@ -15,7 +15,7 @@ internal fun showsBentoPreviewSimulation(providerClassName: String): Boolean =
     providerClassName == BentoDeckWidgetProvider::class.java.name
 
 internal fun requiresDualWallpaperPreviews(providerClassName: String, style: ResolvedWidgetStyle): Boolean =
-    providerClassName == BentoDeckWidgetProvider::class.java.name || style.requiresDualWallpaperPreview
+    style.requiresDualWallpaperPreview
 
 enum class WidgetSkinPreset(
     val label: String,
