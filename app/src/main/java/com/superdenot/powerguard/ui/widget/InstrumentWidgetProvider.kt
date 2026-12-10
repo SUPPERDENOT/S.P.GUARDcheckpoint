@@ -62,9 +62,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         }
 
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            var refreshSucceeded = false
-            var isCharging = WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
             try {
+                var refreshSucceeded = false
+                var isCharging = WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
+                try {
                 // Start the passive observer before the one-shot sample so its initial StateFlow emission cannot overwrite fresh sensor data.
                 WidgetTelemetryObserver.ensureStarted(app)
                 val store = WidgetSnapshotStore(app)
@@ -124,6 +125,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                             forceImmediate = true
                         )
                     }
+                }
                 }
             } finally {
                 pending.finish()
