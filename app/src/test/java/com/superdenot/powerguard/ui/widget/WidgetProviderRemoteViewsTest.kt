@@ -1567,6 +1567,10 @@ class WidgetProviderRemoteViewsTest {
             val offView = render(provider, widgetId + 20, WidgetConfig(cardTapAction = WidgetCardTapAction.OFF))
             assertEquals(View.GONE, offView.findViewById<View>(R.id.widget_ripple_overlay).visibility)
             assertEquals(View.GONE, offView.findViewById<View>(R.id.widget_action_overlay).visibility)
+            if (provider is TelemetryMatrixWidgetProvider) {
+                assertFalse((openView.findViewById<View>(R.id.widget_rim) as ImageView).background is RippleDrawable)
+                assertFalse((offView.findViewById<View>(R.id.widget_rim) as ImageView).background is RippleDrawable)
+            }
         }
     }
 
@@ -1585,6 +1589,13 @@ class WidgetProviderRemoteViewsTest {
         assertNull(view.findViewById<View>(R.id.widget_ripple_overlay))
         assertNull(view.findViewById<View>(R.id.widget_action_overlay))
         assertFalse(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+
+        val navigation = render(TelemetryMatrixWidgetProvider(), 24_112, config.copy(cardTapAction = WidgetCardTapAction.OVERVIEW))
+        assertFalse((navigation.findViewById<View>(R.id.widget_rim) as ImageView).background is RippleDrawable)
+        assertTrue(navigation.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        val disabled = render(TelemetryMatrixWidgetProvider(), 24_113, config.copy(cardTapAction = WidgetCardTapAction.OFF))
+        assertFalse((disabled.findViewById<View>(R.id.widget_rim) as ImageView).background is RippleDrawable)
+        assertFalse(disabled.findViewById<View>(R.id.widget_root).hasOnClickListeners())
     }
 
     @Test
