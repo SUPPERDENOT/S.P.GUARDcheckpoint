@@ -182,7 +182,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         }
         aspectRatio.coerceAtLeast(1f)
         return RemoteViews(context.packageName, layoutId).apply {
-            setBoolean(R.id.widget_root, "setActivated", normalizedConfig.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET)
+            setViewVisibility(R.id.widget_ripple_overlay, if (normalizedConfig.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) View.VISIBLE else View.GONE)
             setImageViewResource(R.id.widget_surface, R.drawable.bg_widget_outer_shell)
             setInt(R.id.widget_surface, "setColorFilter", canvasColor)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
@@ -224,7 +224,6 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setOnClickPendingIntent(R.id.widget_settings_button, createConfigPendingIntent(context, appWidgetId))
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 val cardAction = config.cardTapAction.toAction()
-                setBoolean(R.id.widget_root, "setActivated", config.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET)
                 if (config.cardTapAction == WidgetCardTapAction.OFF) {
                     setOnClickPendingIntent(R.id.widget_root, null)
                 } else if (config.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
