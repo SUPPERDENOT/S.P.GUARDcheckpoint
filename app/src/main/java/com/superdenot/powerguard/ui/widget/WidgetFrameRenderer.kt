@@ -12,7 +12,8 @@ internal data class WidgetFrameGeometry(
     val outerInsetPx: Float,
     val outerCornerRadiusPx: Float,
     val innerInsetPx: Float? = null,
-    val innerCornerRadiusPx: Float? = null
+    val innerCornerRadiusPx: Float? = null,
+    val innerStrokeWidthPx: Float? = null
 )
 
 internal data class WidgetFrameAccentColors(val primary: Int, val secondary: Int)
@@ -48,16 +49,22 @@ internal object WidgetFrameRenderer {
     /** Pure geometry keeps bitmap inset alignment independently verifiable in unit tests. */
     fun geometry(widthPx: Int, heightPx: Int, density: Float, style: WidgetFrameStyle): WidgetFrameGeometry? {
         if (style == WidgetFrameStyle.NONE || widthPx <= 0 || heightPx <= 0 || density <= 0f) return null
-        val stroke = if (style == WidgetFrameStyle.GRADIENT_RIM) 1.75f * density else 1.5f * density
+        val stroke = when (style) {
+            WidgetFrameStyle.DOUBLE_RIM -> 1.25f * density
+            WidgetFrameStyle.GRADIENT_RIM -> 1.75f * density
+            else -> 1.5f * density
+        }
         val outerInset = stroke / 2f
         val cardCornerRadius = 20f * density
-        val innerInset = if (style == WidgetFrameStyle.DOUBLE_RIM) 3f * density + stroke else null
+        // 2.5dp visible inset plus half the 1dp inner stroke to locate its centerline.
+        val innerInset = if (style == WidgetFrameStyle.DOUBLE_RIM) 3f * density else null
         return WidgetFrameGeometry(
             strokeWidthPx = stroke,
             outerInsetPx = outerInset,
             outerCornerRadiusPx = (cardCornerRadius - outerInset).coerceAtLeast(0f),
             innerInsetPx = innerInset,
-            innerCornerRadiusPx = innerInset?.let { (cardCornerRadius - it).coerceAtLeast(0f) }
+            innerCornerRadiusPx = innerInset?.let { (cardCornerRadius - it).coerceAtLeast(0f) },
+            innerStrokeWidthPx = innerInset?.let { 1f * density }
         )
     }
 
@@ -81,7 +88,7 @@ internal object WidgetFrameRenderer {
         geometry.innerInsetPx?.let { innerInset ->
             paint.shader = null
             paint.color = secondary
-            paint.strokeWidth = 0.75f * density
+            paint.strokeWidth = geometry.innerStrokeWidthPx ?: 1f * density
             val innerRadius = geometry.innerCornerRadiusPx ?: 0f
             canvas.drawRoundRect(
                 RectF(innerInset, innerInset, widthPx - innerInset, heightPx - innerInset),
