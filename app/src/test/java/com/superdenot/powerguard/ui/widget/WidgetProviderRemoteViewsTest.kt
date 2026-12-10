@@ -209,6 +209,7 @@ class WidgetProviderRemoteViewsTest {
             isCharging = true,
             isPowerConnected = true,
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true,
             chargingEtaMinutes = null,
             isChargingEtaTracking = true
         ))
@@ -494,7 +495,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(widgetTapRefreshRequestCode(firstId) != widgetTapRefreshRequestCode(secondId))
         assertTrue(first.data != second.data)
         val view = render(TelemetryMatrixWidgetProvider(), id = firstId, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
-        assertTrue(view.findViewById<View>(R.id.widget_ripple_overlay).hasOnClickListeners())
+        assertTrue(view.findViewById<View>(R.id.widget_rim).hasOnClickListeners())
         assertTrue(view.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
     }
 
@@ -1667,8 +1668,8 @@ class WidgetProviderRemoteViewsTest {
             }
             return colors
         }
-        assertEquals(listOf("#5938BDF8"), strokeColors(R.drawable.widget_water_wave_step1))
-        assertEquals(listOf("#3338BDF8", "#1AFFFFFF"), strokeColors(R.drawable.widget_water_wave_step2))
+        assertEquals(listOf("#5938bdf8"), strokeColors(R.drawable.widget_water_wave_step1))
+        assertEquals(listOf("#3338bdf8", "#1affffff"), strokeColors(R.drawable.widget_water_wave_step2))
     }
 
     @Test
@@ -1718,7 +1719,7 @@ class WidgetProviderRemoteViewsTest {
                 if (parser.eventType == XmlPullParser.START_TAG) {
                     if (parser.name == "ripple") {
                         hasRipple = true
-                        assertEquals("#6638BDF8", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color"))
+                        assertEquals("#6638bdf8", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color"))
                         assertNull(parser.getAttributeValue("http://schemas.android.com/apk/res/android", "radius"))
                     }
                     if (parser.name == "item" && parser.getAttributeResourceValue("http://schemas.android.com/apk/res/android", "id", 0) == android.R.id.mask) hasMask = true
