@@ -7,7 +7,7 @@
 - Added Robolectric regression coverage for refresh-only overlay visibility, both ripple selector states, explicit per-widget refresh intents, the two-second confirmation expiry, and all four runtime ripple foregrounds. The existing 3×2 Telemetry Matrix 11dp long-value behavior is retained unchanged.
 
 ### Verification
-- CI attempt #1652 initially exposed the unsupported `setActivated(boolean)` RemoteViews call (60 widget-render test failures) plus one Tactical HUD child-count assertion; both causes were corrected with a visibility-controlled pressed overlay and updated layout contract. Final-head Android build, unit-test XML totals, Anti-Slop UI Audit Gate and APK artifact are reported after the corrected HEAD rerun.
+- CI attempt #1652 initially exposed the unsupported `setActivated(boolean)` RemoteViews call (60 widget-render test failures) plus one Tactical HUD child-count assertion; the visibility-controlled pressed overlay and updated layout contract resolved those failures. CI attempt #1658 then found one stale Tactical HUD test that still expected no clock text; the test now verifies the new `hud_updated_at` footer. Final-head Android build, unit-test XML totals, Anti-Slop UI Audit Gate and APK artifact are reported after the corrected HEAD rerun.
 - Physical launcher / HiOS visual QA: NOT RUN; CI does not replace device verification.
 
 ## 2026-12-10 — PR #24 Telemetry Matrix long-value typography
