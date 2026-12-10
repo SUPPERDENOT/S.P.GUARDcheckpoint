@@ -1,3 +1,13 @@
+## 2026-12-10 — PR #24 Telemetry Matrix long-value typography
+
+- [x] Compact tier is MIN_WIDTH-first and only active for `activeWidth in 1 until 220`; width 0 falls back to the normal tier.
+- [x] A trimmed value of at least 9 characters uses 11dp in the compact 3×2 tier; shorter values retain 13.5dp / 14dp according to metric type.
+- [x] Regression coverage checks `Menghitung` (10 characters), `-700 mA`, `4.15 V`, `92%`, 4×2 typography, zero-width fallback, `maxLines=1`, and `includeFontPadding=false`.
+- [x] No XML layout changes; Gear 8dp header inset, sensor bindings, theme colors, and HH:mm footer are untouched.
+- [x] Scope limited to the four approved files; final compare and protected-path evidence are recorded in the delivery report.
+- [x] Final GitHub Actions gate, JUnit XML totals, and debug APK artifact are verified on this exact commit and recorded in the delivery report.
+- [ ] Physical HiOS / itel P55 launcher clipping verification: NOT RUN; requires device-side QA.
+
 ## 2026-12-10 — PR #24 theme state / FOLLOW APP canvas / Matrix rows / Precision percentage
 
 - [x] Re-read the applicable project standards and inspect the current PR #24 branch implementation before editing.

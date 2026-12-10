@@ -1,3 +1,14 @@
+## 2026-12-10 — PR #24 Telemetry Matrix long-value typography
+
+### Implemented
+- Telemetry Matrix now resolves the compact tier only for a positive MIN_WIDTH-first active width below 220dp. A zero/unspecified width remains on the normal typography tier.
+- In the 3×2 compact tier, a trimmed value string of at least 9 characters uses 11dp Bold; shorter values retain their existing 13.5dp / 14dp metric-specific sizes. At 4×2 and unspecified width, the existing 15.5dp / 16dp sizes remain unchanged.
+- Added a RemoteViews regression test covering the 10-character `Menghitung` value, short current/voltage/percentage values, 3×2 MIN_WIDTH precedence over MAX_WIDTH, 4×2 sizing, and zero-width fallback. The existing XML line limit and font-padding settings are asserted at runtime.
+- No widget XML, other provider, sensor binding, theme, Gear positioning, or footer behavior is part of this change.
+
+### Verification
+- The exact single-commit HEAD is validated by the two required GitHub Actions jobs after push. Final CI run ID, JUnit XML totals, and debug APK artifact details are recorded in the task delivery report; physical launcher QA remains separate.
+
 ## 2026-12-10 — PR #24 theme state, FOLLOW APP canvas, Precision 100%, and Telemetry Matrix rows
 
 ### Implemented

@@ -33,7 +33,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
         val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
         val activeWidth = if (minWidth > 0) minWidth else maxWidth
-        val compact = activeWidth < 220
+        val compact = activeWidth in 1 until 220
         val charging = t.batteryChargeStatus == BatteryChargeStatus.CHARGING || (t.batteryChargeStatus == BatteryChargeStatus.FULL && t.isPowerConnected)
         val two = metrics.size == 2
         val layout = if (two) R.layout.widget_telemetry_matrix_two else R.layout.widget_telemetry_matrix
@@ -118,8 +118,9 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setTextColor(slot.subtitleId, palette.secondary)
                 }
                 setTextViewTextSize(slot.labelId, TypedValue.COMPLEX_UNIT_DIP, 9f)
-                val valueSize = when (metric) {
-                    WidgetMetric.BATTERY_STATUS, WidgetMetric.DEEP_SLEEP_PERCENT ->
+                val valueSize = when {
+                    compact && valueText.trim().length >= 9 -> 11f
+                    metric == WidgetMetric.BATTERY_STATUS || metric == WidgetMetric.DEEP_SLEEP_PERCENT ->
                         if (compact) 14f else 16f
                     else -> if (compact) 13.5f else 15.5f
                 }

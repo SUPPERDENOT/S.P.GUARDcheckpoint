@@ -1290,6 +1290,63 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun telemetryMatrixUsesElevenDpForLongCompactValuesAndPreservesShortValueTiers() {
+        val widgetId = 1004
+        val metrics = listOf(
+            WidgetMetric.CHARGING_ETA,
+            WidgetMetric.CURRENT_MA,
+            WidgetMetric.VOLTAGE_V,
+            WidgetMetric.BATTERY_STATUS
+        )
+        val config = WidgetConfig(metricOrder = metrics, visibleMetrics = metrics.toSet())
+        val longAndShortValues = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryPercent = 92,
+            currentMa = -700,
+            voltageMv = 4_150,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true,
+            isPowerConnected = true,
+            isChargingEtaTracking = true,
+            chargingEtaMinutes = null
+        ))
+        val density = context.resources.displayMetrics.density
+        val provider = TelemetryMatrixWidgetProvider()
+
+        setWidgetOptions(widgetId, TelemetryMatrixWidgetProvider::class.java, 190, 110, maxWidth = 280)
+        val compact = provider.createRemoteViews(context, longAndShortValues, widgetId, config)
+            .apply(context, FrameLayout(context))
+        val longValue = compact.findViewById<TextView>(R.id.matrix_metric_1_value)
+        val currentValue = compact.findViewById<TextView>(R.id.matrix_metric_2_value)
+        val voltageValue = compact.findViewById<TextView>(R.id.matrix_metric_3_value)
+        val percentageValue = compact.findViewById<TextView>(R.id.matrix_metric_4_value)
+
+        assertEquals("Menghitung", longValue.text.toString())
+        assertEquals(11f, longValue.textSize / density, 0.1f)
+        assertEquals("-700 mA", currentValue.text.toString())
+        assertEquals(13.5f, currentValue.textSize / density, 0.1f)
+        assertEquals("4.15 V", voltageValue.text.toString())
+        assertEquals(13.5f, voltageValue.textSize / density, 0.1f)
+        assertEquals("92%", percentageValue.text.toString())
+        assertEquals(14f, percentageValue.textSize / density, 0.1f)
+        listOf(longValue, currentValue, voltageValue, percentageValue).forEach {
+            assertEquals(1, it.maxLines)
+            assertFalse(it.includeFontPadding)
+        }
+
+        setWidgetOptions(widgetId, TelemetryMatrixWidgetProvider::class.java, 280, 110)
+        val wide = provider.createRemoteViews(context, longAndShortValues, widgetId, config)
+            .apply(context, FrameLayout(context))
+        assertEquals("Menghitung", wide.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals(15.5f, wide.findViewById<TextView>(R.id.matrix_metric_1_value).textSize / density, 0.1f)
+        assertEquals(16f, wide.findViewById<TextView>(R.id.matrix_metric_4_value).textSize / density, 0.1f)
+
+        val unspecifiedWidth = provider.createRemoteViews(
+            context, longAndShortValues, AppWidgetManager.INVALID_APPWIDGET_ID, config
+        ).apply(context, FrameLayout(context))
+        assertEquals(15.5f, unspecifiedWidth.findViewById<TextView>(R.id.matrix_metric_1_value).textSize / density, 0.1f)
+    }
+
+    @Test
     fun telemetryMatrixThreeByTwoSeparatesStatusDeepSleepAndEtaIntoNonEllipsizedRows() {
         val widgetId = 1003
         setWidgetOptions(widgetId, TelemetryMatrixWidgetProvider::class.java, 190, 110, maxWidth = 280)
