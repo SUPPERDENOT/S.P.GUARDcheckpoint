@@ -2,6 +2,7 @@ package com.superdenot.powerguard.ui.widget
 
 import android.Manifest
 import android.graphics.Bitmap
+import android.graphics.drawable.RippleDrawable
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -1543,11 +1544,14 @@ class WidgetProviderRemoteViewsTest {
             val widgetId = 24_100 + index
             val refreshView = render(provider, widgetId, WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
             val refreshRoot = refreshView.findViewById<View>(R.id.widget_root)
-            assertNull("The radial ripple belongs to the dedicated touch target", refreshRoot.foreground)
+            assertNull("The root must not own the card ripple", refreshRoot.foreground)
             val refreshOverlay = refreshView.findViewById<View>(R.id.widget_ripple_overlay)
+            assertTrue("The dedicated ripple surface must be an ImageView", refreshOverlay is ImageView)
             assertEquals(View.VISIBLE, refreshOverlay.visibility)
             assertTrue(refreshOverlay.isClickable)
-            assertNotNull(refreshOverlay.foreground)
+            assertTrue("PendingIntent click listener must be attached to the ripple ImageView", refreshOverlay.hasOnClickListeners())
+            assertTrue((refreshOverlay as ImageView).drawable is RippleDrawable)
+            assertNull(refreshOverlay.foreground)
             assertEquals(View.GONE, refreshView.findViewById<View>(R.id.widget_action_overlay).visibility)
 
             val openView = render(provider, widgetId + 10, WidgetConfig(cardTapAction = WidgetCardTapAction.OVERVIEW))
@@ -1596,7 +1600,8 @@ class WidgetProviderRemoteViewsTest {
                         val id = parser.getAttributeResourceValue(androidNs, "id", 0)
                         if (id == R.id.widget_ripple_overlay) {
                             hasRipple = true
-                            assertEquals(R.drawable.widget_card_ripple, parser.getAttributeResourceValue(androidNs, "foreground", 0))
+                            assertEquals("ImageView", parser.name)
+                            assertEquals(R.drawable.widget_card_ripple, parser.getAttributeResourceValue(androidNs, "src", 0))
                             assertTrue(parser.getAttributeBooleanValue(androidNs, "clickable", false))
                             assertFalse(parser.getAttributeBooleanValue(androidNs, "focusable", true))
                         }
@@ -1611,6 +1616,53 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun twoStageWaterWaveUsesConcentricOvalRingsAndRestoresNativeRipple() {
+        fun strokeColors(drawableId: Int): List<String> {
+            val parser = context.resources.getXml(drawableId)
+            val colors = mutableListOf<String>()
+            try {
+                while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+                    if (parser.eventType == XmlPullParser.START_TAG && parser.name == "stroke") {
+                        colors += parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color")
+                    }
+                    parser.next()
+                }
+            } finally {
+                parser.close()
+            }
+            return colors
+        }
+        assertEquals(listOf("#5938BDF8"), strokeColors(R.drawable.widget_water_wave_step1))
+        assertEquals(listOf("#3338BDF8", "#1AFFFFFF"), strokeColors(R.drawable.widget_water_wave_step2))
+    }
+
+    @Test
+    fun rippleWaveStagesAreTimedAndSupersededDoubleTapCannotRunOldCallbacks() {
+        val widgetId = 24_801
+        val handler = Handler(Looper.getMainLooper())
+        val stages = mutableListOf<Int>()
+        stages += R.drawable.widget_water_wave_step1
+        val firstGeneration = WidgetManualRefreshWave.begin(widgetId)
+        WidgetManualRefreshWave.schedule(handler, widgetId, firstGeneration) { stages += it }
+
+        val secondGeneration = WidgetManualRefreshWave.begin(widgetId)
+        stages.clear()
+        stages += R.drawable.widget_water_wave_step1
+        WidgetManualRefreshWave.schedule(handler, widgetId, secondGeneration) { stages += it }
+
+        shadowOf(Looper.getMainLooper()).idleFor(219, TimeUnit.MILLISECONDS)
+        assertEquals(listOf(R.drawable.widget_water_wave_step1), stages)
+        shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.MILLISECONDS)
+        assertEquals(listOf(R.drawable.widget_water_wave_step1, R.drawable.widget_water_wave_step2), stages)
+        shadowOf(Looper.getMainLooper()).idleFor(260, TimeUnit.MILLISECONDS)
+        assertEquals(
+            listOf(R.drawable.widget_water_wave_step1, R.drawable.widget_water_wave_step2, R.drawable.widget_card_ripple),
+            stages
+        )
+        WidgetManualRefreshWave.cancel(widgetId)
+    }
+
+    @Test
     fun rippleDrawableIsMaskedAndUsesNativeTouchHotspot() {
         val parser = context.resources.getXml(R.drawable.widget_card_ripple)
         var hasRipple = false
@@ -1620,7 +1672,7 @@ class WidgetProviderRemoteViewsTest {
                 if (parser.eventType == XmlPullParser.START_TAG) {
                     if (parser.name == "ripple") {
                         hasRipple = true
-                        assertEquals("#59ffffff", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color"))
+                        assertEquals("#6638BDF8", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color"))
                         assertNull(parser.getAttributeValue("http://schemas.android.com/apk/res/android", "radius"))
                     }
                     if (parser.name == "item" && parser.getAttributeResourceValue("http://schemas.android.com/apk/res/android", "id", 0) == android.R.id.mask) hasMask = true
