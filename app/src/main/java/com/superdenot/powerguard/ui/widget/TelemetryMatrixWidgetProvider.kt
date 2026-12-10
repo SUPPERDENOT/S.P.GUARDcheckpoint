@@ -119,7 +119,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 }
                 setTextViewTextSize(slot.labelId, TypedValue.COMPLEX_UNIT_DIP, 9f)
                 val valueSize = when {
-                    compact && valueText.trim().length >= 9 -> 11f
+                    compact && valueText.trim().length >= 9 -> 9.5f
                     metric == WidgetMetric.BATTERY_STATUS || metric == WidgetMetric.DEEP_SLEEP_PERCENT ->
                         if (compact) 14f else 16f
                     else -> if (compact) 13.5f else 15.5f
