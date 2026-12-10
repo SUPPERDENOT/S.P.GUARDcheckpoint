@@ -56,15 +56,17 @@ internal object WidgetFrameRenderer {
         }
         val outerInset = stroke / 2f
         val cardCornerRadius = 20f * density
-        // 2.5dp visible inset plus half the 1dp inner stroke to locate its centerline.
-        val innerInset = if (style == WidgetFrameStyle.DOUBLE_RIM) 3f * density else null
+        // Store the visible edge inset; drawing adds half the stroke to reach its centerline.
+        val innerInset = if (style == WidgetFrameStyle.DOUBLE_RIM) 2.5f * density else null
+        val innerStroke = if (innerInset != null) 1f * density else null
+        val innerCenterInset = innerInset?.let { it + (innerStroke ?: 0f) / 2f }
         return WidgetFrameGeometry(
             strokeWidthPx = stroke,
             outerInsetPx = outerInset,
             outerCornerRadiusPx = (cardCornerRadius - outerInset).coerceAtLeast(0f),
             innerInsetPx = innerInset,
-            innerCornerRadiusPx = innerInset?.let { (cardCornerRadius - it).coerceAtLeast(0f) },
-            innerStrokeWidthPx = innerInset?.let { 1f * density }
+            innerCornerRadiusPx = innerCenterInset?.let { (cardCornerRadius - it).coerceAtLeast(0f) },
+            innerStrokeWidthPx = innerStroke
         )
     }
 
@@ -85,13 +87,15 @@ internal object WidgetFrameRenderer {
             RectF(outerInset, outerInset, widthPx - outerInset, heightPx - outerInset),
             geometry.outerCornerRadiusPx, geometry.outerCornerRadiusPx, paint
         )
-        geometry.innerInsetPx?.let { innerInset ->
+        geometry.innerInsetPx?.let { visibleInset ->
             paint.shader = null
             paint.color = secondary
-            paint.strokeWidth = geometry.innerStrokeWidthPx ?: 1f * density
+            val innerStroke = geometry.innerStrokeWidthPx ?: 1f * density
+            paint.strokeWidth = innerStroke
+            val centerInset = visibleInset + innerStroke / 2f
             val innerRadius = geometry.innerCornerRadiusPx ?: 0f
             canvas.drawRoundRect(
-                RectF(innerInset, innerInset, widthPx - innerInset, heightPx - innerInset),
+                RectF(centerInset, centerInset, widthPx - centerInset, heightPx - centerInset),
                 innerRadius, innerRadius, paint
             )
         }
