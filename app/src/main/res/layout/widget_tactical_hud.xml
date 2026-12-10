@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:foreground="@drawable/widget_card_ripple" android:layout_width="match_parent" android:layout_height="48dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="48dp">
 <ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null"/>
 <ImageView android:id="@+id/widget_low_opacity_scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null"/>
 <ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@null"/>
+<FrameLayout android:id="@+id/widget_action_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@android:color/transparent" android:clickable="true" android:focusable="false" android:visibility="gone" />
+<FrameLayout android:id="@+id/widget_ripple_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@android:color/transparent" android:foreground="@drawable/widget_card_ripple" android:clickable="true" android:focusable="false" android:visibility="gone" />
 <LinearLayout android:id="@+id/hud_content_row" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="40dp">
 <ImageView android:id="@+id/hud_battery_tank" android:layout_width="14dp" android:layout_height="26dp" android:layout_marginEnd="5dp" android:scaleType="fitCenter" android:contentDescription="Level baterai"/>
 <TextView android:id="@+id/hud_battery_percent" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginEnd="12dp" android:minWidth="30dp" android:gravity="center_vertical" android:text="--%" android:textSize="21dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
@@ -11,6 +13,5 @@
 <TextView android:id="@+id/hud_metric_line" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" android:includeFontPadding="false" android:layout_marginTop="0dp" android:textScaleX="1.0" android:text="-2.4 W • 3.70 V • ~4j 52m" android:textSize="12dp" android:maxLines="1" android:ellipsize="end"/>
 </LinearLayout></LinearLayout>
 <TextView android:id="@+id/widget_settings_button" android:layout_width="40dp" android:layout_height="48dp" android:layout_gravity="end|center_vertical" android:gravity="center" android:paddingTop="0dp" android:contentDescription="Pengaturan widget" android:text="⚙" android:textSize="20dp" android:maxLines="1" android:ellipsize="end"/>
-<TextView android:id="@+id/hud_updated_at" android:layout_width="wrap_content" android:layout_height="9dp" android:layout_gravity="bottom|end" android:layout_marginEnd="40dp" android:layout_marginBottom="1dp" android:gravity="center" android:text="12:45" android:textSize="7.5dp" android:maxLines="1" android:ellipsize="end"/>
-<ImageView android:id="@+id/widget_ripple_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_card_ripple_pressed" android:duplicateParentState="true" android:visibility="gone" android:clickable="false" android:focusable="false" android:contentDescription="@null"/>
+
 </FrameLayout>
