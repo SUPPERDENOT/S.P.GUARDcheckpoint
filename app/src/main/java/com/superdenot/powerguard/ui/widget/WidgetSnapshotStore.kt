@@ -20,7 +20,11 @@ class WidgetSnapshotStore(context: Context) {
     )
 
     @Synchronized
-    fun updateTelemetry(snapshot: WidgetTelemetrySnapshot, forceImmediate: Boolean = false) {
+    fun updateTelemetry(
+        snapshot: WidgetTelemetrySnapshot,
+        forceImmediate: Boolean = false,
+        dispatchRefresh: Boolean = true
+    ) {
         val safeSnapshot = snapshot.sanitizedForWidget()
         val editor = preferences.edit()
             .putNullableInt(KEY_BATTERY_PERCENT, safeSnapshot.batteryPercent)
@@ -47,7 +51,9 @@ class WidgetSnapshotStore(context: Context) {
         editor.putString(KEY_TEMPERATURE_SPARKLINE, appendSparkline(KEY_TEMPERATURE_SPARKLINE, safeSnapshot.temperatureCelsius).joinToString(","))
         editor.putString(KEY_VOLTAGE_SPARKLINE, appendSparkline(KEY_VOLTAGE_SPARKLINE, safeSnapshot.voltageMv?.let { it / 1000f }).joinToString(","))
         editor.apply()
-        WidgetRefreshDispatcher.requestRefresh(appContext, safeSnapshot.isCharging, forceImmediate)
+        if (dispatchRefresh) {
+            WidgetRefreshDispatcher.requestRefresh(appContext, safeSnapshot.isCharging, forceImmediate)
+        }
     }
 
     /** Persists the latest stable ETA calculated from the existing foreground sensor stream. */
