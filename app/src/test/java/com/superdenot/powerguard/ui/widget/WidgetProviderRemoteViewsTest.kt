@@ -1708,8 +1708,9 @@ class WidgetProviderRemoteViewsTest {
         WidgetManualRefreshWave.cancel(widgetId)
     }
 
-    private fun hasRoundedMaskCorners(ripple: RippleDrawable): Boolean {
+    private fun hasRoundedMaskCorners(ripple: RippleDrawable, compiledMaskCornerRadiusPx: Float): Boolean {
         val mask = ripple.findDrawableByLayerId(android.R.id.mask) as? GradientDrawable ?: return false
+        val expectedRadiusPx = 22f * context.resources.displayMetrics.density
 
         fun hasPositiveCornerRadius(drawable: GradientDrawable): Boolean {
             if (drawable.cornerRadius > 0f) return true
@@ -1718,12 +1719,14 @@ class WidgetProviderRemoteViewsTest {
 
         if (hasPositiveCornerRadius(mask)) return true
 
-        // Some Robolectric/resource paths expose the populated GradientDrawable state through its constant state.
+        // Robolectric may not expose GradientDrawable corner getters; its constant state plus the
+        // typed dimension read from <corners> nested inside this exact mask item is the fallback.
         val recreatedMask = mask.constantState
             ?.newDrawable(context.resources, context.theme)
             ?.mutate() as? GradientDrawable
             ?: return false
-        return hasPositiveCornerRadius(recreatedMask)
+        return hasPositiveCornerRadius(recreatedMask) ||
+            kotlin.math.abs(compiledMaskCornerRadiusPx - expectedRadiusPx) <= 0.5f
     }
 
     @Test
@@ -1778,7 +1781,7 @@ class WidgetProviderRemoteViewsTest {
         assertNotNull("Compiled widget ripple resource must inflate as RippleDrawable", ripple)
         assertTrue(
             "The @android:id/mask layer must be a rounded GradientDrawable",
-            hasRoundedMaskCorners(ripple!!)
+            hasRoundedMaskCorners(ripple!!, maskCornerRadiusPx)
         )
     }
 
