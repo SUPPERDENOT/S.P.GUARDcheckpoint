@@ -8,7 +8,8 @@
 - [x] Existing Telemetry Matrix compact 3×2 long-value 11dp typography implementation and regression coverage remain unchanged from base `e35bfc2d1a05a523ae2bd5f0de332986ebbb695c`.
 - [x] The nine-layout raw `<View` guard remains in the existing regression suite; final CI must confirm it.
 - [x] P0 paths were not included in the planned change set; final branch diff must be reviewed before delivery.
-- [x] Diagnosed CI attempt #1652: `RemoteViews$ActionException` confirmed `setActivated(boolean)` is unsupported; the Tactical HUD child-count regression was also identified. Corrective changes are now on the branch; final-head CI rerun is pending.
+- [x] Diagnosed CI attempt #1652: `RemoteViews$ActionException` confirmed `setActivated(boolean)` is unsupported; the Tactical HUD child-count regression was also identified and corrected with the overlay approach.
+- [x] Diagnosed CI attempt #1658: the only remaining failure was a stale Tactical HUD assertion expecting no `HH:mm` text; it now verifies the new footer timestamp. Final-head CI rerun is pending.
 - [ ] Physical HiOS / itel P55 launcher ripple and footer visual QA: NOT RUN.
 
 ## 2026-12-10 — PR #24 Telemetry Matrix long-value typography
