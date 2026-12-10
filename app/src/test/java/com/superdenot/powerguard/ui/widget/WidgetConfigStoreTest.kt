@@ -57,6 +57,8 @@ class WidgetConfigStoreTest {
             assertEquals(refresh.normalized(), store.read(404))
             assertEquals(WidgetFrameStyle.GRADIENT_RIM, store.read(303).frameStyle)
             assertEquals(WidgetCardTapAction.REFRESH_WIDGET, store.read(404).cardTapAction)
+            assertEquals(WidgetCardTapAction.REFRESH_WIDGET,
+                store.read(404).forProvider(BentoDeckWidgetProvider::class.java.name).cardTapAction)
 
             store.delete(intArrayOf(101))
             assertEquals(WidgetConfig(), store.read(101))
