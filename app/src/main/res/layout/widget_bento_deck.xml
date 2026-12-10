@@ -44,4 +44,5 @@
 <TextView android:id="@+id/hub_updated_at" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="12:45" android:textSize="9.5dp" android:maxLines="1" android:ellipsize="end"/>
 <TextView android:id="@+id/hub_page_button" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_gravity="end|center_vertical" android:gravity="center" android:text="+1 lagi ›" android:textSize="9dp" android:textStyle="bold" android:visibility="gone" android:maxLines="1" android:ellipsize="end"/>
 </FrameLayout>
-</LinearLayout></FrameLayout>
+</LinearLayout><ImageView android:id="@+id/widget_ripple_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_card_ripple_pressed" android:duplicateParentState="true" android:visibility="gone" android:clickable="false" android:focusable="false" android:contentDescription="@null"/>
+</FrameLayout>
