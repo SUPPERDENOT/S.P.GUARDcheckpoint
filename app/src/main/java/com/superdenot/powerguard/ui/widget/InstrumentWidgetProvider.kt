@@ -43,7 +43,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             return
         }
         val app = context.applicationContext
-        val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        val appWidgetId = intent.getIntExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        )
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
 
         val manager = AppWidgetManager.getInstance(app)
@@ -55,53 +58,82 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         val handler = Handler(Looper.getMainLooper())
         val pending = goAsync()
 
-        WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis())
-        applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_water_wave_step1, updateConfirmation = true)
-        WidgetManualRefreshWave.schedule(handler, appWidgetId, generation) { drawableId ->
-            applyRippleStage(app, providerClass, appWidgetId, drawableId)
+        try {
+            WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis())
+            applyRippleStage(
+                app, providerClass, appWidgetId,
+                R.drawable.widget_water_wave_step1,
+                updateConfirmation = true
+            )
+            WidgetManualRefreshWave.schedule(handler, appWidgetId, generation) { drawableId ->
+                applyRippleStage(app, providerClass, appWidgetId, drawableId)
+            }
+        } catch (error: Exception) {
+            pending.finish()
+            throw error
         }
 
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 var refreshSucceeded = false
-                var isCharging = WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
+                var isCharging = false
                 try {
-                // Start the passive observer before the one-shot sample so its initial StateFlow emission cannot overwrite fresh sensor data.
-                WidgetTelemetryObserver.ensureStarted(app)
-                val store = WidgetSnapshotStore(app)
-                val engine = BatteryMonitorEngine(app) { BatteryCurrentScaleSettings.read(app).multiplier }
-                val state = engine.readCurrentState(includeProtocolDetection = false)
-                isCharging = state.isCharging
-                val soh = store.readSnapshot().telemetry.sohPercent
-                val (averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis) =
-                    WidgetStandbyEtaReader.read(app)
+                    val config = WidgetConfigStore(app).read(appWidgetId)
+                    if (config.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) {
+                        withContext(Dispatchers.Main) {
+                            if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
+                                WidgetManualRefreshFeedback.clear(app, appWidgetId)
+                                applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_card_ripple)
+                                WidgetManualRefreshWave.cancel(appWidgetId)
+                            }
+                        }
+                        return@launch
+                    }
 
-                BluetoothAccessorySnapshotStore(app).write(BluetoothAccessoryReader(app).readConnectedDevices())
-                if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
-                    store.updateTelemetry(
-                        WidgetTelemetrySnapshot.from(
-                            state,
-                            soh,
-                            averageDischargeCurrentMa,
-                            averageDischargeCurrentUpdatedAtMillis
-                        ),
-                        forceImmediate = true,
-                        dispatchRefresh = false
+                    // Start the passive observer before the one-shot sample so its initial StateFlow emission cannot overwrite fresh sensor data.
+                    WidgetTelemetryObserver.ensureStarted(app)
+                    val store = WidgetSnapshotStore(app)
+                    val engine = BatteryMonitorEngine(app) {
+                        BatteryCurrentScaleSettings.read(app).multiplier
+                    }
+                    val state = engine.readCurrentState(includeProtocolDetection = false)
+                    isCharging = state.isCharging
+                    val soh = store.readSnapshot().telemetry.sohPercent
+                    val (averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis) =
+                        WidgetStandbyEtaReader.read(app)
+
+                    BluetoothAccessorySnapshotStore(app).write(
+                        BluetoothAccessoryReader(app).readConnectedDevices()
                     )
-                    refreshSucceeded = true
+                    if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
+                        store.updateTelemetry(
+                            WidgetTelemetrySnapshot.from(
+                                state,
+                                soh,
+                                averageDischargeCurrentMa,
+                                averageDischargeCurrentUpdatedAtMillis
+                            ),
+                            forceImmediate = true,
+                            dispatchRefresh = false
+                        )
+                        refreshSucceeded = true
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Log.w("PowerGuard", "Manual widget refresh failed", error)
                 }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                Log.w("PowerGuard", "Manual widget refresh failed", error)
-            }
 
-            try {
-                val restoreDelay = (WidgetManualRefreshWave.RESTORE_AT_MS - (SystemClock.uptimeMillis() - startedAt))
-                    .coerceAtLeast(0L)
+                val restoreDelay = (
+                    WidgetManualRefreshWave.RESTORE_AT_MS -
+                        (SystemClock.uptimeMillis() - startedAt)
+                    ).coerceAtLeast(0L)
                 delay(restoreDelay)
                 withContext(Dispatchers.Main) {
                     if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
+                        if (!refreshSucceeded) {
+                            WidgetManualRefreshFeedback.clear(app, appWidgetId)
+                        }
                         // Full RemoteViews replacement is deliberately deferred until the 480ms wave has finished.
                         applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_card_ripple)
                         WidgetRefreshDispatcher.requestRefresh(app, isCharging, forceImmediate = true)
@@ -113,8 +145,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     }
                 }
 
-                val confirmationDelay = (WidgetManualRefreshWave.CONFIRMATION_WINDOW_MS - (SystemClock.uptimeMillis() - startedAt))
-                    .coerceAtLeast(0L)
+                val confirmationDelay = (
+                    WidgetManualRefreshWave.CONFIRMATION_WINDOW_MS -
+                        (SystemClock.uptimeMillis() - startedAt)
+                    ).coerceAtLeast(0L)
                 delay(confirmationDelay)
                 withContext(Dispatchers.Main) {
                     if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
@@ -125,7 +159,6 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                             forceImmediate = true
                         )
                     }
-                }
                 }
             } finally {
                 pending.finish()
