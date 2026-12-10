@@ -3,6 +3,7 @@ package com.superdenot.powerguard.ui.widget
 import android.Manifest
 import android.graphics.Bitmap
 import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.ColorDrawable
 import android.app.Application
 import android.appwidget.AppWidgetManager
@@ -1707,13 +1708,38 @@ class WidgetProviderRemoteViewsTest {
         WidgetManualRefreshWave.cancel(widgetId)
     }
 
+    private fun hasRoundedMaskCorners(ripple: RippleDrawable): Boolean {
+        val mask = ripple.findDrawableByLayerId(android.R.id.mask) as? GradientDrawable ?: return false
+        val expectedRadiusPx = 22f * context.resources.displayMetrics.density
+
+        fun matchesExpectedRadius(drawable: GradientDrawable): Boolean {
+            val uniformRadius = drawable.cornerRadius
+            if (uniformRadius > 0f && kotlin.math.abs(uniformRadius - expectedRadiusPx) <= 0.5f) {
+                return true
+            }
+
+            val cornerRadii = drawable.cornerRadii ?: return false
+            return cornerRadii.size >= 8 && cornerRadii.take(8).all { radius ->
+                radius > 0f && kotlin.math.abs(radius - expectedRadiusPx) <= 0.5f
+            }
+        }
+
+        if (matchesExpectedRadius(mask)) return true
+
+        // Some Robolectric/resource paths expose the populated GradientDrawable state through its constant state.
+        val recreatedMask = mask.constantState
+            ?.newDrawable(context.resources, context.theme)
+            ?.mutate() as? GradientDrawable
+            ?: return false
+        return matchesExpectedRadius(recreatedMask)
+    }
+
     @Test
     fun rippleDrawableIsMaskedAndUsesNativeTouchHotspot() {
         val parser = context.resources.getXml(R.drawable.widget_card_ripple)
         var hasRipple = false
         var hasMask = false
         var hasTransparentIdleLayer = false
-        var hasRoundedMaskCorners = false
         try {
             while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                 if (parser.eventType == XmlPullParser.START_TAG) {
@@ -1722,24 +1748,27 @@ class WidgetProviderRemoteViewsTest {
                         assertEquals("#6638bdf8", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color"))
                         assertNull(parser.getAttributeValue("http://schemas.android.com/apk/res/android", "radius"))
                     }
-                    if (parser.name == "item" && parser.getAttributeResourceValue("http://schemas.android.com/apk/res/android", "id", 0) == android.R.id.mask) hasMask = true
+                    if (parser.name == "item" && parser.getAttributeResourceValue("http://schemas.android.com/apk/res/android", "id", 0) == android.R.id.mask) {
+                        hasMask = true
+                    }
                     if (parser.name == "solid" && parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color") == "#00000000") {
                         hasTransparentIdleLayer = true
-                    }
-                    if (parser.name == "corners") {
-                        // The compiled resource parser normalizes dimension text; source XML fixes the radius at 22dp.
-                        hasRoundedMaskCorners = parser.getAttributeValue(
-                            "http://schemas.android.com/apk/res/android", "radius"
-                        ) != null
                     }
                 }
                 parser.next()
             }
         } finally { parser.close() }
+
         assertTrue(hasRipple)
         assertTrue(hasMask)
         assertTrue(hasTransparentIdleLayer)
-        assertTrue(hasRoundedMaskCorners)
+
+        val ripple = context.resources.getDrawable(R.drawable.widget_card_ripple, context.theme) as? RippleDrawable
+        assertNotNull("Compiled widget ripple resource must inflate as RippleDrawable", ripple)
+        assertTrue(
+            "The @android:id/mask layer must be a GradientDrawable with all corners set to 22dp",
+            hasRoundedMaskCorners(ripple!!)
+        )
     }
 
 }
