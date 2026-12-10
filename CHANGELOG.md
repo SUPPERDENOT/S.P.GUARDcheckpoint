@@ -1,3 +1,15 @@
+## 2026-12-10 — PR #24 widget card ripple and manual refresh feedback
+
+### Implemented
+- Added a 22dp masked native ripple selector to the four runtime widget outer roots. The root is activated only when the per-widget Card Tap Action is `Refresh Widget`; navigation and `Nonaktif` retain the transparent default state.
+- Manual refresh now uses the explicit `ACTION_MANUAL_REFRESH_WIDGET` broadcast, a per-`appWidgetId` request code and immutable/update-current PendingIntent flags. The existing calibrated `BatteryCurrentScaleSettings` sensor read and latest Bluetooth snapshot read remain the refresh sources.
+- A successful manual refresh displays `✓ HH:mm` in each widget footer for two seconds, then dispatches a normal widget render to restore the snapshot timestamp. Confirmation state is isolated per widget and cleared when that widget is deleted.
+- Added Robolectric regression coverage for action-exclusive activation, explicit per-widget refresh intents, the two-second confirmation expiry, and all four runtime ripple foregrounds. The existing 3×2 Telemetry Matrix 11dp long-value behavior is retained unchanged.
+
+### Verification
+- Final-head Android build, unit-test XML totals, Anti-Slop UI Audit Gate and APK artifact are reported against the resulting branch SHA after GitHub Actions completes.
+- Physical launcher / HiOS visual QA: NOT RUN; CI does not replace device verification.
+
 ## 2026-12-10 — PR #24 Telemetry Matrix long-value typography
 
 ### Implemented
