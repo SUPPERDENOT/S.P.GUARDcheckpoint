@@ -1710,28 +1710,20 @@ class WidgetProviderRemoteViewsTest {
 
     private fun hasRoundedMaskCorners(ripple: RippleDrawable): Boolean {
         val mask = ripple.findDrawableByLayerId(android.R.id.mask) as? GradientDrawable ?: return false
-        val expectedRadiusPx = 22f * context.resources.displayMetrics.density
 
-        fun matchesExpectedRadius(drawable: GradientDrawable): Boolean {
-            val uniformRadius = drawable.cornerRadius
-            if (uniformRadius > 0f && kotlin.math.abs(uniformRadius - expectedRadiusPx) <= 0.5f) {
-                return true
-            }
-
-            val cornerRadii = drawable.cornerRadii ?: return false
-            return cornerRadii.size >= 8 && cornerRadii.take(8).all { radius ->
-                radius > 0f && kotlin.math.abs(radius - expectedRadiusPx) <= 0.5f
-            }
+        fun hasPositiveCornerRadius(drawable: GradientDrawable): Boolean {
+            if (drawable.cornerRadius > 0f) return true
+            return drawable.cornerRadii?.any { it > 0f } == true
         }
 
-        if (matchesExpectedRadius(mask)) return true
+        if (hasPositiveCornerRadius(mask)) return true
 
         // Some Robolectric/resource paths expose the populated GradientDrawable state through its constant state.
         val recreatedMask = mask.constantState
             ?.newDrawable(context.resources, context.theme)
             ?.mutate() as? GradientDrawable
             ?: return false
-        return matchesExpectedRadius(recreatedMask)
+        return hasPositiveCornerRadius(recreatedMask)
     }
 
     @Test
@@ -1740,6 +1732,8 @@ class WidgetProviderRemoteViewsTest {
         var hasRipple = false
         var hasMask = false
         var hasTransparentIdleLayer = false
+        var insideMaskItem = false
+        var maskCornerRadiusPx = -1f
         try {
             while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                 if (parser.eventType == XmlPullParser.START_TAG) {
@@ -1750,10 +1744,21 @@ class WidgetProviderRemoteViewsTest {
                     }
                     if (parser.name == "item" && parser.getAttributeResourceValue("http://schemas.android.com/apk/res/android", "id", 0) == android.R.id.mask) {
                         hasMask = true
+                        insideMaskItem = true
+                    }
+                    if (parser.name == "corners" && insideMaskItem) {
+                        val attributes = context.obtainStyledAttributes(parser, intArrayOf(android.R.attr.radius))
+                        try {
+                            maskCornerRadiusPx = attributes.getDimension(0, -1f)
+                        } finally {
+                            attributes.recycle()
+                        }
                     }
                     if (parser.name == "solid" && parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color") == "#00000000") {
                         hasTransparentIdleLayer = true
                     }
+                } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "item" && insideMaskItem) {
+                    insideMaskItem = false
                 }
                 parser.next()
             }
@@ -1762,11 +1767,17 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(hasRipple)
         assertTrue(hasMask)
         assertTrue(hasTransparentIdleLayer)
+        assertEquals(
+            "The mask's compiled <corners> dimension must remain exactly 22dp",
+            22f * context.resources.displayMetrics.density,
+            maskCornerRadiusPx,
+            0.5f
+        )
 
         val ripple = context.resources.getDrawable(R.drawable.widget_card_ripple, context.theme) as? RippleDrawable
         assertNotNull("Compiled widget ripple resource must inflate as RippleDrawable", ripple)
         assertTrue(
-            "The @android:id/mask layer must be a GradientDrawable with all corners set to 22dp",
+            "The @android:id/mask layer must be a rounded GradientDrawable",
             hasRoundedMaskCorners(ripple!!)
         )
     }
