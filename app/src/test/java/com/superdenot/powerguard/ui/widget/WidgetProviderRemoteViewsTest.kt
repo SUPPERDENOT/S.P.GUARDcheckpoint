@@ -211,7 +211,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("V"))
         assertEquals(11f, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / context.resources.displayMetrics.density, 0.5f)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
-        assertFalse(collectTextValues(view).any { it.matches(Regex("\\d{2}:\\d{2}")) })
+        assertTrue(view.findViewById<TextView>(R.id.hud_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}")))
     }
 
     @Test fun tacticalHudTwoByOneKeepsAllSixMetricsAndCentersTheCompactRows() {
