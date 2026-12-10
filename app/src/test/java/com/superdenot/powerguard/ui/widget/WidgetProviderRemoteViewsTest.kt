@@ -1557,11 +1557,7 @@ class WidgetProviderRemoteViewsTest {
             assertTrue(refreshOverlay.isClickable)
             assertTrue("PendingIntent click listener must be attached directly to the ripple ImageView", refreshOverlay.hasOnClickListeners())
             val imageSurface = refreshOverlay as ImageView
-            if (provider is TelemetryMatrixWidgetProvider) {
-                assertTrue(imageSurface.background is RippleDrawable)
-            } else {
-                assertTrue(imageSurface.drawable is RippleDrawable)
-            }
+            assertTrue(imageSurface.background is RippleDrawable)
             assertNull(refreshOverlay.foreground)
             assertEquals(View.GONE, refreshView.findViewById<View>(R.id.widget_action_overlay).visibility)
 
@@ -1629,7 +1625,7 @@ class WidgetProviderRemoteViewsTest {
                         if (id == R.id.widget_ripple_overlay) {
                             hasRipple = true
                             assertEquals("ImageView", parser.name)
-                            assertEquals(R.drawable.widget_card_ripple, parser.getAttributeResourceValue(androidNs, "src", 0))
+                            assertEquals(R.drawable.widget_card_ripple, parser.getAttributeResourceValue(androidNs, "background", 0))
                             assertTrue(parser.getAttributeBooleanValue(androidNs, "clickable", false))
                             assertFalse(parser.getAttributeBooleanValue(androidNs, "focusable", true))
                         }
