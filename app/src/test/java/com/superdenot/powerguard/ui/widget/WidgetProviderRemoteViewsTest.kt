@@ -1471,18 +1471,21 @@ class WidgetProviderRemoteViewsTest {
 
 
     @Test
-    fun cardRippleActivationIsExclusiveToRefreshWidgetAction() {
+    fun cardRippleOverlayIsVisibleOnlyForRefreshWidgetAction() {
         val providers = listOf(PrecisionTelemetryWidgetProvider(), TelemetryMatrixWidgetProvider(), BentoDeckWidgetProvider(), TacticalHudWidgetProvider())
         providers.forEachIndexed { index, provider ->
             val widgetId = 24_100 + index
             val refreshView = render(provider, widgetId, WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
             val refreshRoot = refreshView.findViewById<View>(R.id.widget_root)
-            assertTrue("Refresh Widget must activate ripple state", refreshRoot.isActivated)
-            assertNotNull("Outer widget root must carry the selector foreground", refreshRoot.foreground)
+            assertNotNull("Outer widget root must carry the activated selector foreground", refreshRoot.foreground)
+            val refreshOverlay = refreshView.findViewById<View>(R.id.widget_ripple_overlay)
+            assertEquals(View.VISIBLE, refreshOverlay.visibility)
+            assertNotNull(refreshOverlay.background)
+
             val openView = render(provider, widgetId + 10, WidgetConfig(cardTapAction = WidgetCardTapAction.OVERVIEW))
-            assertFalse("Navigation actions must not activate refresh ripple", openView.findViewById<View>(R.id.widget_root).isActivated)
+            assertEquals(View.GONE, openView.findViewById<View>(R.id.widget_ripple_overlay).visibility)
             val offView = render(provider, widgetId + 20, WidgetConfig(cardTapAction = WidgetCardTapAction.OFF))
-            assertFalse("Nonaktif must not activate refresh ripple", offView.findViewById<View>(R.id.widget_root).isActivated)
+            assertEquals(View.GONE, offView.findViewById<View>(R.id.widget_ripple_overlay).visibility)
         }
     }
 
@@ -1510,16 +1513,41 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun allFourRuntimeWidgetRootsDeclareRippleSelectorForeground() {
+    fun allFourRuntimeWidgetRootsDeclareRippleSelectorForegroundAndOverlay() {
         val layouts = listOf(R.layout.widget_precision_telemetry, R.layout.widget_telemetry_matrix, R.layout.widget_bento_deck, R.layout.widget_tactical_hud)
         val androidNs = "http://schemas.android.com/apk/res/android"
         layouts.forEach { layoutId ->
             val parser = context.resources.getLayout(layoutId)
+            var hasOverlay = false
             try {
-                while (parser.eventType != XmlPullParser.START_TAG) parser.next()
-                assertEquals(R.drawable.widget_card_ripple, parser.getAttributeResourceValue(androidNs, "foreground", 0))
+                while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+                    if (parser.eventType == XmlPullParser.START_TAG) {
+                        if (parser.depth == 1) assertEquals(R.drawable.widget_card_ripple, parser.getAttributeResourceValue(androidNs, "foreground", 0))
+                        if (parser.getAttributeResourceValue(androidNs, "id", 0) == R.id.widget_ripple_overlay) hasOverlay = true
+                    }
+                    parser.next()
+                }
             } finally { parser.close() }
+            assertTrue("Refresh-only ripple overlay must exist", hasOverlay)
         }
+    }
+
+    @Test
+    fun rippleDrawablesRetainActivatedRootAndPressedRemoteViewsStates() {
+        val androidNs = "http://schemas.android.com/apk/res/android"
+        fun hasState(drawableId: Int, stateName: String): Boolean {
+            val parser = context.resources.getXml(drawableId)
+            try {
+                while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+                    if (parser.eventType == XmlPullParser.START_TAG && parser.name == "item" &&
+                        parser.getAttributeBooleanValue(androidNs, stateName, false)) return true
+                    parser.next()
+                }
+            } finally { parser.close() }
+            return false
+        }
+        assertTrue(hasState(R.drawable.widget_card_ripple, "state_activated"))
+        assertTrue(hasState(R.drawable.widget_card_ripple_pressed, "state_pressed"))
     }
 
 }
