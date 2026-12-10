@@ -84,16 +84,20 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             }
         }
         handler.postDelayed({
-            if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
-                WidgetManualRefreshFeedback.clear(app, appWidgetId)
-                WidgetRefreshDispatcher.requestRefresh(
-                    app,
-                    WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging,
-                    forceImmediate = true
-                )
+            try {
+                if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
+                    WidgetManualRefreshFeedback.clear(app, appWidgetId)
+                    val latestChargingState = runCatching {
+                        WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
+                    }.getOrDefault(false)
+                    WidgetRefreshDispatcher.requestRefresh(app, latestChargingState, forceImmediate = true)
+                }
+            } catch (error: Exception) {
+                Log.w("PowerGuard", "Unable to clear widget refresh confirmation", error)
+            } finally {
+                confirmationWindowComplete.set(true)
+                finishPendingIfReady()
             }
-            confirmationWindowComplete.set(true)
-            finishPendingIfReady()
         }, WidgetManualRefreshWave.CONFIRMATION_WINDOW_MS)
 
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
