@@ -9,9 +9,6 @@ import android.view.View
 import android.widget.RemoteViews
 import com.superdenot.powerguard.R
 import com.superdenot.powerguard.domain.model.BatteryChargeStatus
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /** Horizontal-only one-row instrument capsule with three calibrated width tiers. */
 class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
@@ -54,7 +51,6 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val eta = etaRaw.takeIf { it !in setOf("~...", "Menunggu data", "Belum tersedia", "Nonaktif", "Mengisi daya", "--", "Unknown") }
             ?: t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
             ?: "SOH --%"
-        val stamp = if (snapshot.updatedAtMillis > 0L) SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis)) else "--:--"
         val compactSeparators = small || (medium && resolvedWidth < 225)
         val separator = if (compactSeparators) "•" else " • "
         fun compactIfNeeded(value: String): String = if (compactSeparators) value.replace(" ", "") else value
@@ -67,9 +63,6 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) { setViewLayoutWidth(R.id.hud_battery_tank, tankW.toFloat(), TypedValue.COMPLEX_UNIT_DIP); setViewLayoutHeight(R.id.hud_battery_tank, tankH.toFloat(), TypedValue.COMPLEX_UNIT_DIP) }
             setTextViewText(R.id.hud_battery_percent, WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent))
             setTextViewText(R.id.hud_battery_status, line1); setTextViewText(R.id.hud_metric_line, line2)
-            setTextViewText(R.id.hud_updated_at, WidgetManualRefreshFeedback.displayText(context, appWidgetId, stamp))
-            setTextViewTextSize(R.id.hud_updated_at, TypedValue.COMPLEX_UNIT_DIP, 7.5f)
-            setTextColor(R.id.hud_updated_at, palette.secondary)
             setTextViewTextSize(R.id.hud_battery_percent, TypedValue.COMPLEX_UNIT_DIP, percentSize)
             setTextViewTextSize(R.id.hud_battery_status, TypedValue.COMPLEX_UNIT_DIP, textSize); setTextViewTextSize(R.id.hud_metric_line, TypedValue.COMPLEX_UNIT_DIP, textSize)
             setTextColor(R.id.hud_battery_percent, palette.foreground); setTextColor(R.id.hud_battery_status, palette.foreground); setTextColor(R.id.hud_metric_line, palette.foreground)
