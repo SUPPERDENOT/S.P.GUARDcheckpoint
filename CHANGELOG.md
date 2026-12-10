@@ -1,3 +1,20 @@
+## 2026-12-10 — PR #24 two-stage water ripple, Precision 2×2 typography, and solid config close
+
+### Implemented
+- Replaced the refresh card's clickable FrameLayout with a dedicated ImageView touch surface on Precision Telemetry, Bento Deck, and Tactical HUD. The explicit immutable ACTION_MANUAL_REFRESH_WIDGET PendingIntent is attached directly to that image surface with a per-widget request code; Gear and Bento Bluetooth refresh controls remain above it in z-order.
+- Telemetry Matrix reuses its existing widget_rim ImageView as the ripple surface so the locked widget_telemetry_matrix_two.xml remains unchanged while both Matrix layouts keep a working refresh target.
+- Added the masked water-blue native ripple (#6638BDF8, transparent idle layer, 22dp rounded mask) and two concentric wave layers. goAsync() holds the receiver while partial RemoteViews updates show step 1 immediately, step 2 at 220ms, and restore the native ripple at 480ms. Full widget refresh is deferred until the wave completes to avoid replacing the RemoteViews hierarchy mid-animation.
+- Manual refresh still reads calibrated battery current through BatteryCurrentScaleSettings and the latest Bluetooth accessory snapshot. Snapshot persistence suppresses automatic dispatch during the wave; the normal refresh dispatch resumes after 480ms. Footer widgets show ✓ HH:mm for two seconds; Tactical HUD remains without a footer clock.
+- Per-widget generation tokens ignore stale wave callbacks and stale sensor results after a rapid second tap. A stale or externally replayed action is checked against the saved CARD TAP ACTION before the sensor refresh proceeds.
+- Precision Telemetry companion text now uses 9.5dp only when the active width is 1–174dp and the trimmed metric text is at least nine characters. Short values retain 11dp / 11.5dp normal tiers; percentage typography is unchanged.
+- WidgetConfigActivity now has an opaque #0B1120 window background, clears the dim-behind flag, and closes through a zero-duration exit transition on API 34+ and the legacy zero-transition path on older Android.
+
+### Verification
+- Added regression coverage for direct ImageView click targets, Matrix's locked two-row fallback, wave timing and double-tap generations, confirmation expiry, long/short Precision metrics, ripple mask/idle color, and the opaque configuration window.
+- The final CI run is the release gate for this exact branch HEAD; physical HiOS / itel P55 launcher QA remains a separate device-side check and is not claimed here.
+
+---
+
 ## 2026-12-10 — PR #24 Status Strip, radial ripple, settings persistence, frames, and previews
 
 ### Implemented
