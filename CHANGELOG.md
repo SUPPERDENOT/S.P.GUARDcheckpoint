@@ -1,4 +1,21 @@
-## 2026-12-10 — PR #24 widget card ripple and manual refresh feedback
+## 2026-12-10 — PR #24 Status Strip, radial ripple, settings persistence, frames, and previews
+
+### Implemented
+- Removed the Tactical HUD footer timestamp from the runtime Status Strip; the 2×1, 3×1 and 4×1 strip remains focused on its two telemetry rows.
+- Replaced the state-selector/duplicate-parent overlay with a native masked Android radial ripple hosted by a dedicated card touch surface. The surface sits behind child controls so Gear and Bento controls retain priority; only Refresh Widget exposes the ripple. Navigation actions use a transparent action surface and Nonaktif exposes neither.
+- Preserved the per-widget ✓ HH:mm confirmation for Precision Telemetry, Telemetry Matrix and Bento Deck after the calibrated one-shot sensor refresh and latest Bluetooth snapshot.
+- Widget configuration now reads persisted per-widget settings before exposing controls, preventing an initial default-state race from overwriting a saved Refresh Widget selection.
+- List Ganda uses a 1.25dp outer stroke and 1dp inner stroke with a 2.5dp visible inset; List Gradasi is one 1.75dp gradient stroke.
+- Bento Deck preview is one compact card by default; Stealth Glass alone activates side-by-side LIGHT / DARK previews (#E2E8F0 / #0F172A). Precision Telemetry preview presents Menghitung as a standalone left-inset label.
+- Telemetry Matrix long values (trimmed length >= 9) use 9.5dp in the compact 3×2 tier; short values and wider tiers retain existing sizes.
+
+### Verification
+- Regression assertions cover footer removal, refresh-only ripple surface, persisted Refresh Widget, frame geometry, preview state/height, and compact Matrix typography.
+- Final-head CI and artifact verification: PENDING until all changes are pushed. Physical HiOS / itel P55 launcher QA: NOT RUN.
+
+---
+
+
 
 ### Implemented
 - Added a 22dp masked `state_activated="true"` selector foreground to the four runtime widget outer roots. Android `RemoteViews` does not permit calling `View.setActivated(boolean)`, so a pressed-state ripple overlay duplicates the root's touch state and is made visible only when the per-widget Card Tap Action is `Refresh Widget`; navigation and `Nonaktif` keep that overlay GONE.
