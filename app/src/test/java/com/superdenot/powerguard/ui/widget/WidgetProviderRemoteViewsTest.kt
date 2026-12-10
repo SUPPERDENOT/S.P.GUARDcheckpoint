@@ -1547,12 +1547,21 @@ class WidgetProviderRemoteViewsTest {
             val refreshView = render(provider, widgetId, WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
             val refreshRoot = refreshView.findViewById<View>(R.id.widget_root)
             assertNull("The root must not own the card ripple", refreshRoot.foreground)
-            val refreshOverlay = refreshView.findViewById<View>(R.id.widget_ripple_overlay)
+            val refreshOverlay = if (provider is TelemetryMatrixWidgetProvider) {
+                refreshView.findViewById<View>(R.id.widget_rim)
+            } else {
+                refreshView.findViewById<View>(R.id.widget_ripple_overlay)
+            }
             assertTrue("The dedicated ripple surface must be an ImageView", refreshOverlay is ImageView)
             assertEquals(View.VISIBLE, refreshOverlay.visibility)
             assertTrue(refreshOverlay.isClickable)
-            assertTrue("PendingIntent click listener must be attached to the ripple ImageView", refreshOverlay.hasOnClickListeners())
-            assertTrue((refreshOverlay as ImageView).drawable is RippleDrawable)
+            assertTrue("PendingIntent click listener must be attached directly to the ripple ImageView", refreshOverlay.hasOnClickListeners())
+            val imageSurface = refreshOverlay as ImageView
+            if (provider is TelemetryMatrixWidgetProvider) {
+                assertTrue(imageSurface.background is RippleDrawable)
+            } else {
+                assertTrue(imageSurface.drawable is RippleDrawable)
+            }
             assertNull(refreshOverlay.foreground)
             assertEquals(View.GONE, refreshView.findViewById<View>(R.id.widget_action_overlay).visibility)
 
@@ -1563,6 +1572,23 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(View.GONE, offView.findViewById<View>(R.id.widget_ripple_overlay).visibility)
             assertEquals(View.GONE, offView.findViewById<View>(R.id.widget_action_overlay).visibility)
         }
+    }
+
+    @Test
+    fun twoMetricMatrixUsesExistingRimImageViewAsItsRefreshRippleSurface() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
+            visibleMetrics = setOf(WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
+            cardTapAction = WidgetCardTapAction.REFRESH_WIDGET
+        )
+        val view = render(TelemetryMatrixWidgetProvider(), 24_111, config)
+        val surface = view.findViewById<ImageView>(R.id.widget_rim)
+        assertTrue(surface.background is RippleDrawable)
+        assertTrue(surface.hasOnClickListeners())
+        assertEquals(View.VISIBLE, surface.visibility)
+        assertNull(view.findViewById<View>(R.id.widget_ripple_overlay))
+        assertNull(view.findViewById<View>(R.id.widget_action_overlay))
+        assertFalse(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
     }
 
     @Test
