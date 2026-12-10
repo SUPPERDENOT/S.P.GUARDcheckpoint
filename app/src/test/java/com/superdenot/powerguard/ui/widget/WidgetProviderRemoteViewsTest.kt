@@ -15,6 +15,7 @@ import android.view.View
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.os.Looper
+import android.os.Handler
 import org.xmlpull.v1.XmlPullParser
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -30,6 +31,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.TimeUnit
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -173,9 +175,9 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(32f, tankContainer.layoutParams.width / density, 0.5f)
         assertEquals(64f, tankContainer.layoutParams.height / density, 0.5f)
         assertEquals(34f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
-        assertEquals(10f, view.findViewById<TextView>(R.id.battery_status_line).textSize / density, 0.5f)
-        assertEquals(9.5f, view.findViewById<TextView>(R.id.battery_eta_line).textSize / density, 0.5f)
-        assertEquals(9f, view.findViewById<TextView>(R.id.metric_line_one).textSize / density, 0.5f)
+        assertEquals(11f, view.findViewById<TextView>(R.id.battery_status_line).textSize / density, 0.5f)
+        assertEquals(11.5f, view.findViewById<TextView>(R.id.battery_eta_line).textSize / density, 0.5f)
+        assertEquals(11.5f, view.findViewById<TextView>(R.id.metric_line_one).textSize / density, 0.5f)
         assertEquals(10f, view.findViewById<TextView>(R.id.precision_header).textSize / density, 0.5f)
         assertEquals(16f, view.findViewById<TextView>(R.id.widget_settings_button).textSize / density, 0.5f)
         val stack = view.findViewById<View>(R.id.precision_content_stack)
@@ -195,6 +197,35 @@ class WidgetProviderRemoteViewsTest {
         val footer = view.findViewById<TextView>(R.id.battery_updated_at)
         assertEquals(Gravity.CENTER, footer.gravity)
         assertEquals(6f, footer.paddingBottom / density, 0.5f)
+    }
+
+    @Test fun precisionTwoByTwoUsesNinePointFiveDpOnlyForLongCompanionMetrics() {
+        val id = 24_701
+        setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, 140, 110, maxWidth = 140)
+        val compactSnapshot = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            isCharging = true,
+            isPowerConnected = true,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            chargingEtaMinutes = null,
+            isChargingEtaTracking = true
+        ))
+        val compact = render(PrecisionTelemetryWidgetProvider(), id, WidgetConfig(),).let {
+            PrecisionTelemetryWidgetProvider().createRemoteViews(context, compactSnapshot, id, WidgetConfig())
+                .apply(context, FrameLayout(context))
+        }
+        val density = context.resources.displayMetrics.density
+        assertEquals("Menghitung", compact.findViewById<TextView>(R.id.battery_eta_line).text.toString())
+        assertEquals(9.5f, compact.findViewById<TextView>(R.id.battery_eta_line).textSize / density, 0.1f)
+        assertEquals("Charging", compact.findViewById<TextView>(R.id.battery_status_line).text.toString())
+        assertEquals(11f, compact.findViewById<TextView>(R.id.battery_status_line).textSize / density, 0.1f)
+        assertEquals(11.5f, compact.findViewById<TextView>(R.id.metric_line_one).textSize / density, 0.1f)
+        assertEquals(11.5f, compact.findViewById<TextView>(R.id.metric_line_two).textSize / density, 0.1f)
+
+        val shortSnapshot = compactSnapshot.copy(telemetry = compactSnapshot.telemetry.copy(chargingEtaMinutes = 30L))
+        val short = PrecisionTelemetryWidgetProvider().createRemoteViews(context, shortSnapshot, id, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        assertTrue(short.findViewById<TextView>(R.id.battery_eta_line).text.toString().trim().length < 9)
+        assertEquals(11.5f, short.findViewById<TextView>(R.id.battery_eta_line).textSize / density, 0.1f)
     }
 
     @Test fun tacticalStatusStripShowsConfiguredCompanionMetricsAndTwoStatusRows() {
