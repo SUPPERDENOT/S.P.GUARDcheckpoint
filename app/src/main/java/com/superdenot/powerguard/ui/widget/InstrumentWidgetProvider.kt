@@ -13,6 +13,9 @@ import android.widget.Toast
 import com.superdenot.powerguard.data.repository.BatteryCurrentScaleSettings
 import com.superdenot.powerguard.domain.engine.BatteryMonitorEngine
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import kotlinx.coroutines.CancellationException
@@ -42,25 +45,45 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         val app = context.applicationContext
         val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        val pending = goAsync()
-        val providerClass = javaClass
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            try {
-                val manager = AppWidgetManager.getInstance(app)
-                val component = ComponentName(app, providerClass)
-                if (appWidgetId !in manager.getAppWidgetIds(component)) return@launch
 
+        val manager = AppWidgetManager.getInstance(app)
+        val providerClass = javaClass
+        if (appWidgetId !in manager.getAppWidgetIds(ComponentName(app, providerClass))) return
+
+        val generation = WidgetManualRefreshWave.begin(appWidgetId)
+        val startedAt = SystemClock.uptimeMillis()
+        val handler = Handler(Looper.getMainLooper())
+        val pending = goAsync()
+
+        WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis())
+        applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_water_wave_step1, updateConfirmation = true)
+        handler.postDelayed({
+            if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
+                applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_water_wave_step2)
+            }
+        }, WidgetManualRefreshWave.STEP_TWO_AT_MS)
+        handler.postDelayed({
+            if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
+                applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_card_ripple)
+            }
+        }, WidgetManualRefreshWave.RESTORE_AT_MS)
+
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            var refreshSucceeded = false
+            var isCharging = WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
+            try {
                 // Start the passive observer before the one-shot sample so its initial StateFlow emission cannot overwrite fresh sensor data.
                 WidgetTelemetryObserver.ensureStarted(app)
                 val store = WidgetSnapshotStore(app)
                 val engine = BatteryMonitorEngine(app) { BatteryCurrentScaleSettings.read(app).multiplier }
                 val state = engine.readCurrentState(includeProtocolDetection = false)
+                isCharging = state.isCharging
                 val soh = store.readSnapshot().telemetry.sohPercent
                 val (averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis) =
                     WidgetStandbyEtaReader.read(app)
 
                 BluetoothAccessorySnapshotStore(app).write(BluetoothAccessoryReader(app).readConnectedDevices())
-                WidgetManualRefreshFeedback.mark(app, appWidgetId)
+                if (!WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) return@launch
                 store.updateTelemetry(
                     WidgetTelemetrySnapshot.from(
                         state,
@@ -68,30 +91,83 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                         averageDischargeCurrentMa,
                         averageDischargeCurrentUpdatedAtMillis
                     ),
-                    forceImmediate = true
+                    forceImmediate = true,
+                    dispatchRefresh = false
                 )
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(app, "Widget diperbarui", Toast.LENGTH_SHORT).show()
-                }
-                delay(WidgetManualRefreshFeedback.CONFIRMATION_WINDOW_MS)
-                WidgetRefreshDispatcher.requestRefresh(app, state.isCharging, forceImmediate = true)
+                refreshSucceeded = true
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 Log.w("PowerGuard", "Manual widget refresh failed", error)
-                WidgetRefreshDispatcher.requestRefresh(
-                    app,
-                    isCharging = WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging,
-                    forceImmediate = true
-                )
+            }
+
+            try {
+                val restoreDelay = (WidgetManualRefreshWave.RESTORE_AT_MS - (SystemClock.uptimeMillis() - startedAt))
+                    .coerceAtLeast(0L)
+                delay(restoreDelay)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(app, "Gagal memperbarui widget", Toast.LENGTH_SHORT).show()
+                    if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
+                        // Full RemoteViews replacement is deliberately deferred until the 480ms wave has finished.
+                        applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_card_ripple)
+                        WidgetRefreshDispatcher.requestRefresh(app, isCharging, forceImmediate = true)
+                        Toast.makeText(
+                            app,
+                            if (refreshSucceeded) "Widget diperbarui" else "Gagal memperbarui widget",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+
+                val confirmationDelay = (WidgetManualRefreshWave.CONFIRMATION_WINDOW_MS - (SystemClock.uptimeMillis() - startedAt))
+                    .coerceAtLeast(0L)
+                delay(confirmationDelay)
+                withContext(Dispatchers.Main) {
+                    if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
+                        WidgetManualRefreshFeedback.clear(app, appWidgetId)
+                        WidgetRefreshDispatcher.requestRefresh(
+                            app,
+                            WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging,
+                            forceImmediate = true
+                        )
+                    }
                 }
             } finally {
                 pending.finish()
             }
         }
     }
+
+    private fun applyRippleStage(
+        context: Context,
+        providerClass: Class<*>,
+        appWidgetId: Int,
+        drawableId: Int,
+        updateConfirmation: Boolean = false
+    ) {
+        val layoutId = when (providerClass) {
+            PrecisionTelemetryWidgetProvider::class.java -> R.layout.widget_precision_telemetry
+            TelemetryMatrixWidgetProvider::class.java -> R.layout.widget_telemetry_matrix
+            BentoDeckWidgetProvider::class.java -> R.layout.widget_bento_deck
+            TacticalHudWidgetProvider::class.java -> R.layout.widget_tactical_hud
+            else -> return
+        }
+        val partial = RemoteViews(context.packageName, layoutId).apply {
+            setImageViewResource(R.id.widget_ripple_overlay, drawableId)
+            if (updateConfirmation) {
+                val footerId = when (providerClass) {
+                    PrecisionTelemetryWidgetProvider::class.java -> R.id.battery_updated_at
+                    TelemetryMatrixWidgetProvider::class.java -> R.id.matrix_updated_at
+                    BentoDeckWidgetProvider::class.java -> R.id.hub_updated_at
+                    else -> 0
+                }
+                if (footerId != 0) {
+                    setTextViewText(footerId, WidgetManualRefreshFeedback.displayText(context, appWidgetId, ""))
+                }
+            }
+        }
+        AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(appWidgetId, partial)
+    }
+
     protected open val resizeBaseWidthDp: Int = 180
     protected open val resizeBaseHeightDp: Int = 140
     protected open val configIntentUsesWidgetDataUri: Boolean = false
@@ -150,7 +226,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             try {
                 try {
                     WidgetConfigStore(context).delete(appWidgetIds)
-                    appWidgetIds.forEach { WidgetManualRefreshFeedback.clear(context, it) }
+                    appWidgetIds.forEach {
+                        WidgetManualRefreshFeedback.clear(context, it)
+                        WidgetManualRefreshWave.cancel(it)
+                    }
                 } finally { onWidgetDeleted(context, appWidgetIds) }
             } finally { WidgetTelemetryObserver.stopIfNoWidgets(context); pending.finish() }
         }
@@ -225,6 +304,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setOnClickPendingIntent(R.id.widget_settings_button, createConfigPendingIntent(context, appWidgetId))
             setOnClickPendingIntent(R.id.widget_root, null)
             setOnClickPendingIntent(R.id.widget_action_overlay, null)
+            setImageViewResource(R.id.widget_ripple_overlay, R.drawable.widget_card_ripple)
             setOnClickPendingIntent(R.id.widget_ripple_overlay, null)
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 val cardAction = config.cardTapAction.toAction()
@@ -279,6 +359,23 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
 }
 
 /** Per-widget, short-lived confirmation shown only after an explicit manual refresh succeeds. */
+internal object WidgetManualRefreshWave {
+    const val STEP_TWO_AT_MS = 220L
+    const val RESTORE_AT_MS = 480L
+    const val CONFIRMATION_WINDOW_MS = 2_000L
+    private val generations = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.atomic.AtomicLong>()
+
+    fun begin(appWidgetId: Int): Long =
+        generations.getOrPut(appWidgetId) { java.util.concurrent.atomic.AtomicLong(0L) }.incrementAndGet()
+
+    fun isCurrent(appWidgetId: Int, generation: Long): Boolean =
+        generations[appWidgetId]?.get() == generation
+
+    fun cancel(appWidgetId: Int) {
+        generations[appWidgetId]?.incrementAndGet()
+    }
+}
+
 internal object WidgetManualRefreshFeedback {
     const val CONFIRMATION_WINDOW_MS = 2_000L
     private const val PREFERENCES = "spg_widget_manual_refresh_feedback"
