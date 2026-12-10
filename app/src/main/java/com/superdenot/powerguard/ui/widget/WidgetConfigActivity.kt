@@ -128,11 +128,12 @@ class WidgetConfigActivity : ComponentActivity() {
     private fun closeWithoutTransition() {
         if (Build.VERSION.SDK_INT >= 34) {
             overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, 0, 0)
+            finishAndRemoveTask()
         } else {
+            finishAndRemoveTask()
             @Suppress("DEPRECATION")
             overridePendingTransition(0, 0)
         }
-        finishAndRemoveTask()
     }
 
     override fun onNewIntent(intent: Intent) {
