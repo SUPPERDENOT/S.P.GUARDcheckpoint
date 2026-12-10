@@ -182,7 +182,8 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         }
         aspectRatio.coerceAtLeast(1f)
         return RemoteViews(context.packageName, layoutId).apply {
-            setViewVisibility(R.id.widget_ripple_overlay, if (normalizedConfig.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.widget_ripple_overlay, View.GONE)
+            setViewVisibility(R.id.widget_action_overlay, View.GONE)
             setImageViewResource(R.id.widget_surface, R.drawable.bg_widget_outer_shell)
             setInt(R.id.widget_surface, "setColorFilter", canvasColor)
             setInt(R.id.widget_surface, "setImageAlpha", style.backgroundAlpha)
@@ -222,18 +223,25 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setTextViewTextSize(R.id.widget_settings_button, android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
             setContentDescription(R.id.widget_settings_button, "Pengaturan widget")
             setOnClickPendingIntent(R.id.widget_settings_button, createConfigPendingIntent(context, appWidgetId))
+            setOnClickPendingIntent(R.id.widget_root, null)
+            setOnClickPendingIntent(R.id.widget_action_overlay, null)
+            setOnClickPendingIntent(R.id.widget_ripple_overlay, null)
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 val cardAction = config.cardTapAction.toAction()
-                if (config.cardTapAction == WidgetCardTapAction.OFF) {
-                    setOnClickPendingIntent(R.id.widget_root, null)
-                } else if (config.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
-                    val refreshIntent = requireNotNull(createWidgetTapRefreshIntent(context, javaClass, appWidgetId))
-                    val refresh = PendingIntent.getBroadcast(context, widgetTapRefreshRequestCode(appWidgetId), refreshIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-                    setOnClickPendingIntent(R.id.widget_root, refresh)
-                } else {
-                    setOnClickPendingIntent(R.id.widget_root,
-                        WidgetDeepLinkContract.createPendingIntent(context, requireNotNull(cardAction), REQUEST_CARD_TAP_BASE + appWidgetId))
+                when (config.cardTapAction) {
+                    WidgetCardTapAction.OFF -> Unit
+                    WidgetCardTapAction.REFRESH_WIDGET -> {
+                        val refreshIntent = requireNotNull(createWidgetTapRefreshIntent(context, javaClass, appWidgetId))
+                        val refresh = PendingIntent.getBroadcast(context, widgetTapRefreshRequestCode(appWidgetId), refreshIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                        setViewVisibility(R.id.widget_ripple_overlay, View.VISIBLE)
+                        setOnClickPendingIntent(R.id.widget_ripple_overlay, refresh)
+                    }
+                    else -> {
+                        setViewVisibility(R.id.widget_action_overlay, View.VISIBLE)
+                        setOnClickPendingIntent(R.id.widget_action_overlay,
+                            WidgetDeepLinkContract.createPendingIntent(context, requireNotNull(cardAction), REQUEST_CARD_TAP_BASE + appWidgetId))
+                    }
                 }
             }
         }
