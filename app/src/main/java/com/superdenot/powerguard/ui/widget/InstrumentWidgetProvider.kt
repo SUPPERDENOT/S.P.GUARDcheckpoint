@@ -73,6 +73,29 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             throw error
         }
 
+        val sensorComplete = java.util.concurrent.atomic.AtomicBoolean(false)
+        val confirmationWindowComplete = java.util.concurrent.atomic.AtomicBoolean(false)
+        val pendingFinished = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun finishPendingIfReady() {
+            if (sensorComplete.get() && confirmationWindowComplete.get() &&
+                pendingFinished.compareAndSet(false, true)
+            ) {
+                pending.finish()
+            }
+        }
+        handler.postDelayed({
+            if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
+                WidgetManualRefreshFeedback.clear(app, appWidgetId)
+                WidgetRefreshDispatcher.requestRefresh(
+                    app,
+                    WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging,
+                    forceImmediate = true
+                )
+            }
+            confirmationWindowComplete.set(true)
+            finishPendingIfReady()
+        }, WidgetManualRefreshWave.CONFIRMATION_WINDOW_MS)
+
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 var refreshSucceeded = false
@@ -145,23 +168,9 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     }
                 }
 
-                val confirmationDelay = (
-                    WidgetManualRefreshWave.CONFIRMATION_WINDOW_MS -
-                        (SystemClock.uptimeMillis() - startedAt)
-                    ).coerceAtLeast(0L)
-                delay(confirmationDelay)
-                withContext(Dispatchers.Main) {
-                    if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
-                        WidgetManualRefreshFeedback.clear(app, appWidgetId)
-                        WidgetRefreshDispatcher.requestRefresh(
-                            app,
-                            WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging,
-                            forceImmediate = true
-                        )
-                    }
-                }
             } finally {
-                pending.finish()
+                sensorComplete.set(true)
+                finishPendingIfReady()
             }
         }
     }
