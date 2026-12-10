@@ -1,14 +1,14 @@
 ## 2026-12-10 — PR #24 widget card ripple and manual refresh feedback
 
-- [x] Added a selector-backed native ripple foreground to the outer root of Precision Telemetry, Telemetry Matrix, Bento Deck and Tactical HUD; activation is tied exclusively to `CARD TAP ACTION = Refresh Widget`.
-- [x] Navigation actions and `Nonaktif` leave the root unactivated; the existing root PendingIntent behavior remains action-specific.
+- [x] Added the required `state_activated="true"` selector foreground to all four outer roots. Because `RemoteViews` rejects `View.setActivated(boolean)`, a `state_pressed` overlay duplicates root touch state and is visible exclusively for `CARD TAP ACTION = Refresh Widget`.
+- [x] Navigation actions and `Nonaktif` hide the ripple overlay; the existing root PendingIntent behavior remains action-specific.
 - [x] Manual refresh is an explicit broadcast to the matching provider, with a unique request code per `appWidgetId`, `FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`, calibrated battery-current scaling and a fresh Bluetooth connection snapshot.
 - [x] Successful refresh confirmation is scoped per widget, renders `✓ HH:mm` for two seconds, and returns to the normal timestamp on the scheduled follow-up render; per-widget confirmation state is cleaned up in `onDeleted`.
-- [x] Added regression tests for ripple activation boundaries, explicit refresh intent identity, confirmation expiry, and four runtime layout foreground bindings.
+- [x] Added regression tests for refresh-only overlay visibility, activated/pressed selector resource branches, explicit refresh intent identity, confirmation expiry, and four runtime layout foreground bindings.
 - [x] Existing Telemetry Matrix compact 3×2 long-value 11dp typography implementation and regression coverage remain unchanged from base `e35bfc2d1a05a523ae2bd5f0de332986ebbb695c`.
 - [x] The nine-layout raw `<View` guard remains in the existing regression suite; final CI must confirm it.
 - [x] P0 paths were not included in the planned change set; final branch diff must be reviewed before delivery.
-- [ ] Final-head GitHub Actions build, JUnit XML totals and Anti-Slop UI Audit Gate: pending exact branch HEAD.
+- [x] Diagnosed CI attempt #1652: `RemoteViews$ActionException` confirmed `setActivated(boolean)` is unsupported; the Tactical HUD child-count regression was also identified. Corrective changes are now on the branch; final-head CI rerun is pending.
 - [ ] Physical HiOS / itel P55 launcher ripple and footer visual QA: NOT RUN.
 
 ## 2026-12-10 — PR #24 Telemetry Matrix long-value typography
