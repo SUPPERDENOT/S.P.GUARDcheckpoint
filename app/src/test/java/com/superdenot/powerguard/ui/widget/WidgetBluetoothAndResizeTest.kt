@@ -325,11 +325,11 @@ class WidgetBluetoothAndResizeTest {
     @Test fun frameGeometryAlignsOuterStrokeAndDoubleRimToCardInsets() {
         val double = WidgetFrameRenderer.geometry(120, 90, 1f, WidgetFrameStyle.DOUBLE_RIM)
             ?: error("Double-rim geometry must exist")
-        assertEquals(1.5f, double.strokeWidthPx, 0.001f)
-        assertEquals(0.75f, double.outerInsetPx, 0.001f)
-        assertEquals(19.25f, double.outerCornerRadiusPx, 0.001f)
-        assertEquals(4.5f, double.innerInsetPx ?: -1f, 0.001f)
-        assertEquals(15.5f, double.innerCornerRadiusPx ?: -1f, 0.001f)
+        assertEquals(1.25f, double.strokeWidthPx, 0.001f)
+        assertEquals(0.625f, double.outerInsetPx, 0.001f)
+        assertEquals(19.375f, double.outerCornerRadiusPx, 0.001f)
+        assertEquals(2.5f, double.innerInsetPx ?: -1f, 0.001f)
+        assertEquals(17f, double.innerCornerRadiusPx ?: -1f, 0.001f)
 
         val gradient = WidgetFrameRenderer.geometry(120, 90, 1f, WidgetFrameStyle.GRADIENT_RIM)
             ?: error("Gradient-rim geometry must exist")
