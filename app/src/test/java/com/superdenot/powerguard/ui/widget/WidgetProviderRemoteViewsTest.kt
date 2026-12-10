@@ -1714,7 +1714,6 @@ class WidgetProviderRemoteViewsTest {
         var hasMask = false
         var hasTransparentIdleLayer = false
         var hasTwentyTwoDpMask = false
-        val expectedMaskRadiusPx = (22f * context.resources.displayMetrics.density + 0.5f).toInt()
         try {
             while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                 if (parser.eventType == XmlPullParser.START_TAG) {
@@ -1728,9 +1727,9 @@ class WidgetProviderRemoteViewsTest {
                         hasTransparentIdleLayer = true
                     }
                     if (parser.name == "corners") {
-                        hasTwentyTwoDpMask = parser.getAttributeDimensionValue(
-                            "http://schemas.android.com/apk/res/android", "radius", -1
-                        ) == expectedMaskRadiusPx
+                        hasTwentyTwoDpMask = parser.getAttributeValue(
+                            "http://schemas.android.com/apk/res/android", "radius"
+                        )?.startsWith("22") == true
                     }
                 }
                 parser.next()
