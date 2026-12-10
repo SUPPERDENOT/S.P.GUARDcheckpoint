@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -100,6 +101,18 @@ class WidgetGradientAndContrastTest {
         assertEquals(WidgetStyleResolver.resolveFrameAccent(0xFF22D3EE.toInt(), false), cyanLight.primary)
         assertEquals(WidgetStyleResolver.resolveFrameAccent(0xFF3B82F6.toInt(), false), cobaltLight.primary)
         assertEquals(WidgetStyleResolver.resolveFrameAccent(0xFF1D4ED8.toInt(), false), cobaltLight.secondary)
+    }
+
+    @Test fun doubleAndGradientRimsUseDistinctStrokeGeometry() {
+        val double = WidgetFrameRenderer.geometry(320, 180, 1f, WidgetFrameStyle.DOUBLE_RIM)!!
+        assertEquals(1.25f, double.strokeWidthPx, 0.01f)
+        assertEquals(0.625f, double.outerInsetPx, 0.01f)
+        assertEquals(3f, double.innerInsetPx!!, 0.01f)
+        assertEquals(1f, double.innerStrokeWidthPx!!, 0.01f)
+        val gradient = WidgetFrameRenderer.geometry(320, 180, 1f, WidgetFrameStyle.GRADIENT_RIM)!!
+        assertEquals(1.75f, gradient.strokeWidthPx, 0.01f)
+        assertNull(gradient.innerInsetPx)
+        assertNull(gradient.innerStrokeWidthPx)
     }
 
     @Test fun gradientRimPersistsAndRetainsBothThemeColorStops() = runBlocking {
@@ -195,9 +208,12 @@ class WidgetGradientAndContrastTest {
         assertEquals(WidgetStyleResolver.TEXT_DARK, light.palette.foreground)
         assertEquals(WidgetStyleResolver.TEXT_SECONDARY, dark.palette.secondary)
         assertEquals(WidgetStyleResolver.TEXT_SECONDARY_LIGHT, light.palette.secondary)
-        assertTrue(requiresDualWallpaperPreviews(BentoDeckWidgetProvider::class.java.name, WidgetStyleResolver.resolve(
-            WidgetConfig(backgroundOpacityPercent = 100), WidgetPalette.fallback(), null
-        )))
+        val defaultBento = WidgetStyleResolver.resolve(WidgetConfig(), WidgetPalette.fallback(), null)
+        val stealthBento = WidgetStyleResolver.resolve(
+            WidgetSkinPreset.STEALTH_GLASS.applyTo(WidgetConfig()), WidgetPalette.fallback(), null
+        )
+        assertFalse(requiresDualWallpaperPreviews(BentoDeckWidgetProvider::class.java.name, defaultBento))
+        assertTrue(requiresDualWallpaperPreviews(BentoDeckWidgetProvider::class.java.name, stealthBento))
     }
 
 
