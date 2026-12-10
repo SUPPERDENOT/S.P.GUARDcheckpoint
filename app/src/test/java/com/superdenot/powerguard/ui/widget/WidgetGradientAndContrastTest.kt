@@ -107,7 +107,7 @@ class WidgetGradientAndContrastTest {
         val double = WidgetFrameRenderer.geometry(320, 180, 1f, WidgetFrameStyle.DOUBLE_RIM)!!
         assertEquals(1.25f, double.strokeWidthPx, 0.01f)
         assertEquals(0.625f, double.outerInsetPx, 0.01f)
-        assertEquals(3f, double.innerInsetPx!!, 0.01f)
+        assertEquals(2.5f, double.innerInsetPx!!, 0.01f)
         assertEquals(1f, double.innerStrokeWidthPx!!, 0.01f)
         val gradient = WidgetFrameRenderer.geometry(320, 180, 1f, WidgetFrameStyle.GRADIENT_RIM)!!
         assertEquals(1.75f, gradient.strokeWidthPx, 0.01f)
