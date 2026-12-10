@@ -11,7 +11,7 @@
 
 ### Verification
 - Added regression coverage for direct ImageView click targets, Matrix's locked two-row fallback, wave timing and double-tap generations, confirmation expiry, long/short Precision metrics, ripple mask/idle color, and the opaque configuration window.
-- The final CI run is the release gate for this exact branch HEAD; physical HiOS / itel P55 launcher QA remains a separate device-side check and is not claimed here.
+- CI #1724 (Run ID `48597954740`) completed successfully on code/test HEAD `14b6d9c679ff9eea4728a06a8a9205bd16f34f0d`: `Anti-Slop UI Audit Gate` and `Build and Unit Tests` both `SUCCESS`. JUnit XML: **772 passed, 0 failed, 0 errors, 0 skipped**. Debug APK artifact `android-debug-apk`: ID `16429368177`, size `18,046,266` bytes.
 
 ---
 
