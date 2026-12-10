@@ -211,7 +211,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("V"))
         assertEquals(11f, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / context.resources.displayMetrics.density, 0.5f)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
-        assertTrue(view.findViewById<TextView>(R.id.hud_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}")))
+        assertNull(view.findViewById<View>(R.id.hud_updated_at))
     }
 
     @Test fun tacticalHudTwoByOneKeepsAllSixMetricsAndCentersTheCompactRows() {
@@ -229,6 +229,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.GONE, view.findViewById<View>(R.id.hud_battery_tank).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.hud_battery_percent).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.widget_settings_button).visibility)
+        assertNull(view.findViewById<View>(R.id.hud_updated_at))
         assertTrue(status.text.toString().contains("Discharging"))
         assertTrue(status.text.toString().contains("-555mA"))
         assertTrue(status.text.toString().contains("39.6°C"))
@@ -291,7 +292,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(132, widgetPreviewHeightDp(PrecisionTelemetryWidgetProvider::class.java.name))
         assertEquals(168, widgetPreviewHeightDp(TelemetryMatrixWidgetProvider::class.java.name))
         assertEquals(48, widgetPreviewHeightDp(TacticalHudWidgetProvider::class.java.name))
-        assertEquals(148, widgetPreviewHeightDp(BentoDeckWidgetProvider::class.java.name))
+        assertEquals(112, widgetPreviewHeightDp(BentoDeckWidgetProvider::class.java.name))
     }
 
     @Test fun bentoDeckShowsPermissionGuidanceWithoutPhoneTelemetry() {
@@ -1290,7 +1291,7 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun telemetryMatrixUsesElevenDpForLongCompactValuesAndPreservesShortValueTiers() {
+    fun telemetryMatrixUsesNinePointFiveDpForLongCompactValuesAndPreservesShortValueTiers() {
         val widgetId = 1004
         val metrics = listOf(
             WidgetMetric.CHARGING_ETA,
@@ -1321,7 +1322,7 @@ class WidgetProviderRemoteViewsTest {
         val percentageValue = compact.findViewById<TextView>(R.id.matrix_metric_4_value)
 
         assertEquals("Menghitung", longValue.text.toString())
-        assertEquals(11f, longValue.textSize / density, 0.1f)
+        assertEquals(9.5f, longValue.textSize / density, 0.1f)
         assertEquals("-700 mA", currentValue.text.toString())
         assertEquals(13.5f, currentValue.textSize / density, 0.1f)
         assertEquals("4.15 V", voltageValue.text.toString())
@@ -1477,15 +1478,19 @@ class WidgetProviderRemoteViewsTest {
             val widgetId = 24_100 + index
             val refreshView = render(provider, widgetId, WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
             val refreshRoot = refreshView.findViewById<View>(R.id.widget_root)
-            assertNotNull("Outer widget root must carry the activated selector foreground", refreshRoot.foreground)
+            assertNull("The radial ripple belongs to the dedicated touch target", refreshRoot.foreground)
             val refreshOverlay = refreshView.findViewById<View>(R.id.widget_ripple_overlay)
             assertEquals(View.VISIBLE, refreshOverlay.visibility)
-            assertNotNull(refreshOverlay.background)
+            assertTrue(refreshOverlay.isClickable)
+            assertNotNull(refreshOverlay.foreground)
+            assertEquals(View.GONE, refreshView.findViewById<View>(R.id.widget_action_overlay).visibility)
 
             val openView = render(provider, widgetId + 10, WidgetConfig(cardTapAction = WidgetCardTapAction.OVERVIEW))
             assertEquals(View.GONE, openView.findViewById<View>(R.id.widget_ripple_overlay).visibility)
+            assertEquals(View.VISIBLE, openView.findViewById<View>(R.id.widget_action_overlay).visibility)
             val offView = render(provider, widgetId + 20, WidgetConfig(cardTapAction = WidgetCardTapAction.OFF))
             assertEquals(View.GONE, offView.findViewById<View>(R.id.widget_ripple_overlay).visibility)
+            assertEquals(View.GONE, offView.findViewById<View>(R.id.widget_action_overlay).visibility)
         }
     }
 
@@ -1513,41 +1518,53 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun allFourRuntimeWidgetRootsDeclareRippleSelectorForegroundAndOverlay() {
+    fun allFourRuntimeLayoutsDeclareRadialRippleAndActionOverlays() {
         val layouts = listOf(R.layout.widget_precision_telemetry, R.layout.widget_telemetry_matrix, R.layout.widget_bento_deck, R.layout.widget_tactical_hud)
         val androidNs = "http://schemas.android.com/apk/res/android"
         layouts.forEach { layoutId ->
             val parser = context.resources.getLayout(layoutId)
-            var hasOverlay = false
+            var hasRipple = false
+            var hasAction = false
             try {
                 while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                     if (parser.eventType == XmlPullParser.START_TAG) {
-                        if (parser.depth == 1) assertEquals(R.drawable.widget_card_ripple, parser.getAttributeResourceValue(androidNs, "foreground", 0))
-                        if (parser.getAttributeResourceValue(androidNs, "id", 0) == R.id.widget_ripple_overlay) hasOverlay = true
+                        val id = parser.getAttributeResourceValue(androidNs, "id", 0)
+                        if (id == R.id.widget_ripple_overlay) {
+                            hasRipple = true
+                            assertEquals(R.drawable.widget_card_ripple, parser.getAttributeResourceValue(androidNs, "foreground", 0))
+                            assertTrue(parser.getAttributeBooleanValue(androidNs, "clickable", false))
+                            assertFalse(parser.getAttributeBooleanValue(androidNs, "focusable", true))
+                        }
+                        if (id == R.id.widget_action_overlay) hasAction = true
                     }
                     parser.next()
                 }
             } finally { parser.close() }
-            assertTrue("Refresh-only ripple overlay must exist", hasOverlay)
+            assertTrue(hasRipple)
+            assertTrue(hasAction)
         }
     }
 
     @Test
-    fun rippleDrawablesRetainActivatedRootAndPressedRemoteViewsStates() {
-        val androidNs = "http://schemas.android.com/apk/res/android"
-        fun hasState(drawableId: Int, stateName: String): Boolean {
-            val parser = context.resources.getXml(drawableId)
-            try {
-                while (parser.eventType != XmlPullParser.END_DOCUMENT) {
-                    if (parser.eventType == XmlPullParser.START_TAG && parser.name == "item" &&
-                        parser.getAttributeBooleanValue(androidNs, stateName, false)) return true
-                    parser.next()
+    fun rippleDrawableIsMaskedAndUsesNativeTouchHotspot() {
+        val parser = context.resources.getXml(R.drawable.widget_card_ripple)
+        var hasRipple = false
+        var hasMask = false
+        try {
+            while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+                if (parser.eventType == XmlPullParser.START_TAG) {
+                    if (parser.name == "ripple") {
+                        hasRipple = true
+                        assertEquals("#59FFFFFF", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color"))
+                        assertNull(parser.getAttributeValue("http://schemas.android.com/apk/res/android", "radius"))
+                    }
+                    if (parser.name == "item" && parser.getAttributeResourceValue("http://schemas.android.com/apk/res/android", "id", 0) == android.R.id.mask) hasMask = true
                 }
-            } finally { parser.close() }
-            return false
-        }
-        assertTrue(hasState(R.drawable.widget_card_ripple, "state_activated"))
-        assertTrue(hasState(R.drawable.widget_card_ripple_pressed, "state_pressed"))
+                parser.next()
+            }
+        } finally { parser.close() }
+        assertTrue(hasRipple)
+        assertTrue(hasMask)
     }
 
 }
