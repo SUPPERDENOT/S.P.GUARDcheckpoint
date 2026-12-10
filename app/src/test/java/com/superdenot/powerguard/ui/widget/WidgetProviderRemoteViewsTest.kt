@@ -211,7 +211,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("V"))
         assertEquals(11f, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / context.resources.displayMetrics.density, 0.5f)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
-        assertNull(view.findViewById<View>(R.id.hud_updated_at))
+        assertFalse(collectTextValues(view).any { it.length == 5 && it[2] == ':' })
     }
 
     @Test fun tacticalStatusStripNeverRendersFooterClockAtAnySupportedWidth() {
@@ -219,7 +219,7 @@ class WidgetProviderRemoteViewsTest {
             val id = 24_500 + index
             setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40, maxWidth = 280)
             val view = render(TacticalHudWidgetProvider(), id, WidgetConfig())
-            assertNull(view.findViewById<View>(R.id.hud_updated_at))
+            assertFalse(collectTextValues(view).any { it.length == 5 && it[2] == ':' })
         }
     }
 
@@ -238,7 +238,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.GONE, view.findViewById<View>(R.id.hud_battery_tank).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.hud_battery_percent).visibility)
         assertEquals(View.GONE, view.findViewById<View>(R.id.widget_settings_button).visibility)
-        assertNull(view.findViewById<View>(R.id.hud_updated_at))
+        assertFalse(collectTextValues(view).any { it.length == 5 && it[2] == ':' })
         assertTrue(status.text.toString().contains("Discharging"))
         assertTrue(status.text.toString().contains("-555mA"))
         assertTrue(status.text.toString().contains("39.6°C"))
