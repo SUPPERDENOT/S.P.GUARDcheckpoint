@@ -462,7 +462,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(widgetTapRefreshRequestCode(firstId) != widgetTapRefreshRequestCode(secondId))
         assertTrue(first.data != second.data)
         val view = render(TelemetryMatrixWidgetProvider(), id = firstId, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
-        assertTrue(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertTrue(view.findViewById<View>(R.id.widget_action_overlay).hasOnClickListeners())
         assertTrue(view.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
     }
 
@@ -599,9 +599,9 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun cardTapUsesConfiguredDestinationAndGearRemainsSeparate() {
         val view = render(PrecisionTelemetryWidgetProvider(), 77, WidgetConfig(cardTapAction = WidgetCardTapAction.ANALYSIS))
-        assertTrue(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertTrue(view.findViewById<View>(R.id.widget_action_overlay).hasOnClickListeners())
         assertTrue(view.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
-        view.findViewById<View>(R.id.widget_root).performClick()
+        view.findViewById<View>(R.id.widget_action_overlay).performClick()
         assertEquals(
             WidgetDeepLinkContract.ACTION_ANALYSIS,
             shadowOf(context.applicationContext as Application).nextStartedActivity.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION)
@@ -1275,7 +1275,7 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun refreshWidgetCardTapUsesPerWidgetExplicitBroadcastIdentity() {
         val firstView = render(PrecisionTelemetryWidgetProvider(), id = 977, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
-        assertTrue(firstView.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertTrue(firstView.findViewById<View>(R.id.widget_ripple_overlay).hasOnClickListeners())
         val firstIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 977))
         assertEquals(InstrumentWidgetProvider.ACTION_WIDGET_TAP_REFRESH, firstIntent.action)
         assertEquals(Uri.parse("powerguard://widget/tap-refresh/977"), firstIntent.data)
@@ -1283,7 +1283,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(20_977, widgetTapRefreshRequestCode(977))
 
         val secondView = render(PrecisionTelemetryWidgetProvider(), id = 978, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
-        assertTrue(secondView.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertTrue(secondView.findViewById<View>(R.id.widget_ripple_overlay).hasOnClickListeners())
         val secondIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 978))
         assertEquals(Uri.parse("powerguard://widget/tap-refresh/978"), secondIntent.data)
         assertEquals(20_978, widgetTapRefreshRequestCode(978))
@@ -1591,7 +1591,7 @@ class WidgetProviderRemoteViewsTest {
                 if (parser.eventType == XmlPullParser.START_TAG) {
                     if (parser.name == "ripple") {
                         hasRipple = true
-                        assertEquals("#59FFFFFF", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color"))
+                        assertEquals("#59ffffff", parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color"))
                         assertNull(parser.getAttributeValue("http://schemas.android.com/apk/res/android", "radius"))
                     }
                     if (parser.name == "item" && parser.getAttributeResourceValue("http://schemas.android.com/apk/res/android", "id", 0) == android.R.id.mask) hasMask = true
