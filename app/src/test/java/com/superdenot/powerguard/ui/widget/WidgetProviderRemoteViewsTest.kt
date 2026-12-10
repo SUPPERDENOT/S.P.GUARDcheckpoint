@@ -1717,15 +1717,9 @@ class WidgetProviderRemoteViewsTest {
             return drawable.cornerRadii?.any { it > 0f } == true
         }
 
-        if (hasPositiveCornerRadius(mask)) return true
-
-        // Robolectric may not expose GradientDrawable corner getters; its constant state plus the
-        // typed dimension read from <corners> nested inside this exact mask item is the fallback.
-        val recreatedMask = mask.constantState
-            ?.newDrawable(context.resources, context.theme)
-            ?.mutate() as? GradientDrawable
-            ?: return false
-        return hasPositiveCornerRadius(recreatedMask) ||
+        // Prefer the compiled GradientDrawable getters. Robolectric can leave those getters empty,
+        // so fall back to the typed dimension read from <corners> nested inside this exact mask item.
+        return hasPositiveCornerRadius(mask) ||
             kotlin.math.abs(compiledMaskCornerRadiusPx - expectedRadiusPx) <= 0.5f
     }
 
