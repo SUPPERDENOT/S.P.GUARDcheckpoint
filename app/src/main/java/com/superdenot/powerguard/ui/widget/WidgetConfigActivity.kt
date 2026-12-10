@@ -76,6 +76,7 @@ internal fun widgetPreviewHeightDp(providerClassName: String): Int = when (provi
     PrecisionTelemetryWidgetProvider::class.java.name -> 132
     TacticalHudWidgetProvider::class.java.name -> 48
     TelemetryMatrixWidgetProvider::class.java.name -> 168
+    BentoDeckWidgetProvider::class.java.name -> 112
     else -> 148
 }
 
@@ -109,6 +110,7 @@ class WidgetConfigActivity : ComponentActivity() {
     private val widgetStore by lazy { WidgetConfigStore(this) }
     private val snapshotStore by lazy { WidgetSnapshotStore(this) }
     private var activeAppWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var configLoadJob: kotlinx.coroutines.Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -128,6 +130,7 @@ class WidgetConfigActivity : ComponentActivity() {
             finishAndRemoveTask()
             return
         }
+        configLoadJob?.cancel()
         activeAppWidgetId = target.appWidgetId
         val widgetId = activeAppWidgetId
         val provider = target.provider
@@ -138,12 +141,13 @@ class WidgetConfigActivity : ComponentActivity() {
             else -> "Setelan Widget · 2×3 Bento Deck Aksesori"
         }
         BluetoothWidgetSync.refresh(this)
-        setContent {
-            var config by remember(widgetId, provider.className) { mutableStateOf(WidgetConfig().forProvider(provider.className)) }
+        configLoadJob = lifecycleScope.launch {
+            // Load the saved per-widget configuration before exposing controls, avoiding a default-state race.
+            val initialConfig = withContext(Dispatchers.IO) { widgetStore.read(widgetId) }
+            if (activeAppWidgetId != widgetId || isFinishing) return@launch
+            setContent {
+            var config by remember(widgetId, provider.className) { mutableStateOf(initialConfig.forProvider(provider.className)) }
             var snapshot by remember { mutableStateOf(snapshotStore.readSnapshot()) }
-            LaunchedEffect(widgetId, provider.className) {
-                widgetStore.observe(widgetId).collect { config = it.forProvider(provider.className) }
-            }
             LaunchedEffect(widgetId) { snapshotStore.observeSnapshot().collect { snapshot = it } }
             MaterialTheme(
                 colorScheme = MaterialTheme.colorScheme.copy(
@@ -178,6 +182,7 @@ class WidgetConfigActivity : ComponentActivity() {
                         }
                     }
                 )
+            }
             }
         }
     }
@@ -220,10 +225,15 @@ private fun WidgetConfigScreen(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (requiresDualWallpaperPreviews(provider.className, style)) {
-                WidgetPreviewCard(config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, "LIGHT WALLPAPER", provider, widgetId, bentoPreviewMode)
-                WidgetPreviewCard(config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP, "DARK WALLPAPER", provider, widgetId, bentoPreviewMode)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    WidgetPreviewCard(config, snapshot, 0xFFE2E8F0.toInt(), "LIGHT WALLPAPER", provider, widgetId, bentoPreviewMode,
+                        modifier = Modifier.weight(1f), compact = provider.className == BentoDeckWidgetProvider::class.java.name)
+                    WidgetPreviewCard(config, snapshot, 0xFF0F172A.toInt(), "DARK WALLPAPER", provider, widgetId, bentoPreviewMode,
+                        modifier = Modifier.weight(1f), compact = provider.className == BentoDeckWidgetProvider::class.java.name)
+                }
             } else {
-                WidgetPreviewCard(config, snapshot, style.palette.background, "", provider, widgetId, bentoPreviewMode)
+                WidgetPreviewCard(config, snapshot, style.palette.background, "", provider, widgetId, bentoPreviewMode,
+                    compact = provider.className == BentoDeckWidgetProvider::class.java.name)
             }
         }
 
@@ -444,7 +454,9 @@ private fun WidgetPreviewCard(
     caption: String,
     provider: ComponentName,
     widgetId: Int,
-    bentoPreviewMode: BentoDeckPreviewMode
+    bentoPreviewMode: BentoDeckPreviewMode,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     // Wallpaper is only the preview backdrop. Keep the saved widget config and persisted
@@ -466,9 +478,9 @@ private fun WidgetPreviewCard(
         widgetProvider.applyPreviewResizeScale(context, widgetId, views)
         views
     }
-    val previewHeight = widgetPreviewHeightDp(provider.className).dp
+    val previewHeight = (if (compact) 112 else widgetPreviewHeightDp(provider.className)).dp
     Column(
-        Modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(10.dp)).padding(7.dp),
+        modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(10.dp)).padding(7.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         if (caption.isNotBlank()) Text(caption, color = Color(WidgetStyleResolver.TEXT_SLATE), fontSize = 9.sp, fontWeight = FontWeight.Bold)
