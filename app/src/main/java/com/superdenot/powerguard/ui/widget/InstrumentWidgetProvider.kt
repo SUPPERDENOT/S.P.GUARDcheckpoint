@@ -194,12 +194,9 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             else -> return
         }
         val matrixUsesRimAsRippleSurface = providerClass == TelemetryMatrixWidgetProvider::class.java
+        val surfaceId = if (matrixUsesRimAsRippleSurface) R.id.widget_rim else R.id.widget_ripple_overlay
         val partial = RemoteViews(context.packageName, layoutId).apply {
-            if (matrixUsesRimAsRippleSurface) {
-                setInt(R.id.widget_rim, "setBackgroundResource", drawableId)
-            } else {
-                setImageViewResource(R.id.widget_ripple_overlay, drawableId)
-            }
+            setInt(surfaceId, "setBackgroundResource", drawableId)
             if (updateConfirmation) {
                 val footerId = when (providerClass) {
                     PrecisionTelemetryWidgetProvider::class.java -> R.id.battery_updated_at
@@ -361,7 +358,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             setOnClickPendingIntent(R.id.widget_root, null)
             if (!legacyTwoMetricMatrix) {
                 setOnClickPendingIntent(R.id.widget_action_overlay, null)
-                setImageViewResource(R.id.widget_ripple_overlay, R.drawable.widget_card_ripple)
+                setInt(R.id.widget_ripple_overlay, "setBackgroundResource", R.drawable.widget_card_ripple)
                 setOnClickPendingIntent(R.id.widget_ripple_overlay, null)
             }
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
