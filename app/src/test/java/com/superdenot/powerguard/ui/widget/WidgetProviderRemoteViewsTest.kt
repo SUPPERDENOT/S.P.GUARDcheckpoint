@@ -1469,4 +1469,57 @@ class WidgetProviderRemoteViewsTest {
         }
     }
 
+
+    @Test
+    fun cardRippleActivationIsExclusiveToRefreshWidgetAction() {
+        val providers = listOf(PrecisionTelemetryWidgetProvider(), TelemetryMatrixWidgetProvider(), BentoDeckWidgetProvider(), TacticalHudWidgetProvider())
+        providers.forEachIndexed { index, provider ->
+            val widgetId = 24_100 + index
+            val refreshView = render(provider, widgetId, WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
+            val refreshRoot = refreshView.findViewById<View>(R.id.widget_root)
+            assertTrue("Refresh Widget must activate ripple state", refreshRoot.isActivated)
+            assertNotNull("Outer widget root must carry the selector foreground", refreshRoot.foreground)
+            val openView = render(provider, widgetId + 10, WidgetConfig(cardTapAction = WidgetCardTapAction.OVERVIEW))
+            assertFalse("Navigation actions must not activate refresh ripple", openView.findViewById<View>(R.id.widget_root).isActivated)
+            val offView = render(provider, widgetId + 20, WidgetConfig(cardTapAction = WidgetCardTapAction.OFF))
+            assertFalse("Nonaktif must not activate refresh ripple", offView.findViewById<View>(R.id.widget_root).isActivated)
+        }
+    }
+
+    @Test
+    fun manualRefreshIntentIsExplicitAndUniquePerWidgetId() {
+        val first = createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 24_201)
+        val second = createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 24_202)
+        assertNotNull(first)
+        assertNotNull(second)
+        assertEquals(InstrumentWidgetProvider.ACTION_MANUAL_REFRESH_WIDGET, first!!.action)
+        assertEquals(24_201, first.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
+        assertEquals(24_202, second!!.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
+        assertTrue(widgetTapRefreshRequestCode(24_201) != widgetTapRefreshRequestCode(24_202))
+    }
+
+    @Test
+    fun manualRefreshConfirmationExpiresAfterTwoSecondsPerWidget() {
+        val widgetId = 24_301
+        val now = System.currentTimeMillis()
+        WidgetManualRefreshFeedback.mark(context, widgetId, now)
+        assertTrue(WidgetManualRefreshFeedback.displayText(context, widgetId, "12:00", now + 1_999L).startsWith("✓ "))
+        assertEquals("12:00", WidgetManualRefreshFeedback.displayText(context, widgetId, "12:00", now + 2_000L))
+        WidgetManualRefreshFeedback.clear(context, widgetId)
+        assertEquals("12:00", WidgetManualRefreshFeedback.displayText(context, widgetId, "12:00", now + 1_000L))
+    }
+
+    @Test
+    fun allFourRuntimeWidgetRootsDeclareRippleSelectorForeground() {
+        val layouts = listOf(R.layout.widget_precision_telemetry, R.layout.widget_telemetry_matrix, R.layout.widget_bento_deck, R.layout.widget_tactical_hud)
+        val androidNs = "http://schemas.android.com/apk/res/android"
+        layouts.forEach { layoutId ->
+            val parser = context.resources.getLayout(layoutId)
+            try {
+                while (parser.eventType != XmlPullParser.START_TAG) parser.next()
+                assertEquals(R.drawable.widget_card_ripple, parser.getAttributeResourceValue(androidNs, "foreground", 0))
+            } finally { parser.close() }
+        }
+    }
+
 }
