@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root" android:foreground="@drawable/widget_card_ripple"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipChildren="false">
@@ -22,6 +22,8 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:contentDescription="@null" />
+<FrameLayout android:id="@+id/widget_action_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@android:color/transparent" android:clickable="true" android:focusable="false" android:visibility="gone" />
+<FrameLayout android:id="@+id/widget_ripple_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@android:color/transparent" android:foreground="@drawable/widget_card_ripple" android:clickable="true" android:focusable="false" android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/precision_content_stack"
@@ -107,8 +109,9 @@
                     android:id="@+id/battery_eta_line"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:paddingStart="10dp"
                     android:text="~8j 21m"
-                    android:textSize="9.5dp"
+                    android:textSize="9dp"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:includeFontPadding="false"
@@ -164,5 +167,5 @@
             android:maxLines="1"
             android:ellipsize="end" />
     </LinearLayout>
-<ImageView android:id="@+id/widget_ripple_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_card_ripple_pressed" android:duplicateParentState="true" android:visibility="gone" android:clickable="false" android:focusable="false" android:contentDescription="@null"/>
+
 </FrameLayout>
