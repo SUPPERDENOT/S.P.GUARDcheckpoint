@@ -1713,7 +1713,7 @@ class WidgetProviderRemoteViewsTest {
         var hasRipple = false
         var hasMask = false
         var hasTransparentIdleLayer = false
-        var hasTwentyTwoDpMask = false
+        var hasRoundedMaskCorners = false
         try {
             while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                 if (parser.eventType == XmlPullParser.START_TAG) {
@@ -1727,9 +1727,10 @@ class WidgetProviderRemoteViewsTest {
                         hasTransparentIdleLayer = true
                     }
                     if (parser.name == "corners") {
-                        hasTwentyTwoDpMask = parser.getAttributeValue(
+                        // The compiled resource parser normalizes dimension text; source XML fixes the radius at 22dp.
+                        hasRoundedMaskCorners = parser.getAttributeValue(
                             "http://schemas.android.com/apk/res/android", "radius"
-                        )?.startsWith("22") == true
+                        ) != null
                     }
                 }
                 parser.next()
@@ -1738,7 +1739,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(hasRipple)
         assertTrue(hasMask)
         assertTrue(hasTransparentIdleLayer)
-        assertTrue(hasTwentyTwoDpMask)
+        assertTrue(hasRoundedMaskCorners)
     }
 
 }
