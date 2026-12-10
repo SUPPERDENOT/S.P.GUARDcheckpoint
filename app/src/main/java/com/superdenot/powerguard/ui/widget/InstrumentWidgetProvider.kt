@@ -57,16 +57,9 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
 
         WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis())
         applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_water_wave_step1, updateConfirmation = true)
-        handler.postDelayed({
-            if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
-                applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_water_wave_step2)
-            }
-        }, WidgetManualRefreshWave.STEP_TWO_AT_MS)
-        handler.postDelayed({
-            if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
-                applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_card_ripple)
-            }
-        }, WidgetManualRefreshWave.RESTORE_AT_MS)
+        WidgetManualRefreshWave.schedule(handler, appWidgetId, generation) { drawableId ->
+            applyRippleStage(app, providerClass, appWidgetId, drawableId)
+        }
 
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             var refreshSucceeded = false
@@ -371,6 +364,15 @@ internal object WidgetManualRefreshWave {
 
     fun isCurrent(appWidgetId: Int, generation: Long): Boolean =
         generations[appWidgetId]?.get() == generation
+
+    fun schedule(handler: Handler, appWidgetId: Int, generation: Long, applyStage: (Int) -> Unit) {
+        handler.postDelayed({
+            if (isCurrent(appWidgetId, generation)) applyStage(R.drawable.widget_water_wave_step2)
+        }, STEP_TWO_AT_MS)
+        handler.postDelayed({
+            if (isCurrent(appWidgetId, generation)) applyStage(R.drawable.widget_card_ripple)
+        }, RESTORE_AT_MS)
+    }
 
     fun cancel(appWidgetId: Int) {
         generations[appWidgetId]?.incrementAndGet()
