@@ -73,7 +73,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.metric_line_one, compactSecondary)
             setTextViewText(R.id.metric_line_two, soh)
             setViewVisibility(R.id.metric_line_one, View.VISIBLE)
-            setViewVisibility(R.id.metric_line_two, if (soh != null) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.metric_line_two, if (soh.isNotBlank()) View.VISIBLE else View.GONE)
             setTextViewText(R.id.battery_updated_at, WidgetManualRefreshFeedback.displayText(context, appWidgetId, time))
             setImageViewBitmap(R.id.battery_tank, WidgetTankGaugeRenderer.render(px(tankW),px(tankH),t.batteryPercent?.toFloat(),resolveWidgetBatteryRingColor(t.temperatureCelsius,t.batteryChargeStatus,palette.accent),palette.instrumentGaugeOutline(),density,cornerRadiusDp=8f,strokeWidthDp=1.5f))
             setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_DIP,percentSize)
