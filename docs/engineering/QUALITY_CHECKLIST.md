@@ -8,7 +8,7 @@
 - [x] Precision 2×2 long companion strings (trimmed length ≥9 at active width 1–174dp) use 9.5dp; shorter strings retain 11dp / 11.5dp and percent sizing is unchanged.
 - [x] WidgetConfigActivity uses an opaque #0B1120 window, clears dim-behind, and applies a zero-duration close transition on API 34+ and older versions.
 - [x] Regression tests cover ImageView targets, Matrix two-row fallback, stage timing, rapid double-tap generation, two-second confirmation, adaptive text tiers, ripple XML, and opaque window behavior.
-- [x] Final-head CI is the required gate for this exact commit; the delivery report records the completed workflow run and JUnit XML totals.
+- [x] CI #1724 (Run ID `48597954740`) completed with both jobs `SUCCESS` on code/test HEAD `14b6d9c679ff9eea4728a06a8a9205bd16f34f0d`; JUnit XML confirms 772 passed / 0 failed / 0 errors / 0 skipped. Debug APK artifact `android-debug-apk` ID `16429368177` (18,046,266 bytes).
 - [ ] Physical HiOS / itel P55 launcher ripple and close-transition QA: NOT RUN.
 - [x] No new Service, Worker, WorkManager schedule, dependency, or manifest change introduced.
 
