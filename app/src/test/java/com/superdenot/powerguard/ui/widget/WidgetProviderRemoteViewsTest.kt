@@ -1751,8 +1751,15 @@ class WidgetProviderRemoteViewsTest {
                             attributes.recycle()
                         }
                     }
-                    if (parser.name == "solid" && parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color") == "#00000000") {
-                        hasTransparentIdleLayer = true
+                    if (parser.name == "solid") {
+                        val attributes = context.obtainStyledAttributes(parser, intArrayOf(android.R.attr.color))
+                        try {
+                            if (attributes.getColor(0, Int.MIN_VALUE) == android.graphics.Color.TRANSPARENT) {
+                                hasTransparentIdleLayer = true
+                            }
+                        } finally {
+                            attributes.recycle()
+                        }
                     }
                 } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "item" && insideMaskItem) {
                     insideMaskItem = false
