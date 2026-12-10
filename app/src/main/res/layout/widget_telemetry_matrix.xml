@@ -7,7 +7,7 @@
     <ImageView android:id="@+id/widget_low_opacity_scrim" android:layout_width="match_parent" android:layout_height="match_parent" />
     <ImageView android:id="@+id/widget_rim" android:layout_width="match_parent" android:layout_height="match_parent" />
 <FrameLayout android:id="@+id/widget_action_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@android:color/transparent" android:clickable="true" android:focusable="false" android:visibility="gone" />
-<ImageView android:id="@+id/widget_ripple_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_card_ripple" android:scaleType="fitXY" android:clickable="true" android:focusable="false" android:visibility="gone" android:contentDescription="@null" />
+<ImageView android:id="@+id/widget_ripple_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_card_ripple" android:scaleType="fitXY" android:clickable="true" android:focusable="false" android:visibility="gone" android:contentDescription="@null" />
 
     <LinearLayout
         android:layout_width="match_parent"
