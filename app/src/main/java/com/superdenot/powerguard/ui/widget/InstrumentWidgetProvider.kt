@@ -83,18 +83,19 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     WidgetStandbyEtaReader.read(app)
 
                 BluetoothAccessorySnapshotStore(app).write(BluetoothAccessoryReader(app).readConnectedDevices())
-                if (!WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) return@launch
-                store.updateTelemetry(
-                    WidgetTelemetrySnapshot.from(
-                        state,
-                        soh,
-                        averageDischargeCurrentMa,
-                        averageDischargeCurrentUpdatedAtMillis
-                    ),
-                    forceImmediate = true,
-                    dispatchRefresh = false
-                )
-                refreshSucceeded = true
+                if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
+                    store.updateTelemetry(
+                        WidgetTelemetrySnapshot.from(
+                            state,
+                            soh,
+                            averageDischargeCurrentMa,
+                            averageDischargeCurrentUpdatedAtMillis
+                        ),
+                        forceImmediate = true,
+                        dispatchRefresh = false
+                    )
+                    refreshSucceeded = true
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
