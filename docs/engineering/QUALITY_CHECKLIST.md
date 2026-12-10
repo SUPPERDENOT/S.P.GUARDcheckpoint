@@ -1,4 +1,18 @@
-## 2026-12-10 — PR #24 widget card ripple and manual refresh feedback
+## 2026-12-10 — PR #24 Status Strip, radial ripple, persistence, frame and preview follow-up
+
+- [x] Removed Tactical HUD footer clock binding and runtime layout node; Status Strip retains its two telemetry rows.
+- [x] Added a native masked radial ripple to a dedicated clickable card touch target behind child controls. Only Refresh Widget displays it; navigation uses a transparent action target; Nonaktif hides both.
+- [x] Preserved the two-second per-widget ✓ HH:mm confirmation on Precision Telemetry, Telemetry Matrix, and Bento Deck.
+- [x] Configuration Activity reads saved per-widget config before displaying settings, avoiding a default-state race with the user's first edit.
+- [x] List Ganda uses 1.25dp / 1dp strokes with 2.5dp visible inset; List Gradasi uses a single 1.75dp gradient stroke.
+- [x] Bento preview is one compact card by default and side-by-side light/dark only for Stealth Glass; Precision preview uses standalone Menghitung with 10dp leading inset.
+- [x] Telemetry Matrix long compact values use 9.5dp; shorter values and wider layouts retain prior typography tiers.
+- [x] Added targeted regression coverage and retained the existing raw <View layout audit.
+- [ ] Final HEAD CI (Anti-Slop UI Audit Gate, Build and Unit Tests): PENDING; record exact run in delivery report. Physical HiOS / itel P55 QA: NOT RUN.
+
+---
+
+
 
 - [x] Added the required `state_activated="true"` selector foreground to all four outer roots. Because `RemoteViews` rejects `View.setActivated(boolean)`, a `state_pressed` overlay duplicates root touch state and is visible exclusively for `CARD TAP ACTION = Refresh Widget`.
 - [x] Navigation actions and `Nonaktif` hide the ripple overlay; the existing root PendingIntent behavior remains action-specific.
