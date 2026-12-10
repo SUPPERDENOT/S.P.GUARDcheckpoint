@@ -214,6 +214,15 @@ class WidgetProviderRemoteViewsTest {
         assertNull(view.findViewById<View>(R.id.hud_updated_at))
     }
 
+    @Test fun tacticalStatusStripNeverRendersFooterClockAtAnySupportedWidth() {
+        listOf(160, 185, 260).forEachIndexed { index, width ->
+            val id = 24_500 + index
+            setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40, maxWidth = 280)
+            val view = render(TacticalHudWidgetProvider(), id, WidgetConfig())
+            assertNull(view.findViewById<View>(R.id.hud_updated_at))
+        }
+    }
+
     @Test fun tacticalHudTwoByOneKeepsAllSixMetricsAndCentersTheCompactRows() {
         val id = 980
         setWidgetOptions(id, TacticalHudWidgetProvider::class.java, 160, 40, maxWidth = 280)
@@ -293,6 +302,33 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(168, widgetPreviewHeightDp(TelemetryMatrixWidgetProvider::class.java.name))
         assertEquals(48, widgetPreviewHeightDp(TacticalHudWidgetProvider::class.java.name))
         assertEquals(112, widgetPreviewHeightDp(BentoDeckWidgetProvider::class.java.name))
+    }
+
+    @Test fun precisionPreviewKeepsCalculatingLabelInsetAndUnclipped() {
+        val preview = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry_preview, null)
+        fun find(view: View): TextView? = when (view) {
+            is TextView -> view.takeIf { it.text.toString() == "Menghitung" }
+            is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { find(view.getChildAt(it)) }
+            else -> null
+        }
+        val eta = requireNotNull(find(preview))
+        assertEquals("Menghitung", eta.text.toString())
+        assertEquals(10f, eta.paddingStart / context.resources.displayMetrics.density, 0.5f)
+        assertFalse(eta.includeFontPadding)
+    }
+
+    @Test fun manualRefreshConfirmationIsRenderedByAllThreeFooterWidgets() {
+        val cases = listOf(
+            Triple(PrecisionTelemetryWidgetProvider() as InstrumentWidgetProvider, 24_610, R.id.battery_updated_at),
+            Triple(TelemetryMatrixWidgetProvider() as InstrumentWidgetProvider, 24_611, R.id.matrix_updated_at),
+            Triple(BentoDeckWidgetProvider() as InstrumentWidgetProvider, 24_612, R.id.hub_updated_at)
+        )
+        cases.forEach { (provider, id, footerId) ->
+            WidgetManualRefreshFeedback.mark(context, id, System.currentTimeMillis())
+            val view = render(provider, id, WidgetConfig())
+            assertTrue(view.findViewById<TextView>(footerId).text.toString().startsWith("✓ "))
+            WidgetManualRefreshFeedback.clear(context, id)
+        }
     }
 
     @Test fun bentoDeckShowsPermissionGuidanceWithoutPhoneTelemetry() {
