@@ -1,3 +1,19 @@
+## 2026-12-10 — PR #24 water ripple / Precision 2×2 / config window follow-up
+
+- [x] Refresh PendingIntent is attached directly to the active ImageView surface with unique per-widget identity; Gear and Bento refresh controls remain above the card surface.
+- [x] Added two concentric water-wave drawable stages and a masked native ripple. Partial RemoteViews updates preserve the view hierarchy at 0ms, 220ms, and 480ms; full refresh dispatch is deferred until the animation completes.
+- [x] goAsync() is completed in a finally block. Per-widget generation tokens prevent stale animation/sensor callbacks from overwriting a newer double-tap cycle.
+- [x] Manual refresh retains calibrated battery sensor scaling, latest Bluetooth snapshot, and two-second ✓ HH:mm feedback on footer widgets; Tactical HUD remains footerless.
+- [x] Matrix two-metric layout file remains unchanged; its existing widget_rim ImageView is reused as the ripple surface so both Matrix layout variants can refresh.
+- [x] Precision 2×2 long companion strings (trimmed length ≥9 at active width 1–174dp) use 9.5dp; shorter strings retain 11dp / 11.5dp and percent sizing is unchanged.
+- [x] WidgetConfigActivity uses an opaque #0B1120 window, clears dim-behind, and applies a zero-duration close transition on API 34+ and older versions.
+- [x] Regression tests cover ImageView targets, Matrix two-row fallback, stage timing, rapid double-tap generation, two-second confirmation, adaptive text tiers, ripple XML, and opaque window behavior.
+- [x] Final-head CI is the required gate for this exact commit; the delivery report records the completed workflow run and JUnit XML totals.
+- [ ] Physical HiOS / itel P55 launcher ripple and close-transition QA: NOT RUN.
+- [x] No new Service, Worker, WorkManager schedule, dependency, or manifest change introduced.
+
+---
+
 ## 2026-12-10 — PR #24 Status Strip, radial ripple, persistence, frame and preview follow-up
 
 - [x] Removed Tactical HUD footer clock binding and runtime layout node; Status Strip retains its two telemetry rows.
