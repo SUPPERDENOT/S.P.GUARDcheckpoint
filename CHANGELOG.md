@@ -912,7 +912,8 @@
 - Rebuilt the Bento 4×2 Hub with the phone battery ring, companion metrics, connection summary, two 40dp accessory battery rings, category icons, a 48dp explicit Refresh target, and a single empty/permission message. The 164dp 4×2 minimum height preserves both ring sizes in the 4×2 footprint. Additional connected-device count is disclosed when more than two accessories are present.
 - Added event-driven Bluetooth synchronization on MainActivity.onResume(), when WidgetConfigActivity opens, on Bluetooth connection/profile/battery broadcasts, and from the Hub Refresh action. The refresh also updates only phone battery level/status from Android's sticky battery broadcast; it does not start monitoring or sample sensors.
 - Added best-effort reflective Bluetooth battery/connection reads, cached battery-level broadcasts, and bounded BLE Battery Service reads for connected accessories, with an 8-second connection timeout and per-device retry cooldown. Hidden/non-SDK reads are optional and failure-safe; unavailable levels remain "Baterai tidak diekspos".
-- Reworked Precision Telemetry as a battery-percentage tank split card and Tactical HUD as a three-column battery status strip.- Removed Telemetry Matrix auto-backfill. Matrix now renders only the selected 2–4 metrics and uses a dedicated two-metric vertical layout.
+- Reworked Precision Telemetry as a battery-percentage tank split card and Tactical HUD as a three-column battery status strip.
+- Removed Telemetry Matrix auto-backfill. Matrix now renders only the selected 2–4 metrics and uses a dedicated two-metric vertical layout.
 - Applied provider-specific first-run metric defaults/quotas, removed future "Segera Hadir" settings rows and the unused sparkline selector, and added 84dp bottom content padding to the configuration list.
 - Updated primary/secondary contrast tokens, dark-wallpaper preview polarity, and the below-40% opacity scrim. Updated runtime layouts, picker previews, and regression tests.
 
@@ -1361,7 +1362,8 @@
 
 ## 2026-12-01 — PR #20 inline info badge hit-box precision
 
-### Changed- Rebuilt the Benchmark Charger & Kabel modal header as a two-row layout: the title and info trigger share a centered first row, while the longer battery-side measurement subtitle spans the full width below. This prevents the subtitle width from squeezing or clipping the info badge.
+### Changed
+- Rebuilt the Benchmark Charger & Kabel modal header as a two-row layout: the title and info trigger share a centered first row, while the longer battery-side measurement subtitle spans the full width below. This prevents the subtitle width from squeezing or clipping the info badge.
 - Reduced all five inline 13.5dp Canvas info triggers to centered 24dp circular single-tap hit boxes: Benchmark modal, Audit Drain & Deep Sleep, Detektor Pop-up, Pengisian source capability, and battery-side power heading.
 - Kept subtle haptic feedback and existing accessible content descriptions. No long-press interaction was added to these info triggers.
 - Audit Drain & Deep Sleep keeps its 12dp horizontal / 6dp vertical card padding, 48dp header row (chevron remains 48dp), 60dp collapsed height, and existing 10dp expanded bottom separation.
@@ -1810,7 +1812,8 @@
 - Increased the minimum height of the Ringkasan Estimasi Waktu metric cell to prevent a two-line ETA from clipping on narrow screens. Converted the Charging capability label/value into a compact horizontal key-value row and differentiated MENGISI vs idle AKTIF with semantic theme roles.
 - Reordered Setelan into Pemantauan Baterai, Persiapan Izin, Kapasitas Baterai, Peringatan & Nada, Indikator Status Bar, Tema & Gauge, and About. Compact rows retain at least 48dp interaction bounds; only Battery Monitoring keeps explanatory subtext.
 - Added completed-only Room deletion operations. The short-session query requires endTime IS NOT NULL, a non-negative duration, and duration <60 seconds; the all-history query requires endTime IS NOT NULL. Associated health logs are removed transactionally; sample rows cascade from completed sessions. Active sessions are excluded by SQL predicates.
-- Added a BuildConfig.DEBUG-only Uji Simulasi action. It resolves actual launcher package names through PackageManager and keeps sample incidents in a dedicated ViewModel StateFlow field; they are not sent to the detector repository or persisted. Rescan and modal dismissal clear them.- Tightened the detector modal footer and empty viewport. Analytics activity rows use 32dp icons, compact vertical padding, and smaller semibold duration text. History now renders level transitions with a directional icon, labels the inclusive filter ≥ 1 mnt, shows the zero-gain badge, and offers guarded completed-session clearing.
+- Added a BuildConfig.DEBUG-only Uji Simulasi action. It resolves actual launcher package names through PackageManager and keeps sample incidents in a dedicated ViewModel StateFlow field; they are not sent to the detector repository or persisted. Rescan and modal dismissal clear them.
+- Tightened the detector modal footer and empty viewport. Analytics activity rows use 32dp icons, compact vertical padding, and smaller semibold duration text. History now renders level transitions with a directional icon, labels the inclusive filter ≥ 1 mnt, shows the zero-gain badge, and offers guarded completed-session clearing.
 - Added Room regression coverage for short/completed/active deletion boundaries and simulation-state tests proving sample incidents remain separate from real suspects and archives. Existing transition formatter tests assert that corrupted 'n text is absent.
 
 ### Verification
@@ -2260,6 +2263,7 @@
 - PR #12 remains OPEN; no merge or auto-merge.
 
 ---
+
 ## 2026-11-26 — PR #12 hotfix: thermal-independent gauge animation, accent dual-wave, 48°C preset, slim info popup
 
 ### Changed
@@ -2709,6 +2713,7 @@
 - Kept session-average power explicitly unavailable (— W): no session-average voltage/power pair is persisted, and current alone cannot establish watts. A closed session with a missing end-level remains unknown; the evaluator does not infer a zero-percent gain.
 - Retained the 24dp ALPHA_8 renderer and bounded cache; accepted five-character values and added a light 8% alpha-coverage boost.
 - Added a separate notification-icon refresh policy: 1,000ms for enabled custom rotation while interactive, 3,000ms otherwise. The existing 1,000ms monitoring/sampling loop is unchanged.
+
 ### Protected behavior
 - Room remains version 3; no schema migration or historical rewrite.
 - Sensor acquisition, session calculations, P0 service lifecycle, and RECOVERY_HOLD state transitions remain unchanged.
