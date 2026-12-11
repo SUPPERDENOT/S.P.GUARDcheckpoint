@@ -375,7 +375,7 @@ class WidgetProviderRemoteViewsTest {
     fun bentoDeckShowsPermissionGuidanceInAVerticalStackWithoutPhoneTelemetry() {
         shadowOf(context.applicationContext as Application).denyPermissions(Manifest.permission.BLUETOOTH_CONNECT)
         BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted = false, adapterEnabled = null))
-        val view = render(BentoDeckWidgetProvider())
+        val view = render(BentoDeckWidgetProvider(), 24_819)
         val container = view.findViewById<android.widget.LinearLayout>(R.id.hub_empty_container)
         val action = view.findViewById<TextView>(R.id.hub_action_button)
         assertEquals(android.widget.LinearLayout.VERTICAL, container.orientation)
