@@ -119,10 +119,12 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 setViewLayoutHeight(R.id.widget_settings_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
             }
             val connected = accessories.isNotEmpty() && !permissionMissing && adapterEnabled
-            setViewVisibility(R.id.hub_empty_state, if (connected || (last != null && !permissionMissing && bluetooth.adapterEnabled == true)) View.GONE else View.VISIBLE)
+            val historyMode = !connected && last != null && !permissionMissing && bluetooth.adapterEnabled == true
+            val showEmptyState = !connected && !historyMode
+            setViewVisibility(R.id.hub_empty_container, if (showEmptyState) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.hub_empty_state, if (showEmptyState) View.VISIBLE else View.GONE)
             setTextViewText(R.id.hub_empty_state, emptyState)
             setTextColor(R.id.hub_empty_state, palette.secondary)
-            val historyMode = !connected && last != null && !permissionMissing && bluetooth.adapterEnabled == true
             setViewVisibility(R.id.hub_accessory_single, if ((connected && accessories.size == 1) || historyMode) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.hub_accessory_list, if (connected && accessories.size >= 2) View.VISIBLE else View.GONE)
             val single = accessories.singleOrNull().takeIf { connected }
@@ -185,17 +187,28 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hub_page_button, if (showPager) View.VISIBLE else View.GONE)
             setTextViewText(R.id.hub_page_button, if (showPager) "+${accessories.size - 3} lagi ›" else "")
             setTextColor(R.id.hub_page_button, palette.accent)
-            val showAction = !connected && (permissionMissing || bluetooth.adapterEnabled == false || last != null)
-            setViewVisibility(R.id.hub_action_button, if (showAction) View.VISIBLE else View.GONE)
-            setTextViewText(R.id.hub_action_button, when { permissionMissing -> "Atur Izin ›"; bluetooth.adapterEnabled == false -> "Aktifkan ›"; last != null -> "Buka App ›"; else -> "" })
-            setTextColor(R.id.hub_action_button, if (permissionMissing || bluetooth.adapterEnabled == false) palette.caution else palette.accent)
+            val showPermissionAction = permissionMissing && config.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET
+            setViewVisibility(R.id.hub_action_button, if (showPermissionAction) View.VISIBLE else View.GONE)
+            setTextViewText(R.id.hub_action_button, if (showPermissionAction) "Izinkan" else "")
+            setTextColor(R.id.hub_action_button, palette.caution)
+            setOnClickPendingIntent(R.id.hub_action_button, null)
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 val refresh = Intent(context, BluetoothWidgetEventReceiver::class.java).setAction(BluetoothWidgetEventReceiver.ACTION_REFRESH).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                 setOnClickPendingIntent(R.id.hub_refresh_button, PendingIntent.getBroadcast(context, 540000 + appWidgetId, refresh, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
                 val pageIntent = Intent(context, BluetoothWidgetEventReceiver::class.java).setAction(BluetoothWidgetEventReceiver.ACTION_PAGE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                 setOnClickPendingIntent(R.id.hub_page_button, PendingIntent.getBroadcast(context, 550000 + appWidgetId, pageIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-                val open = Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN_PERMISSIONS, true).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                setOnClickPendingIntent(R.id.hub_action_button, PendingIntent.getActivity(context, 560000 + appWidgetId, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+                if (showPermissionAction) {
+                    val open = Intent(context, MainActivity::class.java)
+                        .putExtra(MainActivity.EXTRA_OPEN_PERMISSIONS, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    setOnClickPendingIntent(
+                        R.id.hub_action_button,
+                        PendingIntent.getActivity(
+                            context, 560000 + appWidgetId, open,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                    )
+                }
             }
         }
         return layout
