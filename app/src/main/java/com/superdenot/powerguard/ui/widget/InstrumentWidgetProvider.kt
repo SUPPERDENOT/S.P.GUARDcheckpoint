@@ -53,70 +53,36 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         val providerClass = javaClass
         if (appWidgetId !in manager.getAppWidgetIds(ComponentName(app, providerClass))) return
 
-        val generation = WidgetManualRefreshWave.begin(appWidgetId)
-        val startedAt = SystemClock.uptimeMillis()
-        val handler = Handler(Looper.getMainLooper())
         val pending = goAsync()
-
-        try {
-            WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis())
-            applyRippleStage(
-                app, providerClass, appWidgetId,
-                R.drawable.widget_water_wave_step1,
-                updateConfirmation = true
-            )
-            WidgetManualRefreshWave.schedule(handler, appWidgetId, generation) { drawableId ->
-                applyRippleStage(app, providerClass, appWidgetId, drawableId)
-            }
-        } catch (error: Exception) {
-            pending.finish()
-            throw error
-        }
-
-        val sensorComplete = java.util.concurrent.atomic.AtomicBoolean(false)
-        val confirmationWindowComplete = java.util.concurrent.atomic.AtomicBoolean(false)
-        val pendingFinished = java.util.concurrent.atomic.AtomicBoolean(false)
-        fun finishPendingIfReady() {
-            if (sensorComplete.get() && confirmationWindowComplete.get() &&
-                pendingFinished.compareAndSet(false, true)
-            ) {
-                pending.finish()
-            }
-        }
-        handler.postDelayed({
-            try {
-                if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
-                    WidgetManualRefreshFeedback.clear(app, appWidgetId)
-                    val latestChargingState = runCatching {
-                        WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
-                    }.getOrDefault(false)
-                    WidgetRefreshDispatcher.requestRefresh(app, latestChargingState, forceImmediate = true)
-                }
-            } catch (error: Exception) {
-                Log.w("PowerGuard", "Unable to clear widget refresh confirmation", error)
-            } finally {
-                confirmationWindowComplete.set(true)
-                finishPendingIfReady()
-            }
-        }, WidgetManualRefreshWave.CONFIRMATION_WINDOW_MS)
-
+        val handler = Handler(Looper.getMainLooper())
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
+                val config = WidgetConfigStore(app).read(appWidgetId)
+                if (config.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) return@launch
+
+                val waveEnabled = providerClass != TelemetryMatrixWidgetProvider::class.java ||
+                    config.orderedVisibleMetrics().take(4).size != 2
+                val startedAt = SystemClock.uptimeMillis()
+                val generation = withContext(Dispatchers.Main) {
+                    val token = WidgetManualRefreshWave.begin(appWidgetId, startedAt)
+                    WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis())
+                    applyRippleStage(
+                        app, providerClass, appWidgetId,
+                        if (waveEnabled) R.drawable.widget_water_wave_step1 else null,
+                        config,
+                        updateConfirmation = true
+                    )
+                    if (waveEnabled) {
+                        WidgetManualRefreshWave.schedule(handler, appWidgetId, token) { drawableId ->
+                            applyRippleStage(app, providerClass, appWidgetId, drawableId, config)
+                        }
+                    }
+                    token
+                }
+
                 var refreshSucceeded = false
                 var isCharging = false
                 try {
-                    val config = WidgetConfigStore(app).read(appWidgetId)
-                    if (config.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) {
-                        withContext(Dispatchers.Main) {
-                            if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
-                                WidgetManualRefreshFeedback.clear(app, appWidgetId)
-                                applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_card_ripple)
-                                WidgetManualRefreshWave.cancel(appWidgetId)
-                            }
-                        }
-                        return@launch
-                    }
-
                     // Start the passive observer before the one-shot sample so its initial StateFlow emission cannot overwrite fresh sensor data.
                     WidgetTelemetryObserver.ensureStarted(app)
                     val store = WidgetSnapshotStore(app)
@@ -158,11 +124,9 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 delay(restoreDelay)
                 withContext(Dispatchers.Main) {
                     if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
-                        if (!refreshSucceeded) {
-                            WidgetManualRefreshFeedback.clear(app, appWidgetId)
-                        }
-                        // Full RemoteViews replacement is deliberately deferred until the 480ms wave has finished.
-                        applyRippleStage(app, providerClass, appWidgetId, R.drawable.widget_card_ripple)
+                        WidgetManualRefreshWave.endWave(appWidgetId, generation)
+                        applyRippleStage(app, providerClass, appWidgetId, null, config)
+                        if (!refreshSucceeded) WidgetManualRefreshFeedback.clear(app, appWidgetId)
                         WidgetRefreshDispatcher.requestRefresh(app, isCharging, forceImmediate = true)
                         Toast.makeText(
                             app,
@@ -172,9 +136,23 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     }
                 }
 
+                val confirmationDelay = (
+                    WidgetManualRefreshWave.CONFIRMATION_WINDOW_MS -
+                        (SystemClock.uptimeMillis() - startedAt)
+                    ).coerceAtLeast(0L)
+                delay(confirmationDelay)
+                withContext(Dispatchers.Main) {
+                    if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
+                        WidgetManualRefreshFeedback.clear(app, appWidgetId)
+                        WidgetRefreshDispatcher.requestRefresh(app, isCharging, forceImmediate = true)
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w("PowerGuard", "Unable to complete manual widget refresh", error)
             } finally {
-                sensorComplete.set(true)
-                finishPendingIfReady()
+                pending.finish()
             }
         }
     }
@@ -183,20 +161,28 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         context: Context,
         providerClass: Class<*>,
         appWidgetId: Int,
-        drawableId: Int,
+        drawableId: Int?,
+        config: WidgetConfig,
         updateConfirmation: Boolean = false
     ) {
-        val layoutId = when (providerClass) {
-            PrecisionTelemetryWidgetProvider::class.java -> R.layout.widget_precision_telemetry
-            TelemetryMatrixWidgetProvider::class.java -> R.layout.widget_telemetry_matrix
-            BentoDeckWidgetProvider::class.java -> R.layout.widget_bento_deck
-            TacticalHudWidgetProvider::class.java -> R.layout.widget_tactical_hud
+        val matrixTwoMetricLayout = providerClass == TelemetryMatrixWidgetProvider::class.java &&
+            config.orderedVisibleMetrics().take(4).size == 2
+        val layoutId = when {
+            matrixTwoMetricLayout -> R.layout.widget_telemetry_matrix_two
+            providerClass == PrecisionTelemetryWidgetProvider::class.java -> R.layout.widget_precision_telemetry
+            providerClass == TelemetryMatrixWidgetProvider::class.java -> R.layout.widget_telemetry_matrix
+            providerClass == BentoDeckWidgetProvider::class.java -> R.layout.widget_bento_deck
+            providerClass == TacticalHudWidgetProvider::class.java -> R.layout.widget_tactical_hud
             else -> return
         }
-        val matrixUsesRimAsRippleSurface = providerClass == TelemetryMatrixWidgetProvider::class.java
-        val surfaceId = if (matrixUsesRimAsRippleSurface) R.id.widget_rim else R.id.widget_ripple_overlay
         val partial = RemoteViews(context.packageName, layoutId).apply {
-            setInt(surfaceId, "setBackgroundResource", drawableId)
+            if (!matrixTwoMetricLayout) {
+                if (drawableId == null) setViewVisibility(R.id.widget_water_wave_overlay, View.GONE)
+                else {
+                    setImageViewResource(R.id.widget_water_wave_overlay, drawableId)
+                    setViewVisibility(R.id.widget_water_wave_overlay, View.VISIBLE)
+                }
+            }
             if (updateConfirmation) {
                 val footerId = when (providerClass) {
                     PrecisionTelemetryWidgetProvider::class.java -> R.id.battery_updated_at
@@ -311,6 +297,14 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             if (!legacyTwoMetricMatrix) {
                 setViewVisibility(R.id.widget_ripple_overlay, View.GONE)
                 setViewVisibility(R.id.widget_action_overlay, View.GONE)
+                setViewVisibility(R.id.widget_water_wave_overlay, View.GONE)
+                val activeWaveFrame = if (normalizedConfig.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
+                    WidgetManualRefreshWave.frameFor(appWidgetId)
+                } else null
+                if (activeWaveFrame != null) {
+                    setImageViewResource(R.id.widget_water_wave_overlay, activeWaveFrame)
+                    setViewVisibility(R.id.widget_water_wave_overlay, View.VISIBLE)
+                }
                 setOnClickPendingIntent(R.id.widget_ripple_overlay, null)
                 setOnClickPendingIntent(R.id.widget_action_overlay, null)
             }
@@ -425,30 +419,61 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     }
 }
 
-/** Per-widget, short-lived confirmation shown only after an explicit manual refresh succeeds. */
+/** Per-widget, tap-scoped six-frame wave. No Handler work is queued while idle. */
 internal object WidgetManualRefreshWave {
-    const val STEP_TWO_AT_MS = 220L
+    const val FRAME_INTERVAL_MS = 80L
     const val RESTORE_AT_MS = 480L
     const val CONFIRMATION_WINDOW_MS = 2_000L
-    private val generations = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.atomic.AtomicLong>()
 
-    fun begin(appWidgetId: Int): Long =
-        generations.getOrPut(appWidgetId) { java.util.concurrent.atomic.AtomicLong(0L) }.incrementAndGet()
+    private val generations = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.atomic.AtomicLong>()
+    private val startedAtByWidget = java.util.concurrent.ConcurrentHashMap<Int, Long>()
+    private val frames = intArrayOf(
+        R.drawable.widget_water_wave_step1,
+        R.drawable.widget_water_wave_step2,
+        R.drawable.widget_water_wave_step3,
+        R.drawable.widget_water_wave_step4,
+        R.drawable.widget_water_wave_step5,
+        R.drawable.widget_water_wave_step6
+    )
+
+    fun begin(appWidgetId: Int, startedAtElapsedRealtime: Long = SystemClock.uptimeMillis()): Long {
+        val generation = generations.getOrPut(appWidgetId) { java.util.concurrent.atomic.AtomicLong(0L) }
+            .incrementAndGet()
+        startedAtByWidget[appWidgetId] = startedAtElapsedRealtime
+        return generation
+    }
 
     fun isCurrent(appWidgetId: Int, generation: Long): Boolean =
         generations[appWidgetId]?.get() == generation
 
-    fun schedule(handler: Handler, appWidgetId: Int, generation: Long, applyStage: (Int) -> Unit) {
+    fun frameFor(appWidgetId: Int, nowElapsedRealtime: Long = SystemClock.uptimeMillis()): Int? {
+        val startedAt = startedAtByWidget[appWidgetId] ?: return null
+        val elapsed = nowElapsedRealtime - startedAt
+        if (elapsed !in 0 until RESTORE_AT_MS) return null
+        return frames[(elapsed / FRAME_INTERVAL_MS).toInt().coerceIn(frames.indices)]
+    }
+
+    fun schedule(handler: Handler, appWidgetId: Int, generation: Long, applyStage: (Int?) -> Unit) {
+        for (frameIndex in 1 until frames.size) {
+            handler.postDelayed({
+                if (isCurrent(appWidgetId, generation)) applyStage(frames[frameIndex])
+            }, FRAME_INTERVAL_MS * frameIndex)
+        }
         handler.postDelayed({
-            if (isCurrent(appWidgetId, generation)) applyStage(R.drawable.widget_water_wave_step2)
-        }, STEP_TWO_AT_MS)
-        handler.postDelayed({
-            if (isCurrent(appWidgetId, generation)) applyStage(R.drawable.widget_card_ripple)
+            if (isCurrent(appWidgetId, generation)) {
+                endWave(appWidgetId, generation)
+                applyStage(null)
+            }
         }, RESTORE_AT_MS)
+    }
+
+    fun endWave(appWidgetId: Int, generation: Long) {
+        if (isCurrent(appWidgetId, generation)) startedAtByWidget.remove(appWidgetId)
     }
 
     fun cancel(appWidgetId: Int) {
         generations[appWidgetId]?.incrementAndGet()
+        startedAtByWidget.remove(appWidgetId)
     }
 }
 
