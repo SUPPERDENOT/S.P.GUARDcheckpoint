@@ -1798,6 +1798,28 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun nonRefreshWidgetRenderCancelsAllPendingWaveCallbacks() {
+        val widgetId = 24_803
+        val handler = Handler(Looper.getMainLooper())
+        val stages = mutableListOf<Int?>()
+        val generation = WidgetManualRefreshWave.begin(widgetId)
+        WidgetManualRefreshWave.schedule(handler, widgetId, generation) { stages += it }
+
+        val rendered = PrecisionTelemetryWidgetProvider().createRemoteViews(
+            context,
+            snapshot,
+            widgetId,
+            WidgetConfig(cardTapAction = WidgetCardTapAction.OVERVIEW)
+        ).apply(context, FrameLayout(context))
+
+        assertEquals(View.GONE, rendered.findViewById<View>(R.id.widget_water_wave_overlay).visibility)
+        shadowOf(Looper.getMainLooper()).idleFor(480, TimeUnit.MILLISECONDS)
+        assertTrue("A non-refresh render must remove all queued wave callbacks", stages.isEmpty())
+        assertNull(WidgetManualRefreshWave.frameFor(widgetId))
+        WidgetManualRefreshWave.cancel(widgetId)
+    }
+
+    @Test
     fun manualRefreshConfirmationExpiresAtExactlyTwoSeconds() {
         val widgetId = 24_802
         val now = 1_800_000_000_000L
