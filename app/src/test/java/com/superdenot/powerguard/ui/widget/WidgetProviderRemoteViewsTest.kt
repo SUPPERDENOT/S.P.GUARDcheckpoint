@@ -1736,8 +1736,8 @@ class WidgetProviderRemoteViewsTest {
             } finally { parser.close() }
             assertEquals(200f, width?.removeSuffix("dip")?.removeSuffix("dp")?.toFloatOrNull() ?: -1f, 0.01f)
             assertEquals(200f, height?.removeSuffix("dip")?.removeSuffix("dp")?.toFloatOrNull() ?: -1f, 0.01f)
-            assertEquals("200", viewportWidth)
-            assertEquals("200", viewportHeight)
+            assertEquals(200f, viewportWidth?.toFloatOrNull() ?: -1f, 0.01f)
+            assertEquals(200f, viewportHeight?.toFloatOrNull() ?: -1f, 0.01f)
             assertEquals(listOf(outerRingNames[index]), ringNames)
             assertEquals(expectedRingCounts[index], strokeColors.size)
             assertTrue(strokeColors.first().equals(expectedColors[index], ignoreCase = true))
