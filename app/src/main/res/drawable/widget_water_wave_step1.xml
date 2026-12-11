@@ -1,14 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/widget_card_ripple" />
-    <item>
-        <shape android:shape="oval">
-            <gradient
-                android:type="radial"
-                android:gradientRadius="56dp"
-                android:centerColor="#2638BDF8"
-                android:endColor="#0038BDF8" />
-            <stroke android:width="1.25dp" android:color="#5938BDF8" />
-        </shape>
-    </item>
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <path android:name="outer_ring_r14" android:pathData="M 100,86 C 107.732,86 114,92.268 114,100 C 114,107.732 107.732,114 100,114 C 92.268,114 86,107.732 86,100 C 86,92.268 92.268,86 100,86" android:fillColor="#00000000" android:strokeColor="#F238BDF8" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:name="core_drop_r5" android:pathData="M 100,95 C 102.761,95 105,97.239 105,100 C 105,102.761 102.761,105 100,105 C 97.239,105 95,102.761 95,100 C 95,97.239 97.239,95 100,95" android:fillColor="#80FFFFFF" />
+</vector>
