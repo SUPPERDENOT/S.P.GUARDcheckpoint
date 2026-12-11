@@ -59,13 +59,13 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             try {
                 val config = WidgetConfigStore(app).read(appWidgetId)
                 if (config.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) {
+                    val latestChargingState = runCatching {
+                        WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
+                    }.getOrDefault(false)
                     withContext(Dispatchers.Main) {
                         WidgetManualRefreshWave.cancel(appWidgetId)
                         WidgetManualRefreshFeedback.clear(app, appWidgetId)
                         applyRippleStage(app, providerClass, appWidgetId, null, config)
-                        val latestChargingState = runCatching {
-                            WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
-                        }.getOrDefault(false)
                         WidgetRefreshDispatcher.requestRefresh(app, latestChargingState, forceImmediate = true)
                     }
                     return@launch
