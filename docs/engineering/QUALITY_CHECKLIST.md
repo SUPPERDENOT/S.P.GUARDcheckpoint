@@ -462,7 +462,8 @@
 - [x] Tactical gauge uses 24/28/32dp tiers, 6dp vertical padding, and always-visible two-line telemetry.
 - [x] Matrix labels/values and Precision current-temperature summary corrected; Bento suppresses unavailable SOH.
 - [x] Gauge outline contrast, stroke, and state colors updated.
-- [x] Worst-case Robolectric string assertions added; runtime text views no longer request ellipsis.- [x] Final-head Android CI: SUCCESS (Run #1494 / ID `47746036681`).
+- [x] Worst-case Robolectric string assertions added; runtime text views no longer request ellipsis.
+- [x] Final-head Android CI: SUCCESS (Run #1494 / ID `47746036681`).
 - [ ] Physical HiOS / itel P55 launcher resize QA: NOT RUN.
 - [x] P0 protected paths excluded; PR #24 remains OPEN / UNMERGED.
 
@@ -911,7 +912,8 @@ Scope boundary: widget configuration/rendering, tests, and documentation only. N
 - [x] Reviewed PR diff against main: no protected P0 paths changed; namespace/applicationId, SDK, dependency versions, app version, and build number remain unchanged.
 - [x] `scripts/ui-audit.sh`: SUCCESS in Anti-Slop UI Audit Gate, run #1380.
 - [x] Full unit tests: 613 passed, 0 failed, 0 skipped; `assembleDebug`: SUCCESS in run #1380.
-- [x] Both required GitHub Actions jobs: SUCCESS on final HEAD `53d273d5cf0d0e5600cb3d3cf74a5f7bf9782166`; CI run #1380 (ID 47173162015).- [x] Debug APK artifact ID `15760135726` (17.9 MB; expires 2026-12-17); unit-test report artifact ID `15760335313`.
+- [x] Both required GitHub Actions jobs: SUCCESS on final HEAD `53d273d5cf0d0e5600cb3d3cf74a5f7bf9782166`; CI run #1380 (ID 47173162015).
+- [x] Debug APK artifact ID `15760135726` (17.9 MB; expires 2026-12-17); unit-test report artifact ID `15760335313`.
 - [ ] Physical itel P55 / HiOS retest of this final APK: pending; PR remains OPEN / UNMERGED.
 
 Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, background workers, or WidgetCanvasRenderer changes. No service lifecycle, sensor cadence, monitoring policy, dependency, SDK, namespace, applicationId, or version change.
@@ -1809,7 +1811,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 ## 2026-11-27 — Compact Overview, long-press explanations, and tab polish
 
 ### Follow-up correction
-- [x] Readiness summary now checks all three setup permissions: POST_NOTIFICATIONS (API 33+), battery-optimization exemption, and Usage Access; notification state refreshes on Activity resume and when Overview becomes active after the setup overlay closes.- [x] Readiness detail lists each permission separately and the actual background-service state.
+- [x] Readiness summary now checks all three setup permissions: POST_NOTIFICATIONS (API 33+), battery-optimization exemption, and Usage Access; notification state refreshes on Activity resume and when Overview becomes active after the setup overlay closes.
+- [x] Readiness detail lists each permission separately and the actual background-service state.
 - [x] Kotlin imports reported by Run #802 are corrected; duplicate Compose Role import and stale unused imports are removed.
 - [x] Both long-scroll dialog fades now terminate at the actual `surfaceContainerHigh` backing surface.
 - [x] Thermal distribution formatting is extracted and covered for populated and unavailable states.
@@ -2258,7 +2261,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] Added unit tests for repeat mode persistence, interval boundaries, five-repeat cap, dismiss suppression, unplug reset, hysteresis stop, and summary formatting.
 - [x] No Room DB v3, sensor acquisition/cadence, calibration default 1x, P0 foreground monitoring channel/lifecycle, RECOVERY_HOLD, or applicationId change intended.
 - [x] Diff review: PASS — changes since prior HEAD are limited to Charge Guard dialog/settings, repeat policy/persistence, dismiss receiver/service integration, focused tests, manifest receiver declaration, and documentation.
-- [x] Anti-Slop UI Audit Gate: SUCCESS (Run #634).- [x] testDebugUnitTest: SUCCESS (Run #634).
+- [x] Anti-Slop UI Audit Gate: SUCCESS (Run #634).
+- [x] testDebugUnitTest: SUCCESS (Run #634).
 - [x] assembleDebug: SUCCESS (Run #634).
 - [x] Upload APK: SUCCESS (Run #634); debug APK Artifact ID 14940768566; unit-test report Artifact ID 14940269848.
 - [ ] Physical-device QA on itel P55: NOT RUN; verify sticky footer reachability, 36dp/32dp touch usability, notification dismissal, repeat cadence, charger unplug, and temperature hysteresis.
@@ -2707,7 +2711,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] ETA uses positive available battery-side current only while charging and externally connected.
 - [x] ETA uses a bounded 120-second timestamp-weighted EMA with a 30-second half-life.
 - [x] ETA requires at least three valid samples; stale samples and EMA at or below 50 mA produce no numeric estimate.
-- [x] Capacity validates stored estimated capacity; otherwise uses configured/system design capacity and 5000 mAh fallback.- [x] The 1.25x taper applies only to the remaining 80–100% CV segment.
+- [x] Capacity validates stored estimated capacity; otherwise uses configured/system design capacity and 5000 mAh fallback.
+- [x] The 1.25x taper applies only to the remaining 80–100% CV segment.
 - [x] Expanded notification ID 1001 and Charging tab show “Estimasi penuh”; collapsed title carries compact ETA / “Menghitung ETA...” and the three-metric content body stays clean.
 - [x] CC watchdog: SoC below 80%, current below 150 mA, no SoC gain for 10 minutes.
 - [x] CV watchdog: SoC 80–99%, current below 120 mA, no SoC gain for 20 minutes; 100% excluded.
@@ -3156,7 +3161,6 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [ ] Local Gradle and UI audit — NOT RUN (GitHub-connected environment; CI executed both checks).
 - [ ] Physical-device QA at 360dp — NOT RUN.
 - [x] PR #18 opened against main; merge state is tracked in the GitHub PR. At this checklist update, it remains OPEN / UNMERGED.
-
 
 ## 2026-12-03 — Home-Screen Instrument Widgets Part 2/2
 
