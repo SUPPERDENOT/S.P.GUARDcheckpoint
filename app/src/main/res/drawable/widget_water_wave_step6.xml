@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <path android:name="outer_ring_r94" android:pathData="M 100,6 C 151.915,6 194,48.085 194,100 C 194,151.915 151.915,194 100,194 C 48.085,194 6,151.915 6,100 C 6,48.085 48.085,6 100,6" android:fillColor="#00000000" android:strokeColor="#2638BDF8" android:strokeWidth="1.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:name="inner_ring_r76" android:pathData="M 100,24 C 141.974,24 176,58.026 176,100 C 176,141.974 141.974,176 100,176 C 58.026,176 24,141.974 24,100 C 24,58.026 58.026,24 100,24" android:fillColor="#00000000" android:strokeColor="#1AFFFFFF" android:strokeWidth="0.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>
