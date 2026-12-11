@@ -375,7 +375,11 @@ class WidgetProviderRemoteViewsTest {
     fun bentoDeckShowsPermissionGuidanceInAVerticalStackWithoutPhoneTelemetry() {
         shadowOf(context.applicationContext as Application).denyPermissions(Manifest.permission.BLUETOOTH_CONNECT)
         BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted = false, adapterEnabled = null))
-        val view = render(BentoDeckWidgetProvider(), 24_819)
+        val view = render(
+            BentoDeckWidgetProvider(),
+            24_819,
+            WidgetConfig(cardTapAction = WidgetCardTapAction.OVERVIEW)
+        )
         val container = view.findViewById<android.widget.LinearLayout>(R.id.hub_empty_container)
         val action = view.findViewById<TextView>(R.id.hub_action_button)
         assertEquals(android.widget.LinearLayout.VERTICAL, container.orientation)
@@ -1142,7 +1146,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.VISIBLE, history.findViewById<View>(R.id.hub_accessory_single).visibility)
         assertEquals("Previously Paired TWS", history.findViewById<TextView>(R.id.hub_accessory_single_name).text.toString())
         assertTrue(history.findViewById<TextView>(R.id.hub_accessory_single_detail).text.toString().startsWith("Terakhir • "))
-        assertEquals("Buka App ›", history.findViewById<TextView>(R.id.hub_action_button).text.toString())
+        assertEquals(View.GONE, history.findViewById<View>(R.id.hub_action_button).visibility)
+        assertFalse(history.findViewById<View>(R.id.hub_action_button).hasOnClickListeners())
 
         val emptyPreview = provider.createPreviewRemoteViews(
             context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig(), BentoDeckPreviewMode.EMPTY
@@ -1729,8 +1734,8 @@ class WidgetProviderRemoteViewsTest {
                     parser.next()
                 }
             } finally { parser.close() }
-            assertEquals("200dp", width)
-            assertEquals("200dp", height)
+            assertEquals(200f, width?.removeSuffix("dip")?.removeSuffix("dp")?.toFloatOrNull() ?: -1f, 0.01f)
+            assertEquals(200f, height?.removeSuffix("dip")?.removeSuffix("dp")?.toFloatOrNull() ?: -1f, 0.01f)
             assertEquals("200", viewportWidth)
             assertEquals("200", viewportHeight)
             assertEquals(listOf(outerRingNames[index]), ringNames)
@@ -1755,6 +1760,7 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, overlay.layoutParams.height)
             assertFalse(overlay.isClickable)
             assertFalse(overlay.isFocusable)
+            assertEquals(R.id.widget_action_overlay, (overlay.parent as View).id)
         }
     }
 
