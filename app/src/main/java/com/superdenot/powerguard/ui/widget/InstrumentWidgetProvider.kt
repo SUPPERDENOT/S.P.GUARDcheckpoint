@@ -313,7 +313,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 setViewVisibility(R.id.widget_water_wave_overlay, View.GONE)
                 val activeWaveFrame = if (normalizedConfig.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
                     WidgetManualRefreshWave.frameFor(appWidgetId)
-                } else null
+                } else {
+                    WidgetManualRefreshWave.cancel(appWidgetId)
+                    null
+                }
                 if (activeWaveFrame != null) {
                     setImageViewResource(R.id.widget_water_wave_overlay, activeWaveFrame)
                     setViewVisibility(R.id.widget_water_wave_overlay, View.VISIBLE)
