@@ -190,10 +190,13 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         }
         val partial = RemoteViews(context.packageName, layoutId).apply {
             if (!matrixTwoMetricLayout) {
-                if (drawableId == null) setViewVisibility(R.id.widget_water_wave_overlay, View.GONE)
-                else {
+                if (drawableId == null) {
+                    setViewVisibility(R.id.widget_water_wave_overlay, View.GONE)
+                    setViewVisibility(R.id.widget_action_overlay, View.GONE)
+                } else {
                     setImageViewResource(R.id.widget_water_wave_overlay, drawableId)
                     setViewVisibility(R.id.widget_water_wave_overlay, View.VISIBLE)
+                    setViewVisibility(R.id.widget_action_overlay, View.VISIBLE)
                 }
             }
             if (updateConfirmation) {
@@ -320,6 +323,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 if (activeWaveFrame != null) {
                     setImageViewResource(R.id.widget_water_wave_overlay, activeWaveFrame)
                     setViewVisibility(R.id.widget_water_wave_overlay, View.VISIBLE)
+                    setViewVisibility(R.id.widget_action_overlay, View.VISIBLE)
                 }
                 setOnClickPendingIntent(R.id.widget_ripple_overlay, null)
                 setOnClickPendingIntent(R.id.widget_action_overlay, null)
