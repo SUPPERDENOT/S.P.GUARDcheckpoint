@@ -1,20 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/widget_card_ripple" />
-    <item android:left="8dp" android:top="5dp" android:right="8dp" android:bottom="5dp">
-        <shape android:shape="oval">
-            <gradient
-                android:type="radial"
-                android:gradientRadius="72dp"
-                android:centerColor="#1038BDF8"
-                android:endColor="#0038BDF8" />
-            <stroke android:width="1dp" android:color="#3338BDF8" />
-        </shape>
-    </item>
-    <item android:left="24dp" android:top="11dp" android:right="24dp" android:bottom="11dp">
-        <shape android:shape="oval">
-            <solid android:color="#0038BDF8" />
-            <stroke android:width="1dp" android:color="#1AFFFFFF" />
-        </shape>
-    </item>
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <path android:name="outer_ring_r28" android:pathData="M 100,72 C 115.464,72 128,84.536 128,100 C 128,115.464 115.464,128 100,128 C 84.536,128 72,115.464 72,100 C 72,84.536 84.536,72 100,72" android:fillColor="#00000000" android:strokeColor="#E638BDF8" android:strokeWidth="2.8" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:name="inner_ring_r14" android:pathData="M 100,86 C 107.732,86 114,92.268 114,100 C 114,107.732 107.732,114 100,114 C 92.268,114 86,107.732 86,100 C 86,92.268 92.268,86 100,86" android:fillColor="#00000000" android:strokeColor="#80FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>
