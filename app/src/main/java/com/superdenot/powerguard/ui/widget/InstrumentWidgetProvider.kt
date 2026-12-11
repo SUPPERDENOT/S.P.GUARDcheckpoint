@@ -58,7 +58,18 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 val config = WidgetConfigStore(app).read(appWidgetId)
-                if (config.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) return@launch
+                if (config.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) {
+                    withContext(Dispatchers.Main) {
+                        WidgetManualRefreshWave.cancel(appWidgetId)
+                        WidgetManualRefreshFeedback.clear(app, appWidgetId)
+                        applyRippleStage(app, providerClass, appWidgetId, null, config)
+                        val latestChargingState = runCatching {
+                            WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
+                        }.getOrDefault(false)
+                        WidgetRefreshDispatcher.requestRefresh(app, latestChargingState, forceImmediate = true)
+                    }
+                    return@launch
+                }
 
                 val waveEnabled = providerClass != TelemetryMatrixWidgetProvider::class.java ||
                     config.orderedVisibleMetrics().take(4).size != 2
@@ -81,7 +92,9 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 }
 
                 var refreshSucceeded = false
-                var isCharging = false
+                var isCharging = runCatching {
+                    WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
+                }.getOrDefault(false)
                 try {
                     // Start the passive observer before the one-shot sample so its initial StateFlow emission cannot overwrite fresh sensor data.
                     WidgetTelemetryObserver.ensureStarted(app)
@@ -427,6 +440,8 @@ internal object WidgetManualRefreshWave {
 
     private val generations = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.atomic.AtomicLong>()
     private val startedAtByWidget = java.util.concurrent.ConcurrentHashMap<Int, Long>()
+    private val handlersByWidget = java.util.concurrent.ConcurrentHashMap<Int, Handler>()
+    private val callbacksByWidget = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.CopyOnWriteArrayList<Runnable>>()
     private val frames = intArrayOf(
         R.drawable.widget_water_wave_step1,
         R.drawable.widget_water_wave_step2,
@@ -437,6 +452,7 @@ internal object WidgetManualRefreshWave {
     )
 
     fun begin(appWidgetId: Int, startedAtElapsedRealtime: Long = SystemClock.uptimeMillis()): Long {
+        clearScheduledCallbacks(appWidgetId)
         val generation = generations.getOrPut(appWidgetId) { java.util.concurrent.atomic.AtomicLong(0L) }
             .incrementAndGet()
         startedAtByWidget[appWidgetId] = startedAtElapsedRealtime
@@ -454,26 +470,46 @@ internal object WidgetManualRefreshWave {
     }
 
     fun schedule(handler: Handler, appWidgetId: Int, generation: Long, applyStage: (Int?) -> Unit) {
-        for (frameIndex in 1 until frames.size) {
-            handler.postDelayed({
-                if (isCurrent(appWidgetId, generation)) applyStage(frames[frameIndex])
-            }, FRAME_INTERVAL_MS * frameIndex)
-        }
-        handler.postDelayed({
-            if (isCurrent(appWidgetId, generation)) {
-                endWave(appWidgetId, generation)
-                applyStage(null)
+        clearScheduledCallbacks(appWidgetId)
+        handlersByWidget[appWidgetId] = handler
+        val callbacks = java.util.concurrent.CopyOnWriteArrayList<Runnable>()
+        callbacksByWidget[appWidgetId] = callbacks
+
+        fun post(delayMillis: Long, action: () -> Unit) {
+            val callback = Runnable {
+                if (isCurrent(appWidgetId, generation)) action()
             }
-        }, RESTORE_AT_MS)
+            callbacks += callback
+            handler.postDelayed(callback, delayMillis)
+        }
+
+        for (frameIndex in 1 until frames.size) {
+            post(FRAME_INTERVAL_MS * frameIndex) { applyStage(frames[frameIndex]) }
+        }
+        post(RESTORE_AT_MS) {
+            endWave(appWidgetId, generation)
+            applyStage(null)
+        }
     }
 
     fun endWave(appWidgetId: Int, generation: Long) {
-        if (isCurrent(appWidgetId, generation)) startedAtByWidget.remove(appWidgetId)
+        if (isCurrent(appWidgetId, generation)) {
+            startedAtByWidget.remove(appWidgetId)
+            clearScheduledCallbacks(appWidgetId)
+        }
     }
 
     fun cancel(appWidgetId: Int) {
         generations[appWidgetId]?.incrementAndGet()
         startedAtByWidget.remove(appWidgetId)
+        clearScheduledCallbacks(appWidgetId)
+    }
+
+    private fun clearScheduledCallbacks(appWidgetId: Int) {
+        val handler = handlersByWidget.remove(appWidgetId)
+        callbacksByWidget.remove(appWidgetId)?.forEach { callback ->
+            handler?.removeCallbacks(callback)
+        }
     }
 }
 
