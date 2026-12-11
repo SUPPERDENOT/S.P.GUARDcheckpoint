@@ -146,10 +146,16 @@ class WidgetProviderRemoteViewsTest {
         }
     }
 
-    @Test fun bentoDeckDistinguishesDisabledBluetoothFromNoAccessoryHistory() {
- shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT);BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted=true,adapterEnabled=false))
- val v=render(BentoDeckWidgetProvider());assertEquals("Bluetooth sedang mati",v.findViewById<TextView>(R.id.hub_empty_state).text.toString());assertEquals("Aktifkan ›",v.findViewById<TextView>(R.id.hub_action_button).text.toString());assertEquals(View.GONE,v.findViewById<View>(R.id.hub_accessory_list).visibility)
-}
+    @Test
+    fun bentoDeckShowsOnlyBluetoothOffStatusWithoutAnActionButton() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted = true, adapterEnabled = false))
+        val view = render(BentoDeckWidgetProvider())
+        assertEquals("Bluetooth sedang mati", view.findViewById<TextView>(R.id.hub_empty_state).text.toString())
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_empty_container).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_action_button).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_list).visibility)
+    }
 
     @Test fun allProvidersRenderPersistedOutOfRangePercentAsUnavailable() {
  WidgetSnapshotStore(context).updateTelemetry(snapshot.telemetry.copy(batteryPercent=101,powerWatt=Float.NaN,temperatureCelsius=Float.POSITIVE_INFINITY,sohPercent=Float.NaN))
@@ -365,15 +371,46 @@ class WidgetProviderRemoteViewsTest {
         }
     }
 
-    @Test fun bentoDeckShowsPermissionGuidanceWithoutPhoneTelemetry() {
- shadowOf(context.applicationContext as Application).denyPermissions(Manifest.permission.BLUETOOTH_CONNECT);BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted=false,adapterEnabled=null))
- val v=render(BentoDeckWidgetProvider());assertEquals("Izin Bluetooth diperlukan",v.findViewById<TextView>(R.id.hub_empty_state).text.toString());assertEquals("Atur Izin ›",v.findViewById<TextView>(R.id.hub_action_button).text.toString());assertEquals("↻",v.findViewById<TextView>(R.id.hub_refresh_button).text.toString());assertEquals(View.VISIBLE,v.findViewById<View>(R.id.widget_settings_button).visibility);assertFalse(collectTextValues(v).any{it.contains("SOH")||it.contains("DRAIN")})
-}
+    @Test
+    fun bentoDeckShowsPermissionGuidanceInAVerticalStackWithoutPhoneTelemetry() {
+        shadowOf(context.applicationContext as Application).denyPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted = false, adapterEnabled = null))
+        val view = render(BentoDeckWidgetProvider())
+        val container = view.findViewById<android.widget.LinearLayout>(R.id.hub_empty_container)
+        val action = view.findViewById<TextView>(R.id.hub_action_button)
+        assertEquals(android.widget.LinearLayout.VERTICAL, container.orientation)
+        assertEquals("Izin Perangkat Terdekat diperlukan", view.findViewById<TextView>(R.id.hub_empty_state).text.toString())
+        assertEquals("Izinkan", action.text.toString())
+        assertEquals(View.VISIBLE, action.visibility)
+        assertEquals(container.id, (action.parent as View).id)
+        assertEquals(6f, (action.layoutParams as android.widget.LinearLayout.LayoutParams).topMargin / context.resources.displayMetrics.density, 0.5f)
+        assertTrue(action.hasOnClickListeners())
+        assertEquals("↻", view.findViewById<TextView>(R.id.hub_refresh_button).text.toString())
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
+        assertFalse(collectTextValues(view).any { it.contains("SOH") || it.contains("DRAIN") })
+    }
 
     @Test fun bentoDeckShowsNeverConnectedEmptyState() {
  shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT);BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted=true,adapterEnabled=true))
  val v=render(BentoDeckWidgetProvider());assertEquals(View.VISIBLE,v.findViewById<View>(R.id.hub_empty_state).visibility);assertEquals("Belum ada aksesori terhubung",v.findViewById<TextView>(R.id.hub_empty_state).text.toString());assertEquals(View.GONE,v.findViewById<View>(R.id.hub_action_button).visibility)
 }
+
+    @Test
+    fun bentoRefreshActionDoesNotOpenGuardWhenBluetoothIsOff() {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted = true, adapterEnabled = false))
+        val widgetId = 24_820
+        val view = render(BentoDeckWidgetProvider(), widgetId, WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
+        val action = view.findViewById<View>(R.id.hub_action_button)
+        val cardRefresh = view.findViewById<View>(R.id.widget_ripple_overlay)
+        assertEquals("Bluetooth sedang mati", view.findViewById<TextView>(R.id.hub_empty_state).text.toString())
+        assertEquals(View.GONE, action.visibility)
+        assertFalse("Refresh mode must not attach a Guard PendingIntent to the prompt", action.hasOnClickListeners())
+        assertEquals(View.VISIBLE, cardRefresh.visibility)
+        assertTrue("The card body remains the configured refresh target", cardRefresh.hasOnClickListeners())
+        assertEquals(InstrumentWidgetProvider.ACTION_MANUAL_REFRESH_WIDGET, createWidgetTapRefreshIntent(context, BentoDeckWidgetProvider::class.java, widgetId)?.action)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.widget_action_overlay).visibility)
+    }
 
     @Test fun bentoDeckShowsSingleAccessoryWithHybridFocusRing() {
  shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT);BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(accessories=listOf(BluetoothAccessory("Wireless Earbuds","Audio",75,"HEADSET")),updatedAtMillis=1700000000000L,permissionGranted=true,adapterEnabled=true))
@@ -1653,24 +1690,72 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun twoStageWaterWaveUsesConcentricOvalRingsAndRestoresNativeRipple() {
-        fun strokeColors(drawableId: Int): List<String> {
+    fun sixFrameWaterWaveDrawablesAreHollowConcentricVectorRings() {
+        val drawableIds = listOf(
+            R.drawable.widget_water_wave_step1, R.drawable.widget_water_wave_step2,
+            R.drawable.widget_water_wave_step3, R.drawable.widget_water_wave_step4,
+            R.drawable.widget_water_wave_step5, R.drawable.widget_water_wave_step6
+        )
+        val outerRingNames = listOf("outer_ring_r14", "outer_ring_r28", "outer_ring_r46", "outer_ring_r64", "outer_ring_r80", "outer_ring_r94")
+        val expectedColors = listOf("#F238BDF8", "#E638BDF8", "#CC38BDF8", "#9938BDF8", "#5938BDF8", "#2638BDF8")
+        val expectedRingCounts = listOf(1, 2, 2, 2, 2, 2)
+        val ns = "http://schemas.android.com/apk/res/android"
+        drawableIds.forEachIndexed { index, drawableId ->
             val parser = context.resources.getXml(drawableId)
-            val colors = mutableListOf<String>()
+            val ringNames = mutableListOf<String>()
+            val strokeColors = mutableListOf<String>()
+            var width: String? = null
+            var height: String? = null
+            var viewportWidth: String? = null
+            var viewportHeight: String? = null
+            var hasDropCore = false
             try {
                 while (parser.eventType != XmlPullParser.END_DOCUMENT) {
-                    if (parser.eventType == XmlPullParser.START_TAG && parser.name == "stroke") {
-                        colors += parser.getAttributeValue("http://schemas.android.com/apk/res/android", "color")
+                    if (parser.eventType == XmlPullParser.START_TAG) when (parser.name) {
+                        "vector" -> {
+                            width = parser.getAttributeValue(ns, "width")
+                            height = parser.getAttributeValue(ns, "height")
+                            viewportWidth = parser.getAttributeValue(ns, "viewportWidth")
+                            viewportHeight = parser.getAttributeValue(ns, "viewportHeight")
+                        }
+                        "path" -> {
+                            val name = parser.getAttributeValue(ns, "name")
+                            val stroke = parser.getAttributeValue(ns, "strokeColor")
+                            if (name != null && name.startsWith("outer_ring_")) ringNames += name
+                            if (stroke != null) strokeColors += stroke
+                            if (name == "core_drop_r5" && parser.getAttributeValue(ns, "fillColor")?.equals("#80FFFFFF", true) == true) hasDropCore = true
+                        }
                     }
                     parser.next()
                 }
-            } finally {
-                parser.close()
-            }
-            return colors
+            } finally { parser.close() }
+            assertEquals("200dp", width)
+            assertEquals("200dp", height)
+            assertEquals("200", viewportWidth)
+            assertEquals("200", viewportHeight)
+            assertEquals(listOf(outerRingNames[index]), ringNames)
+            assertEquals(expectedRingCounts[index], strokeColors.size)
+            assertTrue(strokeColors.first().equals(expectedColors[index], ignoreCase = true))
+            if (index == 0) assertTrue("First frame retains the 5dp drop core", hasDropCore)
         }
-        assertEquals(listOf("#5938bdf8"), strokeColors(R.drawable.widget_water_wave_step1))
-        assertEquals(listOf("#3338bdf8", "#1affffff"), strokeColors(R.drawable.widget_water_wave_step2))
+    }
+
+    @Test
+    fun waveOverlayIsCenteredAndIdleInAllFourRuntimeLayouts() {
+        val layouts = listOf(
+            R.layout.widget_precision_telemetry, R.layout.widget_telemetry_matrix,
+            R.layout.widget_bento_deck, R.layout.widget_tactical_hud
+        )
+        layouts.forEach { layoutId ->
+            val view = LayoutInflater.from(context).inflate(layoutId, null, false)
+            val overlay = requireNotNull(view.findViewById<ImageView>(R.id.widget_water_wave_overlay))
+            assertEquals(View.GONE, overlay.visibility)
+            assertEquals(ImageView.ScaleType.CENTER_INSIDE, overlay.scaleType)
+            assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, overlay.layoutParams.width)
+            assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, overlay.layoutParams.height)
+            assertFalse(overlay.isClickable)
+            assertFalse(overlay.isFocusable)
+        }
     }
 
     @Test
@@ -1683,29 +1768,43 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun rippleWaveStagesAreTimedAndSupersededDoubleTapCannotRunOldCallbacks() {
+    fun sixFrameWaveUses80MillisecondStepsAndSupersededDoubleTapCannotRunOldCallbacks() {
         val widgetId = 24_801
         val handler = Handler(Looper.getMainLooper())
-        val stages = mutableListOf<Int>()
-        stages += R.drawable.widget_water_wave_step1
+        val stages = mutableListOf<Int?>()
+        assertNull("Idle widgets have no active frame", WidgetManualRefreshWave.frameFor(widgetId))
         val firstGeneration = WidgetManualRefreshWave.begin(widgetId)
         WidgetManualRefreshWave.schedule(handler, widgetId, firstGeneration) { stages += it }
-
         val secondGeneration = WidgetManualRefreshWave.begin(widgetId)
         stages.clear()
-        stages += R.drawable.widget_water_wave_step1
         WidgetManualRefreshWave.schedule(handler, widgetId, secondGeneration) { stages += it }
-
-        shadowOf(Looper.getMainLooper()).idleFor(219, TimeUnit.MILLISECONDS)
-        assertEquals(listOf(R.drawable.widget_water_wave_step1), stages)
+        assertEquals(R.drawable.widget_water_wave_step1, WidgetManualRefreshWave.frameFor(widgetId))
+        shadowOf(Looper.getMainLooper()).idleFor(79, TimeUnit.MILLISECONDS)
+        assertTrue("No frame callback runs before 80ms", stages.isEmpty())
         shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.MILLISECONDS)
-        assertEquals(listOf(R.drawable.widget_water_wave_step1, R.drawable.widget_water_wave_step2), stages)
-        shadowOf(Looper.getMainLooper()).idleFor(260, TimeUnit.MILLISECONDS)
-        assertEquals(
-            listOf(R.drawable.widget_water_wave_step1, R.drawable.widget_water_wave_step2, R.drawable.widget_card_ripple),
-            stages
-        )
+        assertEquals(listOf(R.drawable.widget_water_wave_step2), stages)
+        shadowOf(Looper.getMainLooper()).idleFor(80, TimeUnit.MILLISECONDS)
+        assertEquals(listOf(R.drawable.widget_water_wave_step2, R.drawable.widget_water_wave_step3), stages)
+        shadowOf(Looper.getMainLooper()).idleFor(80, TimeUnit.MILLISECONDS)
+        assertEquals(R.drawable.widget_water_wave_step4, stages.last())
+        shadowOf(Looper.getMainLooper()).idleFor(80, TimeUnit.MILLISECONDS)
+        assertEquals(R.drawable.widget_water_wave_step5, stages.last())
+        shadowOf(Looper.getMainLooper()).idleFor(80, TimeUnit.MILLISECONDS)
+        assertEquals(R.drawable.widget_water_wave_step6, stages.last())
+        shadowOf(Looper.getMainLooper()).idleFor(80, TimeUnit.MILLISECONDS)
+        assertEquals("The 480ms boundary hides the overlay", null, stages.last())
+        assertNull(WidgetManualRefreshWave.frameFor(widgetId))
         WidgetManualRefreshWave.cancel(widgetId)
+    }
+
+    @Test
+    fun manualRefreshConfirmationExpiresAtExactlyTwoSeconds() {
+        val widgetId = 24_802
+        val now = 1_800_000_000_000L
+        WidgetManualRefreshFeedback.mark(context, widgetId, now)
+        assertTrue(WidgetManualRefreshFeedback.displayText(context, widgetId, "12:45", now + 1_999L).startsWith("✓ "))
+        assertEquals("12:45", WidgetManualRefreshFeedback.displayText(context, widgetId, "12:45", now + 2_000L))
+        WidgetManualRefreshFeedback.clear(context, widgetId)
     }
 
     private fun hasRoundedMaskCorners(ripple: RippleDrawable, compiledMaskCornerRadiusPx: Float): Boolean {
