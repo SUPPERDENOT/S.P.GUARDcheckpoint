@@ -93,7 +93,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val last = if (useStoredHistory) store.readLastAccessory() else null
         val emptyState = when {
-            permissionMissing -> "Izin Bluetooth diperlukan"
+            permissionMissing -> "Izin Perangkat Terdekat diperlukan"
             bluetooth.adapterEnabled == false -> "Bluetooth sedang mati"
             bluetooth.adapterEnabled == null -> "Status Bluetooth tidak tersedia"
             last != null -> "Riwayat aksesori tersedia"
