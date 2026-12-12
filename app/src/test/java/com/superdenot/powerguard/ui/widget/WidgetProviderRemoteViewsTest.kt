@@ -1689,15 +1689,21 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun manualRefreshIntentIsExplicitAndUniquePerWidgetId() {
+    fun manualRefreshIntentUsesRegisteredAppWidgetUpdateActionAndUniqueWidgetIds() {
         val first = createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 24_201)
-        val second = createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 24_202)
+        val second = createWidgetTapRefreshIntent(context, BentoDeckWidgetProvider::class.java, 24_202)
         assertNotNull(first)
         assertNotNull(second)
-        assertEquals(InstrumentWidgetProvider.ACTION_MANUAL_REFRESH_WIDGET, first!!.action)
-        assertEquals(24_201, first.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
-        assertEquals(24_202, second!!.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
-        assertTrue(widgetTapRefreshRequestCode(24_201) != widgetTapRefreshRequestCode(24_202))
+        assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, first!!.action)
+        assertEquals(ComponentName(context, PrecisionTelemetryWidgetProvider::class.java), first.component)
+        assertEquals(listOf(24_201), first.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
+        assertTrue(first.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
+        assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, second!!.action)
+        assertEquals(ComponentName(context, BentoDeckWidgetProvider::class.java), second.component)
+        assertEquals(listOf(24_202), second.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
+        assertTrue(second.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
+        assertTrue(manualRefreshRequestCode(24_201) != manualRefreshRequestCode(24_202))
+        assertNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, AppWidgetManager.INVALID_APPWIDGET_ID))
     }
 
     @Test
@@ -1839,10 +1845,12 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun sixFrameWaveUses120MillisecondStepsAndSupersededDoubleTapCannotRunOldCallbacks() {
+    fun fiveStageWaveUses130MillisecondStepsAndSupersededDoubleTapCannotRunOldCallbacks() {
         val widgetId = 24_801
         val handler = Handler(Looper.getMainLooper())
         val stages = mutableListOf<Int?>()
+        assertEquals(130L, WidgetManualRefreshWave.FRAME_INTERVAL_MS)
+        assertEquals(650L, WidgetManualRefreshWave.RESTORE_AT_MS)
         assertNull("Idle widgets have no active frame", WidgetManualRefreshWave.frameFor(widgetId))
         val firstGeneration = WidgetManualRefreshWave.begin(widgetId)
         WidgetManualRefreshWave.schedule(handler, widgetId, firstGeneration) { stages += it }
@@ -1850,33 +1858,65 @@ class WidgetProviderRemoteViewsTest {
         stages.clear()
         WidgetManualRefreshWave.schedule(handler, widgetId, secondGeneration) { stages += it }
 
-        assertEquals(R.drawable.widget_water_wave_step1, WidgetManualRefreshWave.frameFor(widgetId))
-        shadowOf(Looper.getMainLooper()).idleFor(119, TimeUnit.MILLISECONDS)
-        assertTrue("No frame callback runs before 120ms", stages.isEmpty())
+        assertEquals(0, WidgetManualRefreshWave.frameFor(widgetId))
+        shadowOf(Looper.getMainLooper()).idleFor(129, TimeUnit.MILLISECONDS)
+        assertTrue("No frame callback runs before 130ms", stages.isEmpty())
         shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.MILLISECONDS)
-        assertEquals(listOf(R.drawable.widget_water_wave_step2), stages)
-        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
-        assertEquals(R.drawable.widget_water_wave_step3, stages.last())
-        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
-        assertEquals(R.drawable.widget_water_wave_step4, stages.last())
-        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
-        assertEquals(R.drawable.widget_water_wave_step5, stages.last())
-        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
-        assertEquals(R.drawable.widget_water_wave_step6, stages.last())
-        shadowOf(Looper.getMainLooper()).idleFor(119, TimeUnit.MILLISECONDS)
-        assertEquals("The overlay remains visible until 720ms", 5, stages.size)
+        assertEquals(listOf(1), stages)
+        shadowOf(Looper.getMainLooper()).idleFor(130, TimeUnit.MILLISECONDS)
+        assertEquals(2, stages.last())
+        shadowOf(Looper.getMainLooper()).idleFor(130, TimeUnit.MILLISECONDS)
+        assertEquals(3, stages.last())
+        shadowOf(Looper.getMainLooper()).idleFor(130, TimeUnit.MILLISECONDS)
+        assertEquals(4, stages.last())
+        shadowOf(Looper.getMainLooper()).idleFor(129, TimeUnit.MILLISECONDS)
+        assertEquals("The overlay remains visible until 650ms", 4, stages.size)
         shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.MILLISECONDS)
-        assertEquals("The 720ms boundary hides the overlay", null, stages.last())
+        assertEquals("The 650ms boundary hides the overlay", null, stages.last())
         assertNull(WidgetManualRefreshWave.frameFor(widgetId))
 
         WidgetManualRefreshWave.cancel(widgetId)
         val lightGeneration = WidgetManualRefreshWave.begin(widgetId, isDarkSurface = false)
-        assertEquals(R.drawable.widget_water_wave_light_step1, WidgetManualRefreshWave.frameFor(widgetId))
+        assertEquals(0, WidgetManualRefreshWave.frameFor(widgetId))
         val lightStages = mutableListOf<Int?>()
         WidgetManualRefreshWave.schedule(handler, widgetId, lightGeneration) { lightStages += it }
-        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
-        assertEquals(R.drawable.widget_water_wave_light_step2, lightStages.last())
+        shadowOf(Looper.getMainLooper()).idleFor(130, TimeUnit.MILLISECONDS)
+        assertEquals(1, lightStages.last())
         WidgetManualRefreshWave.cancel(widgetId)
+    }
+
+    @Test
+    fun diagonalWaveBitmapsAre320By160ClippedAndMoveFromLowerLeftToUpperRight() {
+        val dark = (0..4).map { renderDiagonalWaveBitmap(it, isDarkSurface = true, density = 1f) }
+        val light = (0..4).map { renderDiagonalWaveBitmap(it, isDarkSurface = false, density = 1f) }
+        (dark + light).forEach {
+            assertEquals(320, it.width)
+            assertEquals(160, it.height)
+            assertEquals(Bitmap.Config.ARGB_8888, it.config)
+            assertTrue("Each wave frame must contain visible pixels", (0 until it.height).any { y ->
+                (0 until it.width).any { x -> android.graphics.Color.alpha(it.getPixel(x, y)) > 0 }
+            })
+        }
+        fun centroidX(bitmap: Bitmap): Double {
+            var weighted = 0.0
+            var alphaTotal = 0.0
+            for (y in 0 until bitmap.height) for (x in 0 until bitmap.width) {
+                val alpha = android.graphics.Color.alpha(bitmap.getPixel(x, y)).toDouble()
+                weighted += x * alpha
+                alphaTotal += alpha
+            }
+            return weighted / alphaTotal
+        }
+        val darkCentroids = dark.map(::centroidX)
+        assertTrue("The diagonal sweep must move toward the right", darkCentroids.zipWithNext().all { (a, b) -> b > a })
+        assertTrue(dark.any { bitmap -> (0 until bitmap.height).any { y -> (0 until bitmap.width).any { x ->
+            val color = bitmap.getPixel(x, y)
+            android.graphics.Color.blue(color) > 180 && android.graphics.Color.green(color) > 150
+        } } })
+        assertTrue(light.any { bitmap -> (0 until bitmap.height).any { y -> (0 until bitmap.width).any { x ->
+            val color = bitmap.getPixel(x, y)
+            android.graphics.Color.blue(color) > android.graphics.Color.red(color) * 2
+        } } })
     }
 
     @Test
