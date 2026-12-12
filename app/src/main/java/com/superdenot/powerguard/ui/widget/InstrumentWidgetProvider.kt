@@ -151,7 +151,6 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                             WidgetManualRefreshWave.endWave(appWidgetId, generation)
                             applyWaveStage(app, appWidgetId, config, renderSnapshot.get())
                         }
-                        if (!refreshSucceeded) WidgetManualRefreshFeedback.clear(app, appWidgetId)
                         WidgetRefreshDispatcher.requestRefresh(app, isCharging, forceImmediate = true)
                         Toast.makeText(
                             app,
