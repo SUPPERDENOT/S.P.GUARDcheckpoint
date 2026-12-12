@@ -7,7 +7,13 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Shader
 import android.util.Log
 import android.widget.Toast
 import com.superdenot.powerguard.data.repository.BatteryCurrentScaleSettings
@@ -26,28 +32,34 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-internal fun widgetTapRefreshRequestCode(appWidgetId: Int): Int = appWidgetId + 20_000
+internal fun manualRefreshRequestCode(appWidgetId: Int): Int = appWidgetId * 31 + 17
 
 internal fun createWidgetTapRefreshIntent(context: Context, providerClass: Class<*>, appWidgetId: Int): Intent? {
     if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return null
     return Intent(context, providerClass)
-        .setAction(InstrumentWidgetProvider.ACTION_MANUAL_REFRESH_WIDGET)
-        .setData(Uri.parse("powerguard://widget/tap-refresh/$appWidgetId"))
-        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+        .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(appWidgetId))
+        .putExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, true)
 }
 
 abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     final override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != ACTION_WIDGET_TAP_REFRESH) {
+        val manualAppWidgetUpdate = intent.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE &&
+            intent.getBooleanExtra(EXTRA_MANUAL_REFRESH, false)
+        val legacyManualRefresh = intent.action == ACTION_WIDGET_TAP_REFRESH
+        if (!manualAppWidgetUpdate && !legacyManualRefresh) {
             super.onReceive(context, intent)
             return
         }
         val app = context.applicationContext
-        val appWidgetId = intent.getIntExtra(
-            AppWidgetManager.EXTRA_APPWIDGET_ID,
-            AppWidgetManager.INVALID_APPWIDGET_ID
-        )
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        val appWidgetIds = if (manualAppWidgetUpdate) {
+            intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)
+                ?: intArrayOf(intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
+        } else {
+            intArrayOf(intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
+        }
+        val appWidgetId = appWidgetIds.firstOrNull { it != AppWidgetManager.INVALID_APPWIDGET_ID }
+            ?: return
 
         val manager = AppWidgetManager.getInstance(app)
         val providerClass = javaClass
@@ -64,7 +76,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     withContext(Dispatchers.Main) {
                         WidgetManualRefreshWave.cancel(appWidgetId)
                         WidgetManualRefreshFeedback.clear(app, appWidgetId)
-                        applyRippleStage(app, providerClass, appWidgetId, null, config)
+                        applyWaveStage(app, appWidgetId, config, initialSnapshot)
                         WidgetRefreshDispatcher.requestRefresh(app, latestChargingState, forceImmediate = true)
                     }
                     return@launch
@@ -79,14 +91,9 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     val waveStartedAt = SystemClock.uptimeMillis()
                     val token = WidgetManualRefreshWave.begin(appWidgetId, waveStartedAt, isDarkSurface)
                     WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis())
-                    val firstFrame = WidgetManualRefreshWave.frameFor(appWidgetId, waveStartedAt)
-                        ?: R.drawable.widget_water_wave_step1
-                    applyRippleStage(
-                        app, providerClass, appWidgetId, firstFrame, config,
-                        updateConfirmation = true
-                    )
-                    WidgetManualRefreshWave.schedule(handler, appWidgetId, token) { drawableId ->
-                        applyRippleStage(app, providerClass, appWidgetId, drawableId, config)
+                    applyWaveStage(app, appWidgetId, config, initialSnapshot)
+                    WidgetManualRefreshWave.schedule(handler, appWidgetId, token) { _ ->
+                        applyWaveStage(app, appWidgetId, config, initialSnapshot)
                     }
                     token to waveStartedAt
                 }
@@ -138,7 +145,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 withContext(Dispatchers.Main) {
                     if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
                         WidgetManualRefreshWave.endWave(appWidgetId, generation)
-                        applyRippleStage(app, providerClass, appWidgetId, null, config)
+                        applyWaveStage(app, appWidgetId, config, runCatching { WidgetSnapshotStore(app).readSnapshot() }.getOrNull() ?: initialSnapshot)
                         if (!refreshSucceeded) WidgetManualRefreshFeedback.clear(app, appWidgetId)
                         WidgetRefreshDispatcher.requestRefresh(app, isCharging, forceImmediate = true)
                         Toast.makeText(
@@ -170,53 +177,21 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         }
     }
 
-    private fun applyRippleStage(
+    private fun applyWaveStage(
         context: Context,
-        providerClass: Class<*>,
         appWidgetId: Int,
-        drawableId: Int?,
         config: WidgetConfig,
-        updateConfirmation: Boolean = false
+        snapshot: StoredWidgetSnapshot?
     ) {
-        val matrixTwoMetricLayout = providerClass == TelemetryMatrixWidgetProvider::class.java &&
-            config.orderedVisibleMetrics().take(4).size == 2
-        val layoutId = when {
-            matrixTwoMetricLayout -> R.layout.widget_telemetry_matrix_two
-            providerClass == PrecisionTelemetryWidgetProvider::class.java -> R.layout.widget_precision_telemetry
-            providerClass == TelemetryMatrixWidgetProvider::class.java -> R.layout.widget_telemetry_matrix
-            providerClass == BentoDeckWidgetProvider::class.java -> R.layout.widget_bento_deck
-            providerClass == TacticalHudWidgetProvider::class.java -> R.layout.widget_tactical_hud
-            else -> return
-        }
-        val partial = RemoteViews(context.packageName, layoutId).apply {
-            if (matrixTwoMetricLayout) {
-                if (drawableId == null) {
-                    setViewVisibility(R.id.widget_rim, View.GONE)
-                } else {
-                    setImageViewResource(R.id.widget_rim, drawableId)
-                    setViewVisibility(R.id.widget_rim, View.VISIBLE)
-                }
-            } else if (drawableId == null) {
-                setViewVisibility(R.id.widget_water_wave_overlay, View.GONE)
-                setViewVisibility(R.id.widget_action_overlay, View.GONE)
-            } else {
-                setImageViewResource(R.id.widget_water_wave_overlay, drawableId)
-                setViewVisibility(R.id.widget_water_wave_overlay, View.VISIBLE)
-                setViewVisibility(R.id.widget_action_overlay, View.VISIBLE)
-            }
-            if (updateConfirmation) {
-                val footerId = when (providerClass) {
-                    PrecisionTelemetryWidgetProvider::class.java -> R.id.battery_updated_at
-                    TelemetryMatrixWidgetProvider::class.java -> R.id.matrix_updated_at
-                    BentoDeckWidgetProvider::class.java -> R.id.hub_updated_at
-                    else -> 0
-                }
-                if (footerId != 0) {
-                    setTextViewText(footerId, WidgetManualRefreshFeedback.displayText(context, appWidgetId, ""))
-                }
-            }
-        }
-        AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(appWidgetId, partial)
+        if (snapshot == null || appWidgetId !in AppWidgetManager.getInstance(context)
+                .getAppWidgetIds(ComponentName(context, javaClass))) return
+        val fullStepViews = createRemoteViews(context, snapshot, appWidgetId, config)
+        val manager = AppWidgetManager.getInstance(context)
+        applyResizeScale(
+            fullStepViews,
+            WidgetResizeScale.from(manager.getAppWidgetOptions(appWidgetId), resizeBaseWidthDp, resizeBaseHeightDp)
+        )
+        manager.updateAppWidget(appWidgetId, fullStepViews)
     }
 
     protected open val resizeBaseWidthDp: Int = 180
@@ -369,9 +344,20 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 }
                 WidgetFrameStyle.NONE -> setViewVisibility(R.id.widget_rim, View.GONE)
             }
-            if (legacyTwoMetricMatrix && activeWaveFrame != null) {
-                setImageViewResource(R.id.widget_rim, activeWaveFrame)
-                setViewVisibility(R.id.widget_rim, View.VISIBLE)
+            if (activeWaveFrame != null) {
+                val waveBitmap = renderDiagonalWaveBitmap(
+                    activeWaveFrame,
+                    style.palette.isDark,
+                    context.resources.displayMetrics.density
+                )
+                if (legacyTwoMetricMatrix) {
+                    setImageViewBitmap(R.id.widget_rim, waveBitmap)
+                    setViewVisibility(R.id.widget_rim, View.VISIBLE)
+                } else {
+                    setImageViewBitmap(R.id.widget_water_wave_overlay, waveBitmap)
+                    setViewVisibility(R.id.widget_water_wave_overlay, View.VISIBLE)
+                    setViewVisibility(R.id.widget_action_overlay, View.VISIBLE)
+                }
             }
             setTextViewText(R.id.widget_settings_button, "⚙")
             setTextColor(R.id.widget_settings_button, style.palette.accent)
@@ -390,12 +376,13 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     WidgetCardTapAction.OFF -> Unit
                     WidgetCardTapAction.REFRESH_WIDGET -> {
                         val refreshIntent = requireNotNull(createWidgetTapRefreshIntent(context, javaClass, appWidgetId))
-                        val refresh = PendingIntent.getBroadcast(context, widgetTapRefreshRequestCode(appWidgetId), refreshIntent,
+                        val refresh = PendingIntent.getBroadcast(context, manualRefreshRequestCode(appWidgetId), refreshIntent,
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                         setOnClickPendingIntent(R.id.widget_root, refresh)
                         if (layoutId == R.layout.widget_bento_deck) {
                             setOnClickPendingIntent(R.id.hub_body_container, refresh)
                             setOnClickPendingIntent(R.id.hub_empty_container, refresh)
+                            setOnClickPendingIntent(R.id.hub_empty_state, refresh)
                         }
                         if (matrixUsesRimAsRippleSurface) {
                             setInt(R.id.widget_rim, "setBackgroundResource", R.drawable.widget_card_ripple)
@@ -448,38 +435,74 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     companion object {
         const val ACTION_MANUAL_REFRESH_WIDGET = "com.superdenot.powerguard.ACTION_MANUAL_REFRESH_WIDGET"
         const val ACTION_WIDGET_TAP_REFRESH = ACTION_MANUAL_REFRESH_WIDGET
+        const val EXTRA_MANUAL_REFRESH = "com.superdenot.powerguard.extra.MANUAL_REFRESH"
         private const val REQUEST_CONFIG_BASE = 520000
         private const val REQUEST_CARD_TAP_BASE = 530000
     }
 }
 
 /** Per-widget, tap-scoped six-frame wave. No Handler work is queued while idle. */
+internal fun renderDiagonalWaveBitmap(
+    stepIndex: Int,
+    isDarkSurface: Boolean,
+    density: Float = 1f
+): Bitmap {
+    val width = 320
+    val height = 160
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val clip = Path().apply {
+        addRoundRect(
+            RectF(0f, 0f, width.toFloat(), height.toFloat()),
+            22f * density,
+            22f * density,
+            Path.Direction.CW
+        )
+    }
+    canvas.save()
+    canvas.clipPath(clip)
+
+    val progress = floatArrayOf(0.15f, 0.34f, 0.54f, 0.74f, 0.92f)[stepIndex.coerceIn(0, 4)]
+    val centerX = -140f + progress * 600f
+    val centerY = 210f - progress * 260f
+    val halfBand = 18f * density
+    val colors = if (isDarkSurface) {
+        intArrayOf(0x0038BDF8, 0x3838BDF8, 0x80E0F2FE.toInt(), 0x1F38BDF8, 0x0038BDF8)
+    } else {
+        intArrayOf(0x000284C7, 0x330284C7, 0x730369A1, 0x1A0284C7, 0x000284C7)
+    }
+    val positions = floatArrayOf(0f, 0.28f, 0.5f, 0.72f, 1f)
+    val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        shader = LinearGradient(
+            0f, -halfBand, 0f, halfBand, colors, positions, Shader.TileMode.CLAMP
+        )
+    }
+    canvas.save()
+    canvas.rotate(-32f, centerX, centerY)
+    canvas.drawRect(centerX - 260f, centerY - halfBand, centerX + 260f, centerY + halfBand, bodyPaint)
+    val crestPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = if (isDarkSurface) 0xB3E0F2FE.toInt() else 0x990369A1.toInt()
+        strokeWidth = 2.5f * density
+        strokeCap = Paint.Cap.ROUND
+    }
+    canvas.drawLine(centerX - 260f, centerY, centerX + 260f, centerY, crestPaint)
+    canvas.restore()
+    canvas.restore()
+    bodyPaint.shader = null
+    return bitmap
+}
+
+/** Per-widget five-stage bitmap sweep. No Handler work is queued while idle. */
 internal object WidgetManualRefreshWave {
-    const val FRAME_INTERVAL_MS = 120L
-    const val RESTORE_AT_MS = 720L
+    const val FRAME_INTERVAL_MS = 130L
+    const val RESTORE_AT_MS = 650L
     const val CONFIRMATION_WINDOW_MS = 2_000L
 
     private val generations = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.atomic.AtomicLong>()
     private val startedAtByWidget = java.util.concurrent.ConcurrentHashMap<Int, Long>()
-    private val framesByWidget = java.util.concurrent.ConcurrentHashMap<Int, IntArray>()
+    private val darkByWidget = java.util.concurrent.ConcurrentHashMap<Int, Boolean>()
     private val handlersByWidget = java.util.concurrent.ConcurrentHashMap<Int, Handler>()
     private val callbacksByWidget = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.CopyOnWriteArrayList<Runnable>>()
-    private val darkFrames = intArrayOf(
-        R.drawable.widget_water_wave_step1,
-        R.drawable.widget_water_wave_step2,
-        R.drawable.widget_water_wave_step3,
-        R.drawable.widget_water_wave_step4,
-        R.drawable.widget_water_wave_step5,
-        R.drawable.widget_water_wave_step6
-    )
-    private val lightFrames = intArrayOf(
-        R.drawable.widget_water_wave_light_step1,
-        R.drawable.widget_water_wave_light_step2,
-        R.drawable.widget_water_wave_light_step3,
-        R.drawable.widget_water_wave_light_step4,
-        R.drawable.widget_water_wave_light_step5,
-        R.drawable.widget_water_wave_light_step6
-    )
 
     fun begin(
         appWidgetId: Int,
@@ -490,27 +513,28 @@ internal object WidgetManualRefreshWave {
         val generation = generations.getOrPut(appWidgetId) { java.util.concurrent.atomic.AtomicLong(0L) }
             .incrementAndGet()
         startedAtByWidget[appWidgetId] = startedAtElapsedRealtime
-        framesByWidget[appWidgetId] = if (isDarkSurface) darkFrames else lightFrames
+        darkByWidget[appWidgetId] = isDarkSurface
         return generation
     }
 
     fun isCurrent(appWidgetId: Int, generation: Long): Boolean =
         generations[appWidgetId]?.get() == generation
 
+    /** Returns the active bitmap step (0..4), or null after the 650ms restoration boundary. */
     fun frameFor(appWidgetId: Int, nowElapsedRealtime: Long = SystemClock.uptimeMillis()): Int? {
         val startedAt = startedAtByWidget[appWidgetId] ?: return null
-        val frames = framesByWidget[appWidgetId] ?: return null
         val elapsed = nowElapsedRealtime - startedAt
         if (elapsed !in 0 until RESTORE_AT_MS) return null
-        return frames[(elapsed / FRAME_INTERVAL_MS).toInt().coerceIn(frames.indices)]
+        return (elapsed / FRAME_INTERVAL_MS).toInt().coerceIn(0, 4)
     }
+
+    fun isDarkSurface(appWidgetId: Int): Boolean = darkByWidget[appWidgetId] ?: true
 
     fun schedule(handler: Handler, appWidgetId: Int, generation: Long, applyStage: (Int?) -> Unit) {
         clearScheduledCallbacks(appWidgetId)
         handlersByWidget[appWidgetId] = handler
         val callbacks = java.util.concurrent.CopyOnWriteArrayList<Runnable>()
         callbacksByWidget[appWidgetId] = callbacks
-        val frames = framesByWidget[appWidgetId] ?: darkFrames
 
         fun post(delayMillis: Long, action: () -> Unit) {
             val callback = Runnable {
@@ -520,8 +544,8 @@ internal object WidgetManualRefreshWave {
             handler.postDelayed(callback, delayMillis)
         }
 
-        for (frameIndex in 1 until frames.size) {
-            post(FRAME_INTERVAL_MS * frameIndex) { applyStage(frames[frameIndex]) }
+        for (stepIndex in 1..4) {
+            post(FRAME_INTERVAL_MS * stepIndex) { applyStage(stepIndex) }
         }
         post(RESTORE_AT_MS) {
             endWave(appWidgetId, generation)
@@ -532,7 +556,7 @@ internal object WidgetManualRefreshWave {
     fun endWave(appWidgetId: Int, generation: Long) {
         if (isCurrent(appWidgetId, generation)) {
             startedAtByWidget.remove(appWidgetId)
-            framesByWidget.remove(appWidgetId)
+            darkByWidget.remove(appWidgetId)
             clearScheduledCallbacks(appWidgetId)
         }
     }
@@ -540,7 +564,7 @@ internal object WidgetManualRefreshWave {
     fun cancel(appWidgetId: Int) {
         generations[appWidgetId]?.incrementAndGet()
         startedAtByWidget.remove(appWidgetId)
-        framesByWidget.remove(appWidgetId)
+        darkByWidget.remove(appWidgetId)
         clearScheduledCallbacks(appWidgetId)
     }
 
@@ -551,7 +575,6 @@ internal object WidgetManualRefreshWave {
         }
     }
 }
-
 internal object WidgetManualRefreshFeedback {
     const val CONFIRMATION_WINDOW_MS = 2_000L
     private const val PREFERENCES = "spg_widget_manual_refresh_feedback"
