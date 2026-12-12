@@ -10,7 +10,7 @@
 
 ### Verification
 - Updated `WidgetProviderRemoteViewsTest` for dark/light vector resources, rounded clipping, fitXY overlays, 120ms frame progression, 720ms restoration, light/dark frame selection, generation cancellation, Bento Bluetooth-off confirmation/click routing, and Precision 2×2 alignment/typography at 140dp and 180dp.
-- Final-head GitHub Actions verification: PENDING; the exact run, JUnit XML totals, and APK artifact are recorded in the delivery report after CI completes.
+- Android CI Run #1763 (ID `48933136230`) on implementation SHA `bdb455f79606d423e66eead520da4e7274738cda`: both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` SUCCESS. `testDebugUnitTest`: 777 passed / 0 failed / 0 errors / 0 skipped (94 XML suites); `assembleDebug`: SUCCESS. Debug APK artifact ID `16599366522`; unit-test report artifact ID `16599466086`. A documentation-only follow-up then triggers the final-head CI run; its result is recorded in the delivery report.
 - Physical HiOS / itel P55 launcher QA: NOT RUN. Automated CI does not establish launcher touch delivery or visual appearance on the device.
 
 ---
