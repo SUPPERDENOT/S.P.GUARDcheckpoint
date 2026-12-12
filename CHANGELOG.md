@@ -1,3 +1,20 @@
+## 2026-12-12 — PR #24 adaptive diagonal Liquid Wave + Sweep and final widget QA follow-up
+
+### Implemented
+- Replaced the six concentric-ring frames with six full-card diagonal S-curve liquid-sweep VectorDrawables. Each frame uses a rounded 22dp clip path, a translucent gradient body, and a 4dp luminous crest.
+- Added six light-surface frames alongside the six dark-surface frames. The refresh handler resolves the active widget surface through `WidgetStyleResolver` and selects the corresponding frame set; dark surfaces use electric cyan-blue and light surfaces use cobalt-cerulean with a restrained white reflection.
+- Changed the frame interval to 120ms: frame 1 at 0ms, frames 2–6 at 120–600ms, and overlay restoration at 720ms. The per-widget generation token, no-idle-callback rule, and two-second footer confirmation remain in place.
+- Enabled the wave for the locked two-metric Telemetry Matrix layout by temporarily reusing its existing `widget_rim` ImageView; `widget_telemetry_matrix_two.xml` itself remains unchanged.
+- Attached the explicit per-widget `ACTION_MANUAL_REFRESH_WIDGET` PendingIntent to the widget root. Bento Deck additionally attaches it to the body wrapper and empty-state container, while Gear and Bluetooth Refresh retain their separate actions.
+- Set all four primary runtime wave overlays to `fitXY`. Precision Telemetry now explicitly left-aligns its companion text, uses 10dp content insets and a 6dp tank gap, removes the ETA's extra leading inset, and applies 9.5dp to long companion strings at active widths below 195dp.
+
+### Verification
+- Updated `WidgetProviderRemoteViewsTest` for dark/light vector resources, rounded clipping, fitXY overlays, 120ms frame progression, 720ms restoration, light/dark frame selection, generation cancellation, Bento Bluetooth-off confirmation/click routing, and Precision 2×2 alignment/typography at 140dp and 180dp.
+- Final-head GitHub Actions verification: PENDING; the exact run, JUnit XML totals, and APK artifact are recorded in the delivery report after CI completes.
+- Physical HiOS / itel P55 launcher QA: NOT RUN. Automated CI does not establish launcher touch delivery or visual appearance on the device.
+
+---
+
 ## 2026-12-11 — PR #24 six-frame water wave and Bento state/action correction
 
 ### Implemented
