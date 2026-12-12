@@ -55,7 +55,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val soh = t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }.orEmpty()
         val statusText = WidgetTelemetryFormatter.batteryChargeLabel(t)
         val compactSecondary = temperature
-        val compactWidth = activeWidth in 1 until 175
+        val compactWidth = activeWidth in 1 until 195
         fun companionTextSize(metricText: String, normalSize: Float): Float =
             if (compactWidth && metricText.trim().length >= 9) 9.5f else normalSize
         val statusSize = companionTextSize(statusText, 11f)
