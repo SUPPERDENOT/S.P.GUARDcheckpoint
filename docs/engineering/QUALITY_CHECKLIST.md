@@ -1,3 +1,16 @@
+## 2026-12-12 — PR #24 Bitmap Wave + Sweep follow-up
+
+- [x] Manual Refresh PendingIntent uses explicit provider component, ACTION_APPWIDGET_UPDATE, EXTRA_APPWIDGET_IDS, and EXTRA_MANUAL_REFRESH=true; regular system updates remain delegated to AppWidgetProvider.
+- [x] Runtime renderer creates 320×160 ARGB_8888 bitmap frames, rounded 22dp clip, ~32° diagonal five-stop LinearGradient, luminous crest, and separate Dark / Light palettes.
+- [x] Five frames render at 0/130/260/390/520ms; full RemoteViews is sent through updateAppWidget() at each stage; overlay restoration is scheduled at 650ms.
+- [x] Per-widget generation tokens prevent stale double-tap callbacks; Bento root/body/empty-state click targets remain separate from Gear and Bluetooth Refresh.
+- [x] Two-second ✓ HH:mm confirmation remains on Bento Deck, Precision Telemetry, and Telemetry Matrix; Tactical HUD remains without a clock footer.
+- [x] Regression tests updated for action/component/extras, request-code uniqueness, bitmap dimensions/pixels/direction, 130ms steps, 650ms restoration, and generation cancellation.
+- [ ] Diff audit against the specified base SHA: pending.
+- [ ] Final-head Anti-Slop UI Audit Gate and Build and Unit Tests: pending; record the exact final run in the delivery report.
+- [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
+
+---
 ## 2026-12-12 — PR #24 adaptive diagonal Liquid Wave + Sweep follow-up
 
 - [x] Added six dark and six light 400×200 VectorDrawable frames with a rounded 22dp clip path, diagonal gradient body, and luminous crest.
