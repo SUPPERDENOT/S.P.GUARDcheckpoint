@@ -72,6 +72,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             try {
                 val config = WidgetConfigStore(app).read(appWidgetId)
                 val initialSnapshot = runCatching { WidgetSnapshotStore(app).readSnapshot() }.getOrNull()
+                val renderSnapshot = java.util.concurrent.atomic.AtomicReference(initialSnapshot)
                 if (config.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) {
                     val latestChargingState = initialSnapshot?.telemetry?.isCharging ?: false
                     withContext(Dispatchers.Main) {
@@ -92,9 +93,9 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     val waveStartedAt = SystemClock.uptimeMillis()
                     val token = WidgetManualRefreshWave.begin(appWidgetId, waveStartedAt, isDarkSurface)
                     WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis())
-                    applyWaveStage(app, appWidgetId, config, initialSnapshot)
+                    applyWaveStage(app, appWidgetId, config, renderSnapshot.get())
                     WidgetManualRefreshWave.schedule(handler, appWidgetId, token) { _ ->
-                        applyWaveStage(app, appWidgetId, config, initialSnapshot)
+                        applyWaveStage(app, appWidgetId, config, renderSnapshot.get())
                     }
                     token to waveStartedAt
                 }
@@ -130,6 +131,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                             forceImmediate = true,
                             dispatchRefresh = false
                         )
+                        renderSnapshot.set(store.readSnapshot())
                         refreshSucceeded = true
                     }
                 } catch (cancelled: CancellationException) {
@@ -145,8 +147,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 delay(restoreDelay)
                 withContext(Dispatchers.Main) {
                     if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
-                        WidgetManualRefreshWave.endWave(appWidgetId, generation)
-                        applyWaveStage(app, appWidgetId, config, runCatching { WidgetSnapshotStore(app).readSnapshot() }.getOrNull() ?: initialSnapshot)
+                        if (WidgetManualRefreshWave.isWaveActive(appWidgetId)) {
+                            WidgetManualRefreshWave.endWave(appWidgetId, generation)
+                            applyWaveStage(app, appWidgetId, config, renderSnapshot.get())
+                        }
                         if (!refreshSucceeded) WidgetManualRefreshFeedback.clear(app, appWidgetId)
                         WidgetRefreshDispatcher.requestRefresh(app, isCharging, forceImmediate = true)
                         Toast.makeText(
@@ -525,6 +529,8 @@ internal object WidgetManualRefreshWave {
     }
 
     fun isDarkSurface(appWidgetId: Int): Boolean = darkByWidget[appWidgetId] ?: true
+
+    fun isWaveActive(appWidgetId: Int): Boolean = startedAtByWidget.containsKey(appWidgetId)
 
     fun schedule(handler: Handler, appWidgetId: Int, generation: Long, applyStage: (Int?) -> Unit) {
         clearScheduledCallbacks(appWidgetId)
