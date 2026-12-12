@@ -8,7 +8,7 @@
             android:id="@+id/widget_water_wave_overlay"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="centerInside"
+            android:scaleType="fitXY"
             android:visibility="gone"
             android:clickable="false"
             android:focusable="false"
@@ -21,7 +21,7 @@
 <TextView android:id="@+id/hub_refresh_button" android:layout_width="24dp" android:layout_height="36dp" android:elevation="2dp" android:gravity="center" android:contentDescription="Refresh aksesori Bluetooth" android:text="↻" android:textSize="15dp" android:maxLines="1" android:ellipsize="end"/>
 <TextView android:id="@+id/widget_settings_button" android:layout_width="24dp" android:layout_height="36dp" android:elevation="2dp" android:gravity="center" android:contentDescription="Pengaturan widget" android:text="⚙" android:textSize="15dp" android:maxLines="1" android:ellipsize="end"/>
 </LinearLayout>
-<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<FrameLayout android:id="@+id/hub_body_container" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
 <LinearLayout android:id="@+id/hub_empty_container" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical"><TextView android:id="@+id/hub_empty_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Belum ada aksesori terhubung" android:textSize="10.5dp" android:maxLines="2" android:ellipsize="end"/><TextView android:id="@+id/hub_action_button" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginTop="6dp" android:gravity="center" android:text="Izinkan" android:textSize="10dp" android:textStyle="bold" android:visibility="gone" android:maxLines="1" android:ellipsize="end"/></LinearLayout>
 <LinearLayout android:id="@+id/hub_accessory_single" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:visibility="gone">
 <FrameLayout android:id="@+id/hub_accessory_single_ring_frame" android:layout_width="58dp" android:layout_height="58dp">
