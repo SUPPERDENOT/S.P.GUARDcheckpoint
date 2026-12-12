@@ -1,3 +1,19 @@
+## 2026-12-12 — PR #24 adaptive diagonal Liquid Wave + Sweep follow-up
+
+- [x] Added six dark and six light 400×200 VectorDrawable frames with a rounded 22dp clip path, diagonal gradient body, and luminous crest.
+- [x] Surface polarity is resolved from the saved widget theme; the selected dark/light frame set is retained per `appWidgetId` during the animation.
+- [x] Updated the four primary runtime overlays to `fitXY`; the locked two-metric Matrix XML remains unchanged and uses its existing `widget_rim` ImageView during the sweep.
+- [x] Frame schedule is 0/120/240/360/480/600ms with overlay restoration at 720ms. Idle and non-Refresh configurations schedule no Handler callbacks; per-widget generation tokens still invalidate stale double-tap work.
+- [x] Root refresh PendingIntent is explicit, immutable, and unique per widget. Bento also binds the card body and empty-state wrapper; Gear and Bluetooth Refresh remain separate.
+- [x] Precision Telemetry uses start-aligned companion text, 10dp content insets, a 6dp tank gap, no extra ETA leading inset, and 9.5dp for trimmed strings of at least nine characters at active widths 1–194dp.
+- [x] Regression tests cover dark/light drawables, overlay scale type, timing, generation cancellation, Bento Bluetooth-off confirmation and click routing, and Precision 140dp / 180dp text layout.
+- [ ] Final-head GitHub Actions (`Anti-Slop UI Audit Gate` and `Build and Unit Tests`): PENDING; exact final run and JUnit XML totals are recorded in the delivery report.
+- [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
+
+Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema/migration, worker, `RECOVERY_HOLD`, app screens, widget metadata, preview layouts, dependencies, SDK, package identity, app version, or build number is part of this follow-up.
+
+---
+
 ## 2026-12-11 — PR #24 six-frame water wave and Bento state/action correction
 
 - [x] Added six hollow 200dp VectorDrawable rings with the requested radius, stroke width, and alpha progression.
