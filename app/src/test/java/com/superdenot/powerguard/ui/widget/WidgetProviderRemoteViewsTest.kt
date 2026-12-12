@@ -404,6 +404,7 @@ class WidgetProviderRemoteViewsTest {
         shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
         BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted = true, adapterEnabled = false))
         val widgetId = 24_820
+        WidgetManualRefreshFeedback.mark(context, widgetId)
         val view = render(BentoDeckWidgetProvider(), widgetId, WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
         val action = view.findViewById<View>(R.id.hub_action_button)
         val cardRefresh = view.findViewById<View>(R.id.widget_ripple_overlay)
@@ -412,8 +413,14 @@ class WidgetProviderRemoteViewsTest {
         assertFalse("Refresh mode must not attach a Guard PendingIntent to the prompt", action.hasOnClickListeners())
         assertEquals(View.VISIBLE, cardRefresh.visibility)
         assertTrue("The card body remains the configured refresh target", cardRefresh.hasOnClickListeners())
+        assertTrue("The Bento root must route taps to manual refresh", view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertTrue("The Bento body wrapper must route taps to manual refresh", view.findViewById<View>(R.id.hub_body_container).hasOnClickListeners())
+        assertTrue("The empty-state container must route taps to manual refresh", view.findViewById<View>(R.id.hub_empty_container).hasOnClickListeners())
         assertEquals(InstrumentWidgetProvider.ACTION_MANUAL_REFRESH_WIDGET, createWidgetTapRefreshIntent(context, BentoDeckWidgetProvider::class.java, widgetId)?.action)
         assertEquals(View.GONE, view.findViewById<View>(R.id.widget_action_overlay).visibility)
+        assertTrue("Bluetooth-off refresh still shows the two-second confirmation",
+            view.findViewById<TextView>(R.id.hub_updated_at).text.toString().startsWith("✓ "))
+        WidgetManualRefreshFeedback.clear(context, widgetId)
     }
 
     @Test fun bentoDeckShowsSingleAccessoryWithHybridFocusRing() {
@@ -538,6 +545,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(first.data != second.data)
         val view = render(TelemetryMatrixWidgetProvider(), id = firstId, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
         assertTrue(view.findViewById<View>(R.id.widget_rim).hasOnClickListeners())
+        assertTrue(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         assertTrue(view.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
     }
 
@@ -1352,6 +1360,7 @@ class WidgetProviderRemoteViewsTest {
     @Test fun refreshWidgetCardTapUsesPerWidgetExplicitBroadcastIdentity() {
         val firstView = render(PrecisionTelemetryWidgetProvider(), id = 977, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
         assertTrue(firstView.findViewById<View>(R.id.widget_ripple_overlay).hasOnClickListeners())
+        assertTrue("The card root must also receive refresh taps", firstView.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         val firstIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 977))
         assertEquals(InstrumentWidgetProvider.ACTION_WIDGET_TAP_REFRESH, firstIntent.action)
         assertEquals(Uri.parse("powerguard://widget/tap-refresh/977"), firstIntent.data)
@@ -1360,6 +1369,7 @@ class WidgetProviderRemoteViewsTest {
 
         val secondView = render(PrecisionTelemetryWidgetProvider(), id = 978, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
         assertTrue(secondView.findViewById<View>(R.id.widget_ripple_overlay).hasOnClickListeners())
+        assertTrue(secondView.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         val secondIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 978))
         assertEquals(Uri.parse("powerguard://widget/tap-refresh/978"), secondIntent.data)
         assertEquals(20_978, widgetTapRefreshRequestCode(978))
@@ -1400,6 +1410,42 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(26f, oneHundred.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.1f)
         assertEquals(1, oneHundred.findViewById<TextView>(R.id.battery_percent).maxLines)
         assertFalse(oneHundred.findViewById<TextView>(R.id.battery_percent).includeFontPadding)
+    }
+
+    @Test
+    fun precisionTelemetryUsesStartAlignmentAndNinePointFiveDpForLongTextAt140And180Dp() {
+        val provider = PrecisionTelemetryWidgetProvider()
+        val density = context.resources.displayMetrics.density
+        val longEstimate = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true,
+            isPowerConnected = true,
+            isChargingEtaTracking = true,
+            chargingEtaMinutes = null
+        ))
+        listOf(140, 180).forEachIndexed { index, width ->
+            val widgetId = 24_900 + index
+            setWidgetOptions(widgetId, PrecisionTelemetryWidgetProvider::class.java, width, 110)
+            val view = provider.createRemoteViews(
+                context, longEstimate, widgetId, WidgetConfig()
+            ).apply(context, FrameLayout(context))
+            val estimate = view.findViewById<TextView>(R.id.battery_eta_line)
+            val mainColumn = view.findViewById<android.widget.LinearLayout>(R.id.precision_main_row)
+            val contentRow = view.findViewById<android.widget.LinearLayout>(R.id.precision_content_row)
+            val tank = view.findViewById<View>(R.id.battery_tank_container)
+            val tankMargins = tank.layoutParams as ViewGroup.MarginLayoutParams
+
+            assertEquals("Menghitung", estimate.text.toString())
+            assertEquals(9.5f, estimate.textSize / density, 0.1f)
+            assertEquals(1, estimate.maxLines)
+            assertFalse(estimate.includeFontPadding)
+            assertEquals(Gravity.START or Gravity.TOP, mainColumn.gravity)
+            assertEquals(10f, contentRow.paddingStart / density, 0.1f)
+            assertEquals(10f, contentRow.paddingEnd / density, 0.1f)
+            assertEquals(0, estimate.paddingStart)
+            assertEquals(6f, tankMargins.marginStart / density, 0.1f)
+            assertEquals(0f, tankMargins.marginEnd / density, 0.1f)
+        }
     }
 
     @Test
@@ -1695,58 +1741,96 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun sixFrameWaterWaveDrawablesAreHollowConcentricVectorRings() {
-        val drawableIds = listOf(
+    fun sixFrameWaveDrawablesUseRoundedDiagonalGradientAndLuminousCrestForDarkAndLight() {
+        val darkIds = listOf(
             R.drawable.widget_water_wave_step1, R.drawable.widget_water_wave_step2,
             R.drawable.widget_water_wave_step3, R.drawable.widget_water_wave_step4,
             R.drawable.widget_water_wave_step5, R.drawable.widget_water_wave_step6
         )
-        val outerRingNames = listOf("outer_ring_r14", "outer_ring_r28", "outer_ring_r46", "outer_ring_r64", "outer_ring_r80", "outer_ring_r94")
-        val expectedColors = listOf("#F238BDF8", "#E638BDF8", "#CC38BDF8", "#9938BDF8", "#5938BDF8", "#2638BDF8")
-        val expectedRingCounts = listOf(1, 2, 2, 2, 2, 2)
+        val lightIds = listOf(
+            R.drawable.widget_water_wave_light_step1, R.drawable.widget_water_wave_light_step2,
+            R.drawable.widget_water_wave_light_step3, R.drawable.widget_water_wave_light_step4,
+            R.drawable.widget_water_wave_light_step5, R.drawable.widget_water_wave_light_step6
+        )
         val ns = "http://schemas.android.com/apk/res/android"
-        drawableIds.forEachIndexed { index, drawableId ->
-            val parser = context.resources.getXml(drawableId)
-            val ringNames = mutableListOf<String>()
-            val strokeColors = mutableListOf<String>()
-            var width: String? = null
-            var height: String? = null
-            var viewportWidth: String? = null
-            var viewportHeight: String? = null
-            var hasDropCore = false
-            try {
-                while (parser.eventType != XmlPullParser.END_DOCUMENT) {
-                    if (parser.eventType == XmlPullParser.START_TAG) when (parser.name) {
-                        "vector" -> {
-                            width = parser.getAttributeValue(ns, "width")
-                            height = parser.getAttributeValue(ns, "height")
-                            viewportWidth = parser.getAttributeValue(ns, "viewportWidth")
-                            viewportHeight = parser.getAttributeValue(ns, "viewportHeight")
+        val expectedClip = "M 22,0 L 378,0 Q 400,0 400,22 L 400,178 Q 400,200 378,200 L 22,200 Q 0,200 0,178 L 0,22 Q 0,0 22,0 Z"
+
+        fun verifyFrames(ids: List<Int>, expectedColors: List<String>, crestColor: String, light: Boolean) {
+            val paths = mutableSetOf<String>()
+            ids.forEach { drawableId ->
+                assertNotNull("Wave vector must inflate", context.getDrawable(drawableId))
+                val parser = context.resources.getXml(drawableId)
+                var width: String? = null
+                var height: String? = null
+                var viewportWidth: String? = null
+                var viewportHeight: String? = null
+                var clipPath: String? = null
+                var hasBody = false
+                var hasCrest = false
+                var hasGradient = false
+                val gradientColors = mutableListOf<String>()
+                var hasWhiteReflection = false
+                try {
+                    while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+                        if (parser.eventType == XmlPullParser.START_TAG) when (parser.name) {
+                            "vector" -> {
+                                width = parser.getAttributeValue(ns, "width")
+                                height = parser.getAttributeValue(ns, "height")
+                                viewportWidth = parser.getAttributeValue(ns, "viewportWidth")
+                                viewportHeight = parser.getAttributeValue(ns, "viewportHeight")
+                            }
+                            "clip-path" -> clipPath = parser.getAttributeValue(ns, "pathData")
+                            "path" -> {
+                                when (parser.getAttributeValue(ns, "name")) {
+                                    "wave_body" -> {
+                                        hasBody = true
+                                        paths += parser.getAttributeValue(ns, "pathData").orEmpty()
+                                    }
+                                    "wave_crest" -> hasCrest = parser.getAttributeValue(ns, "strokeColor")
+                                        ?.equals(crestColor, true) == true
+                                    "wave_reflection" -> hasWhiteReflection =
+                                        parser.getAttributeValue(ns, "strokeColor")?.equals("#99FFFFFF", true) == true
+                                }
+                            }
+                            "gradient" -> hasGradient = true
+                            "item" -> parser.getAttributeValue(ns, "color")?.let(gradientColors::add)
                         }
-                        "path" -> {
-                            val name = parser.getAttributeValue(ns, "name")
-                            val stroke = parser.getAttributeValue(ns, "strokeColor")
-                            if (name != null && name.startsWith("outer_ring_")) ringNames += name
-                            if (stroke != null) strokeColors += stroke
-                            if (name == "core_drop_r5" && parser.getAttributeValue(ns, "fillColor")?.equals("#80FFFFFF", true) == true) hasDropCore = true
-                        }
+                        parser.next()
                     }
-                    parser.next()
+                } finally { parser.close() }
+                assertEquals(400f, width?.removeSuffix("dip")?.removeSuffix("dp")?.toFloatOrNull() ?: -1f, 0.01f)
+                assertEquals(200f, height?.removeSuffix("dip")?.removeSuffix("dp")?.toFloatOrNull() ?: -1f, 0.01f)
+                assertEquals(400f, viewportWidth?.toFloatOrNull() ?: -1f, 0.01f)
+                assertEquals(200f, viewportHeight?.toFloatOrNull() ?: -1f, 0.01f)
+                assertEquals(expectedClip, clipPath)
+                assertTrue("Each frame needs the clipped wave body", hasBody)
+                assertTrue("Each frame needs its luminous crest", hasCrest)
+                assertTrue("Each frame needs a diagonal gradient fill", hasGradient)
+                expectedColors.forEach { expected ->
+                    assertTrue("Missing gradient stop $expected in $drawableId: $gradientColors",
+                        gradientColors.any { it.equals(expected, true) })
                 }
-            } finally { parser.close() }
-            assertEquals(200f, width?.removeSuffix("dip")?.removeSuffix("dp")?.toFloatOrNull() ?: -1f, 0.01f)
-            assertEquals(200f, height?.removeSuffix("dip")?.removeSuffix("dp")?.toFloatOrNull() ?: -1f, 0.01f)
-            assertEquals(200f, viewportWidth?.toFloatOrNull() ?: -1f, 0.01f)
-            assertEquals(200f, viewportHeight?.toFloatOrNull() ?: -1f, 0.01f)
-            assertEquals(listOf(outerRingNames[index]), ringNames)
-            assertEquals(expectedRingCounts[index], strokeColors.size)
-            assertTrue(strokeColors.first().equals(expectedColors[index], ignoreCase = true))
-            if (index == 0) assertTrue("First frame retains the 5dp drop core", hasDropCore)
+                if (light) assertTrue("Light crest needs a white reflection", hasWhiteReflection)
+            }
+            assertEquals("All six frames must advance the wave geometry", 6, paths.size)
         }
+
+        verifyFrames(
+            darkIds,
+            listOf("#0038BDF8", "#6638BDF8", "#1A38BDF8"),
+            "#D9E0F2FE",
+            light = false
+        )
+        verifyFrames(
+            lightIds,
+            listOf("#000284C7", "#590284C7", "#1A0284C7"),
+            "#CC0369A1",
+            light = true
+        )
     }
 
     @Test
-    fun waveOverlayIsCenteredAndIdleInAllFourRuntimeLayouts() {
+    fun waveOverlayUsesFitXYAndIsIdleInAllFourRuntimeLayouts() {
         val layouts = listOf(
             R.layout.widget_precision_telemetry, R.layout.widget_telemetry_matrix,
             R.layout.widget_bento_deck, R.layout.widget_tactical_hud
@@ -1755,7 +1839,7 @@ class WidgetProviderRemoteViewsTest {
             val view = LayoutInflater.from(context).inflate(layoutId, null, false)
             val overlay = requireNotNull(view.findViewById<ImageView>(R.id.widget_water_wave_overlay))
             assertEquals(View.GONE, overlay.visibility)
-            assertEquals(ImageView.ScaleType.CENTER_INSIDE, overlay.scaleType)
+            assertEquals(ImageView.ScaleType.FIT_XY, overlay.scaleType)
             assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, overlay.layoutParams.width)
             assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, overlay.layoutParams.height)
             assertFalse(overlay.isClickable)
@@ -1774,7 +1858,7 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun sixFrameWaveUses80MillisecondStepsAndSupersededDoubleTapCannotRunOldCallbacks() {
+    fun sixFrameWaveUses120MillisecondStepsAndSupersededDoubleTapCannotRunOldCallbacks() {
         val widgetId = 24_801
         val handler = Handler(Looper.getMainLooper())
         val stages = mutableListOf<Int?>()
@@ -1784,22 +1868,33 @@ class WidgetProviderRemoteViewsTest {
         val secondGeneration = WidgetManualRefreshWave.begin(widgetId)
         stages.clear()
         WidgetManualRefreshWave.schedule(handler, widgetId, secondGeneration) { stages += it }
+
         assertEquals(R.drawable.widget_water_wave_step1, WidgetManualRefreshWave.frameFor(widgetId))
-        shadowOf(Looper.getMainLooper()).idleFor(79, TimeUnit.MILLISECONDS)
-        assertTrue("No frame callback runs before 80ms", stages.isEmpty())
+        shadowOf(Looper.getMainLooper()).idleFor(119, TimeUnit.MILLISECONDS)
+        assertTrue("No frame callback runs before 120ms", stages.isEmpty())
         shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.MILLISECONDS)
         assertEquals(listOf(R.drawable.widget_water_wave_step2), stages)
-        shadowOf(Looper.getMainLooper()).idleFor(80, TimeUnit.MILLISECONDS)
-        assertEquals(listOf(R.drawable.widget_water_wave_step2, R.drawable.widget_water_wave_step3), stages)
-        shadowOf(Looper.getMainLooper()).idleFor(80, TimeUnit.MILLISECONDS)
+        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
+        assertEquals(R.drawable.widget_water_wave_step3, stages.last())
+        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
         assertEquals(R.drawable.widget_water_wave_step4, stages.last())
-        shadowOf(Looper.getMainLooper()).idleFor(80, TimeUnit.MILLISECONDS)
+        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
         assertEquals(R.drawable.widget_water_wave_step5, stages.last())
-        shadowOf(Looper.getMainLooper()).idleFor(80, TimeUnit.MILLISECONDS)
+        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
         assertEquals(R.drawable.widget_water_wave_step6, stages.last())
-        shadowOf(Looper.getMainLooper()).idleFor(80, TimeUnit.MILLISECONDS)
-        assertEquals("The 480ms boundary hides the overlay", null, stages.last())
+        shadowOf(Looper.getMainLooper()).idleFor(119, TimeUnit.MILLISECONDS)
+        assertEquals("The overlay remains visible until 720ms", 5, stages.size)
+        shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.MILLISECONDS)
+        assertEquals("The 720ms boundary hides the overlay", null, stages.last())
         assertNull(WidgetManualRefreshWave.frameFor(widgetId))
+
+        WidgetManualRefreshWave.cancel(widgetId)
+        val lightGeneration = WidgetManualRefreshWave.begin(widgetId, isDarkSurface = false)
+        assertEquals(R.drawable.widget_water_wave_light_step1, WidgetManualRefreshWave.frameFor(widgetId))
+        val lightStages = mutableListOf<Int?>()
+        WidgetManualRefreshWave.schedule(handler, widgetId, lightGeneration) { lightStages += it }
+        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
+        assertEquals(R.drawable.widget_water_wave_light_step2, lightStages.last())
         WidgetManualRefreshWave.cancel(widgetId)
     }
 
@@ -1819,7 +1914,7 @@ class WidgetProviderRemoteViewsTest {
         ).apply(context, FrameLayout(context))
 
         assertEquals(View.GONE, rendered.findViewById<View>(R.id.widget_water_wave_overlay).visibility)
-        shadowOf(Looper.getMainLooper()).idleFor(480, TimeUnit.MILLISECONDS)
+        shadowOf(Looper.getMainLooper()).idleFor(720, TimeUnit.MILLISECONDS)
         assertTrue("A non-refresh render must remove all queued wave callbacks", stages.isEmpty())
         assertNull(WidgetManualRefreshWave.frameFor(widgetId))
         WidgetManualRefreshWave.cancel(widgetId)
