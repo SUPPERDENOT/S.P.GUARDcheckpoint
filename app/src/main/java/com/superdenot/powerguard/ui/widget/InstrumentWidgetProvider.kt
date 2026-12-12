@@ -441,6 +441,13 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
 }
 
 /** Per-widget, tap-scoped six-frame wave. No Handler work is queued while idle. */
+internal fun diagonalWaveGradientColors(isDarkSurface: Boolean): IntArray =
+    if (isDarkSurface) {
+        intArrayOf(0x0038BDF8, 0x3838BDF8, 0x80E0F2FE.toInt(), 0x1F38BDF8, 0x0038BDF8)
+    } else {
+        intArrayOf(0x000284C7, 0x330284C7, 0x730369A1, 0x1A0284C7, 0x000284C7)
+    }
+
 internal fun renderDiagonalWaveBitmap(
     stepIndex: Int,
     isDarkSurface: Boolean,
@@ -465,11 +472,7 @@ internal fun renderDiagonalWaveBitmap(
     val centerX = -60f + progress * 440f
     val centerY = 200f - progress * 220f
     val halfBand = 18f * density
-    val colors = if (isDarkSurface) {
-        intArrayOf(0x0038BDF8, 0x3838BDF8, 0x80E0F2FE.toInt(), 0x1F38BDF8, 0x0038BDF8)
-    } else {
-        intArrayOf(0x000284C7, 0x330284C7, 0x730369A1, 0x1A0284C7, 0x000284C7)
-    }
+    val colors = diagonalWaveGradientColors(isDarkSurface)
     val positions = floatArrayOf(0f, 0.28f, 0.5f, 0.72f, 1f)
     val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         shader = LinearGradient(
