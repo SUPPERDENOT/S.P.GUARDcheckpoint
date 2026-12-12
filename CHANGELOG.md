@@ -1,3 +1,22 @@
+## 2026-12-12 — PR #24 Bitmap LinearGradient diagonal Wave + Sweep (5 × 130ms)
+
+### Implemented
+- Replaced runtime frame selection with an on-demand Bitmap.Config.ARGB_8888 renderer at 320×160 px. Each frame clips to a 22dp rounded rectangle and draws a ~32° diagonal ribbon with a five-stop LinearGradient body and luminous crest.
+- Dark surfaces use translucent electric cyan / white-cyan; Light surfaces use translucent cobalt / deep cerulean. Surface polarity is captured per widget instance at refresh start.
+- Five frames are rendered at 0, 130, 260, 390, and 520ms. The overlay is restored at 650ms. Every stage is sent as a full RemoteViews update through AppWidgetManager.updateAppWidget().
+- Refresh card PendingIntents now target the provider explicitly with AppWidgetManager.ACTION_APPWIDGET_UPDATE, EXTRA_APPWIDGET_IDS, and EXTRA_MANUAL_REFRESH=true. onReceive() intercepts only that marked update; normal system widget updates still delegate to AppWidgetProvider. The legacy internal action remains accepted for backward compatibility.
+- Bento Deck routes taps from the root, body wrapper, empty-state wrapper, and empty-state text. Gear and Bluetooth Refresh remain independent actions.
+- Preserved calibrated BatteryCurrentScaleSettings sensor reads, current Bluetooth accessory refresh, generation-token cancellation, two-second ✓ HH:mm feedback on footer widgets, and the footerless Tactical HUD.
+
+### Verification
+- Added regression tests for explicit provider/action/extras, unique per-widget request codes, five 130ms frame steps, 650ms restoration, double-tap cancellation, 320×160 ARGB bitmap output, visible gradient pixels, and diagonal movement.
+- Final-head GitHub Actions verification: pending at the time this commit is authored; the delivery report records the exact run and both required job conclusions.
+- Physical HiOS / itel P55 launcher QA: NOT RUN. CI does not establish launcher broadcast delivery or the rendered animation on-device.
+
+Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitoring/service/data path, RECOVERY_HOLD, app screen, widget configuration screen, frame renderer, dependency, SDK, package identity, app version, or build-number changes are included in this follow-up.
+
+---
+
 ## 2026-12-12 — PR #24 adaptive diagonal Liquid Wave + Sweep and final widget QA follow-up
 
 ### Implemented
