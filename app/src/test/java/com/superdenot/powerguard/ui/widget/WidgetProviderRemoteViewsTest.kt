@@ -203,7 +203,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(R.id.battery_tank_container, (row.getChildAt(1) as View).id)
         val tankParams = view.findViewById<View>(R.id.battery_tank_container).layoutParams as android.widget.LinearLayout.LayoutParams
         assertEquals(6f, tankParams.marginStart / density, 0.5f)
-        assertEquals(4f, tankParams.marginEnd / density, 0.5f)
+        assertEquals(0f, tankParams.marginEnd / density, 0.5f)
         val footer = view.findViewById<TextView>(R.id.battery_updated_at)
         assertEquals(Gravity.CENTER, footer.gravity)
         assertEquals(6f, footer.paddingBottom / density, 0.5f)
@@ -1678,7 +1678,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.VISIBLE, surface.visibility)
         assertNull(view.findViewById<View>(R.id.widget_ripple_overlay))
         assertNull(view.findViewById<View>(R.id.widget_action_overlay))
-        assertFalse(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertTrue("Refresh remains available from the Matrix card root", view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
 
         val navigation = render(TelemetryMatrixWidgetProvider(), 24_112, config.copy(cardTapAction = WidgetCardTapAction.OVERVIEW))
         assertFalse((navigation.findViewById<View>(R.id.widget_rim) as ImageView).background is RippleDrawable)
@@ -1741,7 +1741,7 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun sixFrameWaveDrawablesUseRoundedDiagonalGradientAndLuminousCrestForDarkAndLight() {
+    fun sixFrameWaveDrawablesUseRoundedDiagonalPathsAndLuminousCrestsForDarkAndLight() {
         val darkIds = listOf(
             R.drawable.widget_water_wave_step1, R.drawable.widget_water_wave_step2,
             R.drawable.widget_water_wave_step3, R.drawable.widget_water_wave_step4,
@@ -1755,7 +1755,7 @@ class WidgetProviderRemoteViewsTest {
         val ns = "http://schemas.android.com/apk/res/android"
         val expectedClip = "M 22,0 L 378,0 Q 400,0 400,22 L 400,178 Q 400,200 378,200 L 22,200 Q 0,200 0,178 L 0,22 Q 0,0 22,0 Z"
 
-        fun verifyFrames(ids: List<Int>, expectedColors: List<String>, crestColor: String, light: Boolean) {
+        fun verifyFrames(ids: List<Int>, crestColor: String, light: Boolean) {
             val paths = mutableSetOf<String>()
             ids.forEach { drawableId ->
                 assertNotNull("Wave vector must inflate", context.getDrawable(drawableId))
@@ -1767,8 +1767,6 @@ class WidgetProviderRemoteViewsTest {
                 var clipPath: String? = null
                 var hasBody = false
                 var hasCrest = false
-                var hasGradient = false
-                val gradientColors = mutableListOf<String>()
                 var hasWhiteReflection = false
                 try {
                     while (parser.eventType != XmlPullParser.END_DOCUMENT) {
@@ -1792,8 +1790,6 @@ class WidgetProviderRemoteViewsTest {
                                         parser.getAttributeValue(ns, "strokeColor")?.equals("#99FFFFFF", true) == true
                                 }
                             }
-                            "gradient" -> hasGradient = true
-                            "item" -> parser.getAttributeValue(ns, "color")?.let(gradientColors::add)
                         }
                         parser.next()
                     }
@@ -1805,28 +1801,13 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals(expectedClip, clipPath)
                 assertTrue("Each frame needs the clipped wave body", hasBody)
                 assertTrue("Each frame needs its luminous crest", hasCrest)
-                assertTrue("Each frame needs a diagonal gradient fill", hasGradient)
-                expectedColors.forEach { expected ->
-                    assertTrue("Missing gradient stop $expected in $drawableId: $gradientColors",
-                        gradientColors.any { it.equals(expected, true) })
-                }
                 if (light) assertTrue("Light crest needs a white reflection", hasWhiteReflection)
             }
             assertEquals("All six frames must advance the wave geometry", 6, paths.size)
         }
 
-        verifyFrames(
-            darkIds,
-            listOf("#0038BDF8", "#6638BDF8", "#1A38BDF8"),
-            "#D9E0F2FE",
-            light = false
-        )
-        verifyFrames(
-            lightIds,
-            listOf("#000284C7", "#590284C7", "#1A0284C7"),
-            "#CC0369A1",
-            light = true
-        )
+        verifyFrames(darkIds, "#D9E0F2FE", light = false)
+        verifyFrames(lightIds, "#CC0369A1", light = true)
     }
 
     @Test
