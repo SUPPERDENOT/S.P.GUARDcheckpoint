@@ -75,11 +75,11 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                         config.forProvider(providerClass.name), snapshot.palette, snapshot.telemetry.temperatureCelsius
                     ).palette.isDark
                 } ?: true
-                val startedAt = SystemClock.uptimeMillis()
-                val generation = withContext(Dispatchers.Main) {
-                    val token = WidgetManualRefreshWave.begin(appWidgetId, startedAt, isDarkSurface)
+                val (generation, startedAt) = withContext(Dispatchers.Main) {
+                    val waveStartedAt = SystemClock.uptimeMillis()
+                    val token = WidgetManualRefreshWave.begin(appWidgetId, waveStartedAt, isDarkSurface)
                     WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis())
-                    val firstFrame = WidgetManualRefreshWave.frameFor(appWidgetId, startedAt)
+                    val firstFrame = WidgetManualRefreshWave.frameFor(appWidgetId, waveStartedAt)
                         ?: R.drawable.widget_water_wave_step1
                     applyRippleStage(
                         app, providerClass, appWidgetId, firstFrame, config,
@@ -88,7 +88,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     WidgetManualRefreshWave.schedule(handler, appWidgetId, token) { drawableId ->
                         applyRippleStage(app, providerClass, appWidgetId, drawableId, config)
                     }
-                    token
+                    token to waveStartedAt
                 }
 
                 var refreshSucceeded = false
@@ -138,6 +138,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 withContext(Dispatchers.Main) {
                     if (WidgetManualRefreshWave.isCurrent(appWidgetId, generation)) {
                         WidgetManualRefreshWave.endWave(appWidgetId, generation)
+                        applyRippleStage(app, providerClass, appWidgetId, null, config)
                         if (!refreshSucceeded) WidgetManualRefreshFeedback.clear(app, appWidgetId)
                         WidgetRefreshDispatcher.requestRefresh(app, isCharging, forceImmediate = true)
                         Toast.makeText(
