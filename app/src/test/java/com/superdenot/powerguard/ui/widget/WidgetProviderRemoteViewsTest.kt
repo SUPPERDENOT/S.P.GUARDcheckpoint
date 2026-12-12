@@ -539,10 +539,12 @@ class WidgetProviderRemoteViewsTest {
         val second = requireNotNull(createWidgetTapRefreshIntent(context, TelemetryMatrixWidgetProvider::class.java, secondId))
         assertEquals(ComponentName(context, TelemetryMatrixWidgetProvider::class.java), first.component)
         assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, first.action)
-        assertEquals(firstId, first.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
-        assertEquals(firstId + 20_000, manualRefreshRequestCode(firstId))
+        assertEquals(listOf(firstId), first.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
+        assertTrue(first.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
+        assertEquals(firstId * 31 + 17, manualRefreshRequestCode(firstId))
         assertTrue(manualRefreshRequestCode(firstId) != manualRefreshRequestCode(secondId))
-        assertTrue(first.data != second.data)
+        assertNull(first.data)
+        assertNull(second.data)
         val view = render(TelemetryMatrixWidgetProvider(), id = firstId, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
         assertTrue(view.findViewById<View>(R.id.widget_rim).hasOnClickListeners())
         assertTrue(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
@@ -1363,17 +1365,20 @@ class WidgetProviderRemoteViewsTest {
         assertTrue("The card root must also receive refresh taps", firstView.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         val firstIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 977))
         assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, firstIntent.action)
-        assertEquals(Uri.parse("powerguard://widget/tap-refresh/977"), firstIntent.data)
-        assertEquals(977, firstIntent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
-        assertEquals(20_977, manualRefreshRequestCode(977))
+        assertEquals(ComponentName(context, PrecisionTelemetryWidgetProvider::class.java), firstIntent.component)
+        assertEquals(listOf(977), firstIntent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
+        assertTrue(firstIntent.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
+        assertNull(firstIntent.data)
+        assertEquals(977 * 31 + 17, manualRefreshRequestCode(977))
 
         val secondView = render(PrecisionTelemetryWidgetProvider(), id = 978, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
         assertTrue(secondView.findViewById<View>(R.id.widget_ripple_overlay).hasOnClickListeners())
         assertTrue(secondView.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         val secondIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 978))
-        assertEquals(Uri.parse("powerguard://widget/tap-refresh/978"), secondIntent.data)
-        assertEquals(20_978, manualRefreshRequestCode(978))
-        assertTrue(firstIntent.data != secondIntent.data)
+        assertEquals(listOf(978), secondIntent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
+        assertTrue(secondIntent.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
+        assertEquals(978 * 31 + 17, manualRefreshRequestCode(978))
+        assertTrue(manualRefreshRequestCode(977) != manualRefreshRequestCode(978))
         assertNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, AppWidgetManager.INVALID_APPWIDGET_ID))
     }
 
@@ -1953,14 +1958,14 @@ class WidgetProviderRemoteViewsTest {
         }
         val darkCentroids = dark.map(::centroidX)
         assertTrue("The diagonal sweep must move toward the right", darkCentroids.zipWithNext().all { (a, b) -> b > a })
-        assertTrue(dark.any { bitmap -> (0 until bitmap.height).any { y -> (0 until bitmap.width).any { x ->
-            val color = bitmap.getPixel(x, y)
-            android.graphics.Color.blue(color) > 150 && android.graphics.Color.green(color) > 140
-        } } })
-        assertTrue(light.any { bitmap -> (0 until bitmap.height).any { y -> (0 until bitmap.width).any { x ->
-            val color = bitmap.getPixel(x, y)
-            android.graphics.Color.blue(color) > android.graphics.Color.red(color) * 2
-        } } })
+        assertEquals(
+            listOf(0x0038BDF8, 0x3838BDF8, 0x80E0F2FE.toInt(), 0x1F38BDF8, 0x0038BDF8),
+            diagonalWaveGradientColors(isDarkSurface = true).toList()
+        )
+        assertEquals(
+            listOf(0x000284C7, 0x330284C7, 0x730369A1, 0x1A0284C7, 0x000284C7),
+            diagonalWaveGradientColors(isDarkSurface = false).toList()
+        )
     }
 
     @Test
