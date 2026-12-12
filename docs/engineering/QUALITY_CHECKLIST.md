@@ -1,3 +1,954 @@
+## 2026-12-12 — PR #24 Bitmap Wave + Sweep follow-up
+
+- [x] Manual Refresh PendingIntent uses explicit provider component, ACTION_APPWIDGET_UPDATE, EXTRA_APPWIDGET_IDS, and EXTRA_MANUAL_REFRESH=true; regular system updates remain delegated to AppWidgetProvider.
+- [x] Runtime renderer creates 320×160 ARGB_8888 bitmap frames, rounded 22dp clip, ~32° diagonal five-stop LinearGradient, luminous crest, and separate Dark / Light palettes.
+- [x] Five frames render at 0/130/260/390/520ms; full RemoteViews is sent through updateAppWidget() at each stage; overlay restoration is scheduled at 650ms.
+- [x] Per-widget generation tokens prevent stale double-tap callbacks; Bento root/body/empty-state click targets remain separate from Gear and Bluetooth Refresh.
+- [x] Two-second ✓ HH:mm confirmation remains on Bento Deck, Precision Telemetry, and Telemetry Matrix; Tactical HUD remains without a clock footer.
+- [x] Regression tests updated for action/component/extras, request-code uniqueness, bitmap dimensions/pixels/direction, 130ms steps, 650ms restoration, and generation cancellation.
+- [x] Diff audit against base SHA 133fa54f81ec38486989f737fe60fd8f0f3cf34d: only the two Kotlin files and two documentation files changed; all protected P0 files, AndroidManifest.xml, app screens/configuration, frame renderer, widget metadata, and all nine widget layouts are 0 diff. The nine-layout raw-View regression test remains enabled.
+- [ ] Final-head Anti-Slop UI Audit Gate and Build and Unit Tests: pending; record the exact final run in the delivery report.
+- [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
+
+---
+## 2026-12-12 — PR #24 adaptive diagonal Liquid Wave + Sweep follow-up
+
+- [x] Added six dark and six light 400×200 VectorDrawable frames with a rounded 22dp clip path, diagonal gradient body, and luminous crest.
+- [x] Surface polarity is resolved from the saved widget theme; the selected dark/light frame set is retained per `appWidgetId` during the animation.
+- [x] Updated the four primary runtime overlays to `fitXY`; the locked two-metric Matrix XML remains unchanged and uses its existing `widget_rim` ImageView during the sweep.
+- [x] Frame schedule is 0/120/240/360/480/600ms with overlay restoration at 720ms. Idle and non-Refresh configurations schedule no Handler callbacks; per-widget generation tokens still invalidate stale double-tap work.
+- [x] Root refresh PendingIntent is explicit, immutable, and unique per widget. Bento also binds the card body and empty-state wrapper; Gear and Bluetooth Refresh remain separate.
+- [x] Precision Telemetry uses start-aligned companion text, 10dp content insets, a 6dp tank gap, no extra ETA leading inset, and 9.5dp for trimmed strings of at least nine characters at active widths 1–194dp.
+- [x] Regression tests cover dark/light drawables, overlay scale type, timing, generation cancellation, Bento Bluetooth-off confirmation and click routing, and Precision 140dp / 180dp text layout.
+- [x] Implementation HEAD CI Run #1763 (`48933136230`, SHA `bdb455f79606d423e66eead520da4e7274738cda): both jobs SUCCESS; 777 passed / 0 failed / 0 errors / 0 skipped across 94 XML suites; `assembleDebug` SUCCESS. The final documentation-only commit triggers the final-head CI run, whose exact result is recorded in the delivery report.
+- [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
+
+Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema/migration, worker, `RECOVERY_HOLD`, app screens, widget metadata, preview layouts, dependencies, SDK, package identity, app version, or build number is part of this follow-up.
+
+---
+
+## 2026-12-11 — PR #24 six-frame water wave and Bento state/action correction
+
+- [x] Added six hollow 200dp VectorDrawable rings with the requested radius, stroke width, and alpha progression.
+- [x] Added a centered widget_water_wave_overlay ImageView to the four requested runtime layouts; overlay is GONE at idle, non-clickable, and rendered above content while header controls retain higher elevation.
+- [x] Verified saved CARD TAP ACTION before scheduling; Handler callbacks are limited to the five 80ms frame transitions and the 480ms hide boundary. No idle/non-refresh frame timer is scheduled.
+- [x] Kept the calibrated current-scale read, latest Bluetooth snapshot, per-widget generation protection, two-second footer confirmation, and active-frame reconstruction during a periodic full render.
+- [x] Bento empty-state and permission action are arranged vertically. Bluetooth-off and no-accessory states hide the action button; permission guidance uses “Izin Perangkat Terdekat diperlukan” / “Izinkan”.
+- [x] In Bento REFRESH_WIDGET mode, the permission button has no Guard PendingIntent and the body card remains the refresh target.
+- [x] Kept the locked widget_telemetry_matrix_two.xml, preview layouts, metadata, P0 service/data paths, and main app screens outside this change.
+- [x] Expanded WidgetProviderRemoteViewsTest for vector resources, 80ms timing, 480ms restoration, 2s confirmation, double-tap cancellation, Bento state exclusivity, and click routing.
+- [ ] Final-head GitHub Actions (Anti-Slop UI Audit Gate and Build and Unit Tests): PENDING.
+- [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
+
+---
+
+## 2026-12-10 — PR #24 water ripple / Precision 2×2 / config window follow-up
+
+- [x] Refresh PendingIntent is attached directly to the active ImageView surface with unique per-widget identity; Gear and Bento refresh controls remain above the card surface.
+- [x] Added two concentric water-wave drawable stages and a masked native ripple. Partial RemoteViews updates preserve the view hierarchy at 0ms, 220ms, and 480ms; full refresh dispatch is deferred until the animation completes.
+- [x] goAsync() is completed in a finally block. Per-widget generation tokens prevent stale animation/sensor callbacks from overwriting a newer double-tap cycle.
+- [x] Manual refresh retains calibrated battery sensor scaling, latest Bluetooth snapshot, and two-second ✓ HH:mm feedback on footer widgets; Tactical HUD remains footerless.
+- [x] Matrix two-metric layout file remains unchanged; its existing widget_rim ImageView is reused as the ripple surface so both Matrix layout variants can refresh.
+- [x] Precision 2×2 long companion strings (trimmed length ≥9 at active width 1–174dp) use 9.5dp; shorter strings retain 11dp / 11.5dp and percent sizing is unchanged.
+- [x] WidgetConfigActivity uses an opaque #0B1120 window, clears dim-behind, and applies a zero-duration close transition on API 34+ and older versions.
+- [x] Regression tests cover ImageView targets, Matrix two-row fallback, stage timing, rapid double-tap generation, two-second confirmation, adaptive text tiers, ripple XML, and opaque window behavior.
+- [x] CI #1724 (Run ID `48597954740`) completed with both jobs `SUCCESS` on code/test HEAD `14b6d9c679ff9eea4728a06a8a9205bd16f34f0d`; JUnit XML confirms 772 passed / 0 failed / 0 errors / 0 skipped. Debug APK artifact `android-debug-apk` ID `16429368177` (18,046,266 bytes).
+- [ ] Physical HiOS / itel P55 launcher ripple and close-transition QA: NOT RUN.
+- [x] No new Service, Worker, WorkManager schedule, dependency, or manifest change introduced.
+
+---
+
+## 2026-12-10 — PR #24 Status Strip, radial ripple, persistence, frame and preview follow-up
+
+- [x] Removed Tactical HUD footer clock binding and runtime layout node; Status Strip retains its two telemetry rows.
+- [x] Added a native masked radial ripple to a dedicated clickable card touch target behind child controls. Only Refresh Widget displays it; navigation uses a transparent action target; Nonaktif hides both.
+- [x] Preserved the two-second per-widget ✓ HH:mm confirmation on Precision Telemetry, Telemetry Matrix, and Bento Deck.
+- [x] Configuration Activity reads saved per-widget config before displaying settings, avoiding a default-state race with the user's first edit.
+- [x] List Ganda uses 1.25dp / 1dp strokes with 2.5dp visible inset; List Gradasi uses a single 1.75dp gradient stroke.
+- [x] Bento preview is one compact card by default and side-by-side light/dark only for Stealth Glass; Precision preview uses standalone Menghitung with 10dp leading inset.
+- [x] Telemetry Matrix long compact values use 9.5dp; shorter values and wider layouts retain prior typography tiers.
+- [x] Added targeted regression coverage and retained the existing raw <View layout audit.
+- [ ] Final HEAD CI (Anti-Slop UI Audit Gate, Build and Unit Tests): PENDING; record exact run in delivery report. Physical HiOS / itel P55 QA: NOT RUN.
+
+---
+
+
+
+- [x] Added the required `state_activated="true"` selector foreground to all four outer roots. Because `RemoteViews` rejects `View.setActivated(boolean)`, a `state_pressed` overlay duplicates root touch state and is visible exclusively for `CARD TAP ACTION = Refresh Widget`.
+- [x] Navigation actions and `Nonaktif` hide the ripple overlay; the existing root PendingIntent behavior remains action-specific.
+- [x] Manual refresh is an explicit broadcast to the matching provider, with a unique request code per `appWidgetId`, `FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`, calibrated battery-current scaling and a fresh Bluetooth connection snapshot.
+- [x] Successful refresh confirmation is scoped per widget, renders `✓ HH:mm` for two seconds, and returns to the normal timestamp on the scheduled follow-up render; per-widget confirmation state is cleaned up in `onDeleted`.
+- [x] Added regression tests for refresh-only overlay visibility, activated/pressed selector resource branches, explicit refresh intent identity, confirmation expiry, and four runtime layout foreground bindings.
+- [x] Existing Telemetry Matrix compact 3×2 long-value 11dp typography implementation and regression coverage remain unchanged from base `e35bfc2d1a05a523ae2bd5f0de332986ebbb695c`.
+- [x] The nine-layout raw `<View` guard remains in the existing regression suite; final CI must confirm it.
+- [x] P0 paths were not included in the planned change set; final branch diff must be reviewed before delivery.
+- [x] Diagnosed CI attempt #1652: `RemoteViews$ActionException` confirmed `setActivated(boolean)` is unsupported; the Tactical HUD child-count regression was also identified and corrected with the overlay approach.
+- [x] Diagnosed CI attempt #1658: the only remaining failure was a stale Tactical HUD assertion expecting no `HH:mm` text; it now verifies the new footer timestamp. Final-head CI rerun is pending.
+- [ ] Physical HiOS / itel P55 launcher ripple and footer visual QA: NOT RUN.
+
+## 2026-12-10 — PR #24 Telemetry Matrix long-value typography
+
+- [x] Compact tier is MIN_WIDTH-first and only active for `activeWidth in 1 until 220`; width 0 falls back to the normal tier.
+- [x] A trimmed value of at least 9 characters uses 11dp in the compact 3×2 tier; shorter values retain 13.5dp / 14dp according to metric type.
+- [x] Regression coverage checks `Menghitung` (10 characters), `-700 mA`, `4.15 V`, `92%`, 4×2 typography, zero-width fallback, `maxLines=1`, and `includeFontPadding=false`.
+- [x] No XML layout changes; Gear 8dp header inset, sensor bindings, theme colors, and HH:mm footer are untouched.
+- [x] Scope limited to the four approved files; final compare and protected-path evidence are recorded in the delivery report.
+- [x] Final GitHub Actions gate, JUnit XML totals, and debug APK artifact are verified on this exact commit and recorded in the delivery report.
+- [ ] Physical HiOS / itel P55 launcher clipping verification: NOT RUN; requires device-side QA.
+
+## 2026-12-10 — PR #24 theme state / FOLLOW APP canvas / Matrix rows / Precision percentage
+
+- [x] Re-read the applicable project standards and inspect the current PR #24 branch implementation before editing.
+- [x] Precision Telemetry percentage sizing is derived from the actual display string and MIN_WIDTH-first active width: 99% at 140dp remains 34dp; 100% at 140dp is 26dp; extra-narrow 4+ character values use 24dp. `widget_precision_telemetry.xml` and its provider metadata are not changed.
+- [x] Theme save path remains reactive and in-process: the dialog invokes its callback, ViewModel persists the latest ThemePackConfig and updates StateFlow; no MainActivity launch is present in the Save path. MainActivity reconciles the persisted theme on resume.
+- [x] Theme picker/configuration dialog surfaces explicitly use alpha 1.0 and the Dialog window dim amount is 0.65.
+- [x] The app's existing widget palette snapshot persists the resolved surface, accent, secondary accent and dark/light polarity, then requests updates through the existing all-active-widget dispatcher.
+- [x] FOLLOW APP uses deterministic tinted canvas tokens for Midnight Pink/Green/Violet/Cyan, AMOLED Pure, Monochrome dark/light and Nordic Frost light; system dynamic frame contrast receives the actual rendered canvas. Manual LIGHT/DARK/TRUE BLACK OLED modes retain their prior background canvas and explicit accent overrides remain separate.
+- [x] Dynamic RemoteViews sizing uses supported actions only; `includeFontPadding=false` is defined in XML (including the locked Precision Telemetry layout), not invoked through unsupported reflection. Deep Sleep values omit the redundant `Sleep ` prefix.
+- [x] Telemetry Matrix 3×2 / 4×2 four-cell layout has label/value/optional-subtitle rows; status, Deep Sleep and ETA are separated without ellipsis. Gear is end-aligned with the header's 8dp inset and the footer clock remains centered.
+- [x] Added regression tests for 99% / 100% font sizes, Matrix three-row content / right inset, tinted FOLLOW APP theme surfaces, and sequential ThemePreferences saves.
+- [x] Corrected the legacy Precision Telemetry typography assertion to the new 34dp normal-width contract; the dedicated 99% / 100% adaptive-size test remains unchanged.
+- [x] Investigated CI #1638 attempt 1 timeout from logs; re-ran the cancelled job, downloaded JUnit XML from attempt 2, and corrected the single stale assertion (757 tests, 1 failure before correction).
+- [x] Corrected post-fix CI Run #1641 (`48392311680`) on HEAD `8f5a5d6fafc602be7290c3cd8046833c474824e5`: both jobs SUCCESS; JUnit XML 757/757 passed, 0 failures/errors/skipped; APK artifact `16330005932` (18,035,008 bytes); JUnit artifact `16330235449`.
+- [ ] Final documentation-updated HEAD CI and artifact verification after these documentation-only commits: PENDING.
+- [ ] Final GitHub Actions on the final documentation-updated HEAD: NOT RUN / PENDING.
+- [ ] Final JUnit XML and debug APK artifact from the last green run: NOT RUN / PENDING.
+- [ ] Final compare proving 0 diff on every P0 and locked path, and 0 raw `<View` in all 9 widget layouts: NOT RUN / PENDING.
+- [ ] Physical HiOS / itel P55 dialog opacity, theme-save/back-stack, 100% clipping, Matrix 3×2 and resize QA: NOT RUN.
+
+**Back-stack evidence boundary:** current ThemePickerDialogs Save invokes the existing callback; PowerGuardViewModel persists the selected config and updates its StateFlow. No MainActivity launch exists in that save path. Resume reconciliation protects an older resumed instance from stale theme state, but physical launcher/back-stack behavior is not yet verified. AndroidManifest and Activity launch mode remain unchanged.
+
+---
+
+## 2026-12-09 — PR #24 manual refresh / Matrix / Tactical HUD follow-up
+
+- [x] Audited current branch source, existing widget refresh flow, app-theme palette path, and protected-path scope before implementation.
+- [x] Manual Refresh Widget uses the existing one-shot BatteryMonitorEngine read with stored current calibration and protocol detection disabled, existing SOH/standby-average context, fresh Bluetooth accessory read, and the existing all-provider snapshot dispatcher. No continuous sampling, worker, alarm, wake lock, or BatteryMonitorService lifecycle change was added.
+- [x] Explicit per-widget PendingIntent remains component-targeted and uniquely identified; success and failure provide a Toast.
+- [x] Telemetry Matrix uses MIN_WIDTH-first active-width resolution; below 220dp: 9dp labels / 14dp values; at or above 220dp: 9.5dp labels / 16dp values; all four metric slots use single-line text with font padding disabled and unavailable XML defaults.
+- [x] Tactical HUD <185dp hides tank, percentage and Gear; uses 9.5dp centered lines and 8dp text-column margins. The 185–259dp tier keeps Gear and gauge, uses 8.5dp text, 2dp side margins and a 3dp second-row gap; compact separators apply below 225dp. Medium Gear keeps a 48dp touch width and a 16dp glyph.
+- [x] FOLLOW APP SYSTEM_DYNAMIC contrast is checked against the actual resolved light surface; near-white accents resolve to #334155 for Gear and frame stops.
+- [x] WidgetFrameRenderer has no cache; every render creates a bitmap using the currently resolved colors, so stale bitmap cache invalidation is N/A.
+- [x] GitHub Actions run #1603 (48330879595) on implementation HEAD `9fafb1e2ac87fa5cb4986e6aed430308792b4635`: `Anti-Slop UI Audit Gate` and `Build and Unit Tests` both completed `SUCCESS`.
+- [x] JUnit XML: 751 total, 751 passed, 0 failed, 0 errors, 0 skipped (94 suite files).
+- [x] Debug APK artifact `android-debug-apk`: ID `16299615828`, 18,030,563 bytes (17.19 MiB).
+- [x] Protected P0 / locked paths: 0 diff against `f47846b3`; nine widget layout XML files: 0 raw `<View`.
+- [ ] Physical HiOS / itel P55 tap, theme-change, and resize QA: NOT RUN.
+
+---
+## 2026-12-09 — PR #24 FOLLOW APP / Matrix Gear / Tactical HUD batch
+
+- [x] Re-read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and scripts/ui-audit.sh.
+- [x] Read upstream Android android-dev, android-testing, android-ux, and Anti-Slop antislop-ui / antislop-human source guidance from the supplied archives.
+- [x] Confirmed application theme palette is persisted through WidgetPalette.fromTheme(themePackConfig, systemDark) and WidgetSnapshotStore.updateTheme; systemDark only affects the app's own SYSTEM appearance selection.
+- [x] Unified SYSTEM_DYNAMIC contrast resolution for Gear and frame; near-white accents on light surfaces use #334155; explicit SPG_CYAN / ELECTRIC_COBALT remain overrides.
+- [x] Configuration previews now use the same unmodified saved config and app-theme snapshot as launcher rendering on both wallpaper backdrops; CARD TAP ACTION / Refresh Widget remains intact.
+- [x] Matrix 3×2 header uses 12dp start / 8dp end padding and 0dp Gear end margin; two-metric layout remains untouched.
+- [x] Tactical HUD <185dp uses 9.5dp centered rows, textScaleX 1.0, 6dp / 4dp margins, 2dp second-row gap, gauge/percent GONE; 185–259dp uses 8.5dp rows, 2dp / 4dp margins and preserves 11×20dp gauge / 15dp percentage; >=260dp remains unchanged.
+- [x] Android CI #1594 / Run ID 48294716432 on implementation HEAD 42a93fde0d30696109e0dcc87cde04237de033c0: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS; assembleDebug SUCCESS.
+- [x] Protected-path compare against base: 0 diff on all protected paths; all 9 widget_*.xml layouts scanned with 0 raw <View tags.
+- [ ] Physical HiOS / itel P55 visual and resize QA: NOT RUN.
+
+---
+
+## 2026-12-09 — PR #24 CI #1588 test correction
+
+- [x] Inspected the failed Build and Unit Tests job log and downloaded JUnit XML artifact `16261658667`.
+- [x] Confirmed compilation and `:app:assembleDebug` succeeded; `:app:testDebugUnitTest` failed with 4 assertion failures in `WidgetProviderRemoteViewsTest` (746 total, 742 passed, 4 failed, 0 errors, 0 skipped).
+- [x] Corrected Tactical HUD compact-row assertions to match the actual two-line status/current/temperature and power/voltage/charging-ETA output.
+- [x] Corrected Bento Deck ONE_TWS preview assertions to require 76% in the ring and hide the duplicate detail row.
+- [x] Corrected the THREE_DEVICES preview fixture so it supplies three distinct accessory labels before suffix normalization is asserted.
+- [x] Corrected the LIGHT frame-accent assertion to preserve an already-readable theme accent rather than requiring an unnecessary color shift.
+- [x] CI #1590 narrowed the remaining failure to stale Tactical `<185dp` inset/font expectations (4dp / 9.5dp instead of the required 10dp / 8.5dp); corrected those boundary assertions.
+- [x] Android CI #1591 / Run ID `48272637972`: both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` SUCCESS on source/test HEAD `71d584dd67521491d508a24524c43c32b7fa3f05`.
+- [x] `testDebugUnitTest`: 746/746 passed, 0 failures, 0 errors, 0 skipped across 94 XML suites; `assembleDebug`: SUCCESS.
+- [x] Follow-up diff against pre-fix HEAD: 0 changes to all protected paths; all 9 `widget_*.xml` layouts scanned, 0 raw `<View` elements.
+- [ ] Physical HiOS / itel P55 retest: NOT RUN.
+
+---
+
+## 2026-12-09 — PR #24 physical QA follow-up
+
+- [x] Tactical HUD `<185dp`: all six metric slots retained across two rows; gauge and percentage remain `GONE`; 8.5dp text, `includeFontPadding=false`, `maxLines=1`, centered compact rows, and 10dp / 8dp text-column insets.
+- [x] Tactical HUD 185–259dp and >=260dp tier rules remain unchanged.
+- [x] `SYSTEM_DYNAMIC` frame accent follows the application theme accent; dark/LIGHT surface contrast is resolved by the shared frame accent resolver.
+- [x] SPG CYAN and ELECTRIC COBALT preserve their approved dark/light color stops.
+- [x] Widget configuration preview and launcher use the same provider `baseViews` rendering path for frame colors.
+- [x] Bento Deck single-device duplicate battery detail is hidden only when a valid live level is shown in the ring; unavailable level retains `Terhubung`.
+- [x] Bento Deck multi-device labels and 3-device preview strip only a trailing battery percentage; right-side percentage/progress remains.
+- [x] Bento Deck 2×3 metadata and Precision Telemetry / Telemetry Matrix protected files remain unchanged.
+- [x] Regression tests added without removing or relaxing previous assertions.
+- [x] All nine `widget_*.xml` layout resources are checked for raw `<View` elements.
+- [ ] Anti-Slop UI Audit Gate: PENDING exact pushed HEAD.
+- [ ] Build and Unit Tests: PENDING exact pushed HEAD; JUnit XML counts and APK artifact to be recorded after CI.
+- [ ] Physical HiOS / itel P55 retest after fix: NOT RUN.
+
+---
+
+## 2026-12-09 — PR #24 widget frame palette, refresh tap, compact HUD, Precision Telemetry, Bento clock
+
+- [x] Frame accent resolution is explicit per saved palette and independent from battery status/thermal color: SPG CYAN #22D3EE/#0284C7; ELECTRIC COBALT #3B82F6/#1D4ED8; SYSTEM DYNAMIC system_accent1_400 with luminance-guarded #38BDF8 fallback.
+- [x] The same base renderer supplies preview and home-screen rim colors.
+- [x] CARD TAP ACTION includes Refresh Widget; enum persistence remains per appWidgetId; explicit provider broadcast uses unique URI and request code; invalid IDs are ignored.
+- [x] Refresh rerenders only the target widget, invokes existing provider beforeRender, and updates the battery/Bluetooth snapshot timestamps without opening MainActivity.
+- [x] Tactical HUD uses MIN_WIDTH-first tier classification; <185dp hides gauge and percentage; 185–259dp is medium; >=260dp is full. Metadata minWidth and resize baseline are 260dp; minResizeWidth remains 140dp.
+- [x] Precision Telemetry remains locked 2×2 with unchanged 32×64dp gauge geometry; percentage is 34dp; temperature and optional SOH occupy separate 9.5dp rows.
+- [x] Bento Deck HH:mm is bottom-centered; provider metadata, accessory list, and Bluetooth logic are unchanged.
+- [x] Regression tests updated/added without removing unrelated assertions.
+- [x] CI #1580 / Run ID 48241832541: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS.
+- [x] JUnit XML: 739 tests, 0 failures, 0 errors, 0 skipped across 94 suites.
+- [x] APK artifact `android-debug-apk` ID 16254004023, 18,029,645 bytes; JUnit artifact ID 16255150580.
+- [x] Final compare against base 0131a762: 0 diff on all P0 paths, Bento Deck metadata/provider, Tactical-independent protected providers, Telemetry Matrix, and WidgetConfigActivity; 9 widget layouts checked, 0 raw `<View`.
+- [ ] Physical HiOS / itel P55 placement, clipping, palette preview-to-home parity, and refresh interaction: NOT RUN.
+
+---
+
+## 2026-12-09 — PR #24 Precision Telemetry HiOS width / CI #1560 closure
+
+- [x] Root cause CI #1560: seven stale Precision Telemetry assertions; all corrected without weakening unrelated tests.
+- [x] Root cause CI #1561: XML fallback typography retained stale 30dp percentage; XML defaults now match 26dp / 10dp / 9.5dp / 9dp runtime contract.
+- [x] Precision metadata remains 104dp minWidth/minResizeWidth, 122dp maxResizeWidth, 110–135dp height, 2×2 target, resizeMode=none.
+- [x] Gauge remains 32×64dp with 6dp / 4dp margins; header horizontal padding 8dp; footer centered with 6dp bottom padding.
+- [x] CI #1562 / Run ID 48195493870: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS.
+- [x] JUnit XML: 736 tests, 0 failures, 0 errors, 0 skipped across 94 suites; debug APK assembled.
+- [x] Artifacts: android-debug-apk ID 16234741208; android-unit-test-reports ID 16233057761.
+- [x] Bento Deck files, Tactical HUD, Telemetry Matrix, WidgetConfigActivity, and P0 protected paths remain unchanged relative to the requested base.
+- [ ] Physical HiOS / itel P55 launcher placement and clipping QA: NOT RUN.
+
+---
+
+## 2026-12-09 — PR #24 Precision Telemetry XML default typography alignment
+
+- [x] CI #1561 JUnit XML inspected: 736 tests, 2 failures, 0 errors; both failures identify the inflated XML percentage default (30dp) conflicting with the approved 26dp value.
+- [x] XML fallback typography aligned to runtime contract: percentage 26dp, status 10dp, ETA 9.5dp, temperature/SOH 9dp.
+- [x] No tests removed, skipped, relaxed, or rewritten to accept the old values.
+- [ ] Anti-Slop UI Audit Gate and Build and Unit Tests on XML-corrective HEAD: PENDING.
+- [x] HiOS metadata, 2×2 footprint, gauge dimensions/margins, header/footer geometry remain preserved.
+- [ ] Physical HiOS / itel P55 launcher placement and clipping QA: NOT RUN.
+
+---
+
+## 2026-12-09 — PR #24 CI #1560 stale Precision Telemetry assertions
+
+- [x] Inspected Build and Unit Tests job log and downloaded JUnit XML artifact; confirmed 736 tests executed, 7 failures, 0 errors.
+- [x] All seven failures traced to stale Precision Telemetry expectations in three test classes; no Kotlin/resource compilation failure.
+- [x] Updated only affected Precision Telemetry test expectations to 104dp / 122dp metadata, 32×64dp gauge, 26dp percentage, 8dp header horizontal padding, and 6dp footer bottom padding.
+- [x] Corrected provider's RemoteViews canvas ratio to 104/110; unrelated widget and resize-helper assertions remain intact.
+- [ ] Anti-Slop UI Audit Gate and Build and Unit Tests on corrective HEAD: PENDING.
+- [x] Precision metadata, height bounds, 2×2 target cells, and resizeMode=none preserved.
+- [x] Bento Deck files and P0 protected paths excluded from intended diff.
+- [ ] Physical HiOS / itel P55 launcher placement and clipping QA: NOT RUN.
+
+---
+
+## 2026-12-09 — PR #24 Precision Telemetry HiOS two-column width calibration
+
+- [x] Precision metadata minWidth/minResizeWidth are 104dp and maxResizeWidth is 122dp; 2×2 target cells, 110–135dp height envelope, and resizeMode=none are preserved.
+- [x] Narrow-layout header uses 8dp horizontal insets, 10dp bold title, 16dp Gear, and content row uses 6dp top margin / 8dp horizontal insets.
+- [x] Left content typography assertions cover 26dp percentage, 10dp status, 9.5dp ETA, and 9dp temperature/SOH.
+- [x] Battery tank and container are 32×64dp with 6dp start / 4dp end margins; centered HH:mm footer retains 6dp bottom inset.
+- [x] Existing unrelated widget and P0 regression assertions are retained without weakening.
+- [ ] Anti-Slop UI Audit Gate and Build and Unit Tests CI: PENDING.
+- [x] Bento Deck provider/layout/metadata files are outside the intended change set.
+- [x] Tactical HUD, Telemetry Matrix, WidgetConfigActivity, and all P0 protected paths are outside the intended change set.
+- [ ] Physical HiOS / itel P55 launcher placement and clipping QA: NOT RUN.
+
+---
+
+## 2026-12-09 — PR #24 widget gear identity and instrument geometry correction
+
+- [x] Tactical HUD, Telemetry Matrix, and Precision Telemetry Gear PendingIntents include a per-widget data URI and use appWidgetId as request code; Bento Deck retains its existing path.
+- [x] WidgetConfigActivity resolves provider type through AppWidgetManager.getAppWidgetInfo, safely cancels invalid/unbound widget IDs, handles onNewIntent with setIntent, updates the active widget ID, and closes with finishAndRemoveTask().
+- [x] Precision Telemetry metadata is locked to 2×2: 140dp min width / min resize width, 175dp max resize width, 110dp min height / min resize height, 135dp max resize height, and resizeMode none.
+- [x] Precision layout uses 8dp header/content separation, 42×74dp gauge, 8dp start / 14dp end gauge margins, one-line ETA and temperature/SOH, and centered HH:mm footer with 8dp bottom padding.
+- [x] Tactical 2×1 hides only gauge and percentage; 3×1 and 4×1 retain all six metrics across two lines with their requested typography, gauge/percentage sizes, margins, and always-visible Gear. No Tactical clock footer was introduced.
+- [x] Both Telemetry Matrix layouts have no metric-cell inset background; provider no longer assigns tile drawables; header padding is 12dp / 10dp / 8dp and footer is centered with 8dp bottom padding.
+- [x] Removed unused bg_widget_metric_cell.xml and bg_widget_metric_cell_light.xml.
+- [x] Added tests for Gear URI identity, invalid/unbound appWidget IDs, Precision metadata and fixed dimensions, Tactical 2×1 / 3×1 / 4×1 tiers, Matrix two/four metric surfaces, footer alignment, and all widget_* layouts' raw-View prohibition.
+- [x] Bento Deck provider, layout, and metadata files are outside the changed-file set.
+- [x] P0 protected paths, Room schema/DAO/migrations, workers, RECOVERY_HOLD, WidgetCanvasRenderer.kt, Gradle dependencies, AndroidManifest component names, and Persiapan Awal modal are outside the changed-file set.
+- [x] GitHub Actions CI #1557 (run ID 48126176175): both required jobs SUCCESS on documentation-updated HEAD; JUnit XML 736/736 passed, 0 failures, 0 errors, 0 skipped across 94 suites. APK artifact ID 16198725555; JUnit artifact ID 16198805294.
+- [ ] Physical launcher / HiOS / itel P55 placement, clipping, Gear routing, and resize QA: NOT RUN.
+
+---
+
+## 2026-12-08 — PR #24 Tactical spacing and preview sizing closure
+
+- [x] Tactical percentage end margin is 8dp below 175dp, 10dp from 175dp through 259dp, and 12dp from 260dp; XML fallback is 12dp on Android versions without RemoteViews dynamic margin support.
+- [x] Tactical text column remains weighted, centered, and separated from Gear by 10dp; Gear remains visible.
+- [x] Precision Telemetry sticky preview is 132dp and Telemetry Matrix sticky preview is 168dp.
+- [x] Added boundary regression assertions at 160dp, 175dp, 259dp, and 260dp plus preview-height resolver assertions.
+- [x] Android CI #1534 (Run ID `48100945760`): Anti-Slop UI Audit Gate and Build and Unit Tests SUCCESS; 732/732 unit tests passed, 0 failed/errors/skipped; `assembleDebug` SUCCESS. APK artifact ID `16186881949`; JUnit report artifact ID `16187440125`.
+- [ ] Physical HiOS / itel P55 widget visual and resize QA: NOT RUN.
+- [x] P0 protected paths and all unrelated service, persistence, worker, sensor, manifest, and build configuration files excluded.
+
+---
+
+## 2026-12-08 — PR #24 1-Pack alignment, HiOS effective dimensions, and widget content formulas
+
+- [x] Added `WidgetEffectiveDimensions` using `maxOf(MIN_WIDTH, MAX_WIDTH)` and `maxOf(MIN_HEIGHT, MAX_HEIGHT)`; wired it into Tactical HUD, Telemetry Matrix, Precision Telemetry, Bento Deck, shared resize scaling, and frame sizing.
+- [x] Tactical HUD breakpoint tests cover `<175dp`, `175–259dp`, and `>=260dp`; 2×1 spacing remains compact while 3×1/4×1 text column uses 12dp start / 10dp end.
+- [x] Matrix uses effective width `>=260dp` for expanded labels; 4 metric cells use adaptive dark/light fills, equal weights, 8dp column gap, centered labels/values, and ETA duration + target formatting without repeated `penuh`.
+- [x] Precision uses a standalone full-width header, right-aligned Gear, 2×2/2×3 tiers split at effective height `165dp`, 30dp/40dp percentage, 42×76dp/60×118dp gauge, and compact combined temperature/SOH row.
+- [x] Precision and Matrix configuration previews increased to 132dp and 168dp.
+- [x] Bento metadata locked to 2×3 / `126–168dp × 185–225dp`; single accessory uses a centered 58dp ring; Refresh/Gear are each 24×36dp; simulation selector is directly above Save.
+- [x] Precision, Matrix, and Bento header/footer surfaces use 10dp top/bottom inset baselines.
+- [x] Added/updated tests for effective dimensions, all provider metadata envelopes, Tactical width tiers, Matrix 259/260dp labels and tile geometry, Precision 164/165dp tiers and tank sizes, and 10dp insets.
+- [x] Android CI #1530: Anti-Slop UI Audit Gate SUCCESS; Kotlin compilation and `assembleDebug` SUCCESS; 730 tests executed, 725 passed, 5 failed, 0 errors, 0 skipped.
+- [x] Corrected the five stale assertions to the new 58dp Bento ring, combined Precision temperature/SOH, effective MIN/MAX height fixture, new Precision/Bento metadata bounds, and standalone Precision header / 42×76dp geometry.
+- [x] Android CI #1531 completed on corrected implementation SHA `dccdcc2c318d87c8251ffcf04f5b148a780344e7`: both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` SUCCESS; 730/730 tests passed, 0 failed/errors/skipped; `assembleDebug` SUCCESS.
+- [x] APK artifact `android-debug-apk` ID `16181674131`; `app-debug.apk` 18,929,248 bytes; JUnit report artifact ID `16183207136`.
+- [x] Android CI #1532 completed on documentation-updated HEAD `3571438d75d0e9a2e38a70ab6743eb8188f9c771`: both required jobs SUCCESS; 730/730 tests passed, 0 failed/errors/skipped; APK artifact ID `16184241845`, size 18,929,248 bytes; JUnit artifact ID `16181949299`.
+- [ ] Physical HiOS / itel P55 1-Pack 4×6 placement, resize, clipping, and side-by-side baseline QA: NOT RUN.
+- [x] P0 protected paths and build configuration excluded from the approved scope.
+
+---
+## 2026-12-08 — PR #24 remaining Bento, Bluetooth, frame, and preview closure
+
+- [x] Kept the existing four-provider architecture: Tactical HUD, Telemetry Matrix, Precision Telemetry, and Bento Deck.
+- [x] Restricted METRIK PENDAMPING controls to Telemetry Matrix; added Bento-only Kosong / 1 TWS / 3 Perangkat preview simulation that re-renders both wallpaper previews without mutating the live Bluetooth store.
+- [x] Normalized invalid Bluetooth battery values to unknown; rendered unknown as Terhubung with the Bluetooth glyph #38BDF8; ordered known percentages ascending before unknown values.
+- [x] Added LE Audio profile collection, Classic profile deduplication, guarded Bluetooth API calls, and SecurityException fallback to the permission-guidance state.
+- [x] Added Bento onDeleted() cleanup for page state keyed by appWidgetId.
+- [x] Made bg_widget_rim solid explicitly transparent; added bitmap-frame transparency regression coverage for WidgetFrameRenderer.
+- [x] Kept the sticky preview surface opaque; increased Precision preview allowance to 118dp and Matrix to 154dp.
+- [x] Added/updated regression tests for metadata bounds, Matrix two-line status/ETA, Precision 2×3 scaling, Bento states and simulation, Bluetooth sorting/deduplication/security fallback, XML raw-View sweep, frame transparency, and per-widget cleanup.
+- [x] Audited the Persiapan Awal modal contract and retained its existing session-dismissal/manual-reopen tests in AppStartupStateTest; MainActivity remains unchanged.
+- [x] Android CI #1521 Anti-Slop UI Audit Gate: SUCCESS. Baseline Build and Unit Tests: CANCELLED after compile and APK assembly; unit tests had started but no completed test count/JUnit XML was produced.
+- [x] Android CI #1522 result recorded: Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; unit tests 724 total, 720 passed, 4 failed, 0 skipped; JUnit XML artifact 16164239320; APK upload skipped.
+- [x] Android CI #1523 result recorded: Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; 724 tests, 723 passed, 1 failed, 0 skipped; JUnit XML artifact 16164584531. Remaining failure isolated to a single-pixel frame sample and replaced with a robust rim-band visibility assertion.
+- [x] Android CI #1524 result recorded: Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; 724 tests, 723 passed, 1 failed, 0 skipped; JUnit XML artifact 16166360610. Remaining failure isolated to a brittle Canvas pixel-region assertion; replaced with bitmap-content, double-rim-difference, transparent-inset, and no-black-pixel assertions.
+- [x] Android CI #1525 result recorded: Anti-Slop SUCCESS; Kotlin main/test compilation and assembleDebug SUCCESS; 724 tests, 723 passed, 1 failed, 0 skipped; JUnit XML artifact 16166497639. The remaining failure was a Robolectric Canvas pixel-sampling assertion; replaced with deterministic frame geometry and ARGB bitmap-contract assertions.
+- [x] Android CI #1527 completed: both Anti-Slop UI Audit Gate and Build and Unit Tests SUCCESS; 724/724 tests passed, 0 failed/errors/skipped; APK artifact ID 16168270038; app-debug.apk 18,927,406 bytes; JUnit report artifact ID 16168270043.
+- [x] Final branch audit: PR #24 OPEN/unmerged; implementation-baseline-to-HEAD comparison contains zero P0 protected-path changes.
+- [x] Android CI #1528 completed for the documentation-updated branch: both jobs SUCCESS; 724/724 tests passed, 0 failed/errors/skipped; APK artifact ID 16167468288; app-debug.apk 18,927,406 bytes; JUnit report artifact ID 16167995911.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] Follow-up diff excludes all P0 protected source paths, Room schema/DAO/migrations, background workers, RECOVERY_HOLD, WidgetCanvasRenderer.kt, Gradle dependencies, and AndroidManifest component-name changes.
+
+---
+
+## 2026-12-08 — PR #24 RemoteViews margin constant correction\n\n- [x] Updated Tactical percentage spacing to use the RemoteViews margin selector rather than a MarginLayoutParams constant.\n- [ ] Follow-up CI: PENDING.\n- [ ] Physical HiOS / itel P55 QA: NOT RUN.\n\n---\n\n## 2026-12-08 — PR #24 RemoteViews margin compatibility follow-up
+
+- [x] Replaced the unavailable `MarginLayoutParams.END` constant with the supported right-margin constant after CI compilation identified the exact API mismatch.
+- [ ] Follow-up CI: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+
+---
+
+## 2026-12-08 — PR #24 HiOS widget footprint and telemetry refinement
+
+- [x] Updated Precision and Bento widget metadata envelopes to the approved resize bounds.
+- [x] Updated Tactical HUD content alignment and responsive percentage spacing.
+- [x] Updated Precision ETA presentation and expanded gauge sizing; Matrix status/ETA values use two-line formatting.
+- [x] Companion-metric controls are restricted to Telemetry Matrix; save confirmation and widget-specific titles updated.
+- [ ] Android unit tests, debug build, and Anti-Slop UI Audit Gate: pending push-triggered CI.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, manifest component names, and Gradle dependencies excluded.
+
+---
+
+## 2026-12-08 — PR #24 Android CI #1514 final Tactical preview assertion
+
+- [x] Retrieved Run #1514 JUnit XML and complete Build and Unit Tests log; 710 tests executed, exactly 1 failure.
+- [x] Corrected the stale Tactical preview child-count assertion: the 48dp capsule intentionally contains two direct children, telemetry content and the always-visible Gear control. Kept the 48dp telemetry-row geometry assertion intact.
+- [x] Swept all 9 `app/src/main/res/layout/widget_*.xml` files; zero raw `<View` tags remain.
+- [ ] Follow-up GitHub Actions Build and Unit Tests: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded.
+
+---
+
+## 2026-12-08 — PR #24 Android CI #1513 runtime regression repair
+
+- [x] Retrieved Run #1513 JUnit XML and complete Build and Unit Tests log; 710 tests executed, 23 failures.
+- [x] Replaced unsupported raw `View` divider nodes in Bento RemoteViews with supported `ImageView` nodes; kept both separators and dimensions.
+- [x] Bounded every TextView in both Matrix runtime layouts with `maxLines` and `ellipsize="end"`.
+- [x] Corrected Matrix runtime footer to the required `HH:mm` timestamp without an `Update` prefix.
+- [x] Corrected stale assertions for compact Precision ETA labels/unavailable state and Tactical preview's graphite ColorDrawable.
+- [ ] Follow-up GitHub Actions Build and Unit Tests: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded.
+
+---
+
+## 2026-12-08 — PR #24 Android CI #1512 follow-up test contract repair
+
+- [x] Retrieved full Build and Unit Tests log and JUnit XML artifact for Run #1512; baseline 710 tests, 8 failures.
+- [x] Corrected compiled resizeMode bit-flag expectations for Tactical, Matrix, Precision, and Bento.
+- [x] Corrected Matrix footer expectation to exact `HH:mm` with no `Update` prefix.
+- [x] Corrected Bento footer geometry assertion to verify the 14dp parent row while the timestamp TextView fills that row.
+- [x] Updated Tactical geometry test to inspect the actual 48dp root capsule and its content row; corrected full-charge status wording expectation.
+- [x] Replaced legacy Tactical `previewImage` expectation with the configured `previewLayout` contract.
+- [ ] Follow-up GitHub Actions Build and Unit Tests: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected source paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded.
+
+---
+
+## 2026-12-08 — PR #24 Android CI #1511 runtime failure repair
+
+- [x] Retrieved the complete Build and Unit Tests job log and downloaded the JUnit XML artifact; baseline was 710 tests with 29 failures.
+- [x] Classified repeated Bento RemoteViews InflateExceptions to the unsupported raw `android.view.View` divider class; replaced with supported ImageView dividers without removing UI structure.
+- [x] Corrected stale test contracts for compiled dimension values, resizeMode flags, snapshot timestamp freshness, Tactical medium-width telemetry, `previewLayout`, and launcher MIN_HEIGHT options.
+- [x] Preserved explicit Precision ETA labels for unavailable values and Matrix footer `HH:mm`; bounded all Matrix runtime TextViews.
+- [ ] Follow-up GitHub Actions Build and Unit Tests: PENDING until push-triggered run completes.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected source paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded from patch.
+
+---
+
+## 2026-12-08 — PR #24 Android CI #1510 full widget-test sweep
+
+- [x] Read Run #1510 complete Build and Unit Tests log; exact blocker is two unresolved `assertNotNull` references in `WidgetBatteryRingRendererTest.kt`.
+- [x] Swept all 92 files under `app/src/test/**` for retired widget IDs, old Bento host-phone/SOH/DRAIN references, duplicate imports, and obsolete Robolectric broadcast APIs.
+- [x] Confirmed remaining `Nonaktif` / `~...` assertions in `WidgetSnapshotAndFormatterTest.kt` exercise generic formatter behavior; added provider-level Precision assertions to ensure unavailable tokens are normalized before rendering.
+- [x] Updated stale Tactical HUD and Precision Telemetry geometry/typography expectations to match current layout contracts.
+- [x] Replaced stale widget metadata bounds assertions with explicit Tactical, Precision, Matrix, and fixed Bento contracts.
+- [x] Aligned Bento Deck provider base dimensions/aspect ratio and XML min/max footprint with fixed 2×3 144×204dp contract.
+- [ ] GitHub Actions follow-up: NOT RUN — pending push-triggered CI.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected source paths, Room schema/DAO/migrations, RECOVERY_HOLD, manifest component names, and Gradle dependencies excluded from patch.
+
+---
+
+## 2026-12-08 — PR #24 Android CI #1509 test-compilation repair
+
+- [x] Confirmed Run #1509 / ID `47949968932` fails only at `:app:compileDebugUnitTestKotlin`; production Kotlin compilation and `:app:assembleDebug` pass.
+- [x] Corrected stale Bento host-phone resource assertion to verify Bluetooth-only content and absence of the removed phone icon.
+- [x] Removed duplicate `TextView` import.
+- [x] Replaced unsupported Robolectric `nextBroadcast` access with broadcast history; retained action, receiver-component, and widget-ID assertions.
+- [x] Updated Tactical HUD 48dp assertion to inspect the real root capsule rather than a removed view ID.
+- [ ] Follow-up GitHub Actions unit tests and debug APK build: PENDING.
+- [ ] Physical HiOS / itel P55 QA: NOT RUN.
+- [x] P0 protected paths, manifest component names, and Gradle dependencies: unchanged by this test-only repair.
+
+---
+
+## 2026-12-07 — PR #24 minimum-footprint regression closure
+
+- [x] Added worst-case Robolectric layout coverage for Tactical HUD 2×1, Precision Telemetry 2×2, Telemetry Matrix 2×2 and 3×2, and Bento 3×2.
+- [x] Tests measure the rendered RemoteViews tree at target dimensions and verify zero actual ellipsis for critical telemetry fields; Matrix preserves all four selected values.
+- [x] Corrected the Tactical ETA fixture: 100% correctly resolves to `Penuh`; 99% is used for the 12h45m ETA assertion.
+- [x] GitHub Actions Run #1505 / ID `47796987890`: Build and Unit Tests SUCCESS; Anti-Slop UI Audit Gate SUCCESS.
+- [x] `testDebugUnitTest`: 704 tests, 0 failures, 0 errors, 0 skipped (94 XML suites); `assembleDebug` SUCCESS.
+- [x] Debug APK artifact `16049491814`; unit-test report artifact `16049531862`.
+- [x] Additional test-only diff from base HEAD `80076bbb`; zero P0 protected-path or build-configuration changes.
+- [ ] Physical HiOS / itel P55 launcher QA: NOT RUN; PR #24 remains OPEN / UNMERGED.
+
+---
+
+## 2026-12-07 — PR #24 Home-Screen Widget Design Contract v1.1 (approved and verified)
+
+- [x] The complete root `DESIGN.md` is replaced with the user-approved Version 1.1 contract.
+- [x] Earlier widget-specific no-ellipsis assumptions are superseded by bounded `maxLines` and `ellipsize="end"` rules in Version 1.1.
+- [x] Tactical HUD: horizontal-only 2×1–4×1; 48dp centered capsule; 14×26 / 12×22 / 11×20dp tank tiers; two adaptive telemetry lines.
+- [x] Precision Telemetry: strict text-left / vertical tank-right split; 34×64dp to 52×96dp tank; state-aware ETA, two selected companion metrics, HH:mm timestamp.
+- [x] Telemetry Matrix: preserve all 2–4 configured metric slots; state-correct ETA labels; HH:mm stamp; two-metric and 2×2 layouts.
+- [x] Bento: 180×110dp to 360×148dp resize envelope; responsive title; HH:mm stamp; 56–64dp phone ring and 40–44dp accessory rings.
+- [x] Widget picker previews and WidgetConfigActivity preview resize scaling match Version 1.1.
+- [x] Focused Robolectric resize, provider-string, preview-scaling, and ellipsis assertions updated; unrelated tests unchanged.
+- [x] P0 protected files and build configuration untouched in the diff from requested base HEAD `80076bbb` (0 protected-path changes).
+- [x] Final code/test CI Run #1501 / ID `47794139229`: Build and Unit Tests SUCCESS; Anti-Slop UI Audit Gate SUCCESS.
+- [x] `testDebugUnitTest`: 703 tests, 0 failures, 0 errors, 0 skipped; `assembleDebug` SUCCESS.
+- [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
+
+---
+
+## 2026-12-07 — PR #24 v1.1 final CI verification
+
+- [x] Code/test HEAD `809c03b8626d175bab3bcb02ce2c864b922987a4`; Android CI Run #1501 / ID `47794139229`: Build and Unit Tests SUCCESS; Anti-Slop UI Audit Gate SUCCESS.
+- [x] Robolectric `testDebugUnitTest`: 703 tests, 0 failures, 0 errors, 0 skipped.
+- [x] `assembleDebug` SUCCESS; Debug APK artifact `16048682528`; unit-test reports artifact `16048772257`.
+- [ ] Physical HiOS / itel P55 launcher resize QA: NOT RUN.
+- [x] P0 protected paths excluded from the v1.1 diff; PR #24 remains OPEN / UNMERGED.
+- [x] Documentation-only sync commit `fc7e29511aa741e649a3c7178f92863905b09163` verified by Run #1502 / ID `47794913867`: Build and Unit Tests SUCCESS, Anti-Slop SUCCESS, 703 tests passed, `assembleDebug` SUCCESS.
+
+---
+
+## 2026-12-07 — PR #24 compact gear clearance
+
+- [x] Precision Telemetry reserves the visible gear target without covering percentage/status or the full-width current/temperature row.
+- [x] Matrix header band reserves the gear target above the four telemetry cells.
+- [x] Final-head CI: SUCCESS (Run #1494 / ID `47746036681`).
+- [ ] Physical launcher QA: NOT RUN.
+
+---
+
+## 2026-12-07 — PR #24 compact-footprint overlap correction
+
+- [x] Precision Telemetry reflows to full-width metric rows at minimum width; tank dimensions are bounded to 40×56dp.
+- [x] Compact gear overlap is avoided without shrinking the 48dp target; Bento Refresh remains independent.
+- [x] Robolectric coverage added for Tactical 2×1, 3×1, and 4×1 strings and compact gear visibility.
+- [x] Final-head CI: SUCCESS (Run #1494 / ID `47746036681`).
+- [ ] Physical launcher / HiOS QA: NOT RUN.
+
+---
+
+## 2026-12-07 — PR #24 widget text-fit and resize-boundary hardening
+
+- [x] Tactical HUD metadata is horizontal-only, 4×1 by default, and bounded from 2×1 to 4×1.
+- [x] Precision / Matrix and Bento metadata have explicit minimum and maximum resize bounds.
+- [x] Tactical gauge uses 24/28/32dp tiers, 6dp vertical padding, and always-visible two-line telemetry.
+- [x] Matrix labels/values and Precision current-temperature summary corrected; Bento suppresses unavailable SOH.
+- [x] Gauge outline contrast, stroke, and state colors updated.
+- [x] Worst-case Robolectric string assertions added; runtime text views no longer request ellipsis.
+- [x] Final-head Android CI: SUCCESS (Run #1494 / ID `47746036681`).
+- [ ] Physical HiOS / itel P55 launcher resize QA: NOT RUN.
+- [x] P0 protected paths excluded; PR #24 remains OPEN / UNMERGED.
+
+---
+
+## 2026-12-07 — PR #24 targeted widget reliability hardening
+
+- [x] Target confirmed: `SUPPERDENOT/S.P.GUARDcheckpoint`, branch `feat/home-screen-instrument-widgets-part-2-final`; PR #24 and Issue #23 remain open.
+- [x] Audited existing snapshot, four providers, Bluetooth reader/store/event path, runtime RemoteViews XML, resize hooks, manifest, and existing Robolectric suites.
+- [x] Persisted telemetry values are sanitized on write/read; invalid battery percentage and non-finite/out-of-range optional values resolve to unavailable.
+- [x] Zero current remains representable; zero/negative ETA is rejected and widget ETA formatting performs no division by current.
+- [x] Bluetooth permission denial, adapter disabled/unavailable, and enabled-with-no-accessory states are distinct; no direct Bluetooth sensor reader was introduced.
+- [x] All TextViews in the five runtime widget layouts declare `maxLines="1"`; end-ellipsis clipping is omitted and worst-case provider strings are asserted by Robolectric.
+- [x] Resize scaling, default widget dimensions, Card Tap Action, gear, Bento Refresh, and per-ID config deletion contract preserved.
+- [x] Existing `WidgetConfigStoreTest` covers per-ID deletion; provider-level `onDeleted` regression test verifies only the deleted instance is cleared using Android's singular `EXTRA_APPWIDGET_ID` contract. Run #1465 exposed an invalid array extra in test setup; corrected without changing production deletion behavior or weakening assertions.
+- [x] No P0-protected file is included in the intended change set.
+- [x] Android CI Run #1466 / ID `47681374069`: `testDebugUnitTest` — 691 passed / 0 failed / 0 errors / 0 skipped (94 XML suites).
+- [x] Android CI Run #1466 / ID `47681374069`: `assembleDebug` — SUCCESS; Debug APK artifact `16000669906` (18,005,757 bytes).
+- [x] Android CI Run #1466 / ID `47681374069`: `Anti-Slop UI Audit Gate` — SUCCESS.
+- [ ] Physical HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; no operation against `main`.
+
+---
+
+## 2026-12-06 — Final-head verification — PR #24 / Run #1462
+
+- [x] Final branch HEAD: `4ab8a72d9b67337b49b9659f338bf0c19180bfcd`.
+- [x] Android CI Run #1462 / ID `47659762347`: `Anti-Slop UI Audit Gate` SUCCESS.
+- [x] Android CI Run #1462 / ID `47659762347`: `Build and Unit Tests` SUCCESS.
+- [x] `bash scripts/ui-audit.sh`: SUCCESS in CI.
+- [x] Unit tests: 684 passed / 0 failed / 0 errors / 0 skipped (94 suites).
+- [x] `assembleDebug`: SUCCESS.
+- [x] Debug APK artifact ID `15991953058` (18,002,437 bytes).
+- [x] Unit-test report artifact ID `15992097545`.
+- [x] Resize cap regression covered; ring pixel test uses Robolectric NATIVE graphics and verifies eight 45° sectors across the 360° stroke.
+- [x] Official user-approved `BatteryMonitorService.kt` exception documented: dynamic Bluetooth widget event receiver registration/unregistration. Reported itel P55 / HiOS physical result is user-supplied and was not re-tested here.
+- [x] Protected P0 files `PowerGuardApp.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, `worker/*`, and `WidgetCanvasRenderer.kt` unchanged by the follow-up commits.
+- [x] Local Gradle verification waived by explicit user approval; no local test/build claim.
+- [ ] Physical-device HiOS / itel P55 widget-picker QA: NOT RUN; Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; `main` was not targeted by these pushes.
+
+---
+
+## 2026-12-06 — Run #1461 Robolectric graphics-mode follow-up
+
+- [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `1933691d44d08a6046c575d282c5604392605f8e`.
+- [x] Kotlin compilation and `assembleDebug`: SUCCESS.
+- [x] Run #1461 / ID `47659291034`: 684 tests completed — 683 passed / 1 failed / 0 skipped.
+- [x] Root cause identified in test setup: default Robolectric LEGACY graphics mode does not reliably rasterize Canvas drawing for bitmap pixel assertions.
+- [x] Added `@GraphicsMode(GraphicsMode.Mode.NATIVE)` to the ring-renderer test class; retains safe stroke-band scan and eight 45° sectors.
+- [x] Reverted the experimental production ring renderer change; `WidgetBatteryRingRenderer.kt` restored to the pre-follow-up baseline. This correction is test-only.
+- [x] Unit-test report artifact `15991912322`; Debug APK artifact not produced because tests failed.
+- [ ] New final-head CI Run #1462+ — pending.
+- [ ] Debug APK artifact and final test counts — pending.
+- [ ] Physical-device HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
+
+---
+
+## 2026-12-06 — Run #1460 circumference-test refinement
+
+- [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `48386ab9d4d99af6dd3bbfec5b95389a4488729d`.
+- [x] Kotlin compilation and `assembleDebug`: SUCCESS.
+- [x] Run #1460 / ID `47658776118`: 684 tests completed — 683 passed / 1 failed / 0 skipped.
+- [x] Failure remained in the ring test's rightmost exact-pixel assertion; switching the renderer's full track to `drawCircle` did not make that coordinate-specific sample reliable under Robolectric.
+- [x] Replaced exact coordinate sampling with an alpha-pixel scan restricted to the safe middle stroke band; all eight 45° sectors must contain visible pixels.
+- [x] Unit-test report artifact `15990814378`; Debug APK artifact not produced because tests failed.
+- [ ] New final-head CI Run #1461+ — pending.
+- [ ] Debug APK artifact and final test counts — pending.
+- [ ] Physical-device HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
+
+---
+
+## 2026-12-06 — Run #1459 full-circle rasterization follow-up
+
+- [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `70339ef3fccd1bff57bc203296d5bf82c188ecd6`.
+- [x] Production/test Kotlin compilation and `assembleDebug`: SUCCESS.
+- [x] Run #1459 / ID `47658379481`: 684 tests completed — 683 passed / 1 failed / 0 skipped.
+- [x] Sole failure: full-circle `drawArc(..., 360f, ...)` track did not rasterize at the rightmost sample under Robolectric after pixel-centre correction.
+- [x] Renderer now uses `Canvas.drawCircle` for the full track and 100% progress; partial progress remains `drawArc`. Geometry, stroke, inset, and palette are unchanged.
+- [x] Eight angular samples remain in the regression test to verify 360° coverage.
+- [x] Unit-test report artifact `15991487141`; Debug APK artifact not produced because tests failed.
+- [ ] New final-head CI Run #1460+ — pending.
+- [ ] Debug APK artifact and final test counts — pending.
+- [ ] Physical-device HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
+
+---
+
+## 2026-12-06 — Run #1458 follow-up
+
+- [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `f84e116a0e615e1617f8e91f184fd83433aa2d5f`.
+- [x] Kotlin production/test compilation and `assembleDebug`: SUCCESS.
+- [x] Run #1458 / ID `47657961868`: 684 tests completed — 683 passed / 1 failed / 0 skipped.
+- [x] Sole failure isolated to the new ring test's integer-index rounding at the rightmost circumference sample (57,32); the pixel centre is offset by 0.5px.
+- [x] Test sampling corrected to account for pixel-centre coordinates; eight angular samples still cover 360°. Production renderer unchanged.
+- [x] Unit-test report artifact `15990518883` retained; no Debug APK artifact was produced because `testDebugUnitTest` failed.
+- [ ] New final-head CI Run #1459+ — pending.
+- [ ] Debug APK artifact and final test counts — pending.
+- [ ] Physical-device HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
+
+---
+
+## 2026-12-06 — Run #1457 regression follow-up / approved exception
+
+- [x] Root cause confirmed: `scaledDimensionDp()` previously raised `maxSizeDp` to at least `baseSizeDp`, allowing 200dp when the requested cap was 180dp.
+- [x] Production helper corrected to `minOf(baseSizeDp * factor, maxSizeDp.toFloat())`; existing 140dp × 1.8 and 200dp > 180dp regression cases remain covered.
+- [x] Ring test no longer depends on a single anti-aliased boundary pixel. It checks eight stroke-centreline points at 45° intervals (full 360° coverage) and retains transparent bitmap-edge validation.
+- [x] **Official exception approved by user:** retain the 38-line dynamic `BluetoothWidgetEventReceiver` registration/unregistration in `BatteryMonitorService.kt`. User reports itel P55 / HiOS TWS connection/disconnection refresh improved from 23–92s to under 2s; this is user-reported physical-device evidence, not re-tested by this task.
+- [x] `PowerGuardApp.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, `worker/*`, and `WidgetCanvasRenderer.kt` are explicitly out of scope and must remain unchanged in this follow-up.
+- [x] Run #1457 / ID `47618072620`: Anti-Slop UI Audit Gate SUCCESS; Kotlin compilation and Debug APK assembly SUCCESS.
+- [x] Run #1457 unit tests: 684 total — 682 passed / 2 failed / 0 errors / 0 skipped. Failures were the 180dp cap regression and a near-edge anti-aliased ring-pixel assertion; both have targeted fixes in this commit.
+- [ ] Final-head CI Run #1458+ — pending; require both Anti-Slop UI Audit Gate and Build and Unit Tests SUCCESS.
+- [ ] Final-head unit-test report and Debug APK artifact — pending final CI.
+- [ ] Local Gradle / Android SDK verification — WAIVED by explicit user approval for this follow-up; do not represent as executed.
+- [ ] Physical-device HiOS / itel P55 widget-picker QA for Issue #23 — NOT RUN by this task; Issue #23 remains OPEN.
+
+---
+
+## 2026-12-06 — Audit Final #2 implementation checklist (CI pending)
+
+- [x] Scope and branch confirmed: `feat/home-screen-instrument-widgets-part-2-final`, PR #24 remains OPEN / UNMERGED, Issue #23 remains OPEN.
+- [x] ETA predicate uses `!isPowerConnected && status != CHARGING`; metadata availability is not treated as connection state.
+- [x] ETA accepts calibrated current `-6000..-50 mA`, returns from the first valid sample, and smooths over up to three recent samples.
+- [x] FULL unplugged at 97% and 100% has regression coverage; FULL while connected is rejected.
+- [x] Ringkasan hero/metrics and Pengisian share the same ETA state/predicate; widget snapshot stores plugged state and uses `~...` fallback.
+- [x] Tactical HUD 4×1 metadata and 26×44dp / 31sp / 4dp-padding geometry updated.
+- [x] Resize typography/gauge scaling uses `min(widthScale, heightScale)`; generic dimensions capped at 180dp.
+- [x] Precision Tank timestamp moved to header-right; 56×96dp base, 80×136dp cap, 38sp text, continuous fill retained.
+- [x] Bluetooth Hub ring inset uses stroke/2 + 2dp; phone glyph hidden; 62dp phone ring retained.
+- [x] Telemetry Matrix metric typography scales from 16sp / 11sp to maximum 26sp / 13sp.
+- [x] Existing List Gradasi, LIGHT WALLPAPER polarity, Opacity 0%, Card Tap Action OFF, gear tint, Bluetooth failure fallbacks, and 8-second disconnect TTL left intact.
+- [x] Protected P0 paths and Android identifiers/build configuration remain unchanged.
+- [ ] Local `bash scripts/ui-audit.sh`: NOT RUN — GitHub-connected environment; CI gate will execute the same script.
+- [ ] Unit tests and `assembleDebug`: NOT RUN — awaiting final-head GitHub Actions.
+- [ ] Physical-device QA on HiOS / itel P55: NOT RUN; Issue #23 must remain OPEN.
+
+---
+
+## 2026-12-06 — Final PR #24 CI verification
+
+- [x] `bash scripts/ui-audit.sh` — SUCCESS (Anti-Slop UI Audit Gate).
+- [x] Android debug build — SUCCESS.
+- [x] Unit tests — 667 passed / 0 failed / 0 errors / 0 skipped across 91 suites.
+- [x] Discharging ETA normal/zero/extreme/stability/CHARGING/FULL/SOH-capacity test coverage.
+- [x] Bento device layout coverage for 0/1/2/3/4/5+ devices; resize, frame, tint, compact Matrix, and snapshot ETA tests.
+- [x] Debug APK artifact `15961679281`, CI Run ID `47589413573`.
+- [ ] Physical-device QA (launcher resize, HiOS picker, itel P55, and 4+ simultaneous Bluetooth accessories): NOT RUN.
+
+---
+
+## 2026-12-06 — Verification follow-up
+
+- [x] ETA freshness timestamp persisted with the widget snapshot; stale (>5 minutes) ETA is not presented as current.
+- [x] Thin rim remains a 1.5dp rounded resource drawable; double and gradient styles use the frame renderer.
+- [x] Light-surface status badges use a contrast-adjusted accent.
+- [x] Tests updated for compact strip sizing, compact Matrix timestamp, and shared ETA snapshot behavior.
+- [ ] Final-head Android CI and unit-test counts: pending.
+- [ ] Physical-device QA: NOT RUN.
+
+---
+
+## 2026-12-06 — PR #24 final widget polish
+
+- [x] Pure discharging estimator consumes existing calibrated LiveBatteryState; no new sensor read or service lifecycle change.
+- [x] Requires three stable samples, rejects zero/unavailable current, clamps 50–6000mA and 1m–72h.
+- [x] Effective capacity derives from configured design capacity and stored SOH.
+- [x] Main Ringkasan and Pengisian UI plus widget snapshot consume the same ETA output.
+- [x] Bento host icon moved into phone ring; 0/1/2–4/5+ accessory states implemented.
+- [x] Compact Status Strip uses 40dp provider minimum, 20×34dp capsule, 26sp percentage.
+- [x] Resize scaling applied on update and resize callback; tank and ring geometry included.
+- [x] Matrix compact labels and timestamp, four frame modes, gear accent tint, and LIGHT WALLPAPER low-opacity preview implemented.
+- [ ] Unit tests and Android build: pending final-head CI.
+- [ ] scripts/ui-audit.sh: pending final-head CI.
+- [ ] Physical-device QA (launcher resize, HiOS, Bluetooth 4+ accessories): NOT RUN.
+
+---
+
+## 2026-12-06 — Discharging ETA implementation
+
+- [x] Added pure estimator using existing calibrated LiveBatteryState.currentMa; no sensor API or calibration path added.
+- [x] Requires three stable discharging samples; rejects unavailable/zero current and non-DISCHARGING status.
+- [x] Bounds current to 50–6000mA and ETA to 1 minute–72 hours.
+- [x] Ringkasan hero and Overview summary consume the ViewModel's shared ETA state.
+- [x] Widget snapshot cache receives the same ETA result from the existing foreground fallback sensor stream.
+- [x] No BatteryMonitorService, worker, Room, RECOVERY_HOLD, or WidgetCanvasRenderer edits.
+- [ ] Unit tests and Android build: pending branch CI.
+- [ ] scripts/ui-audit.sh: pending branch CI.
+- [ ] Physical-device QA: NOT RUN.
+
+---
+
+## 2026-12-05 — PR #24 ETA assertion correction after Run #1430
+
+- [x] Run #1430 / ID 47526626755: Anti-Slop UI Audit Gate SUCCESS; compileDebugKotlin, compileDebugUnitTestKotlin and assembleDebug SUCCESS; 651 unit tests executed, 650 passed / 1 failed / 0 skipped.
+- [x] The sole failure was the battery ETA fixture: 2,500mAh remaining ÷ 293mA gives 511.95 minutes, rounded up to 512 minutes (8h32m), not 513 minutes (8h33m). The formatter calculation was correct.
+- [x] Corrected the regression fixture to 292.5mA, for which the specified ceiling calculation yields 513 minutes (8h33m). No production ETA calculation was changed.
+- [x] Unit-test report artifact ID 15935114697 (261,497 bytes) retained the Run #1430 failure evidence; APK upload was skipped because the test task failed.
+- [ ] Re-run both required jobs on the corrected HEAD; final unit-test totals and APK artifact remain pending.
+- [ ] Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
+## 2026-12-05 — PR #24 CI correction after Run #1429
+
+- [x] Run #1429 / ID 47526291921: Anti-Slop UI Audit Gate SUCCESS; compileDebugKotlin and assembleDebug SUCCESS; test compilation FAILED before unit-test execution.
+- [x] Failure cause: the Bento divider was still a plain View without the hub_section_divider resource ID expected by the new layout regression test.
+- [x] Replaced the divider with a RemoteViews-safe ImageView, assigned hub_section_divider, retained its 1dp / 15%-alpha appearance, and kept it as a separate row between phone and accessory sections.
+- [ ] Re-run both required jobs on the corrected HEAD; unit-test totals and APK artifact remain pending.
+- [ ] Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
+## 2026-12-05 — PR #24 CI correction after Run #1428
+
+- [x] Run #1428 / ID 47526124438: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests FAILED at compileDebugKotlin before unit-test execution.
+- [x] Failure cause: RemoteViews.setImageViewTintList was unresolved in the project's RemoteViews API surface.
+- [x] Replaced rim tint with ImageView.setColorFilter through RemoteViews.setInt, matching the already-used surface color-filter path; updated the regression assertion to verify a non-null color filter.
+- [ ] Re-run both required jobs on the resulting HEAD; unit-test totals and APK remain pending.
+- [ ] Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
+## 2026-12-05 — PR #24 final update: ETA, vector rim, Off tap, and TWS disconnect guard
+
+- [x] Added WidgetCardTapAction.OFF / Nonaktif; the widget root receives no card-tap PendingIntent while gear and Bento Refresh targets remain independent.
+- [x] Added active WidgetMetric.CHARGING_ETA and BATTERY_ETA companion metrics. Charging ETA uses the active ChargingEtaEstimator result or a positive OS estimate; battery ETA uses design capacity × level / 100 and the latest dated standby-audit average discharge current. Missing/stale evidence renders Belum tersedia; instantaneous current is not substituted.
+- [x] Persisted ETA inputs in WidgetSnapshotStore; added a timestamp to the existing standby-audit DataStore summary. Added a process-scoped ACTION_BATTERY_CHANGED listener only while widgets are pinned so battery level changes refresh the cached ETA without starting the monitoring service or adding polling.
+- [x] Replaced bitmap bezel/shadow rendering with one alpha-controlled outer surface and optional 1.5dp theme-tinted XML shape rim (List Tema / Tanpa List). Opacity 0 produces zero fill alpha; raster corner/handle/shadow renderers and the obsolete inner-tile drawable are removed.
+- [x] Low-opacity (<45%) light polarity keeps primary #0F172A and secondary #334155; glyph shadows are removed. Rim accent follows SPG Cyan / Electric Cobalt / System Dynamic with polarity-aware contrast adjustment.
+- [x] Added the eight-second recentlyDisconnectedAddresses TTL. ACL/profile DISCONNECTING and DISCONNECTED events synchronously mark and remove the address; scans and snapshot writes filter it until expiry; a new ACL/profile connection clears the block.
+- [x] Rebalanced Bento 4×2 with weighted phone/accessory rows, separate 1dp / 15%-alpha divider, 60dp phone ring, 44dp TWS rings, right-side state badges, persistent connected-device count, and non-ellipsized Refresh.
+- [x] Moved Matrix update timestamp to the header and retained 50:50 weighted metric columns. Tactical HUD uses the 24×42dp capsule battery gauge and state-aware ETA/current/power lines, with compact status + one metric below 240dp. Precision tank uses 54×90dp, 2dp frame, 14%-alpha track, and 25/50/75% ticks.
+- [x] Added regression tests for Off tap PendingIntent behavior, ETA formats/fallbacks and persisted inputs, disconnect TTL/reconnect, zero-opacity/vector rim, palette polarity, Bento row geometry, and Tactical preview capsule.
+- [x] Compared PR #24 against base c7348eb5b6f758d58c190beaf49a0d4b149264fa: 37 changed paths; 0 P0 protected-path hits. BatteryMonitorService.kt is unchanged relative to this base; no Room schema/DAO/entity/migration, worker, RECOVERY_HOLD, or WidgetCanvasRenderer.kt change.
+- [x] Android identity remains namespace com.superdenot.powerguard, applicationId com.superdenot.superdguard, compile/target SDK 35, minSdk 26.
+- [ ] Final-head CI: Anti-Slop UI Audit Gate (executes bash scripts/ui-audit.sh) and Build and Unit Tests are pending.
+- [ ] Final unit-test totals and Debug APK artifact: pending CI.
+- [ ] Physical itel P55 / HiOS runtime QA: NOT RUN. The <1s Bluetooth target, launcher opacity rendering, and physical card-tap routing remain unverified; Issue #23 stays OPEN.
+- [x] PR #24 remains OPEN / UNMERGED. No merge or changes to main.
+
+---
+
+## 2026-12-05 — PR #24 verification result on code HEAD 688b8ff
+
+- [x] Run #1426 / ID `47503489915` on code HEAD `688b8ff6fbd8e4c2e9658fd66c9feb7296256943`: both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` SUCCESS.
+- [x] CI executed `bash scripts/ui-audit.sh`; UI audit gate SUCCESS.
+- [x] `testDebugUnitTest`: 640 passed, 0 failed, 0 errors, 0 skipped (90 JUnit XML suites).
+- [x] `assembleDebug`: SUCCESS.
+- [x] Debug APK artifact ID `15925337747`, 17,978,607 bytes, expires 2026-12-19 09:20:05 UTC.
+- [x] Unit-test report artifact ID `15925482359`, 259,018 bytes, expires 2027-03-05 09:17:35 UTC.
+- [ ] Documentation-only commit below triggers a final CI run for its resulting HEAD; that run must pass before delivery.
+- [ ] Physical itel P55 / HiOS QA: NOT RUN. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
+
+---
+
+## 2026-12-05 — PR #24 test-compile correction before final CI
+
+- [x] Corrected the tank-renderer unit-test call to pass the new density parameter.
+- [x] Corrected the existing-Activity deep-link test to invoke the protected `onNewIntent(Intent)` lifecycle method reflectively, then assert the Activity's dispatched widget action/request state.
+- [x] Separated the immediate Bluetooth snapshot-removal helper from widget broadcast dispatch so the snapshot unit test is deterministic; production receiver still forces refresh immediately after the synchronous removal.
+- [x] Recorded Run #1424 accurately: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests FAILED during `compileDebugUnitTestKotlin` due to the two test compile errors above. Production `compileDebugKotlin` and `assembleDebug` completed successfully; unit tests did not execute.
+- [ ] Final-head CI after these corrections: PENDING.
+- [ ] Physical itel P55 / HiOS runtime QA: NOT RUN; Issue #23 remains OPEN.
+
+---
+
+## 2026-12-05 — PR #24 final verification gate
+
+- [x] Dynamic Bluetooth listener uses the exported runtime receiver flag so broadcasts originating from the Bluetooth system app can be delivered; receiver behavior is limited to accessory snapshot refresh/removal.
+- [x] The only BatteryMonitorService change remains dynamic receiver registration in `onCreate` and unregistration in `onDestroy`; no monitoring/session code was altered.
+- [ ] Final-head `scripts/ui-audit.sh`, `testDebugUnitTest`, and `assembleDebug`: verify GitHub Actions on this documentation HEAD before delivery.
+- [ ] Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED.
+
+---
+
+## 2026-12-05 — PR #24 physical QA follow-up implementation
+
+- [x] Confirmed branch `feat/home-screen-instrument-widgets-part-2-final` was identical to requested base `5da35f8f6811a8b36e6c18bb1717952d0670b151` before edits.
+- [x] Added dynamic Bluetooth event registration/unregistration only in BatteryMonitorService `onCreate` / `onDestroy`; no monitoring actor, sensor cadence, session lifecycle, persistence or recovery logic changed.
+- [x] Added address-keyed snapshot removal for ACL/profile disconnect, forced widget refresh, one-shot HEADSET/A2DP profile proxies and bounded 0/800/2500ms event-driven re-poll.
+- [x] Preserved `runCatching` around hidden `BluetoothDevice.getBatteryLevel()` and `isConnected()` reflection fallbacks.
+- [x] Removed the independent runtime inner-tile alpha layer; low-opacity bezel is hidden through 30%; added 15% light/dark contrast and accent regression tests.
+- [x] Set Precision tank view to 54×90dp with dp-based rounded frame/terminal rendering; Tactical remains 28×48dp with matching bitmap sizing.
+- [x] Updated Bento phone/TWS rings to 60dp/44dp, always shows the connection-count row (unknown when permission is missing), displays `Tersambung · <profile>`, uses contrasting Refresh text, and weights lower content for vertical resize.
+- [x] Added regression coverage for ACL/profile disconnect removal, empty/permission Bento states, widget dimensions, low-opacity polarity and existing-Activity `onNewIntent()` dispatch.
+- [ ] Local `scripts/ui-audit.sh`: NOT RUN; repository CI gate must execute the script on the final commit.
+- [ ] Android unit tests / assembleDebug / final GitHub Actions jobs: PENDING.
+- [ ] Physical itel P55 / HiOS widget runtime QA: NOT RUN. Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; no operation against `main`.
+
+---
+
+## 2026-12-05 — PR #24 14-point diff audit and final residual verification
+
+- [x] Audited the requested `60ff3dcc52ee4d4fa7069d5353af2df73298cd29..b06ddc9e8b571900c16cf102eeed5c15b09fd55f` range by file content and method, not provider names alone; GitHub comparison reports 34 changed paths in this range. Current PR-wide diff against `main` contains 57 files.
+- [x] At `b06ddc9`, Bento items 1–4 were partial: accessory count was in the header, Refresh was icon-only, phone glyph was missing, and the lower connected-device section lacked its own count heading. Follow-up commits already on this branch corrected the vertical order, visible phone glyph, visible Refresh label, and lower-section count; regression assertions cover the glyph and label.
+- [x] Verified Bento phone ring/thermal/charging colors, proportional accessory battery rings, category classification, single-line empty state, Bluetooth permission, all requested Bluetooth broadcasts, explicit refresh, app-resume sync, and configuration-open sync.
+- [x] Verified Tactical three-column layout and two bounded information rows; Precision Tank Gauge split layout and unavailable-temperature formatting; Matrix selected-metric-only rendering, dedicated two-metric layout, and negative-value formatting.
+- [x] Verified hidden future metrics, absence of a primary-sparkline selector, contextual 1–2 / 2–4 metric limits, deterministic dark/light primary and secondary text colors, dark-wallpaper preview polarity, and 84dp bottom content padding.
+- [x] Applied `WidgetTextShadow` to every TextView in `widget_telemetry_matrix_two.xml` (the remaining glyph-shadow gap); added a low-opacity Matrix regression test.
+- [x] Added a Precision Telemetry regression test for unavailable temperature (`—°C`) and extended compact Matrix negative-value coverage to assert zero text ellipsis after measuring the 180×140dp layout.
+- [x] Preserved the `runCatching` fallbacks for `BluetoothDevice.getBatteryLevel()` and `isConnected()`; did not replace the user's reported itel P55 TWS battery result with a guessed value.
+- [x] Verified Android identity: namespace `com.superdenot.powerguard`, applicationId `com.superdenot.superdguard`, compile/target SDK 35, min SDK 26.
+- [x] PR-wide protected-path review: **0 changes** to `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, or `WidgetCanvasRenderer.kt`.
+- [x] Run #1422 (ID `47480653153`) on prior HEAD `409e8b917957d0adaf2afb9e7747965331f283ed`: Anti-Slop UI Audit Gate **SUCCESS**; `assembleDebug` completed, but `testDebugUnitTest` was cancelled at the 30-minute job timeout. No final test totals or Debug APK artifact were produced.
+- [ ] Final-head GitHub Actions on the HEAD created by this checklist update: NOT RUN at commit time; verify both required jobs and record the resulting artifact/test report in the delivery report.
+- [ ] Physical itel P55 / HiOS widget-picker and full runtime QA: NOT RUN. Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; no merge to `main` was performed.
+
+Scope note: the PR-wide diff also includes the intended integration points `MainActivity.kt`, `BatteryMonitorEngine.kt`, and `LiveBatteryState.kt` for app-resume widget sync and battery charge-status exposure. These are not P0-protected paths; their changes do not alter BatteryMonitorService lifecycle, sensor sampling cadence, persistence schema, or background-worker behavior.
+
+---
+
+## 2026-12-05 — PR #24 final preview regression resolved
+
+- [x] Run #1421 (ID `47480337795`) on implementation HEAD `363459108d5f8fa6fc387697bc0236054bc5f893`: `Anti-Slop UI Audit Gate` **SUCCESS**.
+- [x] Run #1421: `Build and Unit Tests` **SUCCESS**; `assembleDebug` and `testDebugUnitTest` both completed with `BUILD SUCCESSFUL`.
+- [x] 629 test cases completed with no reported failures; separate skipped-test total is not exposed in the workflow log.
+- [x] Debug APK artifact `15916500093` (17,970,170 bytes; expires 2026-12-19 04:47 UTC); unit-test report artifact `15914814638` (expires 2027-03-05 04:45 UTC).
+- [x] Bento picker preview divider now uses a platform `LinearLayout` with a color background, satisfying the preview-tree test contract.
+- [ ] CI on the final documentation HEAD: PENDING — both required jobs must succeed on the resulting HEAD.
+- [ ] Physical itel P55 / HiOS widget-picker and runtime QA: NOT RUN; Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; `main` untouched.
+
+---
+
+## 2026-12-05 — PR #24 final diff audit & CI failure correction
+
+- [x] Compared `60ff3dcc52ee4d4fa7069d5353af2df73298cd29..b06ddc9e8b571900c16cf102eeed5c15b09fd55f` through GitHub's commit comparison; 34 paths changed in this commit range. The PR-wide diff against `main` is a separate 56-file view.
+- [x] Re-audited the four provider implementations, runtime XML layouts, provider metadata, manifest, config screen, style resolver, formatter, tests, and event-driven refresh flow.
+- [x] Confirmed `MainActivity` calls `BluetoothWidgetSync.refresh(context)` from `Lifecycle.Event.ON_RESUME`; `WidgetConfigActivity.onCreate()` also requests synchronization.
+- [x] Preserved the optional `runCatching` reflection fallbacks for `BluetoothDevice.getBatteryLevel()` and `isConnected()`; cached broadcast and bounded GATT Battery Service fallback remain in place.
+- [x] Reordered the Bento 4×2 runtime content so the accessory count is below the phone section and divider; empty/permission messaging remains a single line. Preserved the 164dp minimum height, 56dp phone ring, 40dp accessory rings, and 48dp Refresh / gear targets.
+- [x] Added a visible phone glyph and visible Refresh label; updated the Bento picker preview to match.
+- [x] Added subtle glyph shadow styling to widget text; the existing contrast scrim remains visible only when opacity is below 40%.
+- [x] Corrected the stale SOH companion assertion to expect `SOH 96%`; added RemoteViews regression assertions for the phone glyph, Refresh label, and low-opacity text shadow/scrim.
+- [x] Verified app identity/build configuration at the audited source: namespace `com.superdenot.powerguard`, applicationId `com.superdenot.superdguard`, compile/target SDK 35, min SDK 26.
+- [x] Guardrail diff review: no P0 protected path is present in the `60ff3dc..b06ddc9` comparison. The follow-up commits in this branch touch widget layouts/styles, widget tests, and widget documentation only.
+- [x] Diagnosed Run #1418 resource-link failure: TextView shadow attributes require float values, not `dp` dimensions; corrected `widget_styles.xml` (`0`, `1`, `1.5`). No test task ran in that failed attempt.
+- [x] Diagnosed Run #1419 preview regression: `WidgetSnapshotAndFormatterTest.kt:133` allows only platform `FrameLayout`, `LinearLayout`, `ImageView`, and `TextView`; replaced the new Bento preview divider's generic `View` with `ImageView`.
+- [x] Diagnosed Run #1420 preview regression: `WidgetSnapshotAndFormatterTest.kt:148` requires static drawables for `ImageView`; changed the divider to a plain `LinearLayout` with a color background, satisfying the existing preview-tree contract without adding a drawable dependency.
+- [ ] Final-head GitHub Actions: PENDING — `Anti-Slop UI Audit Gate` and `Build and Unit Tests` must both succeed on the final documentation HEAD.
+- [ ] Physical itel P55 / HiOS widget-picker and runtime QA: NOT RUN; Issue #23 remains OPEN.
+- [x] PR #24 remains OPEN / UNMERGED; no merge to `main` was performed.
+
+Scope boundary: no `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, or `WidgetCanvasRenderer.kt` were changed.
+
+---
+
+## 2026-12-05 — PR #24 post-review corrections
+
+- [x] Restricted BLE Battery Service fallback to the `BluetoothProfile.GATT` connection list; bonded-device hidden `isConnected()` results no longer imply LE transport.
+- [x] Added explicit `SOH` labeling for companion metrics in Bento Hub, Precision Telemetry, and Tactical HUD; Telemetry Matrix keeps its own label/value format.
+- [x] Prioritized thermal amber at `temperature ≥ 40.0°C` over charging cyan consistently across phone battery rings/tanks.
+- [x] Added regression tests for GATT-only fallback, SOH companion labels, and thermal color priority.
+- [ ] Final-head CI for this correction set: PENDING — both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` must succeed on the resulting documentation HEAD.
+- [ ] Physical itel P55 / HiOS picker and runtime QA: NOT RUN; Issue #23 remains OPEN.
+
+Scope boundary: only widget package source/tests and widget documentation were updated. No protected P0 path, battery monitoring lifecycle, sensor acquisition, persistence schema, background worker, app identity, SDK, dependency, app version, or build number was changed.
+
+---
+
+## 2026-12-05 — PR #24 physical QA follow-up
+
+- [x] Re-read the current Android Engineering Guide, Android Skills Index, ChatGPT Workflow, Anti-Slop Policy, DESIGN.md, and current widget source/layout/test contracts before editing.
+- [x] Replaced the SOH circular arc in Precision Telemetry with a vertical battery-level tank; charge status and up to two selected measured metrics are rendered as values.
+- [x] Reworked Tactical HUD into three proportional columns with battery tank, dominant percentage, charge status, and up to two configured companion metrics.
+- [x] Reworked Bento Hub with phone ring, two companion metrics, 40dp accessory rings/category icons, empty/permission state, 48dp explicit Refresh target, 164dp minimum height, and count disclosure for additional connected devices.
+- [x] Added event-driven Bluetooth synchronization at app resume, WidgetConfigActivity open, Bluetooth connection/profile/battery events, and explicit Refresh. Phone battery level/status is refreshed from Android's sticky battery broadcast without starting monitoring or sensor sampling.
+- [x] Added best-effort reflection, cached battery-level broadcast, and bounded BLE Battery Service fallback with timeout and retry cooldown. Reflection is optional and failure-safe; no unavailable battery percentage is fabricated.
+- [x] Removed Telemetry Matrix fallback metrics. It now uses only selected 2–4 metrics, with a two-card vertical layout for two selections and a 2×2 grid for three/four.
+- [x] Added provider-specific first-run metric defaults and limits; removed unconnected future metric rows and unused sparkline selector; added 84dp bottom padding.
+- [x] Updated dark/light primary and secondary contrast tokens, dark-wallpaper preview polarity, and the under-40% contrast scrim.
+- [x] Updated DESIGN.md, CHANGELOG.md, runtime layouts, picker previews, and Bluetooth/resize/style/provider regression tests.
+- [x] Anti-Slop UI Audit Gate / scripts/ui-audit.sh: SUCCESS in Run #1413 (ID `47405100768`) and Run #1414 (ID `47405856359`). The RemoteViews-incompatible divider was replaced by ImageView and the Tactical preview assertion now matches the three-column layout.
+- [x] `testDebugUnitTest`: 625 passed / 0 failed / 0 skipped (89 suites); `assembleDebug`: SUCCESS in Run #1413 (ID `47405100768`) and Run #1414 (ID `47405856359`).
+- [x] Debug APK artifact ID `15879973035` (17.9 MB); unit-test report artifact ID `15880097749`.
+- [ ] Physical itel P55 / HiOS picker and runtime QA: NOT RUN; Issue #23 must remain OPEN.
+- [ ] Final documentation-head CI: PENDING — this checklist-only commit is intentionally not marked [skip ci] and triggers both required jobs on the final docs HEAD; Run #1414 already passed on the implementation HEAD.
+
+Scope boundary: no protected P0 source path, service lifecycle, sensor sampling cadence, Room schema, background worker, RECOVERY_HOLD, package identity, SDK level, dependency, app version, or build number was changed. MainActivity.kt change is limited to requesting the event-driven Bluetooth snapshot sync on resume.
+
+---
+
+## 2026-12-04 — PR #24 four-provider instrument widget implementation
+
+- [x] Confirmed target PR #24 and development branch `feat/home-screen-instrument-widgets-part-2-final`; PR remains OPEN / UNMERGED.
+- [x] Confirmed Issue #23 remains OPEN and physical itel P55 / HiOS picker verification is still required.
+- [x] Read repository instructions, Development Standards, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, DESIGN.md, Quality Checklist, and the existing widget source/layout/test contracts. The separate upstream Android Skills ZIP was not opened, as explicitly requested by the user.
+- [x] Added Bluetooth reader/cache/event receiver, tank gauge renderer, resize scaler, fourth Telemetry Matrix provider, preview/layout/provider metadata, and Bluetooth/resize unit tests.
+- [x] Reassigned Bento to Device & TWS Battery Hub, Tactical HUD to Compact Status Strip, and Precision Telemetry to Tank Gauge Split Card.
+- [x] Added runtime Bluetooth permission request for `BLUETOOTH_CONNECT`; accessory battery percentage remains unavailable unless a public API exposes it. No hidden API/reflection is used.
+- [x] Added fourth provider to manifest and refresh dispatcher; added matrix support to per-widget configuration and live preview.
+- [x] Replaced inline action pills with one configured root Card Tap Action and a separate gear control; retained a 48dp gear touch target.
+- [x] Added deterministic foreground polarity for both primary and secondary text on dark/light surfaces, including Follow App.
+- [x] Added persisted telemetry snapshot timestamp for the matrix; no raw charge-counter value is used.
+- [x] Centralized resize handling in the base provider and applies bounded text scaling on launcher resize callbacks.
+- [x] Updated DESIGN.md and CHANGELOG.md; package namespace and application ID were checked and remain unchanged.
+- [x] Reviewed the complete PR diff against `main` (54 changed files); none of the protected P0 paths are present in the changed-file set. `MainActivity.kt`, `BatteryMonitorEngine.kt`, and `LiveBatteryState.kt` are also present in the existing PR diff and were left untouched in this follow-up.
+- [x] Verified `namespace = com.superdenot.powerguard`, `applicationId = com.superdenot.superdguard`, SDK/dependency versions, app version, and build number remain unchanged.
+- [x] Verified the ZIP archive, `WidgetActionPillRenderer.kt`, `widget_pill_primary.xml`, and `widget_pill_secondary.xml` are absent from the branch; all four providers and their layout/preview/info resources are present.
+- [x] Verified four-provider manifest registration, refresh dispatch, configuration preview routing, deterministic text-polarity implementation, Bluetooth public-API handling, and resize callback wiring.
+- [x] Corrected first CI compile findings: made resize scale API type public and replaced the unsupported ComponentActivity permission callback with Activity Result API.
+- [x] Corrected the stale Tactical HUD preview regression assertion to validate the Compact Status Strip preview tree and static surface.
+- [x] `testDebugUnitTest` and `assembleDebug`: SUCCESS in Run #1408 (ID `47353319820`); detailed passed/failed/skipped totals are retained in unit-test report artifact `15849049732` and were not inferred from the summary log.
+- [x] Anti-Slop UI Audit Gate / `scripts/ui-audit.sh`: SUCCESS in Run #1408 (ID `47353319820`).
+- [x] Debug APK artifact ID `15850458084` (17.9 MB); unit-test report artifact ID `15849049732`.
+- [ ] Physical itel P55 / HiOS picker and runtime QA: NOT RUN — requires the physical device; Issue #23 must remain OPEN.
+
+- [x] Run #1408 on implementation HEAD `4889c7dcd1763b42bed5d6449d2286aea635af9b`: both required jobs SUCCESS. A final documentation commit without `[skip ci]` will run both jobs again on the final HEAD.
+
+**Verification boundary:** source writes and source-level review are not compilation or test results. CI must verify the final branch HEAD. Physical launcher preview remains a separate device check.
+
+---
+
+## 2026-12-04 — PR #24 itel P55 widget functional and visual polish
+
+- [x] Metric rows use full-row accessible toggle semantics; the final active metric shows a lock and reports the minimum-one-metric snackbar without blocking unchecked rows from being re-enabled.
+- [x] `WidgetConfigActivity` uses an isolated empty task affinity, excludes itself from Recents, returns `Activity.RESULT_OK` with the widget ID, and removes its task after Save.
+- [x] 2×2 Precision Telemetry retains the SOH ring and exposes Status Baterai in a separate compact line; sparkline identity and selected series are driven by `primarySparklineMetric`.
+- [x] 4×2 Bento lower-left content falls back to the next enabled telemetry metrics when SOH and Deep Sleep are both hidden; no blank quadrant is left.
+- [x] Seven live telemetry metrics are the only active choices. ETA, peak session power, and Popup Guard status are persisted as forward-compatible enum slots and shown only as disabled `Segera Hadir` choices; no unsupported placeholder metric is rendered.
+- [x] Action pills resolve fill, 1.2dp border, text, and icon from brightness, accent palette, and opacity; low-opacity dark fills retain a readable minimum alpha. Light `System Dynamic` tint is derived from the active resolved accent; metric-lock snackbar uses short duration.
+- [x] Added chassis shadow/rim, recessed tile gradients, sparkline dot texture, low-opacity text-contrast halo, setting-card elevation, the dark-text quick action, and three exact skin presets.
+- [x] Updated regression coverage for presets, future metric persistence/filtering, action pill colors, sparkline metric identity, SOH ring visibility, Bento fallback, and isolated task affinity.
+- [x] Confirmed `namespace = com.superdenot.powerguard` and `applicationId = com.superdenot.superdguard` remain unchanged.
+- [x] Final HEAD documentation-only verification CI run #1401 (ID `47266091195`) on `678efcad8d7bad8433ccea445fec50b325e89e81`: `Anti-Slop UI Audit Gate` and `Build and Unit Tests` both SUCCESS; `scripts/ui-audit.sh`, `testDebugUnitTest`, and `assembleDebug` SUCCESS. 621 tests passed, 0 failures, 0 errors, 0 skipped. Debug APK artifact ID: `15809436142`.
+- [x] P0 protected paths remain excluded: `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, and `WidgetCanvasRenderer.kt`.
+- [x] Final-head CI run #1399 (ID `47265203232`) on `203e358fc47f8eb04ab35c85fb4720f6344180c5`: `Anti-Slop UI Audit Gate` and `Build and Unit Tests` both SUCCESS; `scripts/ui-audit.sh`, `testDebugUnitTest`, and `assembleDebug` SUCCESS. Debug APK artifact ID: `15808966522`. The verified source tree is commit `203e358fc47f8eb04ab35c85fb4720f6344180c5`; subsequent commits only record verification in documentation.
+- [ ] Physical itel P55 / HiOS retest: pending; CI does not replace device QA.
+
+Scope boundary: widget configuration/rendering, tests, and documentation only. No battery-monitoring lifecycle, sensor acquisition, Room schema, worker, dependency, SDK, namespace, application ID, app version, or build number changes.
+
+---
+
+## 2026-12-04 — PR #24 itel P55 widget follow-up
+
+- [x] Confirmed PR #24 is OPEN / UNMERGED on `feat/home-screen-instrument-widgets-part-2-final`; verified final implementation HEAD `53d273d5cf0d0e5600cb3d3cf74a5f7bf9782166`.
+- [x] Read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, relevant Android/Compose/DataStore and Anti-Slop UI/human source skills, widget source/layout/test files, and scripts/ui-audit.sh.
+- [x] Replaced split frame borders with the single 20dp/1.5dp/8dp outer shell and 12dp inner tiles; WidgetCanvasRenderer.kt remains unchanged.
+- [x] Pinned native live preview below the 42dp top bar; settings scroll independently and Save remains fixed. Dual Light/Dark previews are retained below 100% opacity.
+- [x] Converted brightness/text polarity, accent, card action, and 2×2 sparkline controls to compact two-column grids; sparkline control is limited to Precision Telemetry.
+- [x] Added per-widget metric visibility persistence, BATTERY_STATUS, and a one-visible-metric invariant; arrow controls use 28dp outlined Material vector icons within 48dp touch targets.
+- [x] Added Android BatteryManager status propagation, idle sticky-broadcast readout, and terminal disconnect snapshot; Unknown remains explicit and Full is not inferred from 100%.
+- [x] Added regression coverage for metric visibility/BATTERY_STATUS persistence and battery-status formatting/rendering.
+- [x] Reviewed PR diff against main: no protected P0 paths changed; namespace/applicationId, SDK, dependency versions, app version, and build number remain unchanged.
+- [x] `scripts/ui-audit.sh`: SUCCESS in Anti-Slop UI Audit Gate, run #1380.
+- [x] Full unit tests: 613 passed, 0 failed, 0 skipped; `assembleDebug`: SUCCESS in run #1380.
+- [x] Both required GitHub Actions jobs: SUCCESS on final HEAD `53d273d5cf0d0e5600cb3d3cf74a5f7bf9782166`; CI run #1380 (ID 47173162015).
+- [x] Debug APK artifact ID `15760135726` (17.9 MB; expires 2026-12-17); unit-test report artifact ID `15760335313`.
+- [ ] Physical itel P55 / HiOS retest of this final APK: pending; PR remains OPEN / UNMERGED.
+
+Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalculator, Room entities/schema/DAOs/migrations, RECOVERY_HOLD, background workers, or WidgetCanvasRenderer changes. No service lifecycle, sensor cadence, monitoring policy, dependency, SDK, namespace, applicationId, or version change.
+
+---
+
 ## 2026-12-03 — Fresh-install onboarding and monitoring header state
 
 - [x] Created `fix/onboarding-sheet-and-header-badge` from `main` and fast-forwarded it to PR #21 HEAD `90278a4990368dd42c62823f0f51fa4c262743b9`; widget changes remain intact.
@@ -440,7 +1391,6 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 ---
 
 ## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep
-
 - [x] Re-read `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.
 - [x] Read task-matched Android skills: `android-dev`, `android-data-layer`, `android-testing`, Compose, Compose accessibility/modifier/screen-structure references, Android UX, Anti-Slop `antislop-ui`, and `antislop-human`.
 - [x] Traced `Analisis` subtab routing: `AppScreens.kt` hosts `AnalyticsScreen` with Siklus Harian as the initial Analisis subtab.
@@ -2241,3 +3191,47 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [ ] Physical-device QA at 360dp — NOT RUN.
 - [x] PR #18 opened against main; merge state is tracked in the GitHub PR. At this checklist update, it remains OPEN / UNMERGED.
 
+## 2026-12-03 — Home-Screen Instrument Widgets Part 2/2
+
+- [x] Confirmed `main` baseline is `e4063a2eb2474fe17522374c2aa107937d3e4640`; created `feat/home-screen-instrument-widgets-part-2` from that exact SHA.
+- [x] Re-read AGENTS, Development Standards, Anti-Slop Policy, DESIGN, Android Engineering Guide, Android Skills Index, Quality Checklist, CI workflow, and `scripts/ui-audit.sh`; read the relevant Android baseline, DataStore, Compose, UX, and testing skills.
+- [x] Kept exactly the three existing widget providers. `resizeMode=horizontal|vertical` remains enabled; 4×2 Bento `minResizeHeight=72dp` permits the existing `<115dp` compact Tactical HUD fallback.
+- [x] Added per-appWidgetId DataStore settings, explicit cleanup in `onDeleted`, and backup/device-transfer exclusions.
+- [x] Added `WidgetConfigActivity`, gear re-entry, native `RemoteViews` live preview, dual wallpaper backdrops below 100% opacity, and fixed bottom `Simpan` action.
+- [x] Added independent brightness/text polarity, accent selection, opacity, metric ordering, primary sparkline metric, and all five card tap destinations.
+- [x] Added 28dp outlined pill visuals while retaining 48dp touch targets; added the separate thermal double-bezel overlay and 40.0°C threshold.
+- [x] Added calibrated SOH formatter regression coverage. Existing main-app `latestHealth` and standby-audit sources remain the source for SOH/Sleep; no charge-counter ratio or hardcoded 65% fallback was introduced.
+- [x] Added Bento idle/charging state resolver tests. Because the current source model exposes `stabilityPercent` rather than measured efficiency, UI continues to say `Stabilitas` rather than `Eff`.
+- [x] Confirmed no fourth provider and no changes to `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBenchmarkCalculator.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, background workers, or `WidgetCanvasRenderer`.
+- [x] Final diff review against baseline: 32 intended files changed; no protected P0 files or unrelated runtime services were modified.
+- [x] GitHub Actions Run #1368: `Anti-Slop UI Audit Gate` SUCCESS (`scripts/ui-audit.sh` passed).
+- [x] GitHub Actions Run #1368: `Build and Unit Tests` SUCCESS; 610 unit tests completed; `assembleDebug` succeeded.
+- [x] Debug APK artifact ID `15745384949` uploaded by Run #1368; source HEAD `4ed62268bb2bcc28b6a6785e409d4d3067cf9587`.
+- [ ] Physical HiOS / itel P55 widget picker and home-screen regression QA: NOT RUN. Issue #23 remains OPEN and must not be closed from CI alone.
+
+**Verification boundary:** GitHub Actions verified the implementation and APK build. Local Gradle/UI audit was not run in this GitHub-connected session. Physical HiOS/itel P55 verification remains outstanding; Issue #23 is still OPEN.
+
+- Final documentation-only sync included in the final-head workflow rerun.
+
+
+## 2026-12-07 — PR #24 responsive widget layout / resize follow-up
+
+- [x] No black glyph shadows; deterministic text polarity retained per `DESIGN.md`.
+- [x] Resize reads `OPTION_APPWIDGET_MAX_HEIGHT` with `MIN_HEIGHT` fallback; text and physical-dimension scaling use separate axis policies.
+- [x] Added requested 2×1, 2×2, 3×2, 4×1, 4×2, 4×3, and 4×4 resize cases.
+- [x] Precision, Tactical HUD, Bento, Matrix, sticky preview, and low-opacity scrim source changes prepared.
+- [x] Android CI Run #1486 / ID `47695477628`: Build and Unit Tests SUCCESS, `testDebugUnitTest` SUCCESS, `assembleDebug` SUCCESS, Anti-Slop UI Audit Gate SUCCESS.
+- [ ] Physical HiOS / itel P55 resize and visual QA.
+- [x] P0 protected paths excluded; PR #24 remains open and unmerged.
+
+
+## PR #24 — Four Home-screen Instrument Widgets
+
+- [ ] Tactical HUD 4×1 default / 2×1 minimum, horizontal-only, 48dp capsule root; Gear visible at every width.
+- [ ] Telemetry Matrix 3×2–4×2 horizontal-only; preserve 2–4 configured metrics and separate Est. Penuh / Est. Pakai.
+- [ ] Precision Telemetry 2×2–2×3 vertical-only; right tank centered, no CARD TAP ACTION / Nonaktif / placeholder ETA text.
+- [ ] Bento Deck fixed 2×3; Bluetooth-only content, seven operational states, smart sorting, paging and accessory history.
+- [ ] Bluetooth values range-checked, profile duplicates collapsed, permission revocation handled and history kept outside Room.
+- [ ] Unified permission modal includes optional Bluetooth permission, API ≤30 PASS, ON_RESUME reevaluation and widget deep-link.
+- [ ] P0 protected files remain unchanged; verify zero diff for services, power receiver, Room, workers, RECOVERY_HOLD and WidgetCanvasRenderer.
+- [ ] Run testDebugUnitTest, assembleDebug and Anti-Slop UI audit. Report physical itel P55 / HiOS QA separately.

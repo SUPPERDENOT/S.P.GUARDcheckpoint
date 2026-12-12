@@ -1,77 +1,69 @@
 # SUPERD POWER GUARD — UI Design System
 
-Version: 1.0
-Direction: Industrial Instrument
-Scope: Android app screens and Home-Screen Instrument Widgets (2×2, 4×1, 4×2). Notification visuals and the Status Bar Indicator renderer remain separate surfaces.
+Version: 1.1
+Direction: Industrial Instrument (In-App Screens) + Adaptive Telemetry Surface (Home-Screen Widgets)
+Scope: Android app screens and Home-Screen Instrument Widgets (`2×1`–`4×1`, `2×2`–`4×2`, `3×2`–`4×2`). Notification visuals and the Status Bar Indicator renderer remain separate surfaces.
 
 ## Product character
 A precise, calm battery diagnostic instrument. The interface should feel engineered and trustworthy, not like a generic fintech dashboard or a decorative gaming HUD. Show measured facts first; label estimates and unavailable values honestly.
 
 ## Visual language
-- Canvas: warm ivory `#F4F0E7`.
-- Primary surface: paper `#FFFCF6`.
-- Secondary surface: mineral `#E9E3D8`.
-- Main text: graphite `#252923`.
-- Secondary text: slate `#62665F`.
-- Primary action / instrument accent: safety orange `#D96B2B`.
-- Positive state: restrained deep green `#39765B`.
-- Caution: ochre `#A87524`.
-- Anomaly: brick red `#B8473D`.
-- Avoid neon cyan/green, pure-black panels, decorative gradients, glowing borders, and color as the only status cue.
-
-## Layout and hierarchy
-1. Each screen has one clear page title and one concise purpose statement.
-2. The most decision-relevant battery value is the visual anchor.
-3. Related measurements are grouped by diagnostic meaning, not placed in equally weighted generic cards.
-4. Use consistent 8dp spacing increments, 16–20dp screen gutters, and 12–16dp component radii.
-5. Prefer flat paper surfaces, thin neutral dividers, and selective borders over nested cards.
-6. Avoid horizontal layouts that force small labels or clipped values on narrow phones.
-7. Touch targets must be at least 48dp; body copy should remain comfortably readable.
+- **In-App Screens (Industrial Instrument Paper Palette):**
+  - Canvas: warm ivory `#F4F0E7`; Primary surface: paper `#FFFCF6`; Secondary surface: mineral `#E9E3D8`.
+  - Main text: graphite `#252923`; Secondary text: slate `#62665F`.
+  - Primary action / instrument accent: safety orange `#D96B2B`; Positive state: restrained deep green `#39765B`; Caution: ochre `#A87524`; Anomaly: brick red `#B8473D`.
+  - Avoid decorative gradients, glowing borders, and color as the only status cue.
+- **Home-Screen Instrument Widgets (Adaptive OLED/Light Surface Tokens):**
+  - Support user-configured Dark / True Black OLED and Light surfaces with configurable background opacity (`0–100%`).
+  - Battery tank & ring outline stroke: `1.5dp` using `#94A3B8` on dark surfaces and `#64748B` on light surfaces so gauge silhouettes remain crisp on `#000000` OLED backgrounds.
+  - Semantic gauge fill accents: `#10B981` (charging), `#38BDF8` (discharging), and `#F59E0B` (thermal caution when battery temperature exceeds `40.0°C`).
 
 ## Home-Screen Instrument Widgets
 
-Home-screen widgets are supported surfaces within the Industrial Instrument design system. The first supported skin is `MINIMAL_PRECISION`, with three launcher footprints: `2×2`, `4×1`, and `4×2`.
+Home-screen widgets are bounded Industrial Instrument surfaces with four distinct roles and strict HiOS-calibrated resize envelopes (`360dp` portrait 4-column grid):
 
-- Resolve widget colors from the active `ThemePreferences` / `ThemePack` configuration. Follow all shipped dark ThemePack variants and the Basic Light appearance; Basic System follows the current system appearance. Reuse semantic theme colors rather than hard-coded widget palettes.
-- Telemetry readouts are silent, passive, and non-clickable. Values must preserve sensor availability and provenance; unavailable values remain unavailable and must never be rendered as zero or inferred.
-- Only explicit action buttons are interactive: `Cek Pop-Up`, `Uji 30d`, and `Uji Charger`. Each button must have a real destination and an immutable explicit PendingIntent. Do not make metric labels, charts, tiles, or decorative regions clickable.
-- Widget snapshots are passive cached state. Refresh only when foreground UI telemetry, benchmark leaderboard, standby audit, or active theme state changes. Do not introduce a widget polling service, periodic worker, AlarmManager schedule, receiver-driven polling, or wake lock.
-- Bitmap drawing and caching must be bounded; each cached bitmap must remain below 1 MiB so widget updates stay within Binder transaction limits. Keep the cache LRU-bounded and avoid rendering work when its key is unchanged.
-- Widgets are compact instrument readouts, not miniature app screens. Preserve clear numeric hierarchy, restrained surfaces, readable units, and the same semantic status colors as the active app theme.
-- 2×2 Precision Telemetry: place the SOH arc at left, current / sparkline / power-temperature readouts at right, and a centered Cek Pop-Up action dock below.
-- 4×1 Tactical HUD: keep the two-line telemetry block at left and the Cek Pop-Up / Uji 30d action dock at right.
-- 4×2 Bento Diagnostic Deck: use four purpose-led tiles for live telemetry, the top charger benchmark, SOH / Sleep, and the two stacked Cek Pop-Up / Uji Charger actions.
-- Keep each widget action's full clickable container at least 48dp high. The widget root, tile surfaces, telemetry text, and chart images must have no click PendingIntent; attach immutable explicit PendingIntents only to the named action containers.
-- Launcher provider metadata must omit a configuration activity and set updatePeriodMillis=0. The app requests ACTION_APPWIDGET_UPDATE only after an observed foreground-UI snapshot write; providers must not poll or schedule their own refresh.
-- Charger leaderboard ranking is based on the existing sustained-power ordering. The current ChargerProfile model exposes stabilityPercent, not a measured efficiency field; label that value as stability and never rename it to efficiency without a verified source.
+- **Surface, Rim & Contrast Rules:**
+  - Use one `20dp` outer surface with an `8dp` content inset; do not stack an independently filled inner tile. The optional `List Tema` is a crisp `1.5dp` vector rim tinted from the selected accent palette; `Tanpa List` removes it. No raster corner brackets, top handle, shadow blobs, or decorative glyph-shadow layer. At `0%` opacity the fill alpha is exactly zero; only the explicitly selected vector rim may remain.
+  - Use deterministic widget text polarity: primary `#F8FAFC` and secondary `#CBD5E1` on dark surfaces (including dark `Follow App`); primary `#0F172A` and secondary `#334155` on light surfaces (including light `Follow App`). Below `45%` opacity (`1–44%`), apply a deterministic background scrim and high-contrast accent variant without adding black glyph shadows to text.
+- **Interaction & Refresh Lifecycle:**
+  - Telemetry labels and values are passive. The widget root has one configured Card Tap Action, including `Nonaktif`; when Off is selected the root has no click `PendingIntent`. The separate Gear remains visible on all four widgets. Bento Refresh and Gear use compact `24×36dp` targets within its fixed 2×3 header; the Tactical HUD keeps Gear visible while the text column compresses at 2×1. The gear reopens settings for the exact `appWidgetId`.
+  - Keep `updatePeriodMillis=0`. Refresh only from observed snapshot changes, explicit Bluetooth connection/battery events, app resume, widget configuration open, or the Hub's explicit Refresh action. Clean up per-widget state in `onDeleted`.
+- **1. Tactical HUD — Capsule Status Strip (`2×1` to `4×1`, Locked Single Row):**
+  - Metadata bounds: `resizeMode="horizontal"`, default `4×1` (`minWidth="250dp"`, `minHeight="40dp"`, `targetCellWidth="4"`, `targetCellHeight="1"`), resize limits `minResizeWidth="110dp"`, `minResizeHeight="40dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="76dp"`.
+  - Outer capsule geometry: wrap the visible pill card inside a transparent `match_parent` frame with **`layout_height="48dp"`** and **`layout_gravity="center_vertical"`** so its vertical thickness matches the system Google Search bar.
+  - Proportional vertical battery tank: `14×26dp` at `4×1`, `12×22dp` at `3×1`, and `11×20dp` at `2×1`.
+  - Content adaptation: preserve user-selected companion telemetry across all widths (`4×1`, `3×1`, `2×1`) by scaling down typography (`COMPLEX_UNIT_DIP`) and keeping two concise lines (`maxLines="1"` + `ellipsize="end"` per line within the `48dp` capsule) instead of dropping metrics or showing bare `Drain`/`Charge` labels. Omit the ETA segment cleanly when ETA is unavailable so no trailing `• ~` is rendered.
+- **2. Precision Telemetry — Tank Gauge Split Card (`2×2` to `4×2`, Locked Two Rows):**
+  - Metadata bounds: `resizeMode="horizontal|vertical"`, `minResizeWidth="110dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="146dp"`.
+  - Strict two-column horizontal layout across all widths (`2×2` and `4×2`): the left column (`layout_weight="1"`, vertically centered) carries the `SPG BATERAI` header, dominant battery percentage, charge status, valid ETA (or `Menghitung...` when calibrating, never a bare `~`), up to two selected companion metrics, and snapshot timestamp (`HH:mm`); the right column carries an upright proportional vertical battery tank (`34×64dp` at `2×2`, scaling up to `52×96dp` at `4×2`). The tank represents battery level, not SOH.
+- **3. Telemetry Matrix — Configurable Metric Grid (`2×2` to `4×2`, Locked Two Rows):**
+  - Metadata bounds: `resizeMode="horizontal|vertical"`, `minResizeWidth="110dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="146dp"`.
+  - Show 100% of the 2–4 user-selected metrics from `WidgetConfigStore` at every width (`2×2` and `4×2`) without dropping or replacing chosen slots. Two selections use the two-metric layout; three or four selections use the `2×2` grid.
+  - Pair ETA labels accurately with state (`Estimasi Penuh` / `Est. Penuh` while charging; `Estimasi Pakai` / `Est. Pakai` while discharging; `Menghitung` or `--` when unavailable). Keep the synchronized snapshot update stamp (`HH:mm`) in the header beside the settings gear.
+- **4. Bento — Device & TWS Battery Hub (`3×2` to `4×2`, Locked Two Rows):**
+  - Metadata bounds: `resizeMode="horizontal|vertical"`, `minResizeWidth="180dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="148dp"`.
+  - Header title adapts to width: `PERANGKAT & TWS` below 4 columns (`3×2`) and `PERANGKAT & AKSESORIS` at 4+ columns (`4×2`). Display the snapshot timestamp (`HH:mm`) beside the `48dp` Refresh target and `48dp` gear target.
+  - Show phone battery percentage/status in a `56–64dp` ring and up to two configured companion metrics (omitting `SOH --%` when SOH is unavailable), plus connected Bluetooth accessories with `40–44dp` rings, category icons, and names. Require `BLUETOOTH_CONNECT` on Android 12+ and show `Izinkan Bluetooth untuk memantau TWS` when permission is missing.
+- **ETA & Bluetooth Provenance:**
+  - Charging ETA consumes the resolved service ETA or a positive OS-provided estimate; battery ETA uses design capacity × level and the most recent valid average discharge current from the standby-audit window. Never substitute instantaneous current for a calibrated average or render standalone `~` / `—` characters.
+  - Reflective reads of `BluetoothDevice.getBatteryLevel()` and `isConnected()` are best-effort only (`runCatching`), falling through to cached system battery-level broadcasts and BLE Battery Service (`0x180F` / `0x2A19`) with an 8-second timeout and per-device cooldown. Display `Baterai tidak diekspos` when unexposed; never fabricate an accessory percentage.
+- **Settings Preview & Picker Parity:**
+  - `WidgetConfigActivity` renders its sticky wallpaper preview above the scrollable settings list on an opaque solid surface so scrolling controls never bleed through. Static picker previews remain separate from runtime `RemoteViews` layouts (`previewLayout` declared on every provider).
 
 ## Typography
-- Use Material typography roles consistently.
-- Numeric readings may use headline styles and tabular-friendly alignment.
-- Section labels are sentence case; avoid excessive all-caps micro-labels.
-- Use Indonesian consistently for user-facing copy, retaining standard technical units and terms where useful.
-
-## Interaction and states
-- Every interactive row/button has a clear affordance and accessible description.
-- Provide loading, empty, unavailable, normal, caution, and anomaly states where applicable.
-- Never use color alone to communicate charging or anomaly state.
-- Do not render fake disabled/coming-soon controls as if they were functional features.
-- Settings are grouped by user intent: Monitoring, Status Bar, Battery Calibration, Android Access, About.
-
-## Data integrity
-- Distinguish source, protocol, measured battery-side values, and charging progress.
-- Unknown protocol remains explicitly unknown; never infer a protocol from current, voltage, or wattage thresholds.
-- Missing sensor values display as unavailable, not zero.
-- Anomaly copy must describe an indication, not claim hardware failure.
-- UI-only work must not alter monitoring cadence, sensor acquisition, persistence, alert logic, or charging calculations.
+- Use Material typography roles consistently for in-app screens.
+- **Runtime `RemoteViews` Anti-Clipping Rules:**
+  - Primary numeric readouts (`85%`, `+6.6 W`, `+1623 mA`) use single-line tabular alignment (`android:maxLines="1"`, `android:ellipsize="end"`).
+  - Adaptive labels, status lines, and multi-word descriptions on narrow footprints (`2×2`, `3×2`) allow up to two lines (`android:maxLines="2"`, `android:ellipsize="end"`, `android:lineSpacingMultiplier="0.92"`) with calibrated `COMPLEX_UNIT_DIP` sizing on compact slots so system accessibility `fontScale` does not overflow widget bounds.
+- Use Indonesian consistently for user-facing copy, retaining standard technical units (`W`, `V`, `mA`, `°C`, `TWS`) where useful.
 
 ## Anti-Slop review gate
 A UI change is not ready unless all are true:
-- [ ] The screen has a clear information hierarchy and one primary focal point.
+- [ ] The screen or widget has a clear information hierarchy and one primary focal point.
 - [ ] Components are justified by content; no card grid added merely for visual symmetry.
-- [ ] Color has semantic purpose and remains restrained.
-- [ ] Labels are concise, specific, and consistent in Indonesian.
-- [ ] Small-screen layout, long values, empty states, and unavailable data are considered.
+- [ ] Color has semantic purpose and follows either the In-App Industrial Instrument palette or the Adaptive Widget Surface tokens.
+- [ ] Labels are concise, specific, and consistent in Indonesian without duplicate status phrasing or raw `--%` / trailing `~` artifacts.
+- [ ] Small-screen layout (`2×1`, `2×2`, `3×2`), long worst-case values, empty states, and unavailable data are verified without character clipping.
 - [ ] Controls are functional and have clear interaction feedback.
 - [ ] No unsupported claims, fake metrics, or invented protocol labels.
 - [ ] No unrelated feature, service, database, or monitoring behavior changed.
@@ -83,3 +75,19 @@ A UI change is not ready unless all are true:
 - Future widget skins beyond the initial Home-Screen Instrument Widget contract.
 - Charger cutoff / charge limiting.
 - Battery monitoring engine, service lifecycle, sensor polling, repository, and database behavior.
+
+
+## PR #24 — Home-screen Instrument Widgets (2026-12-07)
+
+This contract supersedes earlier widget footprint notes for the four providers, calibrated for portrait 360dp / four-column HiOS launchers.
+
+| Widget | Footprint | Resize | Contract |
+|---|---|---|---|
+| Tactical HUD | 4×1 default; 2×1 min | Horizontal only, 140–360dp; 48dp capsule root | Three width tiers, two telemetric lines, Gear always visible |
+| Telemetry Matrix | 3×2 min; 4×2 max | Horizontal only, two rows fixed | 2–4 selected metrics, separate Est. Penuh / Est. Pakai, HH:mm lower-left |
+| Precision Telemetry | 2×2 min; 2×3 max | Vertical only, width fixed | Left telemetry column, centered right tank, HH:mm lower-left |
+| Bento Deck | Fixed 2×3 | Resize disabled | Bluetooth accessories only; 54dp focus ring or three linear capsule rows, HH:mm lower-left |
+
+Bento Deck never renders host-phone battery, SOH or DRAIN data. Bluetooth levels are valid only in 0..100; unknown levels show connected without a percentage. Connected devices are deduplicated and sorted by known battery level ascending, then unknown levels. Permission, adapter-off, previous-accessory and never-connected states remain distinct. Last accessory history uses widget SharedPreferences, not Room.
+
+All runtime text remains bounded with end ellipsis. Gear controls remain visible at supported sizes. Widget timestamps use the persisted snapshot update time; saving widget settings refreshes the timestamp without fabricating sensor data.

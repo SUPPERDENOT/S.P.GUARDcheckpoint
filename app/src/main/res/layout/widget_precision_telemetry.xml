@@ -3,130 +3,185 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:minWidth="180dp"
-    android:minHeight="140dp">
-
+    android:clipChildren="false">
     <ImageView
         android:id="@+id/widget_surface"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:contentDescription="@null"
         android:scaleType="fitXY"
-        android:src="@drawable/widget_preview_precision" />
+        android:contentDescription="@null" />
+    <ImageView
+        android:id="@+id/widget_low_opacity_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:contentDescription="@null" />
+    <ImageView
+        android:id="@+id/widget_rim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:contentDescription="@null" />
+<FrameLayout android:id="@+id/widget_action_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@android:color/transparent" android:clickable="false" android:focusable="false" android:visibility="gone" android:elevation="1dp">
+        <ImageView
+            android:id="@+id/widget_water_wave_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            android:visibility="gone"
+            android:clickable="false"
+            android:focusable="false"
+            android:contentDescription="@null" />
+    </FrameLayout>
+<ImageView android:id="@+id/widget_ripple_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_card_ripple" android:scaleType="fitXY" android:clickable="true" android:focusable="false" android:visibility="gone" android:contentDescription="@null" />
 
     <LinearLayout
+        android:id="@+id/precision_content_stack"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingStart="9dp"
-        android:paddingTop="7dp"
-        android:paddingEnd="9dp"
-        android:paddingBottom="5dp">
-
+        android:clipChildren="false">
         <LinearLayout
+            android:id="@+id/precision_header_row"
+            android:elevation="2dp"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="28dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <FrameLayout
-                android:layout_width="76dp"
-                android:layout_height="76dp">
-
-                <ImageView
-                    android:id="@+id/soh_arc"
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:scaleType="fitCenter" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/soh_value"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:maxLines="1"
-                        android:text="--%"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/soh_label"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="SOH"
-                        android:textSize="9sp" />
-                </LinearLayout>
-            </FrameLayout>
-
-            <LinearLayout
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="8dp">
+            <TextView
+                android:id="@+id/precision_header"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center_vertical"
-                android:orientation="vertical"
-                android:paddingStart="7dp">
-
-                <TextView
-                    android:id="@+id/current_value"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="— mA"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <ImageView
-                    android:id="@+id/current_sparkline"
-                    android:layout_width="match_parent"
-                    android:layout_height="27dp"
-                    android:contentDescription="@null"
-                    android:scaleType="fitCenter" />
-
-                <TextView
-                    android:id="@+id/power_temperature"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="— W · —°C"
-                    android:textSize="10sp"
-                    android:textStyle="normal" />
-            </LinearLayout>
+                android:text="SPG BATERAI"
+                android:textSize="10dp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/widget_settings_button"
+                android:layout_width="28dp"
+                android:layout_height="20dp"
+                android:gravity="center"
+                android:contentDescription="Pengaturan widget"
+                android:text="⚙"
+                android:textSize="16dp"
+                android:maxLines="1"
+                android:ellipsize="end" />
         </LinearLayout>
 
-        <FrameLayout
-            android:id="@+id/action_popup_button"
-            android:layout_width="118dp"
-            android:layout_height="48dp"
-            android:layout_gravity="center_horizontal">
-
-            <ImageView
-                android:id="@+id/action_popup_background"
-                android:layout_width="match_parent"
+        <LinearLayout
+            android:id="@+id/precision_content_row"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="6dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:clipChildren="false"
+            android:orientation="horizontal">
+            <LinearLayout
+                android:id="@+id/precision_main_row"
+                android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:contentDescription="@null"
-                android:scaleType="fitXY" />
-
-            <TextView
-                android:id="@+id/action_popup_label"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="start|top"
+                android:paddingTop="0dp"
+                android:clipChildren="false"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/battery_percent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:fontFamily="sans-serif-condensed"
+                    android:text="--%"
+                    android:textSize="34dp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingExtra="0dp" />
+                <TextView
+                    android:id="@+id/battery_status_line"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:text="Discharging"
+                    android:textSize="10dp"
+                    android:layout_marginTop="1dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingExtra="0dp" />
+                <TextView
+                    android:id="@+id/battery_eta_line"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:text="~8j 21m"
+                    android:textSize="9dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingExtra="0dp" />
+                <TextView
+                    android:id="@+id/metric_line_one"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:text="35.9°C"
+                    android:textSize="9.5dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingExtra="0dp" />
+                <TextView
+                    android:id="@+id/metric_line_two"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:visibility="gone"
+                    android:textSize="9.5dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingExtra="0dp" />
+            </LinearLayout>
+            <FrameLayout
+                android:id="@+id/battery_tank_container"
+                android:layout_width="32dp"
+                android:layout_height="64dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="0dp"
                 android:gravity="center"
-                android:maxLines="1"
-                android:text="Cek Pop-Up"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </FrameLayout>
+                android:clipChildren="false">
+                <ImageView
+                    android:id="@+id/battery_tank"
+                    android:layout_width="32dp"
+                    android:layout_height="64dp"
+                    android:layout_gravity="center"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Indikator level baterai" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/battery_updated_at"
+            android:layout_width="match_parent"
+            android:layout_height="20dp"
+            android:gravity="center"
+            android:paddingBottom="6dp"
+            android:text="12:45"
+            android:textSize="9.5dp"
+            android:maxLines="1"
+            android:ellipsize="end" />
     </LinearLayout>
+
+    
 </FrameLayout>

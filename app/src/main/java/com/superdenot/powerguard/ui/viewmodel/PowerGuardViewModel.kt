@@ -29,6 +29,9 @@ import com.superdenot.powerguard.data.repository.DesignCapacitySetting
 import com.superdenot.powerguard.data.repository.ChargeGuardSettings
 import com.superdenot.powerguard.data.repository.ChargeGuardAlertSoundSetting
 import com.superdenot.powerguard.domain.engine.ChargeGuardConfiguration
+import com.superdenot.powerguard.domain.engine.DischargingEtaEstimator
+import com.superdenot.powerguard.domain.analytics.BatteryHealthSummaryMapper
+import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
 import com.superdenot.powerguard.data.repository.StatusBarIndicatorSetting
 import com.superdenot.powerguard.domain.model.StatusBarParameter
 import com.superdenot.powerguard.domain.model.StatusBarDisplayMode
@@ -47,6 +50,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -89,6 +93,9 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
     private var fallbackSensorJob: Job? = null
     private val _fallbackLiveState = MutableStateFlow(repository.readDirectSensorSnapshot())
     private val _fallbackUpdatedAtElapsedRealtime = MutableStateFlow(SystemClock.elapsedRealtime())
+    private val dischargingEtaEstimator = DischargingEtaEstimator()
+    private val _dischargingEtaMinutes = MutableStateFlow<Long?>(null)
+    val dischargingEtaMinutes: StateFlow<Long?> = _dischargingEtaMinutes.asStateFlow()
     val liveState: StateFlow<LiveBatteryState> = repository.liveServiceState
     val isServiceRunning: StateFlow<Boolean> = repository.isServiceRunning
     val lastSensorUpdateElapsedRealtime: StateFlow<Long> = repository.lastSensorUpdateElapsedRealtime
@@ -280,6 +287,19 @@ class PowerGuardViewModel(application: Application) : AndroidViewModel(applicati
     val isBatteryOptimizationIgnored: StateFlow<Boolean> = _isBatteryOptimizationIgnored.asStateFlow()
 
     init {
+        // Reuse the existing foreground fallback stream; no extra sensor read or service lifecycle change.
+        viewModelScope.launch(Dispatchers.Default) {
+            fallbackState.collect { live ->
+                val health = latestHealth.value?.let {
+                    BatteryHealthSummaryMapper.map(it.estimatedCapacityMah, it.healthPercentage, it.designCapacityMah)
+                }
+                val configuredDesignCapacity = designCapacitySetting.value.capacityMah ?: health?.designCapacityMah
+                val effectiveCapacity = DischargingEtaEstimator.effectiveCapacityMah(configuredDesignCapacity, health?.healthPercentage)
+                val eta = dischargingEtaEstimator.addSample(live, effectiveCapacity, SystemClock.elapsedRealtime())
+                _dischargingEtaMinutes.value = eta
+                WidgetSnapshotStore(getApplication()).updateDischargingEta(eta)
+            }
+        }
         // Hanya mulai service otomatis saat startup jika charger benar-benar tersambung;
         // jika tidak mengisi daya, rekonsiliasi sesi atau checkpoint yang belum selesai dengan aman.
         startMonitorIfCharging()

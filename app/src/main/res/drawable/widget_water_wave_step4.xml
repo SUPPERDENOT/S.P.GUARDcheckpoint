@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="400dp"
+    android:height="200dp"
+    android:viewportWidth="400"
+    android:viewportHeight="200">
+    <clip-path android:pathData="M 22,0 L 378,0 Q 400,0 400,22 L 400,178 Q 400,200 378,200 L 22,200 Q 0,200 0,178 L 0,22 Q 0,0 22,0 Z" />
+    <path
+        android:name="wave_body"
+        android:pathData="M 60,210 C 112,166 130,164 182,120 C 208,98 210,50 238,-12 L 302,-12 C 268,54 280,100 250,138 C 208,186 142,198 118,210 Z"
+        android:fillType="nonZero"
+        android:fillAlpha="0.96">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="200"
+                android:endX="400"
+                android:endY="0">
+                <item android:offset="0.0" android:color="#0038BDF8" />
+                <item android:offset="0.52" android:color="#6638BDF8" />
+                <item android:offset="1.0" android:color="#1A38BDF8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:name="wave_crest"
+        android:pathData="M 70,204 C 118,160 145,155 195,114 C 222,90 222,45 250,-7"
+        android:fillColor="#00000000"
+        android:strokeColor="#D9E0F2FE"
+        android:strokeAlpha="0.96"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

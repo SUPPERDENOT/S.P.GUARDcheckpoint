@@ -151,7 +151,11 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
     val serviceAt by vm.lastSensorUpdateElapsedRealtime.collectAsState()
     val fallbackAt by vm.fallbackUpdatedAtElapsedRealtime.collectAsState()
     val state = selectDashboardLiveState(running, service, fallback, serviceAt, fallbackAt, SystemClock.elapsedRealtime())
+    val isUnpluggedDischarging = !state.isPowerConnected &&
+        state.batteryChargeStatus != com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING &&
+        state.isChargingStatusAvailable && state.isCurrentAvailable && state.currentMa in -6_000..-50
     val health by vm.latestHealth.collectAsState()
+    val dischargingEtaMinutes by vm.dischargingEtaMinutes.collectAsState()
     val healthSummary = remember(health) {
         health?.let { BatteryHealthSummaryMapper.map(it.estimatedCapacityMah, it.healthPercentage, it.designCapacityMah) }
     }
@@ -180,7 +184,7 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
         longPressInfoTitle = title
         longPressInfoBody = body
     }
-    val overviewMetrics = remember(state, currentSessionSamples, healthSummary, inMemorySessionPeakCurrentMa) {
+    val overviewMetrics = remember(state, currentSessionSamples, healthSummary, inMemorySessionPeakCurrentMa, dischargingEtaMinutes) {
         OverviewMetricsFormatter.format(
             isChargingStatusAvailable = state.isChargingStatusAvailable,
             isCharging = state.isCharging,
@@ -196,7 +200,9 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
             liveCurrentMa = state.currentMa.takeIf { state.isCurrentAvailable },
             inMemoryPeakCurrentMa = inMemorySessionPeakCurrentMa.takeIf { it > 0 },
             batteryLevel = state.level.takeIf { state.isLevelAvailable },
-            isPowerConnected = state.isPowerConnected
+            isPowerConnected = state.isPowerConnected,
+            isDischarging = isUnpluggedDischarging,
+            dischargingEtaMinutes = dischargingEtaMinutes
         )
     }
     val sohSummary = OverviewMetricsFormatter.formatSohSummary(healthSummary?.healthPercentage)
@@ -266,6 +272,15 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
                             Spacer(Modifier.width(6.dp))
                             Text(gaugeStatus, style = MaterialTheme.typography.labelLarge,
                                 color = gaugeColor, fontWeight = FontWeight.Bold)
+                        }
+                        if (isUnpluggedDischarging) {
+                            Text(
+                                "Estimasi Baterai · " + com.superdenot.powerguard.domain.engine.DischargingEtaEstimator.formatCompact(dischargingEtaMinutes),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             HeroMetric("Daya", if (state.isPowerAvailable) String.format(Locale.US, "%.2f W", state.powerWatt) else "—",
@@ -438,10 +453,14 @@ fun ChargingScreen(
     }
     val service by vm.liveState.collectAsState()
     val fallback by vm.fallbackState.collectAsState()
+    val dischargingEtaMinutes by vm.dischargingEtaMinutes.collectAsState()
     val running by vm.isServiceRunning.collectAsState()
     val serviceAt by vm.lastSensorUpdateElapsedRealtime.collectAsState()
     val fallbackAt by vm.fallbackUpdatedAtElapsedRealtime.collectAsState()
     val state = selectDashboardLiveState(running, service, fallback, serviceAt, fallbackAt, SystemClock.elapsedRealtime())
+    val isUnpluggedDischarging = !state.isPowerConnected &&
+        state.batteryChargeStatus != com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING &&
+        state.isChargingStatusAvailable && state.isCurrentAvailable && state.currentMa in -6_000..-50
     val currentSamples by vm.currentSessionSamples.collectAsState()
     val thermalSummary = remember(currentSamples) {
         ChargingThermalPhaseAnalyzer.analyze(currentSamples.map { sample ->
@@ -562,6 +581,12 @@ fun ChargingScreen(
                             else if (state.isCharging) "Menunggu pemantauan"
                             else "Tidak mengisi"
                         )
+                        if (isUnpluggedDischarging) {
+                            DiagnosticLine(
+                                "Estimasi baterai",
+                                com.superdenot.powerguard.domain.engine.DischargingEtaEstimator.formatCompact(dischargingEtaMinutes)
+                            )
+                        }
                     }
                 }
             }

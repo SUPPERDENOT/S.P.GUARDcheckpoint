@@ -2,6 +2,11 @@ package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.superdenot.powerguard.domain.model.BatteryChargeStatus
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 
 /**
  * Passive app-private snapshot cache. It owns no scheduler, receiver, service, worker,
@@ -15,22 +20,73 @@ class WidgetSnapshotStore(context: Context) {
     )
 
     @Synchronized
-    fun updateTelemetry(snapshot: WidgetTelemetrySnapshot, forceImmediate: Boolean = false) {
+    fun updateTelemetry(
+        snapshot: WidgetTelemetrySnapshot,
+        forceImmediate: Boolean = false,
+        dispatchRefresh: Boolean = true
+    ) {
+        val safeSnapshot = snapshot.sanitizedForWidget()
         val editor = preferences.edit()
-            .putNullableInt(KEY_BATTERY_PERCENT, snapshot.batteryPercent)
-            .putNullableInt(KEY_CURRENT_MA, snapshot.currentMa)
-            .putNullableInt(KEY_VOLTAGE_MV, snapshot.voltageMv)
-            .putNullableFloat(KEY_POWER_WATT, snapshot.powerWatt)
-            .putNullableFloat(KEY_TEMPERATURE_C, snapshot.temperatureCelsius)
-            .putNullableFloat(KEY_SOH_PERCENT, snapshot.sohPercent)
-            .putBoolean(KEY_IS_CHARGING, snapshot.isCharging)
-        val existing = readSparkline()
-        val next = WidgetSparklineBuffer(initialValues = existing).let { buffer ->
-            snapshot.currentMa?.toFloat()?.let(buffer::append) ?: buffer.snapshot()
+            .putNullableInt(KEY_BATTERY_PERCENT, safeSnapshot.batteryPercent)
+            .putNullableInt(KEY_CURRENT_MA, safeSnapshot.currentMa)
+            .putNullableInt(KEY_VOLTAGE_MV, safeSnapshot.voltageMv)
+            .putNullableFloat(KEY_POWER_WATT, safeSnapshot.powerWatt)
+            .putNullableFloat(KEY_TEMPERATURE_C, safeSnapshot.temperatureCelsius)
+            .putNullableFloat(KEY_SOH_PERCENT, safeSnapshot.sohPercent)
+            .putBoolean(KEY_IS_CHARGING, safeSnapshot.isCharging)
+            .putBoolean(KEY_POWER_CONNECTED, safeSnapshot.isPowerConnected)
+            .putString(KEY_BATTERY_STATUS, safeSnapshot.batteryChargeStatus.name)
+            .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, safeSnapshot.isChargingStatusAvailable)
+            .putNullableInt(KEY_DESIGN_CAPACITY_MAH, safeSnapshot.designCapacityMah)
+            .putNullableLong(KEY_CHARGING_ETA_MINUTES, safeSnapshot.chargingEtaMinutes)
+            .putBoolean(KEY_CHARGING_ETA_TRACKING, safeSnapshot.isChargingEtaTracking)
+            .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
+        if (safeSnapshot.averageDischargeCurrentUpdatedAtMillis != null) {
+            safeSnapshot.averageDischargeCurrentMa?.let { editor.putString(KEY_AVERAGE_DISCHARGE_CURRENT_MA, it.toString()) }
+                ?: editor.remove(KEY_AVERAGE_DISCHARGE_CURRENT_MA)
+            editor.putLong(KEY_AVERAGE_DISCHARGE_CURRENT_AT, safeSnapshot.averageDischargeCurrentUpdatedAtMillis)
         }
-        editor.putString(KEY_SPARKLINE, next.joinToString(","))
+        editor.putString(KEY_SPARKLINE, appendSparkline(KEY_SPARKLINE, safeSnapshot.currentMa?.toFloat()).joinToString(","))
+        editor.putString(KEY_POWER_SPARKLINE, appendSparkline(KEY_POWER_SPARKLINE, safeSnapshot.powerWatt).joinToString(","))
+        editor.putString(KEY_TEMPERATURE_SPARKLINE, appendSparkline(KEY_TEMPERATURE_SPARKLINE, safeSnapshot.temperatureCelsius).joinToString(","))
+        editor.putString(KEY_VOLTAGE_SPARKLINE, appendSparkline(KEY_VOLTAGE_SPARKLINE, safeSnapshot.voltageMv?.let { it / 1000f }).joinToString(","))
         editor.apply()
-        WidgetRefreshDispatcher.requestRefresh(appContext, snapshot.isCharging, forceImmediate)
+        if (dispatchRefresh) {
+            WidgetRefreshDispatcher.requestRefresh(appContext, safeSnapshot.isCharging, forceImmediate)
+        }
+    }
+
+    /** Persists the latest stable ETA calculated from the existing foreground sensor stream. */
+    @Synchronized
+    fun updateDischargingEta(minutes: Long?) {
+        preferences.edit()
+            .putNullableLong(KEY_DISCHARGING_ETA_MINUTES, minutes?.takeIf { it > 0L })
+            .putNullableLong(KEY_DISCHARGING_ETA_UPDATED_AT, minutes?.takeIf { it > 0L }?.let { System.currentTimeMillis() })
+            .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
+            .apply()
+        if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
+            WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging)
+        }
+    }
+
+    /** Refreshes only Android's sticky battery level/status; sensor metrics remain untouched. */
+    @Synchronized
+    fun updateBatteryStatus(levelPercent: Int?, status: BatteryChargeStatus, statusAvailable: Boolean, isPowerConnected: Boolean? = null) {
+        val editor = preferences.edit()
+            .putString(KEY_BATTERY_STATUS, status.name)
+            .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, statusAvailable)
+            .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
+        isPowerConnected?.let { editor.putBoolean(KEY_POWER_CONNECTED, it) }
+        editor.putNullableInt(KEY_BATTERY_PERCENT, levelPercent?.takeIf { it in 0..100 })
+        editor.apply()
+        if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
+            WidgetRefreshDispatcher.requestRefresh(appContext, status == BatteryChargeStatus.CHARGING)
+        }
+    }
+
+    @Synchronized
+    fun touchSnapshotTimestamp(nowMillis: Long = System.currentTimeMillis()) {
+        preferences.edit().putLong(KEY_UPDATED_AT, nowMillis).apply()
     }
 
     @Synchronized
@@ -80,9 +136,25 @@ class WidgetSnapshotStore(context: Context) {
                 temperatureCelsius = preferences.getFloatOrNull(KEY_TEMPERATURE_C),
                 sohPercent = preferences.getFloatOrNull(KEY_SOH_PERCENT),
                 isCharging = preferences.getBoolean(KEY_IS_CHARGING, false),
+                isPowerConnected = preferences.getBoolean(KEY_POWER_CONNECTED, false),
+                batteryChargeStatus = preferences.getString(KEY_BATTERY_STATUS, null)?.let { runCatching { com.superdenot.powerguard.domain.model.BatteryChargeStatus.valueOf(it) }.getOrNull() } ?: com.superdenot.powerguard.domain.model.BatteryChargeStatus.UNKNOWN,
+                isChargingStatusAvailable = preferences.getBoolean(KEY_CHARGING_STATUS_AVAILABLE, false),
+                designCapacityMah = preferences.getIntOrNull(KEY_DESIGN_CAPACITY_MAH),
+                chargingEtaMinutes = preferences.getLongOrNull(KEY_CHARGING_ETA_MINUTES),
+                isChargingEtaTracking = preferences.getBoolean(KEY_CHARGING_ETA_TRACKING, false),
+                averageDischargeCurrentMa = preferences.getDoubleOrNull(KEY_AVERAGE_DISCHARGE_CURRENT_MA),
+                averageDischargeCurrentUpdatedAtMillis = preferences.getLongOrNull(KEY_AVERAGE_DISCHARGE_CURRENT_AT),
+                dischargingEtaMinutes = preferences.getLongOrNull(KEY_DISCHARGING_ETA_MINUTES),
+                dischargingEtaUpdatedAtMillis = preferences.getLongOrNull(KEY_DISCHARGING_ETA_UPDATED_AT),
                 sleepPercent = preferences.getFloatOrNull(KEY_SLEEP_PERCENT),
-                currentSparklineMa = readSparkline()
-            ),
+                currentSparklineMa = readSparkline(KEY_SPARKLINE),
+                sparklineSamples = mapOf(
+                    WidgetMetric.CURRENT_MA.name to readSparkline(KEY_SPARKLINE),
+                    WidgetMetric.POWER_W.name to readSparkline(KEY_POWER_SPARKLINE),
+                    WidgetMetric.TEMPERATURE_C.name to readSparkline(KEY_TEMPERATURE_SPARKLINE),
+                    WidgetMetric.VOLTAGE_V.name to readSparkline(KEY_VOLTAGE_SPARKLINE)
+                )
+            ).sanitizedForWidget(),
             benchmark = WidgetBenchmarkSnapshot(
                 topChargerName = preferences.getString(KEY_TOP_CHARGER_NAME, null)?.takeIf { it.isNotBlank() },
                 topSustainedPowerW = preferences.getDoubleOrNull(KEY_TOP_CHARGER_POWER_W),
@@ -100,21 +172,42 @@ class WidgetSnapshotStore(context: Context) {
                 anomaly = preferences.getInt(KEY_PALETTE_ANOMALY, fallback.anomaly),
                 outline = preferences.getInt(KEY_PALETTE_OUTLINE, fallback.outline),
                 isDark = preferences.getBoolean(KEY_PALETTE_DARK, fallback.isDark)
-            )
+            ),
+            updatedAtMillis = preferences.getLong(KEY_UPDATED_AT, 0L)
         )
     }
 
-    private fun readSparkline(): List<Float> = preferences.getString(KEY_SPARKLINE, null)
+    private fun appendSparkline(key: String, value: Float?): List<Float> {
+        val existing = readSparkline(key)
+        return WidgetSparklineBuffer(initialValues = existing).let { buffer ->
+            value?.takeIf(Float::isFinite)?.let(buffer::append) ?: buffer.snapshot()
+        }
+    }
+
+    private fun readSparkline(key: String = KEY_SPARKLINE): List<Float> = preferences.getString(key, null)
         ?.split(',')
         ?.mapNotNull { it.toFloatOrNull()?.takeIf(Float::isFinite) }
         ?.takeLast(WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES)
         ?: emptyList()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeSnapshot(): Flow<StoredWidgetSnapshot> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            trySend(readSnapshot())
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(readSnapshot())
+        awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     private fun SharedPreferences.Editor.putNullableInt(key: String, value: Int?) =
         if (value == null) remove(key) else putInt(key, value)
 
     private fun SharedPreferences.Editor.putNullableFloat(key: String, value: Float?) =
         if (value == null) remove(key) else putFloat(key, value)
+
+    private fun SharedPreferences.Editor.putNullableLong(key: String, value: Long?) =
+        if (value == null) remove(key) else putLong(key, value)
 
     private fun SharedPreferences.Editor.putNullableDouble(key: String, value: Double?) =
         if (value == null || !value.isFinite()) remove(key) else putString(key, value.toString())
@@ -124,6 +217,9 @@ class WidgetSnapshotStore(context: Context) {
 
     private fun SharedPreferences.getFloatOrNull(key: String): Float? =
         if (contains(key)) getFloat(key, 0f) else null
+
+    private fun SharedPreferences.getLongOrNull(key: String): Long? =
+        if (contains(key)) getLong(key, 0L) else null
 
     private fun SharedPreferences.getDoubleOrNull(key: String): Double? =
         getString(key, null)?.toDoubleOrNull()?.takeIf(Double::isFinite)
@@ -137,11 +233,25 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_TEMPERATURE_C = "temperature_c"
         private const val KEY_SOH_PERCENT = "soh_percent"
         private const val KEY_IS_CHARGING = "is_charging"
+        private const val KEY_POWER_CONNECTED = "power_connected"
+        private const val KEY_BATTERY_STATUS = "battery_status"
+        private const val KEY_CHARGING_STATUS_AVAILABLE = "charging_status_available"
+        private const val KEY_DESIGN_CAPACITY_MAH = "design_capacity_mah"
+        private const val KEY_CHARGING_ETA_MINUTES = "charging_eta_minutes"
+        private const val KEY_CHARGING_ETA_TRACKING = "charging_eta_tracking"
+        private const val KEY_AVERAGE_DISCHARGE_CURRENT_MA = "average_discharge_current_ma"
+        private const val KEY_AVERAGE_DISCHARGE_CURRENT_AT = "average_discharge_current_at"
+        private const val KEY_DISCHARGING_ETA_MINUTES = "discharging_eta_minutes"
+        private const val KEY_DISCHARGING_ETA_UPDATED_AT = "discharging_eta_updated_at"
         private const val KEY_SLEEP_PERCENT = "sleep_percent"
         private const val KEY_SPARKLINE = "current_sparkline"
+        private const val KEY_POWER_SPARKLINE = "power_sparkline"
+        private const val KEY_TEMPERATURE_SPARKLINE = "temperature_sparkline"
+        private const val KEY_VOLTAGE_SPARKLINE = "voltage_sparkline"
         private const val KEY_TOP_CHARGER_NAME = "top_charger_name"
         private const val KEY_TOP_CHARGER_POWER_W = "top_charger_power_w"
         private const val KEY_TOP_CHARGER_STABILITY = "top_charger_stability"
+        private const val KEY_UPDATED_AT = "snapshot_updated_at"
         private const val KEY_PALETTE_BACKGROUND = "palette_background"
         private const val KEY_PALETTE_SURFACE = "palette_surface"
         private const val KEY_PALETTE_FOREGROUND = "palette_foreground"
@@ -159,5 +269,6 @@ class WidgetSnapshotStore(context: Context) {
 data class StoredWidgetSnapshot(
     val telemetry: WidgetTelemetrySnapshot,
     val benchmark: WidgetBenchmarkSnapshot,
-    val palette: WidgetPalette
+    val palette: WidgetPalette,
+    val updatedAtMillis: Long = 0L
 )
