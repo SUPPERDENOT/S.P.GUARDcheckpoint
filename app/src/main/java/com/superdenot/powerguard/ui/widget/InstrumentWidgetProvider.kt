@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -300,11 +301,6 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 setViewVisibility(R.id.widget_ripple_overlay, View.GONE)
                 setViewVisibility(R.id.widget_action_overlay, View.GONE)
                 setViewVisibility(R.id.widget_water_wave_overlay, View.GONE)
-                if (activeWaveFrame != null) {
-                    setImageViewResource(R.id.widget_water_wave_overlay, activeWaveFrame)
-                    setViewVisibility(R.id.widget_water_wave_overlay, View.VISIBLE)
-                    setViewVisibility(R.id.widget_action_overlay, View.VISIBLE)
-                }
                 setOnClickPendingIntent(R.id.widget_ripple_overlay, null)
                 setOnClickPendingIntent(R.id.widget_action_overlay, null)
             }
@@ -347,7 +343,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             if (activeWaveFrame != null) {
                 val waveBitmap = renderDiagonalWaveBitmap(
                     activeWaveFrame,
-                    style.palette.isDark,
+                    WidgetManualRefreshWave.isDarkSurface(appWidgetId),
                     context.resources.displayMetrics.density
                 )
                 if (legacyTwoMetricMatrix) {
