@@ -1,9 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="200dp"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="400dp"
     android:height="200dp"
-    android:viewportWidth="200"
+    android:viewportWidth="400"
     android:viewportHeight="200">
-    <path android:name="outer_ring_r14" android:pathData="M 100,86 C 107.732,86 114,92.268 114,100 C 114,107.732 107.732,114 100,114 C 92.268,114 86,107.732 86,100 C 86,92.268 92.268,86 100,86" android:fillColor="#00000000" android:strokeColor="#F238BDF8" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:name="core_drop_r5" android:pathData="M 100,95 C 102.761,95 105,97.239 105,100 C 105,102.761 102.761,105 100,105 C 97.239,105 95,102.761 95,100 C 95,97.239 97.239,95 100,95" android:fillColor="#80FFFFFF" />
+    <clip-path android:pathData="M 22,0 L 378,0 Q 400,0 400,22 L 400,178 Q 400,200 378,200 L 22,200 Q 0,200 0,178 L 0,22 Q 0,0 22,0 Z" />
+    <path
+        android:name="wave_body"
+        android:pathData="M -100,210 C -48,166 -65,164 -13,120 C 13,98 15,50 43,-12 L 107,-12 C 73,54 85,100 55,138 C 13,186 -18,198 -42,210 Z"
+        android:fillType="nonZero"
+        android:fillAlpha="0.78">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="200"
+                android:endX="400"
+                android:endY="0">
+                <item android:offset="0.0" android:color="#0038BDF8" />
+                <item android:offset="0.52" android:color="#6638BDF8" />
+                <item android:offset="1.0" android:color="#1A38BDF8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:name="wave_crest"
+        android:pathData="M -90,204 C -42,160 -50,155 0,114 C 27,90 27,45 55,-7"
+        android:fillColor="#00000000"
+        android:strokeColor="#D9E0F2FE"
+        android:strokeAlpha="0.78"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>
