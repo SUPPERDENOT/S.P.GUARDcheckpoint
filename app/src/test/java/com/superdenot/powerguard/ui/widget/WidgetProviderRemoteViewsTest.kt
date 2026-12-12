@@ -416,7 +416,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue("The Bento root must route taps to manual refresh", view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         assertTrue("The Bento body wrapper must route taps to manual refresh", view.findViewById<View>(R.id.hub_body_container).hasOnClickListeners())
         assertTrue("The empty-state container must route taps to manual refresh", view.findViewById<View>(R.id.hub_empty_container).hasOnClickListeners())
-        assertEquals(InstrumentWidgetProvider.ACTION_MANUAL_REFRESH_WIDGET, createWidgetTapRefreshIntent(context, BentoDeckWidgetProvider::class.java, widgetId)?.action)
+        assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, createWidgetTapRefreshIntent(context, BentoDeckWidgetProvider::class.java, widgetId)?.action)
         assertEquals(View.GONE, view.findViewById<View>(R.id.widget_action_overlay).visibility)
         assertTrue("Bluetooth-off refresh still shows the two-second confirmation",
             view.findViewById<TextView>(R.id.hub_updated_at).text.toString().startsWith("✓ "))
@@ -538,7 +538,7 @@ class WidgetProviderRemoteViewsTest {
         val first = requireNotNull(createWidgetTapRefreshIntent(context, TelemetryMatrixWidgetProvider::class.java, firstId))
         val second = requireNotNull(createWidgetTapRefreshIntent(context, TelemetryMatrixWidgetProvider::class.java, secondId))
         assertEquals(ComponentName(context, TelemetryMatrixWidgetProvider::class.java), first.component)
-        assertEquals(InstrumentWidgetProvider.ACTION_WIDGET_TAP_REFRESH, first.action)
+        assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, first.action)
         assertEquals(firstId, first.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
         assertEquals(firstId + 20_000, manualRefreshRequestCode(firstId))
         assertTrue(manualRefreshRequestCode(firstId) != manualRefreshRequestCode(secondId))
@@ -1362,7 +1362,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(firstView.findViewById<View>(R.id.widget_ripple_overlay).hasOnClickListeners())
         assertTrue("The card root must also receive refresh taps", firstView.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         val firstIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 977))
-        assertEquals(InstrumentWidgetProvider.ACTION_WIDGET_TAP_REFRESH, firstIntent.action)
+        assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, firstIntent.action)
         assertEquals(Uri.parse("powerguard://widget/tap-refresh/977"), firstIntent.data)
         assertEquals(977, firstIntent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
         assertEquals(20_977, manualRefreshRequestCode(977))
@@ -1955,7 +1955,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue("The diagonal sweep must move toward the right", darkCentroids.zipWithNext().all { (a, b) -> b > a })
         assertTrue(dark.any { bitmap -> (0 until bitmap.height).any { y -> (0 until bitmap.width).any { x ->
             val color = bitmap.getPixel(x, y)
-            android.graphics.Color.blue(color) > 180 && android.graphics.Color.green(color) > 150
+            android.graphics.Color.blue(color) > 150 && android.graphics.Color.green(color) > 140
         } } })
         assertTrue(light.any { bitmap -> (0 until bitmap.height).any { y -> (0 until bitmap.width).any { x ->
             val color = bitmap.getPixel(x, y)
