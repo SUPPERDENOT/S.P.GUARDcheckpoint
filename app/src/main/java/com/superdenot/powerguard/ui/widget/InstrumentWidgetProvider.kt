@@ -463,8 +463,8 @@ internal fun renderDiagonalWaveBitmap(
     canvas.clipPath(clip)
 
     val progress = floatArrayOf(0.15f, 0.34f, 0.54f, 0.74f, 0.92f)[stepIndex.coerceIn(0, 4)]
-    val centerX = -140f + progress * 600f
-    val centerY = 210f - progress * 260f
+    val centerX = -60f + progress * 440f
+    val centerY = 200f - progress * 220f
     val halfBand = 18f * density
     val colors = if (isDarkSurface) {
         intArrayOf(0x0038BDF8, 0x3838BDF8, 0x80E0F2FE.toInt(), 0x1F38BDF8, 0x0038BDF8)
@@ -479,13 +479,13 @@ internal fun renderDiagonalWaveBitmap(
     }
     canvas.save()
     canvas.rotate(-32f, centerX, centerY)
-    canvas.drawRect(centerX - 260f, centerY - halfBand, centerX + 260f, centerY + halfBand, bodyPaint)
+    canvas.drawRect(centerX - 150f, centerY - halfBand, centerX + 150f, centerY + halfBand, bodyPaint)
     val crestPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = if (isDarkSurface) 0xB3E0F2FE.toInt() else 0x990369A1.toInt()
         strokeWidth = 2.5f * density
         strokeCap = Paint.Cap.ROUND
     }
-    canvas.drawLine(centerX - 260f, centerY, centerX + 260f, centerY, crestPaint)
+    canvas.drawLine(centerX - 150f, centerY, centerX + 150f, centerY, crestPaint)
     canvas.restore()
     canvas.restore()
     bodyPaint.shader = null
