@@ -1689,21 +1689,62 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun manualRefreshIntentUsesRegisteredAppWidgetUpdateActionAndUniqueWidgetIds() {
-        val first = createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 24_201)
-        val second = createWidgetTapRefreshIntent(context, BentoDeckWidgetProvider::class.java, 24_202)
-        assertNotNull(first)
-        assertNotNull(second)
-        assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, first!!.action)
-        assertEquals(ComponentName(context, PrecisionTelemetryWidgetProvider::class.java), first.component)
-        assertEquals(listOf(24_201), first.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
-        assertTrue(first.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
-        assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, second!!.action)
-        assertEquals(ComponentName(context, BentoDeckWidgetProvider::class.java), second.component)
-        assertEquals(listOf(24_202), second.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
-        assertTrue(second.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
-        assertTrue(manualRefreshRequestCode(24_201) != manualRefreshRequestCode(24_202))
+    fun manualRefreshIntentUsesRegisteredAppWidgetUpdateActionForAllFourProviders() {
+        val providers = listOf(
+            PrecisionTelemetryWidgetProvider::class.java to 24_201,
+            TacticalHudWidgetProvider::class.java to 24_202,
+            BentoDeckWidgetProvider::class.java to 24_203,
+            TelemetryMatrixWidgetProvider::class.java to 24_204
+        )
+        val requestCodes = mutableSetOf<Int>()
+        providers.forEach { (providerClass, widgetId) ->
+            val intent = requireNotNull(createWidgetTapRefreshIntent(context, providerClass, widgetId))
+            assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, intent.action)
+            assertEquals(ComponentName(context, providerClass), intent.component)
+            assertEquals(listOf(widgetId), intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
+            assertTrue(intent.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
+            assertTrue(requestCodes.add(manualRefreshRequestCode(widgetId)))
+        }
+        assertEquals(providers.size, requestCodes.size)
         assertNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, AppWidgetManager.INVALID_APPWIDGET_ID))
+    }
+
+    @Test
+    fun appWidgetUpdateActionIsRegisteredForEveryWidgetProvider() {
+        val providers = listOf(
+            PrecisionTelemetryWidgetProvider::class.java,
+            TacticalHudWidgetProvider::class.java,
+            BentoDeckWidgetProvider::class.java,
+            TelemetryMatrixWidgetProvider::class.java
+        )
+        val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).setPackage(context.packageName)
+        val receivers = context.packageManager.queryBroadcastReceivers(intent, 0)
+        providers.forEach { providerClass ->
+            assertTrue(
+                "Manifest must register ACTION_APPWIDGET_UPDATE for ${providerClass.simpleName}",
+                receivers.any { it.activityInfo?.name == providerClass.name }
+            )
+        }
+    }
+
+    @Test
+    fun refreshConfiguredProvidersRenderBitmapOverlaysOnTheirCardSurface() {
+        val providers = listOf(
+            PrecisionTelemetryWidgetProvider() to 24_205,
+            TacticalHudWidgetProvider() to 24_206,
+            BentoDeckWidgetProvider() to 24_207,
+            TelemetryMatrixWidgetProvider() to 24_208
+        )
+        providers.forEach { (provider, widgetId) ->
+            WidgetManualRefreshWave.begin(widgetId, isDarkSurface = true)
+            val view = render(provider, widgetId, WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
+            val overlay = view.findViewById<ImageView>(R.id.widget_water_wave_overlay)
+            assertEquals(View.VISIBLE, overlay.visibility)
+            assertNotNull("Refresh overlay must be backed by a generated bitmap", overlay.drawable)
+            assertEquals(320, (overlay.drawable as android.graphics.drawable.BitmapDrawable).bitmap.width)
+            assertTrue(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+            WidgetManualRefreshWave.cancel(widgetId)
+        }
     }
 
     @Test
@@ -1893,6 +1934,9 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(320, it.width)
             assertEquals(160, it.height)
             assertEquals(Bitmap.Config.ARGB_8888, it.config)
+            listOf(0 to 0, 319 to 0, 0 to 159, 319 to 159).forEach { (x, y) ->
+                assertEquals("Rounded clipping must leave each outer corner transparent", 0, android.graphics.Color.alpha(it.getPixel(x, y)))
+            }
             assertTrue("Each wave frame must contain visible pixels", (0 until it.height).any { y ->
                 (0 until it.width).any { x -> android.graphics.Color.alpha(it.getPixel(x, y)) > 0 }
             })
