@@ -219,7 +219,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 beforeRender(context)
-                val snapshot = readSnapshotWithSensorFallback(context)
+                val snapshot = readWidgetSnapshotWithSensorFallback(context)
                 val config = WidgetConfigStore(context).read(appWidgetId)
                 val views = createRemoteViews(context, snapshot, appWidgetId, config)
                 val scale = WidgetResizeScale.from(newOptions, resizeBaseWidthDp, resizeBaseHeightDp)
