@@ -39,7 +39,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val layout = if (two) R.layout.widget_telemetry_matrix_two else R.layout.widget_telemetry_matrix
         val stampAt = snapshot.updatedAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis()
         val stamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(stampAt))
-        return baseViews(context, layout, snapshot, 180f / 110f, appWidgetId, effective).apply {
+        val views = baseViews(context, layout, snapshot, 180f / 110f, appWidgetId, effective).apply {
             setTextViewText(R.id.matrix_header, "DIAGNOSTIK")
             setTextViewTextSize(R.id.matrix_header, TypedValue.COMPLEX_UNIT_DIP, if (compact) 11f else 12f)
             setTextViewText(R.id.matrix_updated_at, WidgetManualRefreshFeedback.displayText(context, appWidgetId, stamp))
@@ -135,6 +135,15 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.matrix_selection_hint,if(metrics.size < 2) View.VISIBLE else View.GONE)
             setTextColor(R.id.matrix_selection_hint,palette.secondary)
         }
+        // The two-metric layout is a preserved locked resource. Add the same native
+        // ProgressBar as a RemoteViews child only during the active refresh window.
+        if (two && WidgetManualRefreshProgress.isVisible(appWidgetId)) {
+            val progressOverlay = RemoteViews(context.packageName, R.layout.widget_refresh_progress_overlay).apply {
+                setBoolean(R.id.widget_refresh_progress, "setSelected", palette.isDark)
+            }
+            views.addView(R.id.widget_root, progressOverlay)
+        }
+        return views
     }
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) = Unit
 }
