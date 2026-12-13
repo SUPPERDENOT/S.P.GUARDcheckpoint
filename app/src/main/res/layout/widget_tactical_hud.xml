@@ -33,6 +33,17 @@
     android:indeterminateTint="@null"
     android:visibility="gone"
     android:contentDescription="Memperbarui widget" />
+<ProgressBar
+    android:id="@+id/widget_refresh_progress_light"
+    style="?android:attr/progressBarStyleSmall"
+    android:layout_width="16dp"
+    android:layout_height="16dp"
+    android:layout_marginStart="4dp"
+    android:indeterminate="true"
+    android:indeterminateDrawable="@drawable/widget_refresh_sweep_ring_light"
+    android:indeterminateTint="@null"
+    android:visibility="gone"
+    android:contentDescription="Memperbarui widget" />
 </LinearLayout>
 <TextView android:id="@+id/widget_settings_button" android:layout_width="40dp" android:layout_height="48dp" android:elevation="2dp" android:layout_gravity="end|center_vertical" android:gravity="center" android:paddingTop="0dp" android:contentDescription="Pengaturan widget" android:text="⚙" android:textSize="20dp" android:maxLines="1" android:ellipsize="end"/>
 
