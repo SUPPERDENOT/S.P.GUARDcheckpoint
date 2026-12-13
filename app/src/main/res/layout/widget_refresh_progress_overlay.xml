@@ -14,7 +14,21 @@
         android:layout_marginTop="8dp"
         android:layout_marginEnd="48dp"
         android:indeterminate="true"
-        android:indeterminateDrawable="@drawable/widget_refresh_sweep_ring"
+        android:indeterminateDrawable="@drawable/widget_refresh_sweep_ring_dark"
         android:indeterminateTint="@null"
+        android:visibility="gone"
+        android:contentDescription="Memperbarui widget" />
+    <ProgressBar
+        android:id="@+id/widget_refresh_progress_light"
+        style="?android:attr/progressBarStyleSmall"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="48dp"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/widget_refresh_sweep_ring_light"
+        android:indeterminateTint="@null"
+        android:visibility="gone"
         android:contentDescription="Memperbarui widget" />
 </FrameLayout>
