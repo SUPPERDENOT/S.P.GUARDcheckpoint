@@ -25,11 +25,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Initial/reboot fallback: sample Android directly only when the persisted widget cache lacks sensor telemetry. */
+internal fun isWidgetSensorSnapshotFresh(
+    updatedAtMillis: Long,
+    nowMillis: Long = System.currentTimeMillis(),
+    maxAgeMillis: Long = 15_000L
+): Boolean {
+    val ageMillis = nowMillis - updatedAtMillis
+    return updatedAtMillis > 0L && ageMillis in 0..maxAgeMillis
+}
+
 internal fun readWidgetSnapshotWithSensorFallback(context: Context): StoredWidgetSnapshot {
     val store = WidgetSnapshotStore(context)
     val cached = store.readSnapshot()
     val telemetry = cached.telemetry
-    val hasSensorSnapshot = cached.updatedAtMillis > 0L &&
+    val hasSensorSnapshot = isWidgetSensorSnapshotFresh(cached.updatedAtMillis) &&
         (telemetry.currentMa != null || telemetry.voltageMv != null || telemetry.temperatureCelsius != null)
     if (hasSensorSnapshot) return cached
 
