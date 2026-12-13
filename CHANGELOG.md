@@ -1,7 +1,7 @@
 ## 2026-12-13 — PR #24 Native RemoteViews refresh progress + service telemetry synchronization
 
 ### Implemented
-- Replaced the per-frame bitmap wave renderer and its twelve clipped VectorDrawable frames with a native indeterminate `ProgressBar` using dark/light sweep-ring drawables. The ProgressBar is hosted by the Launcher through RemoteViews; its actual frame rate is controlled by the Launcher/display and is not guaranteed to be exactly 60fps by application code.
+- Replaced the per-frame bitmap wave renderer and its twelve clipped VectorDrawable frames with native indeterminate `ProgressBar` views using dedicated dark/light sweep-ring drawables. Exactly one theme variant is visible; theme selection uses `RemoteViews.setViewVisibility()` rather than unsupported reflective view methods. The ProgressBar is hosted by the Launcher through RemoteViews; its actual frame rate is controlled by the Launcher/display and is not guaranteed to be exactly 60fps by application code.
 - Added the 16dp refresh indicator to the four primary runtime widget layouts: Precision Telemetry, Telemetry Matrix, Bento Deck, and Tactical HUD (the repository's actual Status Strip layout; there is no `widget_status_strip.xml`). The locked `widget_telemetry_matrix_two.xml` remains unchanged; its native ProgressBar is attached as a temporary RemoteViews child only during refresh.
 - Kept the legacy `widget_water_wave_overlay` hidden and removed the unused wave vector resources that relied on `clip-path`. No raw `<View>` was introduced.
 - Manual refresh still uses an explicit provider PendingIntent with `ACTION_APPWIDGET_UPDATE`, `EXTRA_APPWIDGET_IDS`, and `EXTRA_MANUAL_REFRESH=true`; legacy internal action compatibility is retained. The initial sensor snapshot and progress state are sent together, followed by the 1200ms hide update.
@@ -12,7 +12,7 @@
 
 ### Verification
 - Regression coverage added for native ProgressBar resources and visibility, 1200ms lifecycle, double-tap generation replacement, service 15-second/status/level throttle, empty-cache sensor fallback, invalid temperature rendering, and existing explicit PendingIntent routing.
-- CI: pending on the final HEAD; the exact run, JUnit totals, and job conclusions will be recorded after completion.
+- CI run #1831 (`49127039740`) on code HEAD `58412c065e56847c0e76362b304345c12d8055cb`: both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` completed SUCCESS; `assembleDebug` succeeded; JUnit reported 783 tests, 0 failures, 0 errors, 0 skipped across 94 suites.
 - Physical HiOS / itel P55 launcher QA: NOT RUN. Native host animation and actual launcher rendering still require on-device verification.
 
 Scope boundary: `AndroidManifest.xml`, `PowerGuardApp.kt`, `PowerConnectionReceiver.kt`, `AccessoryBenchmarkCalculator.kt`, Room schema/entities/DAO/migrations, `RECOVERY_HOLD`, `WidgetCanvasRenderer.kt`, Gradle dependencies, `MainActivity.kt`, `WidgetConfigActivity.kt`, `WidgetFrameRenderer.kt`, `WidgetStyleResolver.kt`, and widget metadata remain outside the diff.
