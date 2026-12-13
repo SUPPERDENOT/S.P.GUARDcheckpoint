@@ -1816,8 +1816,12 @@ class WidgetProviderRemoteViewsTest {
         assertFalse(WidgetManualRefreshProgress.isCurrent(widgetId, first))
         assertTrue(WidgetManualRefreshProgress.isCurrent(widgetId, second))
         assertTrue(WidgetManualRefreshProgress.start(widgetId, second, startedAt + 2_000L))
+        WidgetManualRefreshProgress.complete(widgetId, first)
+        assertTrue("A stale completion must not cancel the newer tap", WidgetManualRefreshProgress.isCurrent(widgetId, second))
         WidgetManualRefreshProgress.finishProgress(widgetId, second)
         assertFalse(WidgetManualRefreshProgress.isVisible(widgetId, startedAt + 2_000L))
+        WidgetManualRefreshProgress.complete(widgetId, second)
+        assertFalse(WidgetManualRefreshProgress.isCurrent(widgetId, second))
         WidgetManualRefreshProgress.cancel(widgetId)
     }
 
