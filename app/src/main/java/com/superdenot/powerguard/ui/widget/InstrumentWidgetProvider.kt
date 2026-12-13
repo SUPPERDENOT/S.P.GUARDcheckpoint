@@ -155,7 +155,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 if (javaClass != TacticalHudWidgetProvider::class.java) {
                     updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
                 }
-                WidgetManualRefreshProgress.cancel(appWidgetId)
+                WidgetManualRefreshProgress.complete(appWidgetId, generation)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -167,7 +167,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     if (hasRenderedInitialState && failedConfig != null) {
                         runCatching { updateWidget(app, manager, appWidgetId, failedConfig, WidgetSnapshotStore(app).readSnapshot()) }
                     }
-                    WidgetManualRefreshProgress.cancel(appWidgetId)
+                    WidgetManualRefreshProgress.complete(appWidgetId, generation)
                 }
             } finally {
                 pending.finish()
@@ -471,6 +471,11 @@ internal object WidgetManualRefreshProgress {
         if (isCurrent(appWidgetId, generation)) {
             states[appWidgetId] = State(generation)
         }
+    }
+
+    @Synchronized
+    fun complete(appWidgetId: Int, generation: Long) {
+        if (isCurrent(appWidgetId, generation)) states.remove(appWidgetId)
     }
 
     @Synchronized
