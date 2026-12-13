@@ -272,3 +272,26 @@ data class StoredWidgetSnapshot(
     val palette: WidgetPalette,
     val updatedAtMillis: Long = 0L
 )
+
+/** Publishes at least every 15 seconds, with immediate bypass for battery level/status transitions. */
+internal class WidgetServiceSnapshotThrottle(
+    private val minimumIntervalMs: Long = 15_000L
+) {
+    private var lastPublishedAtElapsedMs = Long.MIN_VALUE
+    private var lastBatteryPercent: Int? = null
+    private var lastChargeStatus: BatteryChargeStatus? = null
+
+    init { require(minimumIntervalMs > 0L) }
+
+    @Synchronized
+    fun shouldPublish(nowElapsedMs: Long, batteryPercent: Int?, chargeStatus: BatteryChargeStatus): Boolean {
+        val changed = batteryPercent != lastBatteryPercent || chargeStatus != lastChargeStatus
+        val intervalElapsed = lastPublishedAtElapsedMs == Long.MIN_VALUE ||
+            nowElapsedMs - lastPublishedAtElapsedMs >= minimumIntervalMs
+        if (!changed && !intervalElapsed) return false
+        lastPublishedAtElapsedMs = nowElapsedMs
+        lastBatteryPercent = batteryPercent
+        lastChargeStatus = chargeStatus
+        return true
+    }
+}
