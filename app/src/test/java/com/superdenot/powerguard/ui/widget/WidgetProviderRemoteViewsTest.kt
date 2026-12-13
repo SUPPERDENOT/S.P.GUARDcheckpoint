@@ -1866,6 +1866,14 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun batteryEventFallbackReadsSensorsOnlyWhenServiceHasNoFreshSample() {
+        assertTrue(shouldReadWidgetSensorsWhenServiceIsStale(false, 10_000L, 10_100L))
+        assertTrue(shouldReadWidgetSensorsWhenServiceIsStale(true, 0L, 10_100L))
+        assertFalse(shouldReadWidgetSensorsWhenServiceIsStale(true, 10_000L, 24_999L))
+        assertTrue(shouldReadWidgetSensorsWhenServiceIsStale(true, 10_000L, 25_000L))
+    }
+
+    @Test
     fun serviceSnapshotThrottlePublishesEvery15SecondsOrOnLevelAndStatusChanges() {
         val throttle = WidgetServiceSnapshotThrottle(minimumIntervalMs = 15_000L)
         assertTrue(throttle.shouldPublish(1_000L, 80, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING))
