@@ -1,14 +1,14 @@
 ## 2026-12-13 — PR #24 Native ProgressBar refresh + BatteryMonitorService snapshot sync
 
 - [x] Manual Refresh uses explicit provider `ACTION_APPWIDGET_UPDATE`, `EXTRA_APPWIDGET_IDS`, `EXTRA_MANUAL_REFRESH=true`, immutable per-widget PendingIntent, and retains legacy internal-action compatibility.
-- [x] Native indeterminate ProgressBar and dark/light sweep-ring resources replace the bitmap frame renderer. The four primary runtime layouts are covered; the locked two-metric Matrix XML remains 0 diff and receives a temporary RemoteViews ProgressBar child while refreshing.
+- [x] Native indeterminate ProgressBar views and dark/light sweep-ring resources replace the bitmap frame renderer. Exactly one theme variant is visible using supported RemoteViews visibility actions. The four primary runtime layouts are covered; the locked two-metric Matrix XML remains 0 diff and receives a temporary RemoteViews ProgressBar child while refreshing.
 - [x] Progress indicator is hidden at idle and at the 1200ms boundary; per-widget generation tokens supersede older taps. Footer widgets show `✓ HH:mm` for 2000ms and restore `HH:mm`; Tactical HUD remains footerless.
 - [x] BatteryMonitorService publishes widget telemetry snapshots with a 15-second throttle and immediate level/status-change bypass; the passive observer uses only event-driven sensor fallback when the service sample is stale and never starts a service or polls.
 - [x] Cold-start/reboot fallback reads BatteryManager/sticky battery state through BatteryMonitorEngine and BatteryCurrentScaleSettings calibration. Temperature <= 0 or non-finite is unavailable and renders `—°C`.
 - [x] Legacy wave vector resources containing `clip-path` were removed; `widget_water_wave_overlay` remains GONE; all nine widget layouts retain the raw-`<View>` regression check.
 - [x] Protected P0 files and paths are absent from the diff, including AndroidManifest, PowerGuardApp, PowerConnectionReceiver, AccessoryBenchmarkCalculator, Room, RECOVERY_HOLD, WidgetCanvasRenderer, MainActivity, WidgetConfigActivity, WidgetFrameRenderer, WidgetStyleResolver, and widget metadata.
 - [x] Regression tests added for ProgressBar resources/visibility/timing, double-tap generations, service throttle, direct sensor fallback, invalid temperature, and explicit PendingIntent routing.
-- [ ] Final-head Anti-Slop UI Audit Gate and Build and Unit Tests: pending; record exact run and JUnit totals after completion.
+- [x] Code HEAD CI run #1831 (`49127039740`, SHA `58412c065e56847c0e76362b304345c12d8055cb`): both required jobs completed SUCCESS; `assembleDebug` succeeded; JUnit 783 tests / 0 failures / 0 errors / 0 skipped across 94 suites.
 - [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
 - [ ] Exact two-IPC behavior: not met for footer widgets. A third RemoteViews update is required at 2000ms to visibly restore the footer to `HH:mm`; two updates cannot perform both the 1200ms ProgressBar hide and the 2000ms text restoration.
 
