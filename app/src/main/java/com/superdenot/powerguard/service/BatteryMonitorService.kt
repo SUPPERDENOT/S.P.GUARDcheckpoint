@@ -2111,8 +2111,8 @@ class BatteryMonitorService : Service() {
                         chargingEtaEstimator.reset()
                         val hudState = effectiveSensor.copy(sessionMahDelivered = 0.0, sessionDurationSec = 0L, anomalyAlert = null, chargingEtaMinutes = null)
                         publishLiveState(hudState)
-                        publishWidgetSnapshotIfNeeded(hudState)
                         _lastSensorUpdateElapsedRealtime.value = SystemClock.elapsedRealtime()
+                        publishWidgetSnapshotIfNeeded(hudState)
                         _lastMonitorError.value = null
                         notificationSummaryToPost = NotificationVisualRenderer.formatStatusBarParameterText(
                             hudState,
@@ -2224,8 +2224,8 @@ class BatteryMonitorService : Service() {
                             nowEpochMs = System.currentTimeMillis()
                         ).forEach(::sendChargeGuardAlertNotification)
                         publishLiveState(updatedState)
-                        publishWidgetSnapshotIfNeeded(updatedState)
                         _lastSensorUpdateElapsedRealtime.value = SystemClock.elapsedRealtime()
+                        publishWidgetSnapshotIfNeeded(updatedState)
                         _lastMonitorError.value = null
 
                         if (activeSessionId != null && checkpointSavePendingRetry) {
