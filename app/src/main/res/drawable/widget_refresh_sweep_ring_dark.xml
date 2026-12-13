@@ -3,7 +3,8 @@
     android:fromDegrees="0"
     android:toDegrees="360"
     android:pivotX="50%"
-    android:pivotY="50%">
+    android:pivotY="50%"
+    android:useLevel="true">
     <shape
         android:shape="ring"
         android:useLevel="false"
@@ -11,8 +12,8 @@
         android:thicknessRatio="11">
         <gradient
             android:type="sweep"
-            android:startColor="#0038BDF8"
-            android:centerColor="#38BDF8"
-            android:endColor="#E0F2FE" />
+            android:startColor="#38BDF8"
+            android:centerColor="#E0F2FE"
+            android:endColor="#0038BDF8" />
     </shape>
 </rotate>
