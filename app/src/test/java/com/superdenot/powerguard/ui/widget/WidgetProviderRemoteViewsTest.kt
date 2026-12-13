@@ -1818,6 +1818,44 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun refreshProgressIsVisibleInEveryWidgetIncludingLockedTwoMetricMatrix() {
+        val providers = listOf(
+            Triple(PrecisionTelemetryWidgetProvider() as InstrumentWidgetProvider, 24_806, WidgetConfig()),
+            Triple(TacticalHudWidgetProvider() as InstrumentWidgetProvider, 24_807, WidgetConfig()),
+            Triple(BentoDeckWidgetProvider() as InstrumentWidgetProvider, 24_808, WidgetConfig()),
+            Triple(TelemetryMatrixWidgetProvider() as InstrumentWidgetProvider, 24_809, WidgetConfig()),
+            Triple(
+                TelemetryMatrixWidgetProvider() as InstrumentWidgetProvider,
+                24_810,
+                WidgetConfig(visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W))
+            )
+        )
+        providers.forEach { (provider, id, baseConfig) ->
+            val generation = WidgetManualRefreshProgress.begin(id)
+            assertTrue(WidgetManualRefreshProgress.start(id, generation))
+            val view = render(
+                provider,
+                id,
+                baseConfig.copy(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET)
+            )
+            val progress = requireNotNull(view.findViewById<ProgressBar>(R.id.widget_refresh_progress))
+            assertTrue(progress.isIndeterminate)
+            assertEquals(View.VISIBLE, progress.visibility)
+            WidgetManualRefreshProgress.cancel(id)
+        }
+    }
+
+    @Test
+    fun emptySnapshotFallbackSamplesAndroidBatteryAndDoesNotPersistZeroTemperature() {
+        val prefs = context.getSharedPreferences(WidgetSnapshotStore.PREFERENCES_NAME, Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val snapshot = readWidgetSnapshotWithSensorFallback(context)
+        assertTrue("Fallback must persist a fresh snapshot timestamp", snapshot.updatedAtMillis > 0L)
+        assertNull("A zero/invalid temperature is unavailable, not 0.0°C", snapshot.telemetry.temperatureCelsius)
+        prefs.edit().clear().commit()
+    }
+
+    @Test
     fun serviceSnapshotThrottlePublishesEvery15SecondsOrOnLevelAndStatusChanges() {
         val throttle = WidgetServiceSnapshotThrottle(minimumIntervalMs = 15_000L)
         assertTrue(throttle.shouldPublish(1_000L, 80, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING))
