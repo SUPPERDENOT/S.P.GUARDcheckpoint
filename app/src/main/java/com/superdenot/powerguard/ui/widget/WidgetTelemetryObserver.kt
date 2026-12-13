@@ -5,6 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.os.SystemClock
+import com.superdenot.powerguard.data.repository.BatteryCurrentScaleSettings
+import com.superdenot.powerguard.domain.engine.BatteryMonitorEngine
+import com.superdenot.powerguard.service.BatteryMonitorService
 import com.superdenot.powerguard.data.repository.BatteryRepository
 import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import com.superdenot.powerguard.domain.model.LiveBatteryState
@@ -61,8 +65,15 @@ internal fun Flow<LiveBatteryState>.widgetTelemetryEvents(sampleIntervalMs: Long
     }
 }
 
-/** Passive process observer. It never starts a service, reads sensors, or schedules work. */
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+/** Event-driven widget observer. It never starts a service or schedules periodic sensor polling. */
+internal fun shouldReadWidgetSensorsWhenServiceIsStale(
+    serviceRunning: Boolean,
+    lastSensorUpdateElapsedMs: Long,
+    nowElapsedMs: Long,
+    freshnessWindowMs: Long = 15_000L
+): Boolean = !serviceRunning || lastSensorUpdateElapsedMs <= 0L ||
+    nowElapsedMs - lastSensorUpdateElapsedMs >= freshnessWindowMs
+
 internal object WidgetTelemetryObserver {
     private val lock = Any()
     private var batteryStatusReceiver: BroadcastReceiver? = null
@@ -93,7 +104,32 @@ internal object WidgetTelemetryObserver {
                     BatteryManager.BATTERY_STATUS_NOT_CHARGING -> BatteryChargeStatus.NOT_CHARGING
                     else -> BatteryChargeStatus.UNKNOWN
                 }
-                WidgetSnapshotStore(app).updateBatteryStatus(
+                val store = WidgetSnapshotStore(app)
+                val nowElapsedMs = SystemClock.elapsedRealtime()
+                val serviceSampleAt = BatteryMonitorService.lastSensorUpdateElapsedRealtime.value
+                if (shouldReadWidgetSensorsWhenServiceIsStale(
+                        BatteryMonitorService.isRunningFlow.value,
+                        serviceSampleAt,
+                        nowElapsedMs
+                    )
+                ) {
+                    // The service owns active sampling. When it is stopped or in standby, use this
+                    // OS battery event as a one-shot fallback; never start a service or poll.
+                    val previous = store.readSnapshot().telemetry
+                    val state = BatteryMonitorEngine(app) {
+                        BatteryCurrentScaleSettings.read(app).multiplier
+                    }.readCurrentState(includeProtocolDetection = false)
+                    store.updateTelemetry(
+                        WidgetTelemetrySnapshot.from(
+                            state,
+                            previous.sohPercent,
+                            previous.averageDischargeCurrentMa,
+                            previous.averageDischargeCurrentUpdatedAtMillis
+                        ),
+                        dispatchRefresh = false
+                    )
+                }
+                store.updateBatteryStatus(
                     level,
                     status,
                     rawStatus in BatteryManager.BATTERY_STATUS_CHARGING..BatteryManager.BATTERY_STATUS_FULL,
