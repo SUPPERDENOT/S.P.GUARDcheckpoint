@@ -89,7 +89,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 config = activeConfig
                 if (activeConfig.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) {
                     WidgetManualRefreshProgress.cancel(appWidgetId)
-                    WidgetManualRefreshFeedback.clear(app, appWidgetId)
+                    WidgetManualRefreshFeedback.clear(app, appWidgetId, generation)
                     val latestChargingState = runCatching { WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging }.getOrDefault(false)
                     WidgetRefreshDispatcher.requestRefresh(app, latestChargingState, forceImmediate = true)
                     return@launch
@@ -125,7 +125,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     bluetoothRefresh.cancel()
                     return@launch
                 }
-                WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis())
+                WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis(), generation)
                 updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
                 hasRenderedInitialState = true
 
@@ -149,7 +149,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     (SystemClock.elapsedRealtime() - startedAt)).coerceAtLeast(0L)
                 delay(confirmationDelay)
                 if (!WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) return@launch
-                WidgetManualRefreshFeedback.clear(app, appWidgetId)
+                WidgetManualRefreshFeedback.clear(app, appWidgetId, generation)
                 // A footer is ordinary RemoteViews text, so it needs its own update to return
                 // from "✓ HH:mm" to "HH:mm". Tactical HUD has no footer and needs no third IPC.
                 if (javaClass != TacticalHudWidgetProvider::class.java) {
@@ -162,7 +162,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 Log.w("PowerGuard", "Manual widget refresh failed", error)
                 if (WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) {
                     WidgetManualRefreshProgress.finishProgress(appWidgetId, generation)
-                    WidgetManualRefreshFeedback.clear(app, appWidgetId)
+                    WidgetManualRefreshFeedback.clear(app, appWidgetId, generation)
                     val failedConfig = config
                     if (hasRenderedInitialState && failedConfig != null) {
                         runCatching { updateWidget(app, manager, appWidgetId, failedConfig, WidgetSnapshotStore(app).readSnapshot()) }
@@ -489,14 +489,30 @@ internal object WidgetManualRefreshFeedback {
     const val CONFIRMATION_WINDOW_MS = 2_000L
     private const val PREFERENCES = "spg_widget_manual_refresh_feedback"
     private const val KEY_PREFIX = "confirmed_at_"
+    private const val GENERATION_PREFIX = "generation_"
 
-    fun mark(context: Context, appWidgetId: Int, nowMillis: Long = System.currentTimeMillis()) {
+    @Synchronized
+    fun mark(
+        context: Context,
+        appWidgetId: Int,
+        nowMillis: Long = System.currentTimeMillis(),
+        generation: Long = 0L
+    ) {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-            .edit().putLong(KEY_PREFIX + appWidgetId, nowMillis).apply()
+            .edit()
+            .putLong(KEY_PREFIX + appWidgetId, nowMillis)
+            .putLong(GENERATION_PREFIX + appWidgetId, generation)
+            .apply()
     }
 
-    fun displayText(context: Context, appWidgetId: Int, fallback: String, nowMillis: Long = System.currentTimeMillis()): String {
+    @Synchronized
+    fun displayText(
+        context: Context,
+        appWidgetId: Int,
+        fallback: String,
+        nowMillis: Long = System.currentTimeMillis()
+    ): String {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return fallback
         val prefs = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
         val key = KEY_PREFIX + appWidgetId
@@ -506,14 +522,26 @@ internal object WidgetManualRefreshFeedback {
             val stamp = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(confirmedAt))
             return "✓ $stamp"
         }
-        if (confirmedAt > 0L && age >= CONFIRMATION_WINDOW_MS) prefs.edit().remove(key).apply()
+        if (confirmedAt > 0L && age >= CONFIRMATION_WINDOW_MS) {
+            prefs.edit().remove(key).remove(GENERATION_PREFIX + appWidgetId).apply()
+        }
         return fallback
     }
 
+    @Synchronized
     fun clear(context: Context, appWidgetId: Int) {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-            .edit().remove(KEY_PREFIX + appWidgetId).apply()
+            .edit().remove(KEY_PREFIX + appWidgetId).remove(GENERATION_PREFIX + appWidgetId).apply()
+    }
+
+    @Synchronized
+    fun clear(context: Context, appWidgetId: Int, generation: Long) {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        val prefs = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        if (prefs.getLong(GENERATION_PREFIX + appWidgetId, Long.MIN_VALUE) == generation) {
+            prefs.edit().remove(KEY_PREFIX + appWidgetId).remove(GENERATION_PREFIX + appWidgetId).apply()
+        }
     }
 }
 
