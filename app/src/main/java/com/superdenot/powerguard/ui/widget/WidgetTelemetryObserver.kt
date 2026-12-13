@@ -82,8 +82,8 @@ internal object WidgetTelemetryObserver {
         val app = context.applicationContext
         if (!WidgetRefreshDispatcher.hasPinnedWidgets(app)) return
         synchronized(lock) {
-            // Sensor snapshots are published by BatteryMonitorService. This observer owns only
-            // Android's sticky level/status broadcast, avoiding a competing 2.5s telemetry writer.
+            // BatteryMonitorService owns active sampling. This receiver handles status events
+            // and one-shot sensor fallback only when the service sample is stale; it never polls.
             registerBatteryStatusReceiver(app)
         }
     }
