@@ -331,11 +331,15 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 WidgetFrameStyle.NONE -> setViewVisibility(R.id.widget_rim, View.GONE)
             }
             if (layoutId != R.layout.widget_telemetry_matrix_two) {
+                val refreshVisible = WidgetManualRefreshProgress.isVisible(appWidgetId)
                 setViewVisibility(
                     R.id.widget_refresh_progress,
-                    if (WidgetManualRefreshProgress.isVisible(appWidgetId)) View.VISIBLE else View.GONE
+                    if (refreshVisible && style.palette.isDark) View.VISIBLE else View.GONE
                 )
-                setBoolean(R.id.widget_refresh_progress, "setSelected", style.palette.isDark)
+                setViewVisibility(
+                    R.id.widget_refresh_progress_light,
+                    if (refreshVisible && !style.palette.isDark) View.VISIBLE else View.GONE
+                )
             }
             setTextViewText(R.id.widget_settings_button, "⚙")
             setTextColor(R.id.widget_settings_button, style.palette.accent)
