@@ -1859,6 +1859,14 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun sensorSnapshotFreshnessRejectsPreRebootAndOlderThan15Seconds() {
+        assertTrue(isWidgetSensorSnapshotFresh(updatedAtMillis = 1_000L, nowMillis = 16_000L))
+        assertFalse(isWidgetSensorSnapshotFresh(updatedAtMillis = 1_000L, nowMillis = 16_001L))
+        assertFalse(isWidgetSensorSnapshotFresh(updatedAtMillis = 1_000L, nowMillis = 999L))
+        assertFalse(isWidgetSensorSnapshotFresh(updatedAtMillis = 0L, nowMillis = 16_000L))
+    }
+
+    @Test
     fun emptySnapshotFallbackSamplesAndroidBatteryAndDoesNotPersistZeroTemperature() {
         val isolated = object : ContextWrapper(context) {
             override fun getApplicationContext(): Context = this
