@@ -1,3 +1,24 @@
+## 2026-12-13 — PR #24 Native RemoteViews refresh progress + service telemetry synchronization
+
+### Implemented
+- Replaced the per-frame bitmap wave renderer and its twelve clipped VectorDrawable frames with a native indeterminate `ProgressBar` using dark/light sweep-ring drawables. The ProgressBar is hosted by the Launcher through RemoteViews; its actual frame rate is controlled by the Launcher/display and is not guaranteed to be exactly 60fps by application code.
+- Added the 16dp refresh indicator to the four primary runtime widget layouts: Precision Telemetry, Telemetry Matrix, Bento Deck, and Tactical HUD (the repository's actual Status Strip layout; there is no `widget_status_strip.xml`). The locked `widget_telemetry_matrix_two.xml` remains unchanged; its native ProgressBar is attached as a temporary RemoteViews child only during refresh.
+- Kept the legacy `widget_water_wave_overlay` hidden and removed the unused wave vector resources that relied on `clip-path`. No raw `<View>` was introduced.
+- Manual refresh still uses an explicit provider PendingIntent with `ACTION_APPWIDGET_UPDATE`, `EXTRA_APPWIDGET_IDS`, and `EXTRA_MANUAL_REFRESH=true`; legacy internal action compatibility is retained. The initial sensor snapshot and progress state are sent together, followed by the 1200ms hide update.
+- Added a 2000ms footer confirmation lifecycle with per-widget generation tokens and `goAsync()/PendingResult.finish()`. Because ordinary RemoteViews text cannot revert itself without another host update, footer widgets require a third update at 2000ms to restore `HH:mm`; Tactical HUD has no footer and needs only the first two updates.
+- BatteryMonitorService now writes widget telemetry snapshots on service samples, throttled to 15 seconds with immediate publication on battery percentage or charge-status changes. The passive widget observer now owns only the battery status receiver, preventing its former 2.5-second observer from competing with the service publisher.
+- Added cold-start/reboot fallback reads through BatteryMonitorEngine, using the same BatteryCurrentScaleSettings calibration and Android sticky battery intent. Non-positive or non-finite temperature is normalized to unavailable and displayed as `—°C`.
+- A current reading of exactly 0mA is retained when BatteryManager reports it as a valid measurement; the app does not invent a different current or hide a real zero reading. Service snapshot synchronization addresses stale cache, not unsupported sensor behavior.
+
+### Verification
+- Regression coverage added for native ProgressBar resources and visibility, 1200ms lifecycle, double-tap generation replacement, service 15-second/status/level throttle, empty-cache sensor fallback, invalid temperature rendering, and existing explicit PendingIntent routing.
+- CI: pending on the final HEAD; the exact run, JUnit totals, and job conclusions will be recorded after completion.
+- Physical HiOS / itel P55 launcher QA: NOT RUN. Native host animation and actual launcher rendering still require on-device verification.
+
+Scope boundary: `AndroidManifest.xml`, `PowerGuardApp.kt`, `PowerConnectionReceiver.kt`, `AccessoryBenchmarkCalculator.kt`, Room schema/entities/DAO/migrations, `RECOVERY_HOLD`, `WidgetCanvasRenderer.kt`, Gradle dependencies, `MainActivity.kt`, `WidgetConfigActivity.kt`, `WidgetFrameRenderer.kt`, `WidgetStyleResolver.kt`, and widget metadata remain outside the diff.
+
+---
+
 ## 2026-12-12 — PR #24 Bitmap LinearGradient diagonal Wave + Sweep (5 × 130ms)
 
 ### Implemented
