@@ -78,7 +78,7 @@ object WidgetTelemetryFormatter {
     fun compactTelemetryLine(currentMa: Int?, powerWatt: Float?, temperatureCelsius: Float?): String {
         val a=currentMa?.let { (if(it>=0) "+" else "")+it+"mA" } ?: "—mA"
         val b=powerWatt?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%+.1fW",it) } ?: "—W"
-        val c=temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—°C"
+        val c=temperatureCelsius?.takeIf { it.isFinite() && it > 0f }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—°C"
         return "$a · $b · $c"
     }
     fun voltage(v: Int?): String = v?.takeIf { it>0 }?.let { String.format(Locale.US,"%.2f V",it/1000f) } ?: "— V"
