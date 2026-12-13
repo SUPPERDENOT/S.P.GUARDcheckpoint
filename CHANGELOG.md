@@ -13,7 +13,7 @@
 
 ### Verification
 - Regression coverage added for native ProgressBar resources and visibility, 1200ms lifecycle, double-tap generation replacement, service 15-second/status/level throttle, empty-cache sensor fallback, invalid temperature rendering, and existing explicit PendingIntent routing.
-- CI run #1831 (`49127039740`) on code HEAD `58412c065e56847c0e76362b304345c12d8055cb` passed both jobs with 783 tests and no failures. The subsequent 15-second snapshot-freshness guard and its regression test were added after that run; final-HEAD CI validation is pending.
+- Final code HEAD CI run #1837 (`49127736020`, SHA `989894cac9ba100db0ae2e90417fb2e2f1b341a8`): `Anti-Slop UI Audit Gate` and `Build and Unit Tests` both completed SUCCESS; `assembleDebug` succeeded; JUnit reported 784 tests, 0 failures, 0 errors, and 0 skipped across 94 suites.
 - Physical HiOS / itel P55 launcher QA: NOT RUN. Native host animation and actual launcher rendering still require on-device verification.
 
 Scope boundary: `AndroidManifest.xml`, `PowerGuardApp.kt`, `PowerConnectionReceiver.kt`, `AccessoryBenchmarkCalculator.kt`, Room schema/entities/DAO/migrations, `RECOVERY_HOLD`, `WidgetCanvasRenderer.kt`, Gradle dependencies, `MainActivity.kt`, `WidgetConfigActivity.kt`, `WidgetFrameRenderer.kt`, `WidgetStyleResolver.kt`, and widget metadata remain outside the diff.
