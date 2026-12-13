@@ -5,10 +5,12 @@
 - [x] Progress indicator is hidden at idle and at the 1200ms boundary; per-widget generation tokens supersede older taps. Footer widgets show `✓ HH:mm` for 2000ms and restore `HH:mm`; Tactical HUD remains footerless.
 - [x] BatteryMonitorService publishes widget telemetry snapshots with a 15-second throttle and immediate level/status-change bypass; the passive observer uses only event-driven sensor fallback when the service sample is stale and never starts a service or polls.
 - [x] Cold-start/reboot fallback reads BatteryManager/sticky battery state through BatteryMonitorEngine and BatteryCurrentScaleSettings calibration. Temperature <= 0 or non-finite is unavailable and renders `—°C`.
+- [x] Snapshot freshness guard rejects missing, older-than-15-second, and future-dated persisted telemetry before cold-start/reboot fallback reads.
 - [x] Legacy wave vector resources containing `clip-path` were removed; `widget_water_wave_overlay` remains GONE; all nine widget layouts retain the raw-`<View>` regression check.
 - [x] Protected P0 files and paths are absent from the diff, including AndroidManifest, PowerGuardApp, PowerConnectionReceiver, AccessoryBenchmarkCalculator, Room, RECOVERY_HOLD, WidgetCanvasRenderer, MainActivity, WidgetConfigActivity, WidgetFrameRenderer, WidgetStyleResolver, and widget metadata.
 - [x] Regression tests added for ProgressBar resources/visibility/timing, double-tap generations, service throttle, direct sensor fallback, invalid temperature, and explicit PendingIntent routing.
-- [x] Code HEAD CI run #1831 (`49127039740`, SHA `58412c065e56847c0e76362b304345c12d8055cb`): both required jobs completed SUCCESS; `assembleDebug` succeeded; JUnit 783 tests / 0 failures / 0 errors / 0 skipped across 94 suites.
+- [x] Prior code HEAD CI run #1831 (`49127039740`, SHA `58412c065e56847c0e76362b304345c12d8055cb`): both jobs SUCCESS; JUnit 783 / 0 failures / 0 errors / 0 skipped. This predates the 15-second snapshot-freshness guard.
+- [ ] Final HEAD CI after snapshot-freshness guard: pending.
 - [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
 - [ ] Exact two-IPC behavior: not met for footer widgets. A third RemoteViews update is required at 2000ms to visibly restore the footer to `HH:mm`; two updates cannot perform both the 1200ms ProgressBar hide and the 2000ms text restoration.
 
