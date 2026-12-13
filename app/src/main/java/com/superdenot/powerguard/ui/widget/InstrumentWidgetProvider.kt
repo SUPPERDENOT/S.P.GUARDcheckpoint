@@ -24,6 +24,30 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** Initial/reboot fallback: sample Android directly only when the persisted widget cache lacks sensor telemetry. */
+internal fun readWidgetSnapshotWithSensorFallback(context: Context): StoredWidgetSnapshot {
+    val store = WidgetSnapshotStore(context)
+    val cached = store.readSnapshot()
+    val telemetry = cached.telemetry
+    val hasSensorSnapshot = cached.updatedAtMillis > 0L &&
+        (telemetry.currentMa != null || telemetry.voltageMv != null || telemetry.temperatureCelsius != null)
+    if (hasSensorSnapshot) return cached
+
+    val state = BatteryMonitorEngine(context) {
+        BatteryCurrentScaleSettings.read(context).multiplier
+    }.readCurrentState(includeProtocolDetection = false)
+    store.updateTelemetry(
+        WidgetTelemetrySnapshot.from(
+            state,
+            telemetry.sohPercent,
+            telemetry.averageDischargeCurrentMa,
+            telemetry.averageDischargeCurrentUpdatedAtMillis
+        ),
+        dispatchRefresh = false
+    )
+    return store.readSnapshot()
+}
+
 internal fun manualRefreshRequestCode(appWidgetId: Int): Int = appWidgetId * 31 + 17
 
 internal fun createWidgetTapRefreshIntent(context: Context, providerClass: Class<*>, appWidgetId: Int): Intent? {
@@ -163,30 +187,6 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         manager.updateAppWidget(appWidgetId, views)
     }
 
-    /** Read live Android sensor properties only when the persisted widget snapshot has no sensor data. */
-    private fun readSnapshotWithSensorFallback(context: Context): StoredWidgetSnapshot {
-        val store = WidgetSnapshotStore(context)
-        val cached = store.readSnapshot()
-        val telemetry = cached.telemetry
-        val hasSensorSnapshot = cached.updatedAtMillis > 0L &&
-            (telemetry.currentMa != null || telemetry.voltageMv != null || telemetry.temperatureCelsius != null)
-        if (hasSensorSnapshot) return cached
-
-        val state = BatteryMonitorEngine(context) {
-            BatteryCurrentScaleSettings.read(context).multiplier
-        }.readCurrentState(includeProtocolDetection = false)
-        store.updateTelemetry(
-            WidgetTelemetrySnapshot.from(
-                state,
-                telemetry.sohPercent,
-                telemetry.averageDischargeCurrentMa,
-                telemetry.averageDischargeCurrentUpdatedAtMillis
-            ),
-            dispatchRefresh = false
-        )
-        return store.readSnapshot()
-    }
-
     protected open val resizeBaseWidthDp: Int = 180
     protected open val resizeBaseHeightDp: Int = 140
     protected open val configIntentUsesWidgetDataUri: Boolean = false
@@ -197,7 +197,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             try {
                 WidgetTelemetryObserver.ensureStarted(context)
                 beforeRender(context)
-                val snapshot = readSnapshotWithSensorFallback(context)
+                val snapshot = readWidgetSnapshotWithSensorFallback(context)
                 val configs = WidgetConfigStore(context)
                 appWidgetIds.forEach { id ->
                     val views = createRemoteViews(context, snapshot, id, configs.read(id))
