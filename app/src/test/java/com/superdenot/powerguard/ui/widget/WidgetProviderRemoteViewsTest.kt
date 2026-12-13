@@ -1785,9 +1785,12 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(ImageView.ScaleType.FIT_XY, overlay.scaleType)
             assertFalse(overlay.isClickable)
             assertFalse(overlay.isFocusable)
-            val progress = requireNotNull(view.findViewById<android.widget.ProgressBar>(R.id.widget_refresh_progress))
-            assertTrue(progress.isIndeterminate)
-            assertEquals(View.GONE, progress.visibility)
+            val darkProgress = requireNotNull(view.findViewById<ProgressBar>(R.id.widget_refresh_progress))
+            val lightProgress = requireNotNull(view.findViewById<ProgressBar>(R.id.widget_refresh_progress_light))
+            assertTrue(darkProgress.isIndeterminate)
+            assertTrue(lightProgress.isIndeterminate)
+            assertEquals(View.GONE, darkProgress.visibility)
+            assertEquals(View.GONE, lightProgress.visibility)
         }
     }
 
@@ -1797,7 +1800,6 @@ class WidgetProviderRemoteViewsTest {
         val light = requireNotNull(context.getDrawable(R.drawable.widget_refresh_sweep_ring_light))
         assertEquals(android.graphics.drawable.RotateDrawable::class.java, dark.javaClass)
         assertEquals(android.graphics.drawable.RotateDrawable::class.java, light.javaClass)
-        assertNotNull(context.getDrawable(R.drawable.widget_refresh_sweep_ring))
     }
 
     @Test
@@ -1840,9 +1842,14 @@ class WidgetProviderRemoteViewsTest {
                 id,
                 baseConfig.copy(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET)
             )
-            val progress = requireNotNull(view.findViewById<ProgressBar>(R.id.widget_refresh_progress))
-            assertTrue(progress.isIndeterminate)
-            assertEquals(View.VISIBLE, progress.visibility)
+            val darkProgress = requireNotNull(view.findViewById<ProgressBar>(R.id.widget_refresh_progress))
+            val lightProgress = requireNotNull(view.findViewById<ProgressBar>(R.id.widget_refresh_progress_light))
+            assertTrue(darkProgress.isIndeterminate)
+            assertTrue(lightProgress.isIndeterminate)
+            assertTrue(
+                "Exactly one theme-specific progress ring must be visible",
+                (darkProgress.visibility == View.VISIBLE) xor (lightProgress.visibility == View.VISIBLE)
+            )
             WidgetManualRefreshProgress.cancel(id)
         }
     }
