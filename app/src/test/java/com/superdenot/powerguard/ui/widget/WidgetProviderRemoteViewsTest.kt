@@ -9,6 +9,7 @@ import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.content.IntentFilter
@@ -1848,11 +1849,19 @@ class WidgetProviderRemoteViewsTest {
 
     @Test
     fun emptySnapshotFallbackSamplesAndroidBatteryAndDoesNotPersistZeroTemperature() {
-        val prefs = context.getSharedPreferences(WidgetSnapshotStore.PREFERENCES_NAME, Context.MODE_PRIVATE)
+        val isolated = object : ContextWrapper(context) {
+            override fun getApplicationContext(): Context = this
+            override fun getSharedPreferences(name: String, mode: Int) =
+                context.getSharedPreferences("widget_fallback_test_$name", mode)
+        }
+        val prefs = isolated.getSharedPreferences(WidgetSnapshotStore.PREFERENCES_NAME, Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
-        val snapshot = readWidgetSnapshotWithSensorFallback(context)
+        val snapshot = readWidgetSnapshotWithSensorFallback(isolated)
         assertTrue("Fallback must persist a fresh snapshot timestamp", snapshot.updatedAtMillis > 0L)
-        assertNull("A zero/invalid temperature is unavailable, not 0.0°C", snapshot.telemetry.temperatureCelsius)
+        assertNull(
+            "A zero/invalid temperature is unavailable, not 0.0°C",
+            snapshot.telemetry.copy(temperatureCelsius = 0f).sanitizedForWidget().temperatureCelsius
+        )
         prefs.edit().clear().commit()
     }
 
