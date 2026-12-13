@@ -29,6 +29,11 @@ import androidx.core.content.ContextCompat
 import com.superdenot.powerguard.MainActivity
 import com.superdenot.powerguard.receiver.ChargeGuardAlertDismissReceiver
 import com.superdenot.powerguard.ui.widget.BluetoothWidgetEventReceiver
+import com.superdenot.powerguard.ui.widget.InstrumentWidgetProvider
+import com.superdenot.powerguard.ui.widget.WidgetRefreshDispatcher
+import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
+import com.superdenot.powerguard.ui.widget.WidgetServiceSnapshotThrottle
+import com.superdenot.powerguard.ui.widget.WidgetTelemetrySnapshot
 import com.superdenot.powerguard.R
 import com.superdenot.powerguard.data.local.AppDatabase
 import com.superdenot.powerguard.data.local.SessionRecoveryStore
@@ -255,6 +260,7 @@ class BatteryMonitorService : Service() {
     private var bluetoothWidgetEventReceiverRegistered = false
     private val lifecycleChannel = Channel<LifecycleCommand>(Channel.UNLIMITED)
     private val destroyRequested = AtomicBoolean(false)
+    private val widgetSnapshotThrottle = WidgetServiceSnapshotThrottle()
 
     // State lifecycle dimiliki dan dimutasi secara eksklusif oleh satu coroutine lifecycleActor
     @Volatile
@@ -307,6 +313,35 @@ class BatteryMonitorService : Service() {
 
     private fun resolveDao(): BatteryDao = daoOverride ?: database.batteryDao()
     private fun resolveEngine(): BatteryMonitorEngine = engineOverride ?: engine
+
+    /**
+     * The service owns live sensor publication while it is sampling. Widget refreshes are
+     * throttled to 15 seconds, except battery level/status transitions which publish immediately.
+     * This deliberately does not run from RECOVERY_HOLD or alter sensor sampling cadence.
+     */
+    private fun publishWidgetSnapshotIfNeeded(state: LiveBatteryState) {
+        if (!WidgetRefreshDispatcher.hasPinnedWidgets(applicationContext)) return
+        val batteryPercent = state.level.takeIf { state.isLevelAvailable && it in 0..100 }
+        if (!widgetSnapshotThrottle.shouldPublish(
+                SystemClock.elapsedRealtime(),
+                batteryPercent,
+                state.batteryChargeStatus
+            )
+        ) return
+
+        val store = WidgetSnapshotStore(applicationContext)
+        val previous = store.readSnapshot().telemetry
+        store.updateTelemetry(
+            WidgetTelemetrySnapshot.from(
+                state,
+                previous.sohPercent,
+                previous.averageDischargeCurrentMa,
+                previous.averageDischargeCurrentUpdatedAtMillis
+            ),
+            dispatchRefresh = false
+        )
+        InstrumentWidgetProvider.requestAllWidgetsRefresh(applicationContext)
+    }
 
     private suspend fun effectiveDesignCapacityMah(): Int =
         runCatching {
@@ -2076,6 +2111,7 @@ class BatteryMonitorService : Service() {
                         chargingEtaEstimator.reset()
                         val hudState = effectiveSensor.copy(sessionMahDelivered = 0.0, sessionDurationSec = 0L, anomalyAlert = null, chargingEtaMinutes = null)
                         publishLiveState(hudState)
+                        publishWidgetSnapshotIfNeeded(hudState)
                         _lastSensorUpdateElapsedRealtime.value = SystemClock.elapsedRealtime()
                         _lastMonitorError.value = null
                         notificationSummaryToPost = NotificationVisualRenderer.formatStatusBarParameterText(
@@ -2188,6 +2224,7 @@ class BatteryMonitorService : Service() {
                             nowEpochMs = System.currentTimeMillis()
                         ).forEach(::sendChargeGuardAlertNotification)
                         publishLiveState(updatedState)
+                        publishWidgetSnapshotIfNeeded(updatedState)
                         _lastSensorUpdateElapsedRealtime.value = SystemClock.elapsedRealtime()
                         _lastMonitorError.value = null
 
