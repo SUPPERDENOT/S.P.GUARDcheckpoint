@@ -8,7 +8,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.BatteryManager
 import android.util.Log
 import com.superdenot.powerguard.data.repository.BatteryCurrentScaleSettings
 import com.superdenot.powerguard.domain.engine.BatteryMonitorEngine
@@ -62,8 +61,9 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             var config: WidgetConfig? = null
             var hasRenderedInitialState = false
             try {
-                config = WidgetConfigStore(app).read(appWidgetId)
-                if (config.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) {
+                val activeConfig = WidgetConfigStore(app).read(appWidgetId)
+                config = activeConfig
+                if (activeConfig.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) {
                     WidgetManualRefreshProgress.cancel(appWidgetId)
                     WidgetManualRefreshFeedback.clear(app, appWidgetId)
                     val latestChargingState = runCatching { WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging }.getOrDefault(false)
@@ -101,7 +101,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     return@launch
                 }
                 WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis())
-                updateWidget(app, manager, appWidgetId, config, store.readSnapshot())
+                updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
                 hasRenderedInitialState = true
 
                 // Give the independent Bluetooth snapshot reader up to 900ms without delaying
