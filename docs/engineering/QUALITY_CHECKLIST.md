@@ -9,8 +9,7 @@
 - [x] Legacy wave vector resources containing `clip-path` were removed; `widget_water_wave_overlay` remains GONE; all nine widget layouts retain the raw-`<View>` regression check.
 - [x] Protected P0 files and paths are absent from the diff, including AndroidManifest, PowerGuardApp, PowerConnectionReceiver, AccessoryBenchmarkCalculator, Room, RECOVERY_HOLD, WidgetCanvasRenderer, MainActivity, WidgetConfigActivity, WidgetFrameRenderer, WidgetStyleResolver, and widget metadata.
 - [x] Regression tests added for ProgressBar resources/visibility/timing, double-tap generations, service throttle, direct sensor fallback, invalid temperature, and explicit PendingIntent routing.
-- [x] Prior code HEAD CI run #1831 (`49127039740`, SHA `58412c065e56847c0e76362b304345c12d8055cb`): both jobs SUCCESS; JUnit 783 / 0 failures / 0 errors / 0 skipped. This predates the 15-second snapshot-freshness guard.
-- [ ] Final HEAD CI after snapshot-freshness guard: pending.
+- [x] Final code HEAD CI run #1837 (`49127736020`, SHA `989894cac9ba100db0ae2e90417fb2e2f1b341a8`): both required jobs completed SUCCESS; `assembleDebug` succeeded; JUnit 784 / 0 failures / 0 errors / 0 skipped across 94 suites.
 - [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
 - [ ] Exact two-IPC behavior: not met for footer widgets. A third RemoteViews update is required at 2000ms to visibly restore the footer to `HH:mm`; two updates cannot perform both the 1200ms ProgressBar hide and the 2000ms text restoration.
 
