@@ -95,6 +95,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     return@launch
                 }
 
+                WidgetTelemetryObserver.ensureStarted(app)
                 val store = WidgetSnapshotStore(app)
                 val previous = store.readSnapshot().telemetry
                 val engine = BatteryMonitorEngine(app) {
