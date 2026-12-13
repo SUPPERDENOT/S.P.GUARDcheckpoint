@@ -438,6 +438,7 @@ internal object WidgetManualRefreshProgress {
     private val generations = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.atomic.AtomicLong>()
     private val states = java.util.concurrent.ConcurrentHashMap<Int, State>()
 
+    @Synchronized
     fun begin(appWidgetId: Int): Long {
         val generation = generations.getOrPut(appWidgetId) { java.util.concurrent.atomic.AtomicLong(0L) }
             .incrementAndGet()
@@ -448,6 +449,7 @@ internal object WidgetManualRefreshProgress {
     fun isCurrent(appWidgetId: Int, generation: Long): Boolean =
         generations[appWidgetId]?.get() == generation && states[appWidgetId]?.generation == generation
 
+    @Synchronized
     fun start(appWidgetId: Int, generation: Long, startedAtElapsedMs: Long = SystemClock.elapsedRealtime()): Boolean {
         if (!isCurrent(appWidgetId, generation)) return false
         states[appWidgetId] = State(generation, startedAtElapsedMs)
@@ -459,12 +461,14 @@ internal object WidgetManualRefreshProgress {
         return nowElapsedMs - startedAt in 0 until PROGRESS_WINDOW_MS
     }
 
+    @Synchronized
     fun finishProgress(appWidgetId: Int, generation: Long) {
         if (isCurrent(appWidgetId, generation)) {
             states[appWidgetId] = State(generation)
         }
     }
 
+    @Synchronized
     fun cancel(appWidgetId: Int) {
         generations.getOrPut(appWidgetId) { java.util.concurrent.atomic.AtomicLong(0L) }.incrementAndGet()
         states.remove(appWidgetId)
