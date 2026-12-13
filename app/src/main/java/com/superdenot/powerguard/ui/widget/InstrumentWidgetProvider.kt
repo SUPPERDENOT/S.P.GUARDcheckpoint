@@ -142,7 +142,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 delay(progressDelay)
                 if (!WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) return@launch
                 WidgetManualRefreshProgress.finishProgress(appWidgetId, generation)
-                updateWidget(app, manager, appWidgetId, config, store.readSnapshot())
+                updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
 
                 val confirmationDelay = (WidgetManualRefreshProgress.CONFIRMATION_WINDOW_MS -
                     (SystemClock.elapsedRealtime() - startedAt)).coerceAtLeast(0L)
@@ -152,8 +152,9 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 // A footer is ordinary RemoteViews text, so it needs its own update to return
                 // from "✓ HH:mm" to "HH:mm". Tactical HUD has no footer and needs no third IPC.
                 if (javaClass != TacticalHudWidgetProvider::class.java) {
-                    updateWidget(app, manager, appWidgetId, config, store.readSnapshot())
+                    updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
                 }
+                WidgetManualRefreshProgress.cancel(appWidgetId)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -161,9 +162,11 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 if (WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) {
                     WidgetManualRefreshProgress.finishProgress(appWidgetId, generation)
                     WidgetManualRefreshFeedback.clear(app, appWidgetId)
-                    if (hasRenderedInitialState && config != null) {
-                        runCatching { updateWidget(app, manager, appWidgetId, config, WidgetSnapshotStore(app).readSnapshot()) }
+                    val failedConfig = config
+                    if (hasRenderedInitialState && failedConfig != null) {
+                        runCatching { updateWidget(app, manager, appWidgetId, failedConfig, WidgetSnapshotStore(app).readSnapshot()) }
                     }
+                    WidgetManualRefreshProgress.cancel(appWidgetId)
                 }
             } finally {
                 pending.finish()
