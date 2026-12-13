@@ -62,6 +62,17 @@
                 android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end" />
+            <ProgressBar
+                android:id="@+id/widget_refresh_progress"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="4dp"
+                android:indeterminate="true"
+                android:indeterminateDrawable="@drawable/widget_refresh_sweep_ring"
+                android:indeterminateTint="@null"
+                android:visibility="gone"
+                android:contentDescription="Memperbarui widget" />
             <TextView
                 android:id="@+id/widget_settings_button"
                 android:layout_width="28dp"
