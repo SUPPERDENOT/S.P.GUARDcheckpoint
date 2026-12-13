@@ -8,18 +8,11 @@ import android.os.BatteryManager
 import com.superdenot.powerguard.data.repository.BatteryRepository
 import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import com.superdenot.powerguard.domain.model.LiveBatteryState
-import com.superdenot.powerguard.service.BatteryMonitorService
 import androidx.core.content.ContextCompat
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
@@ -27,7 +20,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.sample
-import kotlinx.coroutines.launch
 
 internal data class WidgetTelemetryEvent(val state: LiveBatteryState, val forceImmediate: Boolean)
 
@@ -69,80 +61,19 @@ internal fun Flow<LiveBatteryState>.widgetTelemetryEvents(sampleIntervalMs: Long
     }
 }
 
-/** Reads only Android's sticky battery broadcast when the monitoring service is not sampling. */
-private fun LiveBatteryState.withCurrentBatteryStatus(context: Context): LiveBatteryState {
-    val sticky = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        ?: return copy(isCharging = false)
-    val rawStatus = sticky.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
-    val rawLevel = sticky.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-    val scale = sticky.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
-    val levelAvailable = rawLevel >= 0 && scale > 0
-    val status = when (rawStatus) {
-        BatteryManager.BATTERY_STATUS_CHARGING -> BatteryChargeStatus.CHARGING
-        BatteryManager.BATTERY_STATUS_DISCHARGING -> BatteryChargeStatus.DISCHARGING
-        BatteryManager.BATTERY_STATUS_FULL -> BatteryChargeStatus.FULL
-        BatteryManager.BATTERY_STATUS_NOT_CHARGING -> BatteryChargeStatus.NOT_CHARGING
-        else -> BatteryChargeStatus.UNKNOWN
-    }
-    return copy(
-        level = if (levelAvailable) (rawLevel * 100) / scale else level,
-        isLevelAvailable = levelAvailable || isLevelAvailable,
-        // Keep service/benchmark activity semantics separate from the Android battery status.
-        isCharging = false,
-        batteryChargeStatus = status,
-        isPowerConnected = if (sticky.hasExtra(BatteryManager.EXTRA_PLUGGED)) {
-            sticky.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-        } else isPowerConnected,
-        isChargeSourceAvailable = sticky.hasExtra(BatteryManager.EXTRA_PLUGGED),
-        isChargingStatusAvailable = rawStatus in BatteryManager.BATTERY_STATUS_CHARGING..BatteryManager.BATTERY_STATUS_FULL,
-        chargingEtaMinutes = null,
-        isChargingEtaTracking = false,
-        osChargingEtaMillis = null
-    )
-}
-
 /** Passive process observer. It never starts a service, reads sensors, or schedules work. */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 internal object WidgetTelemetryObserver {
-    private const val SAMPLE_INTERVAL_MS = 2_500L
     private val lock = Any()
-    private var job: Job? = null
-    private var scope: CoroutineScope? = null
     private var batteryStatusReceiver: BroadcastReceiver? = null
 
     fun ensureStarted(context: Context) {
         val app = context.applicationContext
         if (!WidgetRefreshDispatcher.hasPinnedWidgets(app)) return
         synchronized(lock) {
-            if (job?.isActive == true) {
-                if (batteryStatusReceiver == null) registerBatteryStatusReceiver(app)
-                return
-            }
+            // Sensor snapshots are published by BatteryMonitorService. This observer owns only
+            // Android's sticky level/status broadcast, avoiding a competing 2.5s telemetry writer.
             registerBatteryStatusReceiver(app)
-            val owner = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-            scope = owner
-            job = owner.launch {
-                val store = WidgetSnapshotStore(app)
-                combine(
-                    BatteryMonitorService.liveState,
-                    BatteryMonitorService.isRunningFlow,
-                    BatteryMonitorService.lastSensorUpdateElapsedRealtime
-                ) { state, running, lastSampleAt ->
-                    if (running && lastSampleAt > 0L) state else state.withCurrentBatteryStatus(app)
-                }.widgetTelemetryEvents(SAMPLE_INTERVAL_MS).collect { event ->
-                    if (!WidgetRefreshDispatcher.hasPinnedWidgets(app)) {
-                        stopIfNoWidgets(app)
-                        return@collect
-                    }
-                    val soh = store.readSnapshot().telemetry.sohPercent
-                    val (averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis) =
-                        if (event.state.batteryChargeStatus == BatteryChargeStatus.DISCHARGING) WidgetStandbyEtaReader.read(app) else (null to null)
-                    store.updateTelemetry(
-                        WidgetTelemetrySnapshot.from(event.state, soh, averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis),
-                        forceImmediate = event.forceImmediate
-                    )
-                }
-            }
         }
     }
 
@@ -187,12 +118,8 @@ internal object WidgetTelemetryObserver {
     fun stopIfNoWidgets(context: Context) {
         if (WidgetRefreshDispatcher.hasPinnedWidgets(context)) return
         synchronized(lock) {
-            job?.cancel()
-            job = null
             batteryStatusReceiver?.let { receiver -> runCatching { context.applicationContext.unregisterReceiver(receiver) } }
             batteryStatusReceiver = null
-            scope?.cancel()
-            scope = null
         }
     }
 }
