@@ -39,7 +39,7 @@ data class WidgetTelemetrySnapshot(
             currentMa = state.currentMa.takeIf { state.isCurrentAvailable },
             voltageMv = state.voltageMv.takeIf { state.isVoltageAvailable },
             powerWatt = resolvedPowerWatt(state),
-            temperatureCelsius = state.tempCelsius.takeIf { state.isTemperatureAvailable && it.isFinite() },
+            temperatureCelsius = state.tempCelsius.takeIf { state.isTemperatureAvailable && it.isFinite() && it > 0f },
             sohPercent = sohPercent?.takeIf { it.isFinite() && it in 0f..200f },
             isCharging = state.isCharging, batteryChargeStatus = state.batteryChargeStatus,
             isPowerConnected = state.isPowerConnected,
@@ -57,7 +57,7 @@ internal fun WidgetTelemetrySnapshot.sanitizedForWidget(): WidgetTelemetrySnapsh
     batteryPercent = batteryPercent?.takeIf { it in 0..100 },
     voltageMv = voltageMv?.takeIf { it > 0 },
     powerWatt = powerWatt?.takeIf { it.isFinite() },
-    temperatureCelsius = temperatureCelsius?.takeIf { it.isFinite() },
+    temperatureCelsius = temperatureCelsius?.takeIf { it.isFinite() && it > 0f },
     sohPercent = sohPercent?.takeIf { it.isFinite() && it in 0f..200f },
     sleepPercent = sleepPercent?.takeIf { it.isFinite() && it in 0f..100f },
     designCapacityMah = designCapacityMah?.takeIf { it in 1_000..20_000 },
@@ -82,7 +82,7 @@ object WidgetTelemetryFormatter {
         return "$a · $b · $c"
     }
     fun voltage(v: Int?): String = v?.takeIf { it>0 }?.let { String.format(Locale.US,"%.2f V",it/1000f) } ?: "— V"
-    fun temperature(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—°C"
+    fun temperature(v: Float?): String = v?.takeIf { it.isFinite() && it > 0f }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—°C"
     fun batteryChargeLabel(s: WidgetTelemetrySnapshot): String =
         if (!s.isChargingStatusAvailable) "Unknown" else when (s.batteryChargeStatus) {
             BatteryChargeStatus.CHARGING -> "Charging"
