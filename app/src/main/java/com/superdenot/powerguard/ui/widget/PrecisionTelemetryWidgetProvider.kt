@@ -51,7 +51,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             percentText.length >= 4 || activeWidth in 1 until 135 -> 26f
             else -> 34f
         }
-        val temperature = t.temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.1f°C", it) } ?: "—°C"
+        val temperature = t.temperatureCelsius?.takeIf { it.isFinite() && it > 0f }?.let { String.format(Locale.US, "%.1f°C", it) } ?: "—°C"
         val soh = t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }.orEmpty()
         val statusText = WidgetTelemetryFormatter.batteryChargeLabel(t)
         val compactSecondary = temperature
