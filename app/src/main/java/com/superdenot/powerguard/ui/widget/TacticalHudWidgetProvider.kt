@@ -44,7 +44,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             BatteryChargeStatus.UNKNOWN -> "Unknown"
         }
         val current = WidgetTelemetryFormatter.current(t.currentMa)
-        val temp = t.temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(java.util.Locale.US, "%.1f°C", it) }
+        val temp = WidgetTelemetryFormatter.temperature(t.temperatureCelsius)
         val power = WidgetTelemetryFormatter.power(t.powerWatt)
         val voltage = WidgetTelemetryFormatter.voltage(t.voltageMv)
         val etaRaw = if (status == "Discharging") WidgetTelemetryFormatter.batteryEta(t) else WidgetTelemetryFormatter.chargingEta(t)
