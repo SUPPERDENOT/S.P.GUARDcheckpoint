@@ -139,7 +139,14 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         // ProgressBar as a RemoteViews child only during the active refresh window.
         if (two && WidgetManualRefreshProgress.isVisible(appWidgetId)) {
             val progressOverlay = RemoteViews(context.packageName, R.layout.widget_refresh_progress_overlay).apply {
-                setBoolean(R.id.widget_refresh_progress, "setSelected", palette.isDark)
+                setViewVisibility(
+                    R.id.widget_refresh_progress,
+                    if (palette.isDark) View.VISIBLE else View.GONE
+                )
+                setViewVisibility(
+                    R.id.widget_refresh_progress_light,
+                    if (palette.isDark) View.GONE else View.VISIBLE
+                )
             }
             views.addView(R.id.widget_root, progressOverlay)
         }
