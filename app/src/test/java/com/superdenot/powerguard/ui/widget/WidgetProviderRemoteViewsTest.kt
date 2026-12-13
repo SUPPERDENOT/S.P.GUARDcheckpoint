@@ -1922,6 +1922,17 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun staleTapCannotClearNewerFooterConfirmation() {
+        val widgetId = 24_811
+        WidgetManualRefreshFeedback.mark(context, widgetId, 1_000L, generation = 1L)
+        WidgetManualRefreshFeedback.mark(context, widgetId, 1_100L, generation = 2L)
+        WidgetManualRefreshFeedback.clear(context, widgetId, generation = 1L)
+        assertTrue(WidgetManualRefreshFeedback.displayText(context, widgetId, "12:00", 1_200L).startsWith("✓ "))
+        WidgetManualRefreshFeedback.clear(context, widgetId, generation = 2L)
+        assertEquals("12:00", WidgetManualRefreshFeedback.displayText(context, widgetId, "12:00", 1_200L))
+    }
+
+    @Test
     fun manualRefreshConfirmationExpiresAtExactlyTwoSeconds() {
         val widgetId = 24_802
         val now = 1_800_000_000_000L
