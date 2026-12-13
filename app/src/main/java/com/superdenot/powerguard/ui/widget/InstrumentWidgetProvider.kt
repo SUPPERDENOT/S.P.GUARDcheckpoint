@@ -88,7 +88,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 val activeConfig = WidgetConfigStore(app).read(appWidgetId)
                 config = activeConfig
                 if (activeConfig.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) {
-                    WidgetManualRefreshProgress.cancel(appWidgetId)
+                    WidgetManualRefreshProgress.complete(appWidgetId, generation)
                     WidgetManualRefreshFeedback.clear(app, appWidgetId, generation)
                     val latestChargingState = runCatching { WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging }.getOrDefault(false)
                     WidgetRefreshDispatcher.requestRefresh(app, latestChargingState, forceImmediate = true)
