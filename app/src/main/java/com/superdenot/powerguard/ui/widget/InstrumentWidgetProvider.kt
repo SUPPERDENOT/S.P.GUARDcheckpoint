@@ -56,15 +56,17 @@ internal fun readWidgetSnapshotWithSensorFallback(context: Context): StoredWidge
     return store.readSnapshot()
 }
 
-internal fun manualRefreshRequestCode(appWidgetId: Int): Int = appWidgetId * 31 + 17
+internal const val REFRESH_REQUEST_CODE_BASE = 1_000_000_000
+
+internal fun manualRefreshRequestCode(appWidgetId: Int): Int = REFRESH_REQUEST_CODE_BASE + appWidgetId * 31
 
 internal fun createWidgetTapRefreshIntent(context: Context, providerClass: Class<*>, appWidgetId: Int): Intent? {
     if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return null
     return Intent(context, providerClass)
         .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(appWidgetId))
         .putExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, true)
-        .setData(Uri.parse("powerguard://widget/manual-refresh/$appWidgetId"))
 }
 
 abstract class InstrumentWidgetProvider : AppWidgetProvider() {
@@ -141,11 +143,20 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
                 hasRenderedInitialState = true
 
-                val progressDelay = (WidgetManualRefreshProgress.PROGRESS_WINDOW_MS -
-                    (SystemClock.elapsedRealtime() - startedAt)).coerceAtLeast(0L)
-                delay(progressDelay)
+                listOf(220L, 440L, 660L).forEach { stageAtMillis ->
+                    val elapsed = SystemClock.elapsedRealtime() - startedAt
+                    delay((stageAtMillis - elapsed).coerceAtLeast(0L))
+                    if (!WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) return@launch
+                    updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
+                }
+                val elapsedBeforeConfirmation = SystemClock.elapsedRealtime() - startedAt
+                delay((WidgetManualRefreshProgress.PROGRESS_WINDOW_MS - elapsedBeforeConfirmation).coerceAtLeast(0L))
                 if (!WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) return@launch
-                WidgetManualRefreshFeedback.confirm(app, appWidgetId, generation)
+                if (javaClass == TacticalHudWidgetProvider::class.java) {
+                    WidgetManualRefreshFeedback.clear(app, appWidgetId, generation)
+                } else {
+                    WidgetManualRefreshFeedback.confirm(app, appWidgetId, generation)
+                }
                 WidgetManualRefreshProgress.finishProgress(appWidgetId, generation)
                 updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
 
@@ -299,7 +310,6 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             if (!legacyTwoMetricMatrix) {
                 setViewVisibility(R.id.widget_ripple_overlay, View.GONE)
                 setViewVisibility(R.id.widget_action_overlay, View.GONE)
-                setViewVisibility(R.id.widget_water_wave_overlay, View.GONE)
                 setOnClickPendingIntent(R.id.widget_ripple_overlay, null)
                 setOnClickPendingIntent(R.id.widget_action_overlay, null)
             }
@@ -342,6 +352,11 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             if (layoutId != R.layout.widget_telemetry_matrix_two) {
                 val refreshVisible = normalizedConfig.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET &&
                     WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
+                val refreshProgress = if (refreshVisible) {
+                    WidgetManualRefreshProgress.progressPercent(appWidgetId)
+                } else 0
+                setProgressBar(R.id.widget_refresh_progress, 100, refreshProgress, false)
+                setProgressBar(R.id.widget_refresh_progress_light, 100, refreshProgress, false)
                 setViewVisibility(
                     R.id.widget_refresh_progress,
                     if (refreshVisible && style.palette.isDark) View.VISIBLE else View.GONE
@@ -371,10 +386,26 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                         val refresh = PendingIntent.getBroadcast(context, manualRefreshRequestCode(appWidgetId), refreshIntent,
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                         setOnClickPendingIntent(R.id.widget_root, refresh)
-                        if (layoutId == R.layout.widget_bento_deck) {
-                            setOnClickPendingIntent(R.id.hub_body_container, refresh)
-                            setOnClickPendingIntent(R.id.hub_empty_container, refresh)
-                            setOnClickPendingIntent(R.id.hub_empty_state, refresh)
+                        when (layoutId) {
+                            R.layout.widget_precision_telemetry -> {
+                                setOnClickPendingIntent(R.id.precision_content_stack, refresh)
+                                setOnClickPendingIntent(R.id.precision_content_row, refresh)
+                            }
+                            R.layout.widget_telemetry_matrix,
+                            R.layout.widget_telemetry_matrix_two -> {
+                                if (legacyTwoMetricMatrix) {
+                                    setOnClickPendingIntent(R.id.matrix_metric_cell_1, refresh)
+                                    setOnClickPendingIntent(R.id.matrix_metric_cell_2, refresh)
+                                } else {
+                                    setOnClickPendingIntent(R.id.matrix_grid_rows, refresh)
+                                }
+                            }
+                            R.layout.widget_bento_deck -> {
+                                setOnClickPendingIntent(R.id.hub_body_container, refresh)
+                                setOnClickPendingIntent(R.id.hub_empty_container, refresh)
+                                setOnClickPendingIntent(R.id.hub_empty_state, refresh)
+                            }
+                            R.layout.widget_tactical_hud -> setOnClickPendingIntent(R.id.hud_content_row, refresh)
                         }
                         if (matrixUsesRimAsRippleSurface) {
                             setInt(R.id.widget_rim, "setBackgroundResource", R.drawable.widget_card_ripple)
@@ -474,6 +505,18 @@ internal object WidgetManualRefreshProgress {
     fun isVisible(appWidgetId: Int, nowElapsedMs: Long = SystemClock.elapsedRealtime()): Boolean {
         val startedAt = states[appWidgetId]?.startedAtElapsedMs ?: return false
         return nowElapsedMs - startedAt in 0 until PROGRESS_WINDOW_MS
+    }
+
+    fun progressPercent(appWidgetId: Int, nowElapsedMs: Long = SystemClock.elapsedRealtime()): Int {
+        val startedAt = states[appWidgetId]?.startedAtElapsedMs ?: return 0
+        val elapsed = nowElapsedMs - startedAt
+        return when {
+            elapsed < 0L || elapsed >= PROGRESS_WINDOW_MS -> 0
+            elapsed < 220L -> 25
+            elapsed < 440L -> 55
+            elapsed < 660L -> 85
+            else -> 100
+        }
     }
 
     @Synchronized

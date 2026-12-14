@@ -541,17 +541,38 @@ class WidgetProviderRemoteViewsTest {
         val second = requireNotNull(createWidgetTapRefreshIntent(context, TelemetryMatrixWidgetProvider::class.java, secondId))
         assertEquals(ComponentName(context, TelemetryMatrixWidgetProvider::class.java), first.component)
         assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, first.action)
+        assertEquals(firstId, first.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
         assertEquals(listOf(firstId), first.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
         assertTrue(first.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
-        assertEquals(firstId * 31 + 17, manualRefreshRequestCode(firstId))
+        assertNull("Refresh broadcasts must keep Intent.data null for the manifest filter", first.data)
+        assertNull(second.data)
+        assertEquals(REFRESH_REQUEST_CODE_BASE + firstId * 31, manualRefreshRequestCode(firstId))
         assertTrue(manualRefreshRequestCode(firstId) != manualRefreshRequestCode(secondId))
-        assertEquals(Uri.parse("powerguard://widget/manual-refresh/$firstId"), first.data)
-        assertEquals(Uri.parse("powerguard://widget/manual-refresh/$secondId"), second.data)
-        assertTrue(first.data != second.data)
         val view = render(TelemetryMatrixWidgetProvider(), id = firstId, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
         assertTrue(view.findViewById<View>(R.id.widget_rim).hasOnClickListeners())
         assertTrue(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         assertTrue(view.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
+    }
+
+    @Test
+    fun refreshWidgetRoutesRootAndMainContentToProviderBroadcastOnly() {
+        data class Case(val provider: InstrumentWidgetProvider, val widgetId: Int, val contentId: Int)
+        val cases = listOf(
+            Case(PrecisionTelemetryWidgetProvider(), 24_951, R.id.precision_content_row),
+            Case(TacticalHudWidgetProvider(), 24_952, R.id.hud_content_row),
+            Case(BentoDeckWidgetProvider(), 24_953, R.id.hub_body_container),
+            Case(TelemetryMatrixWidgetProvider(), 24_954, R.id.matrix_grid_rows)
+        )
+        cases.forEach { case ->
+            val view = render(case.provider, case.widgetId, WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
+            assertTrue(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+            assertTrue(view.findViewById<View>(case.contentId).hasOnClickListeners())
+            val intent = requireNotNull(createWidgetTapRefreshIntent(context, case.provider.javaClass, case.widgetId))
+            assertEquals(ComponentName(context, case.provider.javaClass), intent.component)
+            assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, intent.action)
+            assertNull(intent.data)
+            assertFalse(intent.component?.className == com.superdenot.powerguard.MainActivity::class.java.name)
+        }
     }
 
     @Test fun telemetryMatrixUsesThreeByTwoAndFourByTwoTypographyTiers() {
@@ -1072,21 +1093,43 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun trueBlackOledKeepsSolidBlackSurfaceAtFullOpacityAcrossRimStyles() {
-        listOf(WidgetFrameStyle.DOUBLE_RIM, WidgetFrameStyle.GRADIENT_RIM).forEach { frameStyle ->
+    fun trueBlackOledKeepsOpaqueBlackSurfaceAcrossAllRefreshPhasesAndProviders() {
+        val providers = listOf(
+            PrecisionTelemetryWidgetProvider() as InstrumentWidgetProvider,
+            TacticalHudWidgetProvider() as InstrumentWidgetProvider,
+            BentoDeckWidgetProvider() as InstrumentWidgetProvider,
+            TelemetryMatrixWidgetProvider() as InstrumentWidgetProvider
+        )
+        providers.forEachIndexed { index, provider ->
+            val widgetId = 24_901 + index
+            val generation = WidgetManualRefreshProgress.begin(widgetId)
+            val startedAt = android.os.SystemClock.elapsedRealtime()
+            assertTrue(WidgetManualRefreshProgress.start(widgetId, generation, startedAt))
             val config = WidgetConfig(
                 brightnessMode = WidgetBrightnessMode.TRUE_BLACK_OLED,
                 backgroundOpacityPercent = 100,
-                frameStyle = frameStyle
+                cardTapAction = WidgetCardTapAction.REFRESH_WIDGET,
+                frameStyle = WidgetFrameStyle.DOUBLE_RIM
             )
-            val view = render(PrecisionTelemetryWidgetProvider(), id = 24_901, config = config)
-            val surface = view.findViewById<ImageView>(R.id.widget_surface)
-            assertEquals(255, surface.imageAlpha)
-            val filter = surface.colorFilter as android.graphics.PorterDuffColorFilter
-            assertEquals(
-                android.graphics.Color.BLACK,
-                WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius).palette.background
-            )
+            val now = System.currentTimeMillis()
+            WidgetManualRefreshFeedback.mark(context, widgetId, now, generation)
+            fun assertBlackSurface() {
+                val view = render(provider, widgetId, config)
+                val surface = view.findViewById<ImageView>(R.id.widget_surface)
+                assertEquals(255, surface.imageAlpha)
+                assertNotNull(surface.colorFilter)
+                assertEquals(
+                    android.graphics.Color.BLACK,
+                    WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius).palette.background
+                )
+            }
+            assertBlackSurface()
+            WidgetManualRefreshFeedback.confirm(context, widgetId, generation)
+            WidgetManualRefreshProgress.finishProgress(widgetId, generation)
+            assertBlackSurface()
+            WidgetManualRefreshFeedback.clear(context, widgetId, generation)
+            WidgetManualRefreshProgress.complete(widgetId, generation)
+            assertBlackSurface()
         }
     }
 
@@ -1388,20 +1431,21 @@ class WidgetProviderRemoteViewsTest {
         val firstIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 977))
         assertEquals(AppWidgetManager.ACTION_APPWIDGET_UPDATE, firstIntent.action)
         assertEquals(ComponentName(context, PrecisionTelemetryWidgetProvider::class.java), firstIntent.component)
+        assertEquals(977, firstIntent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
         assertEquals(listOf(977), firstIntent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
         assertTrue(firstIntent.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
-        assertEquals(Uri.parse("powerguard://widget/manual-refresh/977"), firstIntent.data)
-        assertEquals(977 * 31 + 17, manualRefreshRequestCode(977))
+        assertNull(firstIntent.data)
+        assertEquals(REFRESH_REQUEST_CODE_BASE + 977 * 31, manualRefreshRequestCode(977))
 
         val secondView = render(PrecisionTelemetryWidgetProvider(), id = 978, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
         assertTrue(secondView.findViewById<View>(R.id.widget_ripple_overlay).hasOnClickListeners())
         assertTrue(secondView.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         val secondIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 978))
+        assertEquals(978, secondIntent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
         assertEquals(listOf(978), secondIntent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
         assertTrue(secondIntent.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
-        assertEquals(Uri.parse("powerguard://widget/manual-refresh/978"), secondIntent.data)
-        assertTrue(firstIntent.data != secondIntent.data)
-        assertEquals(978 * 31 + 17, manualRefreshRequestCode(978))
+        assertNull(secondIntent.data)
+        assertEquals(REFRESH_REQUEST_CODE_BASE + 978 * 31, manualRefreshRequestCode(978))
         assertTrue(manualRefreshRequestCode(977) != manualRefreshRequestCode(978))
         assertNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, AppWidgetManager.INVALID_APPWIDGET_ID))
     }
@@ -1799,24 +1843,26 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun legacyWaveOverlayRemainsGoneAndAllRuntimeLayoutsHaveNativeProgressBar() {
+    fun allRuntimeRefreshLayoutsUseDeterminateThreeDpTopEdgeProgressBars() {
         val layouts = listOf(
             R.layout.widget_precision_telemetry, R.layout.widget_telemetry_matrix,
-            R.layout.widget_bento_deck, R.layout.widget_tactical_hud
+            R.layout.widget_bento_deck, R.layout.widget_tactical_hud,
+            R.layout.widget_refresh_progress_overlay
         )
+        val density = context.resources.displayMetrics.density
         layouts.forEach { layoutId ->
             val view = LayoutInflater.from(context).inflate(layoutId, null, false)
-            val overlay = requireNotNull(view.findViewById<ImageView>(R.id.widget_water_wave_overlay))
-            assertEquals(View.GONE, overlay.visibility)
-            assertEquals(ImageView.ScaleType.FIT_XY, overlay.scaleType)
-            assertFalse(overlay.isClickable)
-            assertFalse(overlay.isFocusable)
             val darkProgress = requireNotNull(view.findViewById<ProgressBar>(R.id.widget_refresh_progress))
             val lightProgress = requireNotNull(view.findViewById<ProgressBar>(R.id.widget_refresh_progress_light))
-            assertTrue(darkProgress.isIndeterminate)
-            assertTrue(lightProgress.isIndeterminate)
-            assertEquals(View.GONE, darkProgress.visibility)
-            assertEquals(View.GONE, lightProgress.visibility)
+            listOf(darkProgress, lightProgress).forEach { progress ->
+                assertFalse(progress.isIndeterminate)
+                assertEquals(100, progress.max)
+                assertEquals(0, progress.progress)
+                assertEquals(3f, progress.layoutParams.height / density, 0.5f)
+                val params = progress.layoutParams as android.widget.FrameLayout.LayoutParams
+                assertTrue(params.gravity and Gravity.TOP != 0)
+                assertEquals(View.GONE, progress.visibility)
+            }
         }
     }
 
@@ -1824,8 +1870,12 @@ class WidgetProviderRemoteViewsTest {
     fun nativeRefreshProgressUsesDarkAndLightScanBarDrawables() {
         val dark = requireNotNull(context.getDrawable(R.drawable.widget_scan_bar_dark))
         val light = requireNotNull(context.getDrawable(R.drawable.widget_scan_bar_light))
-        assertTrue(dark is android.graphics.drawable.AnimatedVectorDrawable)
-        assertTrue(light is android.graphics.drawable.AnimatedVectorDrawable)
+        assertTrue(dark is android.graphics.drawable.LayerDrawable)
+        assertTrue(light is android.graphics.drawable.LayerDrawable)
+        listOf(dark, light).forEach { drawable ->
+            val layers = drawable as android.graphics.drawable.LayerDrawable
+            assertTrue(layers.findDrawableByLayerId(android.R.id.progress) is android.graphics.drawable.ClipDrawable)
+        }
     }
 
     @Test
@@ -1835,8 +1885,15 @@ class WidgetProviderRemoteViewsTest {
         val first = WidgetManualRefreshProgress.begin(widgetId)
         assertTrue(WidgetManualRefreshProgress.start(widgetId, first, startedAt))
         assertTrue(WidgetManualRefreshProgress.isVisible(widgetId, startedAt))
+        assertEquals(25, WidgetManualRefreshProgress.progressPercent(widgetId, startedAt))
+        assertEquals(25, WidgetManualRefreshProgress.progressPercent(widgetId, startedAt + 219L))
+        assertEquals(55, WidgetManualRefreshProgress.progressPercent(widgetId, startedAt + 220L))
+        assertEquals(85, WidgetManualRefreshProgress.progressPercent(widgetId, startedAt + 440L))
+        assertEquals(100, WidgetManualRefreshProgress.progressPercent(widgetId, startedAt + 660L))
+        assertEquals(100, WidgetManualRefreshProgress.progressPercent(widgetId, startedAt + 899L))
         assertTrue(WidgetManualRefreshProgress.isVisible(widgetId, startedAt + 899L))
         assertFalse(WidgetManualRefreshProgress.isVisible(widgetId, startedAt + 900L))
+        assertEquals(0, WidgetManualRefreshProgress.progressPercent(widgetId, startedAt + 900L))
 
         val second = WidgetManualRefreshProgress.begin(widgetId)
         assertFalse(WidgetManualRefreshProgress.isCurrent(widgetId, first))
@@ -1875,8 +1932,12 @@ class WidgetProviderRemoteViewsTest {
             )
             val darkProgress = requireNotNull(view.findViewById<ProgressBar>(R.id.widget_refresh_progress))
             val lightProgress = requireNotNull(view.findViewById<ProgressBar>(R.id.widget_refresh_progress_light))
-            assertTrue(darkProgress.isIndeterminate)
-            assertTrue(lightProgress.isIndeterminate)
+            assertFalse(darkProgress.isIndeterminate)
+            assertFalse(lightProgress.isIndeterminate)
+            assertEquals(25, darkProgress.progress)
+            assertEquals(25, lightProgress.progress)
+            assertEquals(100, darkProgress.max)
+            assertEquals(100, lightProgress.max)
             assertEquals(3f, darkProgress.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
             assertEquals(3f, lightProgress.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
             assertTrue(
