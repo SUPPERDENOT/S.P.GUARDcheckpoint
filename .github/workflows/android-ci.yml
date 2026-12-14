@@ -140,10 +140,10 @@ jobs:
           )
           summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
           summary.write_text(
-              "## Traceable APK artifact\\n"
-              f'- Artifact: {index["github_artifact_name"]} (ID {index["github_artifact_id"]})\\n'
-              f'- APK SHA-256: `{index["apk_sha256"]}`\\n'
-              f'- Source: `{index["build_commit_sha"]}`\\n',
+              "## Traceable APK artifact\n"
+              f'- Artifact: {index["github_artifact_name"]} (ID {index["github_artifact_id"]})\n'
+              f'- APK SHA-256: `{index["apk_sha256"]}`\n'
+              f'- Source: `{index["build_commit_sha"]}`\n',
               encoding="utf-8",
           )
           PY
