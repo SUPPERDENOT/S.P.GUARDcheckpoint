@@ -500,7 +500,7 @@ internal object WidgetManualRefreshFeedback {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         preferences(context).edit().putLong(KEY_PREFIX + appWidgetId, nowMillis)
             .putLong(GENERATION_PREFIX + appWidgetId, generation)
-            .putString(PHASE_PREFIX + appWidgetId, RefreshPhase.SCANNING.name).apply()
+            .putString(PHASE_PREFIX + appWidgetId, RefreshPhase.SCANNING.name).commit()
     }
 
     @Synchronized
@@ -508,14 +508,37 @@ internal object WidgetManualRefreshFeedback {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         val prefs = preferences(context)
         if (prefs.getLong(GENERATION_PREFIX + appWidgetId, Long.MIN_VALUE) == generation) {
-            prefs.edit().putString(PHASE_PREFIX + appWidgetId, RefreshPhase.CONFIRMED.name).apply()
+            prefs.edit().putString(PHASE_PREFIX + appWidgetId, RefreshPhase.CONFIRMED.name).commit()
         }
     }
 
-    fun phase(context: Context, appWidgetId: Int): RefreshPhase {
+    @Synchronized
+    fun phase(context: Context, appWidgetId: Int, nowMillis: Long = System.currentTimeMillis()): RefreshPhase {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return RefreshPhase.IDLE
-        val stored = preferences(context).getString(PHASE_PREFIX + appWidgetId, RefreshPhase.IDLE.name)
-        return runCatching { RefreshPhase.valueOf(stored ?: RefreshPhase.IDLE.name) }.getOrDefault(RefreshPhase.IDLE)
+        val prefs = preferences(context)
+        val stored = runCatching {
+            RefreshPhase.valueOf(prefs.getString(PHASE_PREFIX + appWidgetId, RefreshPhase.IDLE.name) ?: RefreshPhase.IDLE.name)
+        }.getOrDefault(RefreshPhase.IDLE)
+        val startedAt = prefs.getLong(KEY_PREFIX + appWidgetId, 0L)
+        val age = nowMillis - startedAt
+        return when (stored) {
+            RefreshPhase.SCANNING -> when {
+                startedAt <= 0L || age < 0L -> { clear(context, appWidgetId); RefreshPhase.IDLE }
+                age < WidgetManualRefreshProgress.PROGRESS_WINDOW_MS -> RefreshPhase.SCANNING
+                age < CONFIRMATION_WINDOW_MS -> {
+                    prefs.edit().putString(PHASE_PREFIX + appWidgetId, RefreshPhase.CONFIRMED.name).commit()
+                    RefreshPhase.CONFIRMED
+                }
+                else -> { clear(context, appWidgetId); RefreshPhase.IDLE }
+            }
+            RefreshPhase.CONFIRMED -> if (startedAt > 0L && age in 0 until CONFIRMATION_WINDOW_MS) {
+                RefreshPhase.CONFIRMED
+            } else {
+                clear(context, appWidgetId)
+                RefreshPhase.IDLE
+            }
+            RefreshPhase.IDLE -> RefreshPhase.IDLE
+        }
     }
 
     @Synchronized
@@ -524,7 +547,7 @@ internal object WidgetManualRefreshFeedback {
         val prefs = preferences(context)
         val confirmedAt = prefs.getLong(KEY_PREFIX + appWidgetId, 0L)
         val age = nowMillis - confirmedAt
-        return when (phase(context, appWidgetId)) {
+        return when (phase(context, appWidgetId, nowMillis)) {
             RefreshPhase.SCANNING -> "Memindai..."
             RefreshPhase.CONFIRMED -> if (confirmedAt > 0L && age in 0 until CONFIRMATION_WINDOW_MS) {
                 val stamp = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
@@ -542,7 +565,7 @@ internal object WidgetManualRefreshFeedback {
     fun clear(context: Context, appWidgetId: Int) {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         preferences(context).edit().remove(KEY_PREFIX + appWidgetId).remove(GENERATION_PREFIX + appWidgetId)
-            .putString(PHASE_PREFIX + appWidgetId, RefreshPhase.IDLE.name).apply()
+            .putString(PHASE_PREFIX + appWidgetId, RefreshPhase.IDLE.name).commit()
     }
 
     @Synchronized
@@ -553,7 +576,7 @@ internal object WidgetManualRefreshFeedback {
     }
 
     @Synchronized
-    fun clearAll(context: Context) { preferences(context).edit().clear().apply() }
+    fun clearAll(context: Context) { preferences(context).edit().clear().commit() }
 }ntext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
             .edit().remove(KEY_PREFIX + appWidgetId).remove(GENERATION_PREFIX + appWidgetId).apply()
     }
