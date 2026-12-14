@@ -66,7 +66,7 @@ Follow `docs/engineering/BUILD_PROVENANCE.md` for every debug, candidate, and re
 - Keep Android `applicationId` separate from Gradle `namespace`; extract installed package identity from the produced APK.
 - Record GitHub Actions run number, run ID, and run attempt separately. A CL label is a build identifier, not a product version or Android version code.
 - Do not change version name/code or other protected build identity without explicit user approval.
-- Until CI provenance generation and validation are implemented, mark the process as manual and do not claim automatic enforcement.
+- The CI workflow now generates APK provenance JSON and SHA-256 sidecars, validates APK metadata against Gradle identity, enforces a dated changelog entry, and publishes a run-level index for the GitHub artifact ID. Treat this automation as verified only after the exact commit's workflow passes.
 
 ## 7. Definition of done
 
