@@ -1,3 +1,20 @@
+## 2026-12-14 — APK Build Provenance & Release Traceability Policy
+
+### Added
+- Added `docs/engineering/BUILD_PROVENANCE.md` defining the required traceability chain from APK bytes to application identity, product version, CL/CI run, full Git SHA, changelog entry, verification evidence, artifact ID, and SHA-256.
+- Required `applicationId` and Gradle `namespace` to be recorded separately; CL/run number, workflow run ID, and Android version code are distinct identifiers.
+- Added fail-closed CI provenance requirements for future implementation, including APK metadata extraction, checksum generation, sidecar JSON, artifact linkage, and changelog validation.
+- Updated `AGENTS.md`, Development Standards, and ChatGPT workflow so APK provenance is part of the required repository workflow and delivery report.
+
+### Verification and enforcement status
+- Documentation-only change on branch `docs/build-provenance-release-traceability`, based on PR #24 HEAD `e34912677e9e409aac18261b809abe31c7025be8`.
+- No application source, Gradle build configuration, dependency, SDK, package/application ID, namespace, version name/code, CI workflow, or runtime behavior changed.
+- Android unit tests and APK build: N/A for this documentation-only change.
+- CI provenance generation/validation: NOT IMPLEMENTED by this documentation change; tracked as a separate follow-up task.
+- Physical-device testing: N/A.
+
+---
+
 ## 2026-12-14 — PR #24 Follow-up: Determinate 3dp Scan Bar & Refresh IPC
 
 ### Implemented
