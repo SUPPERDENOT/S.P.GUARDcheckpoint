@@ -146,6 +146,9 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         if (two && effective.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET &&
             WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING) {
             val progressOverlay = RemoteViews(context.packageName, R.layout.widget_refresh_progress_overlay).apply {
+                val progress = WidgetManualRefreshProgress.progressPercent(appWidgetId)
+                setProgressBar(R.id.widget_refresh_progress, 100, progress, false)
+                setProgressBar(R.id.widget_refresh_progress_light, 100, progress, false)
                 setViewVisibility(
                     R.id.widget_refresh_progress,
                     if (palette.isDark) View.VISIBLE else View.GONE
