@@ -103,11 +103,14 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.hub_header, "AKSESORIS")
             setViewVisibility(R.id.hub_bluetooth_icon, View.VISIBLE)
             setTextViewTextSize(R.id.hub_header, TypedValue.COMPLEX_UNIT_DIP, 10.5f)
-            setTextViewText(R.id.hub_updated_at, WidgetManualRefreshFeedback.displayText(context, appWidgetId, stamp))
+            setTextViewText(R.id.hub_updated_at, if (config.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
+                WidgetManualRefreshFeedback.displayText(context, appWidgetId, stamp)
+            } else stamp)
             setTextViewTextSize(R.id.hub_updated_at, TypedValue.COMPLEX_UNIT_DIP, 9.5f)
             setTextColor(R.id.hub_header, palette.foreground)
             setInt(R.id.hub_bluetooth_icon, "setColorFilter", 0xFF38BDF8.toInt())
-            val refreshScanning = WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
+            val refreshScanning = config.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET &&
+                WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
             setTextColor(R.id.hub_updated_at, if (refreshScanning) palette.accent else palette.secondary)
             if (refreshScanning) setTextColor(R.id.hub_header, palette.accent)
             setTextColor(R.id.hub_refresh_button, palette.accent)

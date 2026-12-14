@@ -101,7 +101,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 config = activeConfig
                 if (activeConfig.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) {
                     WidgetManualRefreshProgress.complete(appWidgetId, generation)
-                    WidgetManualRefreshFeedback.clear(app, appWidgetId, generation)
+                    WidgetManualRefreshFeedback.clear(app, appWidgetId)
                     val latestChargingState = runCatching { WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging }.getOrDefault(false)
                     WidgetRefreshDispatcher.requestRefresh(app, latestChargingState, forceImmediate = true)
                     return@launch
@@ -348,7 +348,8 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 WidgetFrameStyle.NONE -> setViewVisibility(R.id.widget_rim, View.GONE)
             }
             if (layoutId != R.layout.widget_telemetry_matrix_two) {
-                val refreshVisible = WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
+                val refreshVisible = normalizedConfig.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET &&
+                    WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
                 setViewVisibility(
                     R.id.widget_refresh_progress,
                     if (refreshVisible && style.palette.isDark) View.VISIBLE else View.GONE

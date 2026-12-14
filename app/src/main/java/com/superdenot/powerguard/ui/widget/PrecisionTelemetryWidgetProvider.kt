@@ -74,8 +74,11 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.metric_line_two, soh)
             setViewVisibility(R.id.metric_line_one, View.VISIBLE)
             setViewVisibility(R.id.metric_line_two, if (soh.isNotBlank()) View.VISIBLE else View.GONE)
-            val refreshScanning = WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
-            setTextViewText(R.id.battery_updated_at, WidgetManualRefreshFeedback.displayText(context, appWidgetId, time))
+            val refreshScanning = effective.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET &&
+                WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
+            setTextViewText(R.id.battery_updated_at, if (effective.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
+                WidgetManualRefreshFeedback.displayText(context, appWidgetId, time)
+            } else time)
             if (refreshScanning) {
                 setTextColor(R.id.battery_percent, palette.accent)
                 setTextColor(R.id.battery_status_line, palette.accent)

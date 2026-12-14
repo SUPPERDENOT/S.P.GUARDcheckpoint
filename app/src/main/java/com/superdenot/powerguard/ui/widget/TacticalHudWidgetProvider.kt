@@ -65,7 +65,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.hud_battery_status, line1); setTextViewText(R.id.hud_metric_line, line2)
             setTextViewTextSize(R.id.hud_battery_percent, TypedValue.COMPLEX_UNIT_DIP, percentSize)
             setTextViewTextSize(R.id.hud_battery_status, TypedValue.COMPLEX_UNIT_DIP, textSize); setTextViewTextSize(R.id.hud_metric_line, TypedValue.COMPLEX_UNIT_DIP, textSize)
-            val refreshScanning = WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
+            val refreshScanning = effective.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET &&
+                WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
             val metricColor = if (refreshScanning) palette.accent else palette.foreground
             setTextColor(R.id.hud_battery_percent, metricColor); setTextColor(R.id.hud_battery_status, metricColor); setTextColor(R.id.hud_metric_line, metricColor)
             setViewVisibility(R.id.hud_battery_tank, if (small) View.GONE else View.VISIBLE)

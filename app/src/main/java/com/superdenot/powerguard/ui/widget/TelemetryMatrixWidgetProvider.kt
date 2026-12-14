@@ -42,7 +42,9 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val views = baseViews(context, layout, snapshot, 180f / 110f, appWidgetId, effective).apply {
             setTextViewText(R.id.matrix_header, "DIAGNOSTIK")
             setTextViewTextSize(R.id.matrix_header, TypedValue.COMPLEX_UNIT_DIP, if (compact) 11f else 12f)
-            setTextViewText(R.id.matrix_updated_at, WidgetManualRefreshFeedback.displayText(context, appWidgetId, stamp))
+            setTextViewText(R.id.matrix_updated_at, if (effective.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
+                WidgetManualRefreshFeedback.displayText(context, appWidgetId, stamp)
+            } else stamp)
             setTextViewTextSize(R.id.matrix_updated_at, TypedValue.COMPLEX_UNIT_DIP, 9.5f)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, 18f)
             setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
@@ -51,7 +53,8 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 setViewLayoutHeight(R.id.widget_settings_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.widget_settings_button, RemoteViews.MARGIN_END, 0f, TypedValue.COMPLEX_UNIT_DIP)
             }
-            val refreshScanning = WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
+            val refreshScanning = effective.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET &&
+                WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
             setTextColor(R.id.matrix_header, if (refreshScanning) palette.accent else palette.foreground)
             setTextColor(R.id.matrix_pulse_icon, palette.accent)
             setTextColor(R.id.matrix_updated_at, if (refreshScanning) palette.accent else palette.secondary)
@@ -140,7 +143,8 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         }
         // The two-metric layout is a preserved locked resource. Add the same native
         // ProgressBar as a RemoteViews child only during the active refresh window.
-        if (two && WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING) {
+        if (two && effective.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET &&
+            WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING) {
             val progressOverlay = RemoteViews(context.packageName, R.layout.widget_refresh_progress_overlay).apply {
                 setViewVisibility(
                     R.id.widget_refresh_progress,
