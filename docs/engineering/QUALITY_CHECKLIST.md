@@ -1,3 +1,21 @@
+## 2026-12-14 — APK Build Provenance & Release Traceability Policy
+
+- [x] Confirmed repository default branch `main` at `e4063a2eb2474fe17522374c2aa107937d3e4640` and active PR #24 HEAD `e34912677e9e409aac18261b809abe31c7025be8` before work.
+- [x] Read `AGENTS.md`, Development Standards, Quality Checklist, ChatGPT Workflow, Android Engineering Guide, Android Skills Index, Anti-Slop Policy, current `CHANGELOG.md`, `app/build.gradle.kts`, and `.github/workflows/android-ci.yml`.
+- [x] Added `docs/engineering/BUILD_PROVENANCE.md` with required APK identity fields, checksum/sidecar requirements, changelog contract, CI fail-closed requirements, status vocabulary, and delivery report format.
+- [x] Updated `AGENTS.md`, Development Standards, and ChatGPT Workflow to require provenance checks for APK delivery.
+- [x] Updated `CHANGELOG.md` without rewriting historical entries.
+- [x] Kept this work documentation-only; no application source, Gradle configuration, CI workflow, dependencies, SDK, package/application ID, namespace, version name/code, or runtime behavior changed.
+- [x] Reviewed the documented distinction between `namespace` and `applicationId`, and between product version, Android version code, CL/run number, and workflow run ID.
+- [ ] CI provenance sidecar generation and validation: NOT IMPLEMENTED; separate follow-up task.
+- [ ] Automated changelog enforcement: NOT IMPLEMENTED; separate follow-up task.
+- [ ] Android unit tests / APK build: N/A for documentation-only change.
+- [ ] Physical-device QA: N/A.
+
+**Verification boundary:** this commit adopts the policy and agent workflow only. It does not claim that the existing GitHub Actions workflow already generates a provenance JSON or SHA-256 sidecar, or blocks incomplete artifacts.
+
+---
+
 ## 2026-12-14 — PR #24 Determinate Refresh Follow-up — Final Verification
 
 - [x] Audited the real branch at base SHA 44d86849d7c5cf8d5819e372c44e10dff3722223 and used the actual source path ui/widget/.
