@@ -1,4 +1,28 @@
-## 2026-12-14 — PR #24 Delta: 3dp Luminous Scan Bar / 900ms Refresh Phases
+## 2026-12-14 — PR #24 Determinate Refresh Follow-up — Final Verification
+
+- [x] Audited the real branch at base SHA 44d86849d7c5cf8d5819e372c44e10dff3722223 and used the actual source path ui/widget/.
+- [x] Confirmed WidgetConfigStore reads/writes the same tap_action key and enum name; no preference schema change.
+- [x] Confirmed REFRESH_WIDGET uses an explicit provider broadcast and does not attach MainActivity. OFF continues to have no body click PendingIntent.
+- [x] Manual refresh Intent carries EXTRA_APPWIDGET_ID, EXTRA_APPWIDGET_IDS, EXTRA_MANUAL_REFRESH=true, and ACTION_APPWIDGET_UPDATE; Intent.data is null.
+- [x] Per-widget request code follows REFRESH_REQUEST_CODE_BASE + appWidgetId * 31.
+- [x] Dark/light ProgressBars are determinate, 3dp, max=100, and positioned at the top edge across four runtime layouts and the Matrix two-metric overlay.
+- [x] Four progress stages are 25 / 55 / 85 / 100 at 0 / 220 / 440 / 660ms; progress hides at 900ms and footer restores at 2000ms. Tactical HUD returns to idle at 900ms without a footer.
+- [x] Removed obsolete scan vectors, translation animator, and water-wave overlay view. General tap ripple feedback remains.
+- [x] TRUE BLACK OLED regression coverage checks #000000 and 100% surface opacity across all four providers and refresh phases.
+- [x] Nine widget layout XML resources retain zero raw <View> tags (regression test included).
+- [x] Protected paths are 0 diff: BatteryMonitorService, PowerConnectionReceiver, Room, RECOVERY_HOLD, WidgetStyleResolver, WidgetFrameRenderer, AndroidManifest, MainActivity, WidgetConfigActivity, locked Matrix two-metric XML, widget metadata, and preview layouts.
+- [x] Anti-Slop UI Audit Gate — PASS, CI Run #1854.
+- [x] Build and Unit Tests — PASS, CI Run #1854.
+- [x] assembleDebug — PASS, CI Run #1854.
+- [x] JUnit XML — 786 tests / 94 suites / 0 failures / 0 errors / 0 skipped.
+- [ ] Physical HiOS / itel P55 launcher QA — NOT RUN.
+- [ ] Final documentation-only HEAD CI — pending after this checklist/report commit; report the exact run in delivery.
+
+Verification boundary: no local Gradle build was run; GitHub Actions is the authoritative build/test verification for this branch. Automated widget inflation and RemoteViews tests do not replace OEM launcher/device validation.
+
+---
+
+## 2026-12-14 — PR #24 initial animated scan implementation (superseded by determinate follow-up above)
 
 - [x] Replaced the 16dp / 1200ms refresh ring with dual dark/light horizontal indeterminate scan bars at 3dp; animated sweep duration is 650ms and the visible scan phase is 900ms.
 - [x] Refresh phase is persisted per appWidgetId before each full RemoteViews render: SCANNING at tap, CONFIRMED at 900ms, and IDLE at 2000ms.

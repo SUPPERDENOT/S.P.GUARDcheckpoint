@@ -1,3 +1,28 @@
+## 2026-12-14 — PR #24 Follow-up: Determinate 3dp Scan Bar & Refresh IPC
+
+### Implemented
+- Replaced the launcher-sensitive animated-vector scan with native horizontal determinate ProgressBars: 3dp height, max=100, indeterminate=false, initial progress 0, and dark/light clipped layer-list drawables.
+- Refresh progress renders 25% at 0ms, 55% at 220ms, 85% at 440ms, and 100% at 660ms. The bar is hidden at 900ms. Footer widgets show ✓ HH:mm through 2000ms, then restore HH:mm; Tactical HUD remains footerless and returns to IDLE at 900ms.
+- Manual refresh Intent is explicit to the provider and carries ACTION_APPWIDGET_UPDATE, EXTRA_APPWIDGET_ID, EXTRA_APPWIDGET_IDS, and EXTRA_MANUAL_REFRESH=true. Intent.data is null. Request codes use REFRESH_REQUEST_CODE_BASE + appWidgetId * 31.
+- REFRESH_WIDGET is attached to the widget root and primary content containers. Existing Gear and Bento Bluetooth refresh controls remain independent. OFF continues to have no body click PendingIntent.
+- Removed widget_scan_bar_vector_dark.xml, widget_scan_bar_vector_light.xml, widget_scan_bar_translate.xml, and the widget_water_wave_overlay child from four runtime layouts.
+- The locked two-metric Matrix XML receives the same determinate progress through a RemoteViews overlay; the full builder remains the rendering path for every phase.
+- TRUE BLACK OLED continues through the existing style resolver as #000000 at 100% opacity. WidgetStyleResolver.kt and WidgetFrameRenderer.kt are unchanged.
+
+### Audit clarification
+- The source audit did not find a MainActivity PendingIntent installed by the REFRESH_WIDGET branch. The verified IPC defect was the non-null manual-refresh Intent.data URI. MainActivity navigation remains confined to non-refresh navigation actions; Bento's permission action is hidden in refresh mode.
+- The actual persisted Card Tap Action enum uses OVERVIEW, CHARGING, ANALYSIS, POPUP_CHECK, CHARGER_30D, REFRESH_WIDGET, and OFF. No OPEN_APP/NONE enum or preference-schema change was introduced.
+
+### Verification
+- Implementation/source-test SHA: 5eba12af05849113f3cbfb5ab4ee2cb9975a9b1c.
+- [Android CI Run #1854](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/49283250330): Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS; assembleDebug SUCCESS.
+- JUnit XML: 786 tests, 0 failures, 0 errors, 0 skipped across 94 XML suites.
+- Debug APK artifact ID: 16750755613 (18,053,896 bytes; SHA-256 dcccaa6f0c6e9bc8ee0cee67652a732ff60b6e68006db99b373917586f56082e).
+- Unit-test report artifact ID: 16750490775.
+- Physical HiOS / itel P55 launcher QA: NOT RUN. CI is not device validation.
+
+---
+
 ## 2026-12-14 — PR #24 Delta: Top-Edge Luminous Scan Bar (3dp / 900ms)
 
 ### Implemented
