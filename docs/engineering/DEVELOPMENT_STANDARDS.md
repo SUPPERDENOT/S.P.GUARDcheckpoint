@@ -58,7 +58,17 @@ The current project uses Kotlin, Jetpack Compose, MVVM, repositories, Room, Data
 - **Data/schema:** requires migration/backward-compatibility review and persistence tests.
 - **Documentation-only:** must not modify app source, build configuration, or runtime behavior.
 
-## 6. Definition of done
+## 6. Build identity and release traceability
+
+Follow `docs/engineering/BUILD_PROVENANCE.md` for every debug, candidate, and release APK.
+
+- Every APK must be traceable to its application ID, namespace, product version, CL/CI run, full Git SHA, changelog entry, verification evidence, and SHA-256 checksum.
+- Keep Android `applicationId` separate from Gradle `namespace`; extract installed package identity from the produced APK.
+- Record GitHub Actions run number, run ID, and run attempt separately. A CL label is a build identifier, not a product version or Android version code.
+- Do not change version name/code or other protected build identity without explicit user approval.
+- Until CI provenance generation and validation are implemented, mark the process as manual and do not claim automatic enforcement.
+
+## 7. Definition of done
 
 A task is complete only when:
 - the requested scope is implemented;
