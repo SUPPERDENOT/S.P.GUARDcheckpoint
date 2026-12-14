@@ -1,3 +1,27 @@
+## 2026-12-14 — Automated APK Provenance & Changelog CI
+
+- [x] Confirmed and reused the existing `docs/build-provenance-policy` branch; no changes were made to `main`.
+- [x] Read the current repository instructions, Development Standards, Quality Checklist, ChatGPT Workflow, Android Engineering Guide, Android Skills Index, and the task-matched Android Skills (`android-dev`, `gradle-build-performance`, and `android-gradle-logic`).
+- [x] Audited the existing `.github/workflows/android-ci.yml`, `app/build.gradle.kts`, and `BUILD_PROVENANCE.md` before implementation.
+- [x] Added branch-wide push, PR-to-main, and manual workflow triggers; retained the existing Anti-Slop UI Audit Gate.
+- [x] Added fail-closed changelog validation using the full feature-branch/PR diff and a newly added dated `CHANGELOG.md` heading.
+- [x] Added APK provenance generation with exact checkout SHA verification, APK-extracted application ID/version validation against Gradle configuration, namespace separation, UTC build time, run number/ID/attempt, and changelog reference.
+- [x] Added SHA-256 generation from the final copied APK bytes.
+- [x] Added one primary artifact containing APK, provenance JSON, checksum, and unit-test reports.
+- [x] Added a separate run-level index for the primary GitHub artifact ID, because GitHub only assigns that ID after upload; documented the non-circular artifact-link strategy.
+- [x] Updated `BUILD_PROVENANCE.md`, Development Standards, ChatGPT Workflow, and `CHANGELOG.md`.
+- [x] Preserved app package/application ID, namespace, version name/code, SDK, dependencies, Gradle versions, app source, and runtime behavior.
+- [ ] Python provenance generator syntax/behavior checks: PENDING local verification.
+- [ ] Changelog validator syntax/behavior checks: PENDING local verification.
+- [ ] YAML/workflow static validation: PENDING.
+- [ ] Exact-commit GitHub Actions: PENDING; all three jobs must pass and both artifacts must be inspected.
+- [ ] Android unit tests and `assembleDebug`: PENDING exact-commit CI.
+- [ ] Physical-device QA: NOT RUN; not applicable to provenance automation itself, but future app APK runtime checks remain separate.
+
+**Verification boundary:** implementation is present in the branch, but automated enforcement is not marked PASS until the exact final commit's GitHub Actions run completes successfully and the primary build artifact plus run-level artifact index are verified against each other.
+
+---
+
 ## 2026-12-14 — APK Build Provenance & Release Traceability Policy
 
 - [x] Confirmed repository default branch `main` at `e4063a2eb2474fe17522374c2aa107937d3e4640` before work.
