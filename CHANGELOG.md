@@ -6,6 +6,8 @@
 - Footer widgets show Memindai... during the first 900ms, ✓ HH:mm through the 2000ms confirmation window, and restore HH:mm on the third full update. Tactical HUD remains footerless and receives two full updates.
 - Active refresh highlights primary battery/status/estimate and telemetry values using the resolved theme accent, then restores the normal theme/polarity at 900ms.
 - Added a unique per-widget powerguard://widget/manual-refresh/$appWidgetId PendingIntent data URI and an AtomicBoolean guard around PendingResult.finish() in try/finally.
+- The latest Bluetooth accessory snapshot is read before the initial scan render; the calibrated BatteryMonitorEngine snapshot is rendered through the same full builder.
+- TRUE BLACK OLED keeps the resolved #000000 surface at 100% opacity across full phase renders; regression coverage verifies the black palette and opaque surface for DOUBLE_RIM and GRADIENT_RIM styles.
 - Preserved full-builder rendering for every phase; no partiallyUpdateAppWidget() path was introduced. The locked two-metric Matrix layout remains unchanged and uses the 3dp scan-bar overlay as a RemoteViews child.
 - Removed obsolete dark/light sweep-ring resources and added dark/light scan-vector and shared translation animator resources.
 
@@ -13,7 +15,8 @@
 - Regression tests updated for persisted SCANNING / CONFIRMED / IDLE transitions, 900ms scan boundary, and 2000ms footer expiry.
 - Incremental protected-file boundary remains 0 diff since c64de74d95d1a3798b4d12d36cab5936c35687c7: MainActivity.kt, WidgetConfigActivity.kt, WidgetFrameRenderer.kt, WidgetStyleResolver.kt, AndroidManifest.xml, BatteryMonitorService.kt, Room schema/entities/DAOs/migrations, and widget_telemetry_matrix_two.xml.
 - Nine widget layout XML resources retain zero raw <View> tags.
-- Final-head GitHub Actions verification: PENDING.
+- Implementation SHA 20dfc57a4ae6a1a4f20fc359287bb4365c33f69e: GitHub Actions run #1851 completed SUCCESS for both required jobs; 785 unit tests passed, 0 failures, 0 errors, 0 skipped. Debug APK artifact ID: 16722740426.
+- Final documentation-only HEAD is subject to the same two required PR checks; the final report records the exact latest run.
 - Physical HiOS / itel P55 launcher QA: NOT RUN.
 
 ### Refresh IPC contract

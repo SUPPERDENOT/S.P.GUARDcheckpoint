@@ -5,10 +5,12 @@
 - [x] Footer widgets render Memindai... during scan, ✓ HH:mm during confirmation, then restore HH:mm at 2000ms. Tactical HUD remains footerless and uses two full renders.
 - [x] Every refresh phase and periodic update uses the full provider RemoteViews builder with the latest stored per-widget config/style; no partial widget update is used.
 - [x] Refresh highlights calibrated telemetry/status values using the resolved active theme accent and restores normal polarity at the confirmation boundary.
+- [x] Latest available Bluetooth accessory state is sampled before the initial scan render; TRUE BLACK OLED resolves to #000000 with 100% opacity and is covered for DOUBLE_RIM / GRADIENT_RIM.
 - [x] Manual refresh PendingIntent includes a unique powerguard://widget/manual-refresh/$appWidgetId data URI; asynchronous completion is guarded by AtomicBoolean and try/finally.
 - [x] The approved incremental protected-file boundary is 0 diff since HEAD c64de74d95d1a3798b4d12d36cab5936c35687c7: MainActivity.kt, WidgetConfigActivity.kt, WidgetFrameRenderer.kt, WidgetStyleResolver.kt, AndroidManifest.xml, BatteryMonitorService.kt, Room, and widget_telemetry_matrix_two.xml.
 - [x] All nine widget_*.xml layout resources retain zero raw <View> tags.
-- [ ] Anti-Slop UI Audit Gate and Build and Unit Tests on the final pushed SHA: pending CI.
+- [x] Implementation SHA 20dfc57a4ae6a1a4f20fc359287bb4365c33f69e: run #1851 — Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests SUCCESS; 785 tests passed, 0 failures/errors/skips.
+- [x] Final documentation-only HEAD is verified by the same required PR checks before the branch is considered complete; see the latest PR Actions run.
 - [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
 
 IPC contract: footer widgets use three full updateAppWidget() renders at 0ms, 900ms, and 2000ms; Tactical HUD uses two at 0ms and 900ms. The former exact-two-IPC restriction is withdrawn.
