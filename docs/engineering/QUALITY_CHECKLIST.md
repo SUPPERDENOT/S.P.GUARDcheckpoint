@@ -6,7 +6,7 @@
 - [x] Added branch-wide push, PR-to-main, and manual workflow triggers; retained the existing Anti-Slop UI Audit Gate.
 - [x] Added fail-closed changelog validation using the full feature-branch/PR diff and a newly added dated `CHANGELOG.md` heading.
 - [x] Added APK provenance generation with exact checkout SHA verification, APK-extracted application ID/version validation against Gradle configuration, namespace separation, UTC build time, run number/ID/attempt, and changelog reference.
-- [x] Added SHA-256 generation from the final copied APK bytes.
+- [x] Added SHA-256 generation from the final copied APK bytes and a pre-upload check that `sha256sum -c` agrees with the checksum embedded in provenance JSON.
 - [x] Added one primary artifact containing APK, provenance JSON, checksum, and unit-test reports.
 - [x] Added a separate run-level index for the primary GitHub artifact ID, because GitHub only assigns that ID after upload; documented the non-circular artifact-link strategy.
 - [x] Updated `BUILD_PROVENANCE.md`, Development Standards, ChatGPT Workflow, and `CHANGELOG.md`.
