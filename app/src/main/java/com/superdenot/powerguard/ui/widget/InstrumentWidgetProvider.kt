@@ -180,7 +180,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         }
     }
 
-    private fun updateWidget(
+    private suspend fun updateWidget(
         context: Context,
         manager: AppWidgetManager,
         appWidgetId: Int,
