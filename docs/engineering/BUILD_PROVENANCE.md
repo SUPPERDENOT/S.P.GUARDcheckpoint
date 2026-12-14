@@ -1,6 +1,6 @@
 # Build Provenance & Release Traceability — SuperD Power Guard
 
-Status: Adopted engineering policy; CI enforcement is a follow-up implementation task.
+Status: Adopted policy; CI provenance generation and changelog validation are implemented in `.github/workflows/android-ci.yml` and the scripts listed below. Enforcement remains subject to the exact-commit CI verification.
 Scope: Every debug APK, candidate APK, and release APK produced for SuperD Power Guard.
 
 ## 1. Non-negotiable principle
@@ -78,7 +78,7 @@ Do not backdate entries, rewrite historical outcomes, copy results from an earli
 
 ## 6. CI provenance validation requirements
 
-The CI implementation must eventually fail closed when provenance is incomplete or inconsistent. At minimum it must:
+The current CI implementation fails closed when provenance is incomplete or inconsistent. It:
 
 1. Check out the exact event SHA and record the full SHA/ref.
 2. Confirm the checked-out HEAD equals the expected GitHub event SHA.
@@ -91,7 +91,13 @@ The CI implementation must eventually fail closed when provenance is incomplete 
 9. Fail if required values are missing, if APK metadata conflicts with expected Gradle metadata, or if the provenance SHA does not match the artifact.
 10. Preserve test/build outcomes as separate fields; artifact upload success must not turn a failed test or build into a pass.
 
-A future changelog validation gate should verify that meaningful code changes have a corresponding changelog entry. It must avoid false positives for explicitly exempt changes such as generated files and must not silently fabricate changelog text.
+`.github/workflows/android-ci.yml` runs `scripts/validate-changelog.sh` for pushes, pull requests to `main`, and manual dispatch. It compares the pushed commit range, PR base-to-head range, or branch divergence from `main`; any tracked project change must include a newly added dated `CHANGELOG.md` heading. The gate never generates changelog text. If this rule is too strict for a specific generated-only change, add a narrowly documented exemption through a reviewed change rather than silently bypassing the gate.
+
+The build job runs `scripts/create-apk-provenance.py` only after `testDebugUnitTest` and `assembleDebug` succeed. It extracts package/version metadata from the final APK using Android `aapt`, compares it against `app/build.gradle.kts`, verifies the checkout SHA against `GITHUB_SHA`, computes SHA-256 from the copied final APK, and writes `app-debug.provenance.json` plus `app-debug.sha256`. APK, sidecars, and test reports are uploaded together as `android-debug-build-set-CL<run_number>`.
+
+GitHub assigns an artifact ID only after upload. To avoid a self-referential artifact, the workflow writes a separate `android-build-provenance-index-CL<run_number>` artifact containing the primary build-set artifact ID, run ID/number/attempt, source SHA, application identity, and APK checksum. The workflow summary repeats the primary artifact ID and checksum. The primary provenance JSON explicitly points to this run-level index.
+
+The provenance record marks the overall workflow conclusion as pending at generation time because the Anti-Slop job and final workflow conclusion are not yet known. Device QA is always `NOT_RUN_BY_CI`; do not interpret CI as OEM/device validation.
 
 ## 7. Verification status vocabulary
 
@@ -123,15 +129,10 @@ Every APK delivery report must include:
 
 If an APK is supplied without its provenance sidecar, treat it as **UNVERIFIED** until its metadata and checksum are independently recovered and matched.
 
-## 9. Current enforcement boundary
+## 9. Enforcement and verification boundary
 
-This document establishes the required policy. Documentation adoption alone does not mean the CI pipeline already generates or validates every field above.
+The automation is implemented, but it is not considered verified until the workflow passes on this exact branch commit. The CI run must demonstrate all three jobs: Changelog Validation, Anti-Slop UI Audit Gate, and Build, Unit Tests & APK Provenance.
 
-Until the CI provenance implementation is completed and verified:
-- manually record the identity fields in the delivery report;
-- inspect the APK metadata and calculate its checksum;
-- keep the APK and test report artifacts linked to the exact workflow run;
-- explicitly mark missing metadata or unavailable verification as `PENDING` / `NOT RUN`;
-- do not claim automated provenance enforcement.
+A delivery report must still inspect the resulting artifact set and cross-check the APK SHA-256 against the index JSON. The overall workflow result is read from GitHub Actions after all jobs finish; it is not guessed from the APK-generation step. Physical-device QA remains a separate manual status.
 
-The CI implementation is a separate engineering task and must be reviewed and tested before this policy can be considered automatically enforced.
+If a workflow run predates this implementation, it does not retroactively gain provenance metadata. Rebuild the exact source commit using the updated workflow.
