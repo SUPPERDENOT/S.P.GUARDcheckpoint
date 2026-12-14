@@ -51,8 +51,11 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 setViewLayoutHeight(R.id.widget_settings_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.widget_settings_button, RemoteViews.MARGIN_END, 0f, TypedValue.COMPLEX_UNIT_DIP)
             }
-            setTextColor(R.id.matrix_header, palette.foreground); setTextColor(R.id.matrix_pulse_icon, palette.accent)
-            setTextColor(R.id.matrix_updated_at, palette.secondary); setTextColor(R.id.widget_settings_button, palette.accent)
+            val refreshScanning = WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
+            setTextColor(R.id.matrix_header, if (refreshScanning) palette.accent else palette.foreground)
+            setTextColor(R.id.matrix_pulse_icon, palette.accent)
+            setTextColor(R.id.matrix_updated_at, if (refreshScanning) palette.accent else palette.secondary)
+            setTextColor(R.id.widget_settings_button, palette.accent)
             val slots = listOf(
                 MatrixSlot(R.id.matrix_metric_cell_1, R.id.matrix_metric_1_label, R.id.matrix_metric_1_value, R.id.matrix_metric_1_subtitle),
                 MatrixSlot(R.id.matrix_metric_cell_2, R.id.matrix_metric_2_label, R.id.matrix_metric_2_value, R.id.matrix_metric_2_subtitle),
@@ -128,7 +131,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 setInt(slot.labelId, "setMaxLines", 1)
                 setInt(slot.valueId, "setMaxLines", if (two) 2 else 1)
                 setTextColor(slot.labelId, palette.secondary)
-                setTextColor(slot.valueId, palette.foreground)
+                setTextColor(slot.valueId, if (refreshScanning) palette.accent else palette.foreground)
             }
             setViewVisibility(R.id.matrix_two_metric_rows,if(two) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.matrix_grid_rows,if(two) View.GONE else View.VISIBLE)
@@ -137,7 +140,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         }
         // The two-metric layout is a preserved locked resource. Add the same native
         // ProgressBar as a RemoteViews child only during the active refresh window.
-        if (two && WidgetManualRefreshProgress.isVisible(appWidgetId)) {
+        if (two && WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING) {
             val progressOverlay = RemoteViews(context.packageName, R.layout.widget_refresh_progress_overlay).apply {
                 setViewVisibility(
                     R.id.widget_refresh_progress,

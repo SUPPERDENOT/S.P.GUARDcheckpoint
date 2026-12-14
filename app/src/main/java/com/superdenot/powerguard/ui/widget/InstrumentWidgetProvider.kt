@@ -23,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Initial/reboot fallback: sample Android directly only when the persisted widget cache lacks sensor telemetry. */
 internal fun isWidgetSensorSnapshotFresh(
@@ -65,6 +66,7 @@ internal fun createWidgetTapRefreshIntent(context: Context, providerClass: Class
         .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(appWidgetId))
         .putExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, true)
+        .setData(Uri.parse("powerguard://widget/manual-refresh/$appWidgetId"))
 }
 
 abstract class InstrumentWidgetProvider : AppWidgetProvider() {
@@ -90,6 +92,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
 
         val generation = WidgetManualRefreshProgress.begin(appWidgetId)
         val pending = goAsync()
+        val pendingFinished = AtomicBoolean(false)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             var config: WidgetConfig? = null
             var hasRenderedInitialState = false
@@ -151,6 +154,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     (SystemClock.elapsedRealtime() - startedAt)).coerceAtLeast(0L)
                 delay(progressDelay)
                 if (!WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) return@launch
+                WidgetManualRefreshFeedback.confirm(app, appWidgetId, generation)
                 WidgetManualRefreshProgress.finishProgress(appWidgetId, generation)
                 updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
 
@@ -179,7 +183,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     WidgetManualRefreshProgress.complete(appWidgetId, generation)
                 }
             } finally {
-                pending.finish()
+                if (pendingFinished.compareAndSet(false, true)) pending.finish()
             }
         }
     }
@@ -192,7 +196,8 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         snapshot: StoredWidgetSnapshot
     ) {
         if (appWidgetId !in manager.getAppWidgetIds(ComponentName(context, javaClass))) return
-        val views = createRemoteViews(context, snapshot, appWidgetId, config)
+        val currentConfig = WidgetConfigStore(context).read(appWidgetId)
+        val views = createRemoteViews(context, snapshot, appWidgetId, currentConfig)
         applyResizeScale(
             views,
             WidgetResizeScale.from(manager.getAppWidgetOptions(appWidgetId), resizeBaseWidthDp, resizeBaseHeightDp)
@@ -269,6 +274,8 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
 
     final override fun onDisabled(context: Context) {
         super.onDisabled(context)
+        WidgetManualRefreshFeedback.clearAll(context)
+        WidgetManualRefreshProgress.cancelAll()
         WidgetTelemetryObserver.stopIfNoWidgets(context)
     }
 
@@ -340,7 +347,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 WidgetFrameStyle.NONE -> setViewVisibility(R.id.widget_rim, View.GONE)
             }
             if (layoutId != R.layout.widget_telemetry_matrix_two) {
-                val refreshVisible = WidgetManualRefreshProgress.isVisible(appWidgetId)
+                val refreshVisible = WidgetManualRefreshFeedback.phase(context, appWidgetId) == RefreshPhase.SCANNING
                 setViewVisibility(
                     R.id.widget_refresh_progress,
                     if (refreshVisible && style.palette.isDark) View.VISIBLE else View.GONE
@@ -441,7 +448,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
 
 /** Per-widget native ProgressBar lifecycle. No frame Handler or bitmap work is queued while idle. */
 internal object WidgetManualRefreshProgress {
-    const val PROGRESS_WINDOW_MS = 1_200L
+    const val PROGRESS_WINDOW_MS = 900L
     const val CONFIRMATION_WINDOW_MS = 2_000L
 
     private data class State(
@@ -476,71 +483,78 @@ internal object WidgetManualRefreshProgress {
     }
 
     @Synchronized
-    fun finishProgress(appWidgetId: Int, generation: Long) {
-        if (isCurrent(appWidgetId, generation)) {
-            states[appWidgetId] = State(generation)
-        }
-    }
-
-    @Synchronized
-    fun complete(appWidgetId: Int, generation: Long) {
-        if (isCurrent(appWidgetId, generation)) states.remove(appWidgetId)
-    }
-
-    @Synchronized
-    fun cancel(appWidgetId: Int) {
-        generations.getOrPut(appWidgetId) { java.util.concurrent.atomic.AtomicLong(0L) }.incrementAndGet()
-        states.remove(appWidgetId)
-    }
-}
+    fun finishProgreinternal enum class RefreshPhase { SCANNING, CONFIRMED, IDLE }
 
 internal object WidgetManualRefreshFeedback {
     const val CONFIRMATION_WINDOW_MS = 2_000L
     private const val PREFERENCES = "spg_widget_manual_refresh_feedback"
     private const val KEY_PREFIX = "confirmed_at_"
     private const val GENERATION_PREFIX = "generation_"
+    private const val PHASE_PREFIX = "phase_"
+
+    private fun preferences(context: Context) =
+        context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 
     @Synchronized
-    fun mark(
-        context: Context,
-        appWidgetId: Int,
-        nowMillis: Long = System.currentTimeMillis(),
-        generation: Long = 0L
-    ) {
+    fun mark(context: Context, appWidgetId: Int, nowMillis: Long = System.currentTimeMillis(), generation: Long = 0L) {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-            .edit()
-            .putLong(KEY_PREFIX + appWidgetId, nowMillis)
+        preferences(context).edit().putLong(KEY_PREFIX + appWidgetId, nowMillis)
             .putLong(GENERATION_PREFIX + appWidgetId, generation)
-            .apply()
+            .putString(PHASE_PREFIX + appWidgetId, RefreshPhase.SCANNING.name).apply()
     }
 
     @Synchronized
-    fun displayText(
-        context: Context,
-        appWidgetId: Int,
-        fallback: String,
-        nowMillis: Long = System.currentTimeMillis()
-    ): String {
+    fun confirm(context: Context, appWidgetId: Int, generation: Long) {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        val prefs = preferences(context)
+        if (prefs.getLong(GENERATION_PREFIX + appWidgetId, Long.MIN_VALUE) == generation) {
+            prefs.edit().putString(PHASE_PREFIX + appWidgetId, RefreshPhase.CONFIRMED.name).apply()
+        }
+    }
+
+    fun phase(context: Context, appWidgetId: Int): RefreshPhase {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return RefreshPhase.IDLE
+        val stored = preferences(context).getString(PHASE_PREFIX + appWidgetId, RefreshPhase.IDLE.name)
+        return runCatching { RefreshPhase.valueOf(stored ?: RefreshPhase.IDLE.name) }.getOrDefault(RefreshPhase.IDLE)
+    }
+
+    @Synchronized
+    fun displayText(context: Context, appWidgetId: Int, fallback: String, nowMillis: Long = System.currentTimeMillis()): String {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return fallback
-        val prefs = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-        val key = KEY_PREFIX + appWidgetId
-        val confirmedAt = prefs.getLong(key, 0L)
+        val prefs = preferences(context)
+        val confirmedAt = prefs.getLong(KEY_PREFIX + appWidgetId, 0L)
         val age = nowMillis - confirmedAt
-        if (confirmedAt > 0L && age in 0 until CONFIRMATION_WINDOW_MS) {
-            val stamp = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(confirmedAt))
-            return "✓ $stamp"
+        return when (phase(context, appWidgetId)) {
+            RefreshPhase.SCANNING -> "Memindai..."
+            RefreshPhase.CONFIRMED -> if (confirmedAt > 0L && age in 0 until CONFIRMATION_WINDOW_MS) {
+                val stamp = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                    .format(java.util.Date(confirmedAt))
+                "✓ $stamp"
+            } else {
+                clear(context, appWidgetId)
+                fallback
+            }
+            RefreshPhase.IDLE -> fallback
         }
-        if (confirmedAt > 0L && age >= CONFIRMATION_WINDOW_MS) {
-            prefs.edit().remove(key).remove(GENERATION_PREFIX + appWidgetId).apply()
-        }
-        return fallback
     }
 
     @Synchronized
     fun clear(context: Context, appWidgetId: Int) {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        preferences(context).edit().remove(KEY_PREFIX + appWidgetId).remove(GENERATION_PREFIX + appWidgetId)
+            .putString(PHASE_PREFIX + appWidgetId, RefreshPhase.IDLE.name).apply()
+    }
+
+    @Synchronized
+    fun clear(context: Context, appWidgetId: Int, generation: Long) {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        val prefs = preferences(context)
+        if (prefs.getLong(GENERATION_PREFIX + appWidgetId, Long.MIN_VALUE) == generation) clear(context, appWidgetId)
+    }
+
+    @Synchronized
+    fun clearAll(context: Context) { preferences(context).edit().clear().apply() }
+}ntext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
             .edit().remove(KEY_PREFIX + appWidgetId).remove(GENERATION_PREFIX + appWidgetId).apply()
     }
 
