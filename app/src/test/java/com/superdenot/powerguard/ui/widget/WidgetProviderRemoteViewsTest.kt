@@ -365,6 +365,7 @@ class WidgetProviderRemoteViewsTest {
         )
         cases.forEach { (provider, id, footerId) ->
             WidgetManualRefreshFeedback.mark(context, id, System.currentTimeMillis())
+            WidgetManualRefreshFeedback.confirm(context, id, generation = 0L)
             val view = render(provider, id, WidgetConfig())
             assertTrue(view.findViewById<TextView>(footerId).text.toString().startsWith("✓ "))
             WidgetManualRefreshFeedback.clear(context, id)
@@ -405,6 +406,7 @@ class WidgetProviderRemoteViewsTest {
         BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted = true, adapterEnabled = false))
         val widgetId = 24_820
         WidgetManualRefreshFeedback.mark(context, widgetId)
+        WidgetManualRefreshFeedback.confirm(context, widgetId, generation = 0L)
         val view = render(BentoDeckWidgetProvider(), widgetId, WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
         val action = view.findViewById<View>(R.id.hub_action_button)
         val cardRefresh = view.findViewById<View>(R.id.widget_ripple_overlay)
@@ -1737,6 +1739,8 @@ class WidgetProviderRemoteViewsTest {
         val widgetId = 24_301
         val now = System.currentTimeMillis()
         WidgetManualRefreshFeedback.mark(context, widgetId, now)
+        assertEquals("Memindai...", WidgetManualRefreshFeedback.displayText(context, widgetId, "12:00", now + 100L))
+        WidgetManualRefreshFeedback.confirm(context, widgetId, generation = 0L)
         assertTrue(WidgetManualRefreshFeedback.displayText(context, widgetId, "12:00", now + 1_999L).startsWith("✓ "))
         assertEquals("12:00", WidgetManualRefreshFeedback.displayText(context, widgetId, "12:00", now + 2_000L))
         WidgetManualRefreshFeedback.clear(context, widgetId)
@@ -1796,21 +1800,21 @@ class WidgetProviderRemoteViewsTest {
 
     @Test
     fun nativeRefreshProgressUsesDarkAndLightSweepRingDrawables() {
-        val dark = requireNotNull(context.getDrawable(R.drawable.widget_refresh_sweep_ring_dark))
-        val light = requireNotNull(context.getDrawable(R.drawable.widget_refresh_sweep_ring_light))
-        assertEquals(android.graphics.drawable.RotateDrawable::class.java, dark.javaClass)
-        assertEquals(android.graphics.drawable.RotateDrawable::class.java, light.javaClass)
+        val dark = requireNotNull(context.getDrawable(R.drawable.widget_scan_bar_dark))
+        val light = requireNotNull(context.getDrawable(R.drawable.widget_scan_bar_light))
+        assertTrue(dark is android.graphics.drawable.AnimatedVectorDrawable)
+        assertTrue(light is android.graphics.drawable.AnimatedVectorDrawable)
     }
 
     @Test
-    fun nativeRefreshProgressWindowIs1200msAndDoubleTapSupersedesOldGeneration() {
+    fun nativeRefreshProgressWindowIs900msAndDoubleTapSupersedesOldGeneration() {
         val widgetId = 24_805
         val startedAt = 50_000L
         val first = WidgetManualRefreshProgress.begin(widgetId)
         assertTrue(WidgetManualRefreshProgress.start(widgetId, first, startedAt))
         assertTrue(WidgetManualRefreshProgress.isVisible(widgetId, startedAt))
-        assertTrue(WidgetManualRefreshProgress.isVisible(widgetId, startedAt + 1_199L))
-        assertFalse(WidgetManualRefreshProgress.isVisible(widgetId, startedAt + 1_200L))
+        assertTrue(WidgetManualRefreshProgress.isVisible(widgetId, startedAt + 899L))
+        assertFalse(WidgetManualRefreshProgress.isVisible(widgetId, startedAt + 900L))
 
         val second = WidgetManualRefreshProgress.begin(widgetId)
         assertFalse(WidgetManualRefreshProgress.isCurrent(widgetId, first))
@@ -1841,6 +1845,7 @@ class WidgetProviderRemoteViewsTest {
         providers.forEach { (provider, id, baseConfig) ->
             val generation = WidgetManualRefreshProgress.begin(id)
             assertTrue(WidgetManualRefreshProgress.start(id, generation))
+            WidgetManualRefreshFeedback.mark(context, id, generation = generation)
             val view = render(
                 provider,
                 id,
@@ -1850,11 +1855,14 @@ class WidgetProviderRemoteViewsTest {
             val lightProgress = requireNotNull(view.findViewById<ProgressBar>(R.id.widget_refresh_progress_light))
             assertTrue(darkProgress.isIndeterminate)
             assertTrue(lightProgress.isIndeterminate)
+            assertEquals(3f, darkProgress.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+            assertEquals(3f, lightProgress.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
             assertTrue(
-                "Exactly one theme-specific progress ring must be visible",
+                "Exactly one theme-specific scan bar must be visible",
                 (darkProgress.visibility == View.VISIBLE) xor (lightProgress.visibility == View.VISIBLE)
             )
             WidgetManualRefreshProgress.cancel(id)
+            WidgetManualRefreshFeedback.clear(context, id)
         }
     }
 
