@@ -142,7 +142,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 hasRenderedInitialState = true
 
                 // Bound Bluetooth snapshot acquisition to the same 900ms scan phase.
-                val bluetoothSnapshot = withTimeoutOrNull(900L) { bluetoothRefresh.await().getOrNull() }
+                val bluetoothSnapshot = withTimeoutOrNull(WidgetManualRefreshProgress.PROGRESS_WINDOW_MS) { bluetoothRefresh.await().getOrNull() }
                 if (bluetoothSnapshot != null) {
                     BluetoothAccessorySnapshotStore(app).write(bluetoothSnapshot)
                 } else {
@@ -484,7 +484,31 @@ internal object WidgetManualRefreshProgress {
     }
 
     @Synchronized
-    fun finishProgreinternal enum class RefreshPhase { SCANNING, CONFIRMED, IDLE }
+    fun finishProgress(appWidgetId: Int, generation: Long) {
+        if (isCurrent(appWidgetId, generation)) {
+            states[appWidgetId] = State(generation)
+        }
+    }
+
+    @Synchronized
+    fun complete(appWidgetId: Int, generation: Long) {
+        if (isCurrent(appWidgetId, generation)) states.remove(appWidgetId)
+    }
+
+    @Synchronized
+    fun cancel(appWidgetId: Int) {
+        generations.getOrPut(appWidgetId) { java.util.concurrent.atomic.AtomicLong(0L) }.incrementAndGet()
+        states.remove(appWidgetId)
+    }
+
+    @Synchronized
+    fun cancelAll() {
+        generations.values.forEach { it.incrementAndGet() }
+        states.clear()
+    }
+}
+
+internal enum class RefreshPhase { SCANNING, CONFIRMED, IDLE }
 
 internal object WidgetManualRefreshFeedback {
     const val CONFIRMATION_WINDOW_MS = 2_000L
@@ -578,18 +602,6 @@ internal object WidgetManualRefreshFeedback {
 
     @Synchronized
     fun clearAll(context: Context) { preferences(context).edit().clear().commit() }
-}ntext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-            .edit().remove(KEY_PREFIX + appWidgetId).remove(GENERATION_PREFIX + appWidgetId).apply()
-    }
-
-    @Synchronized
-    fun clear(context: Context, appWidgetId: Int, generation: Long) {
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        val prefs = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-        if (prefs.getLong(GENERATION_PREFIX + appWidgetId, Long.MIN_VALUE) == generation) {
-            prefs.edit().remove(KEY_PREFIX + appWidgetId).remove(GENERATION_PREFIX + appWidgetId).apply()
-        }
-    }
 }
 
 private fun WidgetCardTapAction.toAction(): WidgetDeepLinkContract.Action? = when (this) {
