@@ -366,7 +366,7 @@ class WidgetProviderRemoteViewsTest {
         cases.forEach { (provider, id, footerId) ->
             WidgetManualRefreshFeedback.mark(context, id, System.currentTimeMillis())
             WidgetManualRefreshFeedback.confirm(context, id, generation = 0L)
-            val view = render(provider, id, WidgetConfig())
+            val view = render(provider, id, WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
             assertTrue(view.findViewById<TextView>(footerId).text.toString().startsWith("✓ "))
             WidgetManualRefreshFeedback.clear(context, id)
         }
