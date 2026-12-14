@@ -97,7 +97,7 @@ jobs:
 
           provenance = json.loads(Path("app-debug.provenance.json").read_text(encoding="utf-8"))
           checksum_line = Path("app-debug.sha256").read_text(encoding="utf-8").strip()
-          checksum = re.match(r"^([0-9a-f]{64})\\s+app-debug\\.apk$", checksum_line)
+          checksum = re.match(r"^([0-9a-f]{64})\s+app-debug\.apk$", checksum_line)
           if not checksum or checksum.group(1) != provenance["artifact"]["sha256"]:
               raise SystemExit("Checksum sidecar and provenance JSON do not match")
           PY
