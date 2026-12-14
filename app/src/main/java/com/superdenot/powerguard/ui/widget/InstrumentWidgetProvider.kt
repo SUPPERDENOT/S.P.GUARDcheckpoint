@@ -135,7 +135,6 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
 
                 val startedAt = SystemClock.elapsedRealtime()
                 if (!WidgetManualRefreshProgress.start(appWidgetId, generation, startedAt)) {
-                    bluetoothRefresh.cancel()
                     return@launch
                 }
                 WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis(), generation)
