@@ -13,6 +13,7 @@ Before changing code or project documentation, inspect the relevant current file
 5. `docs/engineering/ANDROID_ENGINEERING_GUIDE.md` for Android, Kotlin, Compose, service, persistence, concurrency, or testing work.
 6. `docs/engineering/ANDROID_SKILLS_INDEX.md` to identify the exact upstream Android Skills relevant to the task.
 7. `docs/engineering/CHATGPT_WORKFLOW.md` when ChatGPT is performing repository work through the connected GitHub tools.
+8. `docs/engineering/BUILD_PROVENANCE.md` whenever building, identifying, distributing, or reporting an APK.
 
 Read the relevant upstream skill source when a task needs detailed guidance. Do not assume a skill's full contents from its name.
 
