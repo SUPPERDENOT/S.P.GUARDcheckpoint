@@ -35,8 +35,10 @@ def locate_aapt() -> str:
         fail("ANDROID_HOME / ANDROID_SDK_ROOT is not set")
     candidates = sorted(
         Path(sdk, "build-tools").glob("*/aapt"),
-        key=lambda item: tuple(int(part) if part.isdigit() else part
-                               for part in re.split(r"[.-]", item.parent.name)),
+        key=lambda item: tuple(
+            int(part) if part.isdigit() else part
+            for part in re.split(r"[.-]", item.parent.name)
+        ),
     )
     if not candidates:
         fail("Android build-tools aapt executable was not found")
@@ -58,10 +60,10 @@ def main() -> None:
         fail(f"checkout SHA mismatch: expected {expected_sha!r}, got {checked_out_sha!r}")
 
     gradle = Path("app/build.gradle.kts").read_text(encoding="utf-8")
-    namespace = gradle_value(gradle, r'^\\s*namespace\\s*=\\s*["\']([^"\']+)["\']', "namespace")
-    expected_app_id = gradle_value(gradle, r'^\\s*applicationId\\s*=\\s*["\']([^"\']+)["\']', "applicationId")
-    expected_version_code = gradle_value(gradle, r'^\\s*versionCode\\s*=\\s*(\\d+)', "versionCode")
-    expected_version_name = gradle_value(gradle, r'^\\s*versionName\\s*=\\s*["\']([^"\']+)["\']', "versionName")
+    namespace = gradle_value(gradle, r'^\s*namespace\s*=\s*["\']([^"\']+)["\']', "namespace")
+    expected_app_id = gradle_value(gradle, r'^\s*applicationId\s*=\s*["\']([^"\']+)["\']', "applicationId")
+    expected_version_code = gradle_value(gradle, r'^\s*versionCode\s*=\s*(\d+)', "versionCode")
+    expected_version_name = gradle_value(gradle, r'^\s*versionName\s*=\s*["\']([^"\']+)["\']', "versionName")
 
     badging = subprocess.check_output(
         [locate_aapt(), "dump", "badging", str(source_apk)],
@@ -94,7 +96,7 @@ def main() -> None:
     digest = hashlib.sha256(final_apk.read_bytes()).hexdigest()
 
     changelog = Path("CHANGELOG.md").read_text(encoding="utf-8-sig")
-    headings = re.findall(r"^##\\s+(.+)$", changelog, re.MULTILINE)
+    headings = re.findall(r"^##\s+(.+)$", changelog, re.MULTILINE)
     if not headings:
         fail("CHANGELOG.md has no dated section heading")
 
@@ -120,7 +122,10 @@ def main() -> None:
             "sha256": digest,
             "github_artifact_name": f"android-debug-build-set-CL{run_number}",
             "github_artifact_id": None,
-            "github_artifact_id_note": "GitHub assigns the artifact ID after upload; see the run-level android-build-provenance-index artifact.",
+            "github_artifact_id_note": (
+                "GitHub assigns the artifact ID after upload; see the run-level "
+                "android-build-provenance-index artifact."
+            ),
         },
         "application": {
             "label": app_label,
@@ -161,11 +166,11 @@ def main() -> None:
     }
 
     (output_dir / "app-debug.provenance.json").write_text(
-        json.dumps(record, indent=2, ensure_ascii=False) + "\\n",
+        json.dumps(record, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
     (output_dir / "app-debug.sha256").write_text(
-        f"{digest}  {apk_name}\\n",
+        f"{digest}  {apk_name}\n",
         encoding="utf-8",
     )
     print(f"APK provenance generated: {digest} ({final_apk.stat().st_size} bytes)")
