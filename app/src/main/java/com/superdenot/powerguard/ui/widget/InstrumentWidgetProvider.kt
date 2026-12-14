@@ -16,13 +16,11 @@ import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Initial/reboot fallback: sample Android directly only when the persisted widget cache lacks sensor telemetry. */
@@ -118,9 +116,12 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 val state = engine.readCurrentState(includeProtocolDetection = false)
                 if (!WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) return@launch
 
-                val bluetoothRefresh = async {
-                    runCatching { BluetoothAccessoryReader(app).readConnectedDevices() }
-                }
+                // Read Bluetooth before the initial phase render so t=0 reflects the latest available accessory state.
+                val bluetoothSnapshot = runCatching {
+                    BluetoothAccessoryReader(app).readConnectedDevices()
+                }.getOrNull()
+                if (bluetoothSnapshot != null) BluetoothAccessorySnapshotStore(app).write(bluetoothSnapshot)
+
                 store.updateTelemetry(
                     WidgetTelemetrySnapshot.from(
                         state,
@@ -140,14 +141,6 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis(), generation)
                 updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
                 hasRenderedInitialState = true
-
-                // Bound Bluetooth snapshot acquisition to the same 900ms scan phase.
-                val bluetoothSnapshot = withTimeoutOrNull(WidgetManualRefreshProgress.PROGRESS_WINDOW_MS) { bluetoothRefresh.await().getOrNull() }
-                if (bluetoothSnapshot != null) {
-                    BluetoothAccessorySnapshotStore(app).write(bluetoothSnapshot)
-                } else {
-                    bluetoothRefresh.cancel()
-                }
 
                 val progressDelay = (WidgetManualRefreshProgress.PROGRESS_WINDOW_MS -
                     (SystemClock.elapsedRealtime() - startedAt)).coerceAtLeast(0L)
