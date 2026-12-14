@@ -141,8 +141,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
                 hasRenderedInitialState = true
 
-                // Give the independent Bluetooth snapshot reader up to 900ms without delaying
-                // the fixed 1200ms progress boundary. The latest completed result is used at t=1200.
+                // Bound Bluetooth snapshot acquisition to the same 900ms scan phase.
                 val bluetoothSnapshot = withTimeoutOrNull(900L) { bluetoothRefresh.await().getOrNull() }
                 if (bluetoothSnapshot != null) {
                     BluetoothAccessorySnapshotStore(app).write(bluetoothSnapshot)
@@ -164,7 +163,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 if (!WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) return@launch
                 WidgetManualRefreshFeedback.clear(app, appWidgetId, generation)
                 // A footer is ordinary RemoteViews text, so it needs its own update to return
-                // from "✓ HH:mm" to "HH:mm". Tactical HUD has no footer and needs no third IPC.
+                // from "✓ HH:mm" to "HH:mm". Tactical HUD has no footer and needs no third update.
                 if (javaClass != TacticalHudWidgetProvider::class.java) {
                     updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
                 }
@@ -274,8 +273,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
 
     final override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        WidgetManualRefreshFeedback.clearAll(context)
-        WidgetManualRefreshProgress.cancelAll()
+        if (!WidgetRefreshDispatcher.hasPinnedWidgets(context)) {
+            WidgetManualRefreshFeedback.clearAll(context)
+            WidgetManualRefreshProgress.cancelAll()
+        }
         WidgetTelemetryObserver.stopIfNoWidgets(context)
     }
 
