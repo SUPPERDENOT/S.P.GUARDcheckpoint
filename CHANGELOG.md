@@ -1,3 +1,23 @@
+## 2026-12-14 — Automated APK Provenance & Changelog CI
+
+### Added
+- Extended `.github/workflows/android-ci.yml` to run on pushes to all branches, pull requests targeting `main`, and manual dispatch. The existing Anti-Slop UI Audit Gate is retained as the single UI audit job.
+- Added `scripts/create-apk-provenance.py`: verifies the checked-out commit SHA, extracts the installed application ID and version metadata from the produced APK using Android `aapt`, cross-checks Gradle namespace/application ID/version values, and generates a SHA-256 checksum plus machine-readable provenance JSON.
+- Added `scripts/validate-changelog.sh` to require a new dated changelog heading for tracked changes in the branch/PR diff.
+- CI uploads the APK, provenance JSON, checksum, and unit-test reports together as `android-debug-build-set-CL<run_number>`.
+- CI creates a separate run-level provenance index containing the primary GitHub artifact ID, workflow run identity, source SHA, APK checksum, and application version identity. The index is separate because GitHub assigns an artifact ID only after the artifact upload has completed.
+- Updated `BUILD_PROVENANCE.md`, Development Standards, and ChatGPT Workflow to describe the implemented automation and its verification boundary.
+
+### Verification status
+- Implementation: committed on `docs/build-provenance-policy`; no merge or PR to `main`.
+- CI validation on the final implementation commit: PENDING.
+- Android unit tests / APK build: PENDING exact-commit GitHub Actions run.
+- Changelog validation and Anti-Slop UI Audit Gate: PENDING exact-commit GitHub Actions run.
+- Physical-device QA: NOT RUN; CI provenance does not validate OEM launcher or device runtime behavior.
+- No application source, Gradle build configuration, dependencies, SDK, package/application ID, namespace, version name/code, or runtime behavior was intentionally changed.
+
+---
+
 ## 2026-12-14 — APK Build Provenance & Release Traceability Policy
 
 ### Added
