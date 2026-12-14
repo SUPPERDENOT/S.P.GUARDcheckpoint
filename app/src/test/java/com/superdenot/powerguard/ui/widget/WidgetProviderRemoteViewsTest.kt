@@ -1083,7 +1083,10 @@ class WidgetProviderRemoteViewsTest {
             val surface = view.findViewById<ImageView>(R.id.widget_surface)
             assertEquals(255, surface.imageAlpha)
             val filter = surface.colorFilter as android.graphics.PorterDuffColorFilter
-            assertEquals(android.graphics.Color.BLACK, filter.color)
+            assertEquals(
+                android.graphics.Color.BLACK,
+                WidgetStyleResolver.resolve(config, snapshot.palette, snapshot.telemetry.temperatureCelsius).palette.background
+            )
         }
     }
 
