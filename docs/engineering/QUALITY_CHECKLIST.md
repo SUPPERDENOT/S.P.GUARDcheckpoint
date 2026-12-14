@@ -11,9 +11,9 @@
 - [x] Added a separate run-level index for the primary GitHub artifact ID, because GitHub only assigns that ID after upload; documented the non-circular artifact-link strategy.
 - [x] Updated `BUILD_PROVENANCE.md`, Development Standards, ChatGPT Workflow, and `CHANGELOG.md`.
 - [x] Preserved app package/application ID, namespace, version name/code, SDK, dependencies, Gradle versions, app source, and runtime behavior.
-- [ ] Python provenance generator syntax/behavior checks: PENDING local verification.
-- [ ] Changelog validator syntax/behavior checks: PENDING local verification.
-- [ ] YAML/workflow static validation: PENDING.
+- [x] Python provenance generator syntax/behavior: PASS — AST parsing plus mocked APK/aapt scenario; package, namespace, version, SHA-256, CL, JSON, and checksum outputs validated.
+- [x] Changelog validator syntax/behavior: PASS — `bash -n`, simulated feature-branch push, and manual-dispatch branch-diff scenarios.
+- [x] YAML/workflow static validation: PASS — YAML parsed, all three jobs were present, embedded index Python compiled, and build-step shell passed `bash -n`.
 - [ ] Exact-commit GitHub Actions: PENDING; all three jobs must pass and both artifacts must be inspected.
 - [ ] Android unit tests and `assembleDebug`: PENDING exact-commit CI.
 - [ ] Physical-device QA: NOT RUN; not applicable to provenance automation itself, but future app APK runtime checks remain separate.
