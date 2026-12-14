@@ -86,6 +86,21 @@ jobs:
             exit 1
           fi
           python3 scripts/create-apk-provenance.py "${apks[0]}" build/traceable-artifact
+      - name: Verify final APK checksum and provenance consistency
+        run: |
+          cd build/traceable-artifact
+          sha256sum --check app-debug.sha256
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          provenance = json.loads(Path("app-debug.provenance.json").read_text(encoding="utf-8"))
+          checksum_line = Path("app-debug.sha256").read_text(encoding="utf-8").strip()
+          checksum = re.match(r"^([0-9a-f]{64})\\s+app-debug\\.apk$", checksum_line)
+          if not checksum or checksum.group(1) != provenance["artifact"]["sha256"]:
+              raise SystemExit("Checksum sidecar and provenance JSON do not match")
+          PY
       - name: Upload traceable debug build set
         id: upload-build-set
         uses: actions/upload-artifact@v4
