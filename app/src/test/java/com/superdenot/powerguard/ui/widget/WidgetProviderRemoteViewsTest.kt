@@ -1390,7 +1390,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(ComponentName(context, PrecisionTelemetryWidgetProvider::class.java), firstIntent.component)
         assertEquals(listOf(977), firstIntent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
         assertTrue(firstIntent.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
-        assertNull(firstIntent.data)
+        assertEquals(Uri.parse("powerguard://widget/manual-refresh/977"), firstIntent.data)
         assertEquals(977 * 31 + 17, manualRefreshRequestCode(977))
 
         val secondView = render(PrecisionTelemetryWidgetProvider(), id = 978, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
@@ -1399,6 +1399,8 @@ class WidgetProviderRemoteViewsTest {
         val secondIntent = requireNotNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, 978))
         assertEquals(listOf(978), secondIntent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
         assertTrue(secondIntent.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
+        assertEquals(Uri.parse("powerguard://widget/manual-refresh/978"), secondIntent.data)
+        assertTrue(firstIntent.data != secondIntent.data)
         assertEquals(978 * 31 + 17, manualRefreshRequestCode(978))
         assertTrue(manualRefreshRequestCode(977) != manualRefreshRequestCode(978))
         assertNull(createWidgetTapRefreshIntent(context, PrecisionTelemetryWidgetProvider::class.java, AppWidgetManager.INVALID_APPWIDGET_ID))
@@ -1819,7 +1821,7 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun nativeRefreshProgressUsesDarkAndLightSweepRingDrawables() {
+    fun nativeRefreshProgressUsesDarkAndLightScanBarDrawables() {
         val dark = requireNotNull(context.getDrawable(R.drawable.widget_scan_bar_dark))
         val light = requireNotNull(context.getDrawable(R.drawable.widget_scan_bar_light))
         assertTrue(dark is android.graphics.drawable.AnimatedVectorDrawable)
