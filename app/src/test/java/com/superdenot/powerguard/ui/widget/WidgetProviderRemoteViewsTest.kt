@@ -545,8 +545,9 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(first.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
         assertEquals(firstId * 31 + 17, manualRefreshRequestCode(firstId))
         assertTrue(manualRefreshRequestCode(firstId) != manualRefreshRequestCode(secondId))
-        assertNull(first.data)
-        assertNull(second.data)
+        assertEquals(Uri.parse("powerguard://widget/manual-refresh/$firstId"), first.data)
+        assertEquals(Uri.parse("powerguard://widget/manual-refresh/$secondId"), second.data)
+        assertTrue(first.data != second.data)
         val view = render(TelemetryMatrixWidgetProvider(), id = firstId, config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET))
         assertTrue(view.findViewById<View>(R.id.widget_rim).hasOnClickListeners())
         assertTrue(view.findViewById<View>(R.id.widget_root).hasOnClickListeners())
@@ -1068,6 +1069,22 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(expected, matrix.findViewById<TextView>(R.id.matrix_updated_at).text.toString())
         assertEquals(expected, precision.findViewById<TextView>(R.id.battery_updated_at).text.toString())
         assertEquals(expected, bento.findViewById<TextView>(R.id.hub_updated_at).text.toString())
+    }
+
+    @Test
+    fun trueBlackOledKeepsSolidBlackSurfaceAtFullOpacityAcrossRimStyles() {
+        listOf(WidgetFrameStyle.DOUBLE_RIM, WidgetFrameStyle.GRADIENT_RIM).forEach { frameStyle ->
+            val config = WidgetConfig(
+                brightnessMode = WidgetBrightnessMode.TRUE_BLACK_OLED,
+                backgroundOpacityPercent = 100,
+                frameStyle = frameStyle
+            )
+            val view = render(PrecisionTelemetryWidgetProvider(), id = 24_901, config = config)
+            val surface = view.findViewById<ImageView>(R.id.widget_surface)
+            assertEquals(255, surface.imageAlpha)
+            val filter = surface.colorFilter as android.graphics.PorterDuffColorFilter
+            assertEquals(android.graphics.Color.BLACK, filter.color)
+        }
     }
 
     @Test fun widgetPrimaryTextPolarityAndDipTypographyRemainExplicit() {
@@ -1954,9 +1971,12 @@ class WidgetProviderRemoteViewsTest {
         val widgetId = 24_802
         val now = 1_800_000_000_000L
         WidgetManualRefreshFeedback.mark(context, widgetId, now)
+        assertEquals(RefreshPhase.SCANNING, WidgetManualRefreshFeedback.phase(context, widgetId, now + 899L))
         assertEquals("Memindai...", WidgetManualRefreshFeedback.displayText(context, widgetId, "12:45", now + 899L))
         WidgetManualRefreshFeedback.confirm(context, widgetId, generation = 0L)
+        assertEquals(RefreshPhase.CONFIRMED, WidgetManualRefreshFeedback.phase(context, widgetId, now + 900L))
         assertTrue(WidgetManualRefreshFeedback.displayText(context, widgetId, "12:45", now + 1_999L).startsWith("✓ "))
+        assertEquals(RefreshPhase.IDLE, WidgetManualRefreshFeedback.phase(context, widgetId, now + 2_000L))
         assertEquals("12:45", WidgetManualRefreshFeedback.displayText(context, widgetId, "12:45", now + 2_000L))
         WidgetManualRefreshFeedback.clear(context, widgetId)
     }
