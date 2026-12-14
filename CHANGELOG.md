@@ -1,3 +1,28 @@
+## 2026-12-14 — PR #24 Delta: Top-Edge Luminous Scan Bar (3dp / 900ms)
+
+### Implemented
+- Replaced the 16dp sweep ring with dual dark/light horizontal indeterminate scan bars rendered as native RemoteViews ProgressBar resources. The luminous sweep traverses a 240×4 viewport using a 650ms animated-vector translation; the host-visible scan phase lasts 900ms.
+- Added a per-widget persisted refresh phase: SCANNING → CONFIRMED → IDLE. The phase is stored before each full RemoteViews render, so periodic refreshes and each manual-refresh stage resolve the current stored widget configuration and style.
+- Footer widgets show Memindai... during the first 900ms, ✓ HH:mm through the 2000ms confirmation window, and restore HH:mm on the third full update. Tactical HUD remains footerless and receives two full updates.
+- Active refresh highlights primary battery/status/estimate and telemetry values using the resolved theme accent, then restores the normal theme/polarity at 900ms.
+- Added a unique per-widget powerguard://widget/manual-refresh/$appWidgetId PendingIntent data URI and an AtomicBoolean guard around PendingResult.finish() in try/finally.
+- Preserved full-builder rendering for every phase; no partiallyUpdateAppWidget() path was introduced. The locked two-metric Matrix layout remains unchanged and uses the 3dp scan-bar overlay as a RemoteViews child.
+- Removed obsolete dark/light sweep-ring resources and added dark/light scan-vector and shared translation animator resources.
+
+### Verification
+- Regression tests updated for persisted SCANNING / CONFIRMED / IDLE transitions, 900ms scan boundary, and 2000ms footer expiry.
+- Incremental protected-file boundary remains 0 diff since c64de74d95d1a3798b4d12d36cab5936c35687c7: MainActivity.kt, WidgetConfigActivity.kt, WidgetFrameRenderer.kt, WidgetStyleResolver.kt, AndroidManifest.xml, BatteryMonitorService.kt, Room schema/entities/DAOs/migrations, and widget_telemetry_matrix_two.xml.
+- Nine widget layout XML resources retain zero raw <View> tags.
+- Final-head GitHub Actions verification: PENDING.
+- Physical HiOS / itel P55 launcher QA: NOT RUN.
+
+### Refresh IPC contract
+- Footer-bearing widgets: three full AppWidgetManager.updateAppWidget() renders at 0ms, 900ms, and 2000ms.
+- Tactical HUD: two full renders at 0ms and 900ms.
+- The previous exact-two-IPC restriction is explicitly withdrawn.
+
+---
+
 ## 2026-12-13 — PR #24 Native RemoteViews refresh progress + service telemetry synchronization
 
 ### Implemented

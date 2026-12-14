@@ -1,3 +1,20 @@
+## 2026-12-14 — PR #24 Delta: 3dp Luminous Scan Bar / 900ms Refresh Phases
+
+- [x] Replaced the 16dp / 1200ms refresh ring with dual dark/light horizontal indeterminate scan bars at 3dp; animated sweep duration is 650ms and the visible scan phase is 900ms.
+- [x] Refresh phase is persisted per appWidgetId before each full RemoteViews render: SCANNING at tap, CONFIRMED at 900ms, and IDLE at 2000ms.
+- [x] Footer widgets render Memindai... during scan, ✓ HH:mm during confirmation, then restore HH:mm at 2000ms. Tactical HUD remains footerless and uses two full renders.
+- [x] Every refresh phase and periodic update uses the full provider RemoteViews builder with the latest stored per-widget config/style; no partial widget update is used.
+- [x] Refresh highlights calibrated telemetry/status values using the resolved active theme accent and restores normal polarity at the confirmation boundary.
+- [x] Manual refresh PendingIntent includes a unique powerguard://widget/manual-refresh/$appWidgetId data URI; asynchronous completion is guarded by AtomicBoolean and try/finally.
+- [x] The approved incremental protected-file boundary is 0 diff since HEAD c64de74d95d1a3798b4d12d36cab5936c35687c7: MainActivity.kt, WidgetConfigActivity.kt, WidgetFrameRenderer.kt, WidgetStyleResolver.kt, AndroidManifest.xml, BatteryMonitorService.kt, Room, and widget_telemetry_matrix_two.xml.
+- [x] All nine widget_*.xml layout resources retain zero raw <View> tags.
+- [ ] Anti-Slop UI Audit Gate and Build and Unit Tests on the final pushed SHA: pending CI.
+- [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
+
+IPC contract: footer widgets use three full updateAppWidget() renders at 0ms, 900ms, and 2000ms; Tactical HUD uses two at 0ms and 900ms. The former exact-two-IPC restriction is withdrawn.
+
+---
+
 ## 2026-12-13 — PR #24 Native ProgressBar refresh + BatteryMonitorService snapshot sync
 
 - [x] Manual Refresh uses explicit provider `ACTION_APPWIDGET_UPDATE`, `EXTRA_APPWIDGET_IDS`, `EXTRA_MANUAL_REFRESH=true`, immutable per-widget PendingIntent, and retains legacy internal-action compatibility.
