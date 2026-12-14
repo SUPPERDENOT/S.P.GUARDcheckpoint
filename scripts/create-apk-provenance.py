@@ -88,6 +88,8 @@ def main() -> None:
 
     label_match = re.search(r"^application-label:'(.*)'$", badging, re.MULTILINE)
     app_label = label_match.group(1) if label_match else None
+    if not app_label:
+        fail("APK application label was not exposed by aapt badging")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     apk_name = "app-debug.apk"
