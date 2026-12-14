@@ -13,7 +13,7 @@ if [[ "$event_name" == "pull_request" ]]; then
   [[ -n "$base_sha" && -n "$head_sha" ]] || { echo "PR base/head SHA is missing" >&2; exit 1; }
   git cat-file -e "$head_sha^{commit}" 2>/dev/null || git fetch --no-tags origin "$head_sha"
   range_args=("$base_sha...$head_sha")
-elif [[ "$event_name" == "push" && -n "$before_sha" && ! "$before_sha" =~ ^0+$ ]]; then
+elif [[ "$event_name" == "push" && "${GITHUB_REF_NAME:-}" == "main" && -n "$before_sha" && ! "$before_sha" =~ ^0+$ ]]; then
   range_args=("$before_sha" "$event_sha")
 elif [[ "$event_name" == "push" || "$event_name" == "workflow_dispatch" ]]; then
   git fetch --no-tags origin main
