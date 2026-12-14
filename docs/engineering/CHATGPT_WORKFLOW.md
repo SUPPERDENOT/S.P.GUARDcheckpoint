@@ -61,7 +61,9 @@ Before reporting or handing over any APK, read `docs/engineering/BUILD_PROVENANC
 - Match the APK SHA-256 and artifact ID to the exact CI run; do not use a checksum or test result from an earlier build.
 - Link the corresponding changelog entry and exact test/build/CI outcomes.
 - State physical-device QA separately. If metadata or a verification link is missing, mark the APK UNVERIFIED / PENDING rather than guessing.
-- Do not claim automated provenance enforcement until the CI implementation actually generates and validates the sidecar.
+- Inspect both `android-debug-build-set-CL<run_number>` and `android-build-provenance-index-CL<run_number>` from the exact run. Match the APK checksum in the primary sidecar to the run-level index and the downloaded APK bytes.
+- The provenance generator fails if the checkout SHA or APK application/version metadata conflicts with the checked-out source configuration. The changelog gate requires a new dated heading for tracked project changes.
+- Do not claim automated provenance enforcement for a run that predates this workflow or whose exact-commit CI jobs have not all passed.
 
 ## 6. Changelog and quality checklist
 
