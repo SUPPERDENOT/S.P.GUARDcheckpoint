@@ -15,16 +15,19 @@ if [[ "$event_name" == "pull_request" ]]; then
   range_args=("$base_sha...$head_sha")
 elif [[ "$event_name" == "push" && -n "$before_sha" && ! "$before_sha" =~ ^0+$ ]]; then
   range_args=("$before_sha" "$event_sha")
+elif [[ "$event_name" == "push" || "$event_name" == "workflow_dispatch" ]]; then
+  git fetch --no-tags origin main
+  base="$(git merge-base origin/main HEAD)"
+  range_args=("$base" "HEAD")
 elif git rev-parse HEAD^ >/dev/null 2>&1; then
   range_args=("HEAD^" "HEAD")
-else
-  changed_files="$(git ls-files)"
 fi
 
 if [[ ${#range_args[@]} -gt 0 ]]; then
   changed_files="$(git diff --name-only --diff-filter=ACMR "${range_args[@]}")"
   changelog_diff="$(git diff --unified=0 "${range_args[@]}" -- CHANGELOG.md)"
 else
+  changed_files="$(git ls-files)"
   changelog_diff="$(git show --format= HEAD -- CHANGELOG.md)"
 fi
 
