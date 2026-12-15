@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
@@ -75,6 +76,46 @@ class WidgetResizeScaleTest {
         assertEquals(48f * density, content.layoutParams.height.toFloat(), 0.5f)
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.widget_settings_button).visibility)
         assertEquals(0, tactical.minimumHeight)
+    }
+
+    @Test fun telemetryMatrixThreeByTwoAt210DpUsesResponsiveCompactGeometry() {
+        val widgetId = 24_921
+        val manager = AppWidgetManager.getInstance(context)
+        manager.bindAppWidgetIdIfAllowed(widgetId, android.content.ComponentName(context, TelemetryMatrixWidgetProvider::class.java))
+        manager.updateAppWidgetOptions(widgetId, Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 210)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 280)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110)
+        })
+        val metrics = listOf(
+            WidgetMetric.BATTERY_STATUS,
+            WidgetMetric.DEEP_SLEEP_PERCENT,
+            WidgetMetric.CHARGING_ETA,
+            WidgetMetric.CURRENT_MA
+        )
+        val config = WidgetConfig(metricOrder = metrics, visibleMetrics = metrics.toSet())
+        val snapshot = WidgetSnapshotStore(context).readSnapshot()
+        val view = TelemetryMatrixWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
+            .apply(context, FrameLayout(context))
+        val density = context.resources.displayMetrics.density
+        assertEquals(10f, view.findViewById<View>(R.id.matrix_content).paddingStart / density, 0.5f)
+        assertEquals(10f, view.findViewById<View>(R.id.matrix_content).paddingEnd / density, 0.5f)
+        val left = view.findViewById<LinearLayout>(R.id.matrix_metric_cell_1)
+        val right = view.findViewById<LinearLayout>(R.id.matrix_metric_cell_2)
+        val leftParams = left.layoutParams as LinearLayout.LayoutParams
+        val rightParams = right.layoutParams as LinearLayout.LayoutParams
+        assertEquals(0, leftParams.width)
+        assertEquals(0, rightParams.width)
+        assertEquals(1f, leftParams.weight, 0f)
+        assertEquals(1f, rightParams.weight, 0f)
+        assertEquals(6f, (leftParams.marginEnd + rightParams.marginStart) / density, 0.5f)
+        assertEquals(10.5f, view.findViewById<TextView>(R.id.matrix_metric_1_label).textSize / density, 0.1f)
+        assertEquals(14.5f, view.findViewById<TextView>(R.id.matrix_metric_1_value).textSize / density, 0.1f)
+        val rightEtaValue = view.findViewById<TextView>(R.id.matrix_metric_3_value)
+        assertEquals(13.5f, rightEtaValue.textSize / density, 0.1f)
+        assertEquals(1, rightEtaValue.maxLines)
+        assertEquals(android.text.TextUtils.TruncateAt.END, rightEtaValue.ellipsize)
     }
 
     @Test fun precisionTankKeepsBaseGeometryAndHeaderTimestamp() {
