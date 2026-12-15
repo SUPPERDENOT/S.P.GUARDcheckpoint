@@ -62,16 +62,16 @@ jobs:
       - name: Prepare build identity environment
         shell: bash
         run: |
-          GIT_SHA='\${{ github.event.pull_request.head.sha || github.sha }}'
-          GIT_SHA_SHORT="\${GIT_SHA:0:7}"
-          GIT_BRANCH='\${{ github.head_ref || github.ref_name }}'
+          GIT_SHA='${{ github.event.pull_request.head.sha || github.sha }}'
+          GIT_SHA_SHORT="${GIT_SHA:0:7}"
+          GIT_BRANCH='${{ github.head_ref || github.ref_name }}'
           BUILD_TIME_WIB="$(TZ='Asia/Jakarta' date '+%d %b %Y, %H:%M WIB')"
-          echo "CI_CL=CL\${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "CI_CL=CL${{ github.run_number }}" >> "$GITHUB_ENV"
           echo "GIT_SHA=$GIT_SHA" >> "$GITHUB_ENV"
           echo "GIT_SHA_SHORT=$GIT_SHA_SHORT" >> "$GITHUB_ENV"
           echo "GIT_BRANCH=$GIT_BRANCH" >> "$GITHUB_ENV"
           echo "BUILD_TIME_WIB=$BUILD_TIME_WIB" >> "$GITHUB_ENV"
-          echo "CI_RUN_ID=\${{ github.run_id }}" >> "$GITHUB_ENV"
+          echo "CI_RUN_ID=${{ github.run_id }}" >> "$GITHUB_ENV"
       - name: Pre-warm Robolectric SDK artifacts
         run: gradle --no-daemon :app:prepareRobolectricSdk
       - name: Build debug APK and run unit tests
@@ -87,7 +87,7 @@ jobs:
           test -s "$EMBEDDED"
           export EXPECTED_CI_CL="$CI_CL"
           export EXPECTED_GIT_SHA="$GIT_SHA"
-          export EVENT_NAME="\${{ github.event_name }}"
+          export EVENT_NAME="${{ github.event_name }}"
           python3 - <<'PY'
           import json
           import os

@@ -953,7 +953,7 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("Version", fontWeight = FontWeight.SemiBold)
                         Text(
-                            "\${buildInfo.versionName} (\${buildInfo.versionCode}) • \${buildInfo.ciCl} • \${buildInfo.gitShaShort}",
+                            "${buildInfo.versionName} (${buildInfo.versionCode}) • ${buildInfo.ciCl} • ${buildInfo.gitShaShort}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1885,10 +1885,10 @@ private fun BuildProvenanceDialog(
                         .padding(horizontal = 18.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    BuildProvenanceInfoLine("Aplikasi & Package", "\${info.appLabel} (\${info.applicationId})")
-                    BuildProvenanceInfoLine("Versi", "\${info.versionName} (versionCode \${info.versionCode})")
-                    BuildProvenanceInfoLine("CI Build", "\${info.ciCl} (Run ID: \${info.ciRunId})")
-                    BuildProvenanceInfoLine("Git Commit", "\${info.gitShaShort} (\${info.gitSha})")
+                    BuildProvenanceInfoLine("Aplikasi & Package", "${info.appLabel} (${info.applicationId})")
+                    BuildProvenanceInfoLine("Versi", "${info.versionName} (versionCode ${info.versionCode})")
+                    BuildProvenanceInfoLine("CI Build", "${info.ciCl} (Run ID: ${info.ciRunId})")
+                    BuildProvenanceInfoLine("Git Commit", "${info.gitShaShort} (${info.gitSha})")
                     BuildProvenanceInfoLine("Branch", info.gitBranch)
                     BuildProvenanceInfoLine("Waktu Build", info.buildTimeWib)
                     BuildProvenanceInfoLine("Sumber Metadata", info.metadataSource)
