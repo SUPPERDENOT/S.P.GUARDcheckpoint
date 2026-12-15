@@ -2,6 +2,7 @@
 
 ### Fixed
 - Replaced the widget-card manual-refresh click broadcast with the explicit app-owned `com.superdenot.powerguard.action.MANUAL_WIDGET_REFRESH` action, package-scoped to the app and carrying both widget ID extras plus `EXTRA_MANUAL_REFRESH=true`. Registered the action only on the four widget receivers.
+- Replaced app-originated snapshot/config update broadcasts with in-process provider dispatch, removing remaining app-sent `ACTION_APPWIDGET_UPDATE` broadcasts while preserving the launcher's system update registration.
 - Rendered the cached widget snapshot immediately at the initial 25% scan phase before sensor/Bluetooth reads; kept asynchronous completion protected by `finally`.
 - Locked both dark/light refresh scan bars to `3dp` using `layout_height`, `minHeight`, and `maxHeight` in all five runtime refresh layouts.
 - Restored Tactical HUD spacing with the literal `" • "` separator across 2×1, 3×1, and 4×1. Gear is `GONE` below 185dp; it returns as a 48×48dp target from 3×1. The 2×1 tier uses 11.5dp text and 10dp horizontal content padding; 3×1 uses 12.5dp and 4×1 uses 12dp.
