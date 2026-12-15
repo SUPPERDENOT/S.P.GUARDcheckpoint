@@ -33,13 +33,21 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
         val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
         val activeWidth = if (minWidth > 0) minWidth else maxWidth
-        val compact = activeWidth in 1 until 220
+        val compact = activeWidth in 1 until 255
         val charging = t.batteryChargeStatus == BatteryChargeStatus.CHARGING || (t.batteryChargeStatus == BatteryChargeStatus.FULL && t.isPowerConnected)
         val two = metrics.size == 2
         val layout = if (two) R.layout.widget_telemetry_matrix_two else R.layout.widget_telemetry_matrix
         val stampAt = snapshot.updatedAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis()
         val stamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(stampAt))
+        val density = context.resources.displayMetrics.density
+        fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val views = baseViews(context, layout, snapshot, 180f / 110f, appWidgetId, effective).apply {
+            val cardPadding = px(if (compact) 10 else 8)
+            setViewPadding(R.id.matrix_content, cardPadding, 0, cardPadding, 0)
+            setViewPadding(R.id.matrix_header_row, px(if (compact) 10 else 12), px(8), px(if (compact) 10 else 8), 0)
+            val cellPadding = px(if (compact) 4 else 8)
+            listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2, R.id.matrix_metric_cell_3, R.id.matrix_metric_cell_4)
+                .forEach { setViewPadding(it, cellPadding, 0, cellPadding, 0) }
             setTextViewText(R.id.matrix_header, "DIAGNOSTIK")
             setTextViewTextSize(R.id.matrix_header, TypedValue.COMPLEX_UNIT_DIP, if (compact) 11f else 12f)
             setTextViewText(R.id.matrix_updated_at, if (effective.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
@@ -123,11 +131,11 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setInt(slot.subtitleId, "setMaxLines", 1)
                     setTextColor(slot.subtitleId, palette.secondary)
                 }
-                setTextViewTextSize(slot.labelId, TypedValue.COMPLEX_UNIT_DIP, 9f)
+                setTextViewTextSize(slot.labelId, TypedValue.COMPLEX_UNIT_DIP, if (compact) 10.5f else 9f)
                 val valueSize = when {
-                    compact && valueText.trim().length >= 9 -> 9.5f
+                    compact && valueText.trim().length >= 9 -> 13.5f
                     metric == WidgetMetric.BATTERY_STATUS || metric == WidgetMetric.DEEP_SLEEP_PERCENT ->
-                        if (compact) 14f else 16f
+                        if (compact) 14.5f else 16f
                     else -> if (compact) 13.5f else 15.5f
                 }
                 setTextViewTextSize(slot.valueId, TypedValue.COMPLEX_UNIT_DIP, valueSize)
