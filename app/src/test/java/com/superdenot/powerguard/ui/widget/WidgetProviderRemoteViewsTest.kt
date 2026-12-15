@@ -284,12 +284,12 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(10f, contentRow.paddingStart / density, 0.5f)
         assertEquals(10f, contentRow.paddingEnd / density, 0.5f)
         assertTrue(status.text.toString().startsWith("Dischg"))
-        assertTrue(status.text.toString().contains(" • -555 mA • "))
+        assertTrue(status.text.toString().contains(" • -555mA • "))
         assertTrue(status.text.toString().contains("39.6°C"))
         assertTrue(metrics.text.toString().contains(" • "))
-        assertTrue(metrics.text.toString().contains("-2.2 W"))
-        assertTrue(metrics.text.toString().contains("3.96 V"))
-        assertTrue(metrics.text.toString().contains("SOH 96%"))
+        assertTrue(metrics.text.toString().contains("-2.2W"))
+        assertTrue(metrics.text.toString().contains("3.96V"))
+        assertTrue(metrics.text.toString().contains("SOH96%"))
         listOf(status, metrics).forEach {
             assertEquals(11.5f, it.textSize / density, 0.1f)
             assertFalse(it.includeFontPadding)
@@ -386,7 +386,7 @@ class WidgetProviderRemoteViewsTest {
             val metrics = view.findViewById<TextView>(R.id.hud_metric_line)
             assertTrue(status.text.toString().contains(" • "))
             assertTrue(metrics.text.toString().contains(" • "))
-            val expectedTextSize = when { widthDp < 185 -> 11.5f; widthDp < 260 -> 12.5f; else -> 12f }
+            val expectedTextSize = when { widthDp < 185 -> 11.5f; widthDp < 260 -> 12f; else -> 12f }
             assertEquals(expectedTextSize, status.textSize / density, 0.1f)
             assertEquals(expectedTextSize, metrics.textSize / density, 0.1f)
             assertEquals(if (widthDp < 260) 16f else 20f, gear.textSize / density, 0.5f)
@@ -1055,17 +1055,17 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals(expectedTankWidth, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / density, 0.5f)
             }
             val expectedStatus = if (widthDp < 185) {
-                "Chg • +1907 mA • 39.4°C"
+                "Chg • +1907mA • 39.4°C"
             } else {
-                "Charging • +1907 mA • 39.4°C"
+                "Chg • +1907mA • 39.4°C"
             }
             assertEquals(expectedStatus, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
             val secondLine = view.findViewById<TextView>(R.id.hud_metric_line).text.toString()
             assertTrue(secondLine.contains(" • "))
-            assertTrue(secondLine.contains("+8.1 W"))
-            assertTrue(secondLine.contains("4.24 V"))
+            assertTrue(secondLine.contains(if (widthDp < 260) "+8.1W" else "+8.1 W"))
+            assertTrue(secondLine.contains(if (widthDp < 260) "4.24V" else "4.24 V"))
             assertTrue(secondLine.contains("~43m") || secondLine.contains("SOH 88%"))
-            if (widthDp < 185) {
+            run {
                 val widthPx = (widthDp * density).toInt()
                 val heightPx = (48 * density).toInt()
                 view.measure(
@@ -1089,6 +1089,7 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(if (widthDp < 185) 10f else 48f, view.findViewById<View>(R.id.hud_content_row).paddingEnd / density, 0.5f)
             val expectedTextSize = when { widthDp < 185 -> 11.5f; widthDp < 260 -> 12.5f; else -> 12f }
             assertEquals(expectedTextSize, view.findViewById<TextView>(R.id.hud_battery_status).textSize / density, 0.5f)
+            assertEquals(if (widthDp < 260) 0.85f else 0.9f, view.findViewById<TextView>(R.id.hud_battery_status).textScaleX, 0.01f)
             assertEquals(if (widthDp < 260) 16f else 20f, gear.textSize / density, 0.5f)
             if (widthDp >= 185) {
                 val tankParams = view.findViewById<View>(R.id.hud_battery_tank).layoutParams as android.widget.LinearLayout.LayoutParams
