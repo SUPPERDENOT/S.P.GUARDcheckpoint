@@ -3,25 +3,34 @@ name: Android CI
 on:
   push:
     branches:
-      - hardening/p0-recovery
-      - feature/live-status-bar-p1
-      - ui/industrial-instrument-antislop
-      - fix/auto-start-coordinator-timing
-      - integrate/p0-on-latest-ui
-      - main
-      - feat/p2-eta-and-cccv-watchdog
-      - feat/p0-protocol-detection-audit
-      - feat/ui-polish-and-session-soh
-      - feat/instrument-home-widget
-      - fix/onboarding-sheet-and-header-badge
+      - '**'
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  changelog-validation:
+    name: Changelog Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate changelog entry for changed files
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_BEFORE: ${{ github.event.before }}
+          EVENT_SHA: ${{ github.sha }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/validate-changelog.sh
+
   ui-audit:
     name: Anti-Slop UI Audit Gate
     runs-on: ubuntu-latest
@@ -32,12 +41,15 @@ jobs:
         run: bash scripts/ui-audit.sh
 
   build-and-unit-test:
-    name: Build and Unit Tests
+    name: Build, Unit Tests & APK Provenance
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Checkout
+      - name: Checkout exact workflow commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -51,19 +63,109 @@ jobs:
         run: gradle --no-daemon :app:prepareRobolectricSdk
       - name: Build debug APK and run unit tests
         run: gradle --no-daemon testDebugUnitTest assembleDebug
-      - name: Upload debug APK
+      - name: Generate traceable APK build set
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_WORKFLOW: ${{ github.workflow }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          BUILD_STATUS: PASS
+          UNIT_TEST_STATUS: PASS
+        run: |
+          mapfile -t apks < <(find app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | sort)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "Expected exactly one debug APK, found ${#apks[@]}" >&2
+            exit 1
+          fi
+          python3 scripts/create-apk-provenance.py "${apks[0]}" build/traceable-artifact
+      - name: Verify final APK checksum and provenance consistency
+        run: |
+          cd build/traceable-artifact
+          sha256sum --check app-debug.sha256
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          provenance = json.loads(Path("app-debug.provenance.json").read_text(encoding="utf-8"))
+          checksum_line = Path("app-debug.sha256").read_text(encoding="utf-8").strip()
+          checksum = re.match(r"^([0-9a-f]{64})\s+app-debug\.apk$", checksum_line)
+          if not checksum or checksum.group(1) != provenance["artifact"]["sha256"]:
+              raise SystemExit("Checksum sidecar and provenance JSON do not match")
+          PY
+      - name: Upload traceable debug build set
+        id: upload-build-set
         uses: actions/upload-artifact@v4
         with:
-          name: android-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
-      - name: Upload unit test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-unit-test-reports
+          name: android-debug-build-set-CL${{ github.run_number }}
           path: |
+            build/traceable-artifact/
             app/build/test-results/testDebugUnitTest/
             app/build/reports/tests/testDebugUnitTest/
-          if-no-files-found: warn
+          if-no-files-found: error
+          retention-days: 30
+      - name: Create run-level artifact ID index
+        env:
+          BUILD_SET_ARTIFACT_ID: ${{ steps.upload-build-set.outputs.artifact-id }}
+          BUILD_SET_ARTIFACT_NAME: android-debug-build-set-CL${{ github.run_number }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          provenance_path = Path("build/traceable-artifact/app-debug.provenance.json")
+          provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+          index = {
+              "schema_version": 1,
+              "github_artifact_id": int(os.environ["BUILD_SET_ARTIFACT_ID"]),
+              "github_artifact_name": os.environ["BUILD_SET_ARTIFACT_NAME"],
+              "workflow_run_id": int(os.environ["GITHUB_RUN_ID"]),
+              "workflow_run_number": int(os.environ["GITHUB_RUN_NUMBER"]),
+              "workflow_run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "workflow_run_url": (
+                  f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}'
+                  f'/actions/runs/{os.environ["GITHUB_RUN_ID"]}'
+              ),
+              "build_commit_sha": os.environ["GITHUB_SHA"],
+              "apk_file_name": provenance["artifact"]["file_name"],
+              "apk_sha256": provenance["artifact"]["sha256"],
+              "application_id": provenance["application"]["application_id"],
+              "version_name": provenance["application"]["version_name"],
+              "version_code": provenance["application"]["version_code"],
+              "cl": provenance["ci"]["cl"],
+          }
+          Path("build/provenance-index").mkdir(parents=True, exist_ok=True)
+          Path("build/provenance-index/build-set-index.json").write_text(
+              json.dumps(index, indent=2) + "\n", encoding="utf-8"
+          )
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          summary.write_text(
+              "## Traceable APK artifact\n"
+              f'- Artifact: {index["github_artifact_name"]} (ID {index["github_artifact_id"]})\n'
+              f'- APK SHA-256: `{index["apk_sha256"]}`\n'
+              f'- Source: `{index["build_commit_sha"]}`\n',
+              encoding="utf-8",
+          )
+          PY
+      - name: Upload run-level provenance index
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-provenance-index-CL${{ github.run_number }}
+          path: build/provenance-index/build-set-index.json
+          if-no-files-found: error
+          retention-days: 90
