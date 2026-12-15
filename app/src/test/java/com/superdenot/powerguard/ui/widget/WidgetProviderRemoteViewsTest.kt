@@ -1059,6 +1059,18 @@ class WidgetProviderRemoteViewsTest {
  val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("--",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("Estimasi Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("tersisa",dv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
 }
 
+    @Test
+    @Config(sdk = [30])
+    fun tacticalHudGearKeepsXml48DpTargetBeforeRemoteViewsResizeApi() {
+        val view = TacticalHudWidgetProvider().createRemoteViews(context, snapshot)
+            .apply(context, FrameLayout(context))
+        val gear = view.findViewById<View>(R.id.widget_settings_button)
+        val density = context.resources.displayMetrics.density
+        assertEquals(View.VISIBLE, gear.visibility)
+        assertEquals(48f, gear.layoutParams.width / density, 0.5f)
+        assertEquals(48f, gear.layoutParams.height / density, 0.5f)
+    }
+
     @Test fun gearVisibilityMatchesMinimumFootprintContracts() {
         shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
         val tacticalId = 994
