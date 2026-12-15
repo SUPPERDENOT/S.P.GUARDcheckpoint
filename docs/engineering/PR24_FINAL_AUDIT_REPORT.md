@@ -237,3 +237,107 @@ Embedded Provenance Gate menjalankan `unzip -p app-debug.apk assets/build-proven
 - Physical QA pada launcher HiOS / itel P55, widget picker, dan tampilan perangkat nyata: **NOT RUN**. CI/Robolectric bukan pengganti pengujian perangkat.
 - PR #24 harus tetap **OPEN / UNMERGED**.
 - Tidak ada merge ke main, force-push, atau perubahan P0 pada follow-up P1 ini.
+
+
+---
+
+## 9. Latest verification after documentation sync — CL1912
+
+Bagian ini memperbarui bukti CI setelah CHANGELOG, QUALITY_CHECKLIST, dan laporan audit disinkronkan. Data CL1906 di atas merupakan run verifikasi source code sebelumnya; **CL1912 adalah run PR terakhir pada HEAD `8ee43c87c17b0be4d8f1cff8afc9a3b3fe77e1ed`**.
+
+| Item | Nilai |
+|---|---|
+| PR head/source SHA | `8ee43c87c17b0be4d8f1cff8afc9a3b3fe77e1ed` |
+| PR merge-ref build SHA | `8eecfe84520d3b225980a970c8779b8be3a01900` |
+| CI | CL1912 |
+| Run ID | `49528531003` |
+| Run conclusion | COMPLETED / SUCCESS |
+| Changelog Validation | SUCCESS |
+| Anti-Slop UI Audit Gate | SUCCESS |
+| Build, Unit Tests & APK Provenance | SUCCESS |
+| Embedded Provenance Gate | SUCCESS |
+| JUnit XML | 791 passed / 0 failed / 0 errors / 0 skipped; 95 suites |
+| assembleDebug | SUCCESS |
+
+[GitHub Actions CL1912](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/49528531003)
+
+Artifact final pada run CL1912:
+- `android-debug-build-set-CL1912` — ID `16872002363`, 18,364,115 bytes.
+- `android-build-provenance-index-CL1912` — ID `16872037476`.
+- APK size: 18,968,193 bytes.
+- APK SHA-256: `cddcc808d8fcb94a6db7af3548c1c2a74b1143fdabd5938c7b9733fe7323d533`.
+- Hash dihitung ulang dari APK dan cocok dengan sidecar `app-debug.sha256` serta run-level index.
+
+Embedded asset pada APK CL1912 diverifikasi dengan `unzip -p app-debug.apk assets/build-provenance.json`. Nilai pentingnya:
+- `ci.cl = CL1912`
+- `ci.run_id = 49528531003`
+- `source.pull_request_head_sha = 8ee43c87c17b0be4d8f1cff8afc9a3b3fe77e1ed`
+- `source.build_commit_sha = 8eecfe84520d3b225980a970c8779b8be3a01900`
+- `artifact.sha256 = EMBEDDED_PRE_BUILD` dan `artifact.size_bytes = 0` sesuai desain pre-build; hash final APK berada di sidecar dan artifact index.
+
+JSON embedded aktual CL1912:
+
+```json
+{
+  "schema_version": 1,
+  "artifact": {
+    "file_name": "app-debug.apk",
+    "size_bytes": 0,
+    "sha256": "EMBEDDED_PRE_BUILD",
+    "github_artifact_name": "android-debug-build-set-CL1912",
+    "github_artifact_id": null,
+    "github_artifact_id_note": "GitHub assigns the artifact ID after upload; see the run-level provenance index."
+  },
+  "application": {
+    "label": "Superd Guard",
+    "application_id": "com.superdenot.superdguard",
+    "gradle_namespace": "com.superdenot.powerguard",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "build_variant": "debug"
+  },
+  "source": {
+    "repository": "SUPPERDENOT/S.P.GUARDcheckpoint",
+    "branch": "feat/home-screen-instrument-widgets-part-2-final",
+    "git_ref": "refs/pull/24/merge",
+    "build_commit_sha": "8eecfe84520d3b225980a970c8779b8be3a01900",
+    "pull_request_head_sha": "8ee43c87c17b0be4d8f1cff8afc9a3b3fe77e1ed",
+    "event": "pull_request",
+    "workflow": "Android CI"
+  },
+  "ci": {
+    "cl": "CL1912",
+    "run_number": 1912,
+    "run_id": 49528531003,
+    "run_attempt": 1,
+    "run_url": "https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/49528531003",
+    "build_timestamp_utc": "2026-12-15T11:23:10Z"
+  },
+  "changelog": {
+    "file": "CHANGELOG.md",
+    "latest_heading": "2026-12-15 — PR #24 P1 Tactical HUD Gear & Resize Contract"
+  },
+  "verification": {
+    "unit_tests": "PENDING_PRE_BUILD",
+    "assemble_debug": "PENDING_PRE_BUILD",
+    "anti_slop_ui_audit": "REPORTED_AS_SEPARATE_WORKFLOW_JOB",
+    "workflow_conclusion": "PENDING_AT_ARTIFACT_GENERATION",
+    "physical_device_qa": "NOT_RUN_BY_CI"
+  },
+  "build_details": {
+    "build_time_wib": "15 Dec 2026, 18:22 WIB",
+    "git_sha_short": "8ee43c8",
+    "last_commit_subject": "Merge 8ee43c87c17b0be4d8f1cff8afc9a3b3fe77e1ed into 072802846b4746fb75bac0056bfe97c2923867bd",
+    "recent_commits": [
+      "8eecfe8 Merge 8ee43c87c17b0be4d8f1cff8afc9a3b3fe77e1ed into 072802846b4746fb75bac0056bfe97c2923867bd",
+      "8ee43c8 docs: replace PR24 audit report with final P1 and CL1906 evidence",
+      "87867e0 docs: close PR24 P1 checklist with CL1906 evidence",
+      "2b4999b docs: record successful PR24 P1 widget verification",
+      "ccb8240 test: verify 48dp Tactical HUD XML fallback on API 26"
+    ],
+    "changelog_highlight": "Kept the Tactical HUD Gear visible at the minimum 2×1 footprint with a 48×48dp touch target; compact status/telemetry text is abbreviated and scaled to fit beside it. • Aligned DESIGN.md widget footprint and resize statements with the tested widget provider metadata: Tactical HUD and Telemetry Matrix horizontal-only; Precision Telemetry fixed 2×2; Bento Deck fixed 2×3. • Preserved the determinate 3dp top-edge scan bars, refresh feedback phases, two-metric Matrix overlay, and opaque true-black default OLED surface."
+  }
+}
+```
+
+CL1912 menguji branch setelah perubahan dokumen; perubahan source widget tidak terjadi setelah source HEAD `ccb8240`. Report ini kemudian menerima addendum dokumentasi untuk mencatat CL1912. PR tetap OPEN / UNMERGED.
