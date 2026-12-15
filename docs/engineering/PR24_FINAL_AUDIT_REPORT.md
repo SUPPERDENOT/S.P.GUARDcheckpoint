@@ -1,3 +1,44 @@
+# PR #24 — Final synchronization update (2026-12-15 20:00 WIB)
+
+> This addendum supersedes earlier HEAD/CI figures below wherever they conflict. Historical CI evidence is retained as historical evidence and is not a final pass for the current HEAD.
+
+## Current synchronization and verification
+
+- Branch: `feat/home-screen-instrument-widgets-part-2-final`
+- PR: [#24](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/pull/24) — OPEN / UNMERGED.
+- PR head: `7a29d88caa98446ddc3c4cbd938831dc7e6953eb`.
+- Main target: `072802846b4746fb75bac0056bfe97c2923867bd`.
+- Ancestry comparison: main is already an ancestor of the supplied PR HEAD (merge-base equals main; behind_by=0). No additional `git merge main` is needed or performed.
+- The main changes, including the existing in-app `Version` button, are retained; this synchronization pass does not modify widget implementation.
+- Physical launcher/widget-picker QA on itel P55 / HiOS: READY TO RUN, but NOT RUN. CI/Robolectric is not physical-device evidence.
+
+## Current exact-HEAD CI — CL1894
+
+[Android CI CL1894 / Run ID 49483263330](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/49483263330) was triggered for PR head `7a29d88caa98446ddc3c4cbd938831dc7e6953eb` (workflow merge ref `cf94ffb76291006809cb3a1e49bdf50cce0c0b01`).
+
+| Required job | Result |
+|---|---|
+| Changelog Validation | COMPLETED / SUCCESS |
+| Anti-Slop UI Audit Gate | COMPLETED / SUCCESS |
+| Build, Unit Tests & APK Provenance | COMPLETED / FAILURE |
+| Embedded Provenance Gate | SKIPPED because the build/test job failed |
+
+JUnit summary from the CI log: **790 tests completed; 787 passed; 3 failed; 0 skipped**. Failures:
+- `WidgetProviderRemoteViewsTest.tacticalHudUsesExactTwoThreeAndFourColumnVisibilityAndMetricTiers` — line 1013.
+- `WidgetProviderRemoteViewsTest.gearVisibilityMatchesMinimumFootprintContracts` — line 1067.
+- `WidgetResizeScaleTest.tacticalHudDeclaresFourByOneAndUsesTheRequiredContentGeometry` — line 74.
+
+`assembleDebug` completed successfully inside the combined Gradle invocation, but the invocation failed at `testDebugUnitTest`. The workflow stopped before provenance validation and artifact upload. Therefore no CL1894 `android-debug-build-set` artifact ID or final APK SHA-256 exists to report. Do not reuse the older CL1906/CL1914 artifact/checksum as evidence for this HEAD.
+
+## Gate status
+
+- Synchronization: PASS (main ancestor already present).
+- PR description and report: updated to identify HEAD `7a29d88`, widget scope, main's Version button, and physical-device QA state.
+- Final CI: BLOCKED by the three unit-test failures above. PR must remain OPEN / UNMERGED.
+- Next technical action: inspect and fix the three failing Tactical HUD assertions on this branch, then rerun GitHub Actions on the resulting new HEAD. No local Gradle run is authorized by this task.
+
+---
+
 # PR #24 — Final P1 Widget Audit & Verification
 
 ## 1. Identitas dan status
