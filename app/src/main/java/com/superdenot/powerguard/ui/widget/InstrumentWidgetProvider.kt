@@ -56,6 +56,7 @@ internal fun readWidgetSnapshotWithSensorFallback(context: Context): StoredWidge
     return store.readSnapshot()
 }
 
+internal const val ACTION_MANUAL_WIDGET_REFRESH = "com.superdenot.powerguard.action.MANUAL_WIDGET_REFRESH"
 internal const val REFRESH_REQUEST_CODE_BASE = 1_000_000_000
 
 internal fun manualRefreshRequestCode(appWidgetId: Int): Int = REFRESH_REQUEST_CODE_BASE + appWidgetId * 31
@@ -63,7 +64,9 @@ internal fun manualRefreshRequestCode(appWidgetId: Int): Int = REFRESH_REQUEST_C
 internal fun createWidgetTapRefreshIntent(context: Context, providerClass: Class<*>, appWidgetId: Int): Intent? {
     if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return null
     return Intent(context, providerClass)
-        .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+        .setAction(ACTION_MANUAL_WIDGET_REFRESH)
+        .setPackage(context.packageName)
+        .setData(null)
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(appWidgetId))
         .putExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, true)
@@ -71,16 +74,16 @@ internal fun createWidgetTapRefreshIntent(context: Context, providerClass: Class
 
 abstract class InstrumentWidgetProvider : AppWidgetProvider() {
     final override fun onReceive(context: Context, intent: Intent) {
-        val manualAppWidgetUpdate = intent.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE &&
+        val manualRefresh = intent.action == ACTION_MANUAL_WIDGET_REFRESH ||
             intent.getBooleanExtra(EXTRA_MANUAL_REFRESH, false)
         val legacyManualRefresh = intent.action == ACTION_WIDGET_TAP_REFRESH
-        if (!manualAppWidgetUpdate && !legacyManualRefresh) {
+        if (!manualRefresh && !legacyManualRefresh) {
             super.onReceive(context, intent)
             return
         }
 
         val app = context.applicationContext
-        val appWidgetIds = if (manualAppWidgetUpdate) {
+        val appWidgetIds = if (manualRefresh) {
             intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)
                 ?: intArrayOf(intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
         } else {
@@ -107,8 +110,18 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     return@launch
                 }
 
-                WidgetTelemetryObserver.ensureStarted(app)
                 val store = WidgetSnapshotStore(app)
+                val startedAt = SystemClock.elapsedRealtime()
+                if (!WidgetManualRefreshProgress.start(appWidgetId, generation, startedAt)) {
+                    return@launch
+                }
+                WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis(), generation)
+                // Render the cached snapshot immediately so the native scan bar starts at 25%
+                // before sensor or Bluetooth reads can delay the first visible response.
+                updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
+                hasRenderedInitialState = true
+
+                WidgetTelemetryObserver.ensureStarted(app)
                 val previous = store.readSnapshot().telemetry
                 val engine = BatteryMonitorEngine(app) {
                     BatteryCurrentScaleSettings.read(app).multiplier
@@ -118,7 +131,6 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 val state = engine.readCurrentState(includeProtocolDetection = false)
                 if (!WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) return@launch
 
-                // Read Bluetooth before the initial phase render so t=0 reflects the latest available accessory state.
                 val bluetoothSnapshot = runCatching {
                     BluetoothAccessoryReader(app).readConnectedDevices()
                 }.getOrNull()
@@ -134,14 +146,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     forceImmediate = true,
                     dispatchRefresh = false
                 )
-
-                val startedAt = SystemClock.elapsedRealtime()
-                if (!WidgetManualRefreshProgress.start(appWidgetId, generation, startedAt)) {
-                    return@launch
-                }
-                WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis(), generation)
                 updateWidget(app, manager, appWidgetId, activeConfig, store.readSnapshot())
-                hasRenderedInitialState = true
 
                 listOf(220L, 440L, 660L).forEach { stageAtMillis ->
                     val elapsed = SystemClock.elapsedRealtime() - startedAt
