@@ -608,3 +608,33 @@ This is the latest CI evidence after the CL1916 report addendum. CL1918 tested t
 The embedded object is a pre-build provenance record by design: `size_bytes=0`, `sha256=EMBEDDED_PRE_BUILD`, and the `PENDING_PRE_BUILD` markers are expected. The final APK checksum is independently recorded in the external sidecar and provenance index. The Embedded Provenance Gate checked CL1918 and the exact PR head against the workflow event.
 
 Physical QA on itel P55 / HiOS remains **READY TO RUN — NOT RUN**. PR #24 remains **OPEN / UNMERGED**.
+
+
+---
+
+# Final report snapshot — CL1920 exact-HEAD green verification
+
+- PR #24 state at verification: **OPEN / UNMERGED**.
+- Branch: `feat/home-screen-instrument-widgets-part-2-final`.
+- PR HEAD tested by this run: `0944e6580fb4f533ca9b95078dbba9e0da990866`.
+- CI: **CL1920**, Run ID **49547366541** ([GitHub Actions](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/49547366541)) — **COMPLETED / SUCCESS**.
+- Changelog Validation: SUCCESS.
+- Anti-Slop UI Audit Gate: SUCCESS.
+- Build, Unit Tests & APK Provenance: SUCCESS.
+- Embedded Provenance Gate: SUCCESS.
+- JUnit XML (95 suite files): **791 total / 791 passed / 0 failed / 0 errors / 0 skipped**.
+
+## CL1920 build-set
+
+- Artifact name: `android-debug-build-set-CL1920`.
+- GitHub artifact ID: **16881614556**.
+- Provenance index artifact ID: **16881219878**.
+- APK file: `app-debug.apk`.
+- APK size: **18,968,185 bytes**.
+- APK SHA-256 (recomputed from downloaded APK bytes and matching `app-debug.sha256` + `app-debug.provenance.json`):
+  `cc83c95f73badfde34194e56c0fa85024a55f549deab20a55215238062f3797b`.
+- Artifact ZIP SHA-256 (not the APK hash): `b365cbaf621fd197f5720280d1957ab6f63d73f178b7c432e55171db5d5f3d5f`.
+
+The embedded asset in the CL1920 APK confirms `ci.cl=CL1920`, `ci.run_id=49547366541`, `source.pull_request_head_sha=0944e6580fb4f533ca9b95078dbba9e0da990866`, and `source.build_commit_sha=3ca64e971f4cfea37143f1e6d9a05ae01a2eed4b`. Its embedded `size_bytes=0` and `sha256=EMBEDDED_PRE_BUILD` are intentional pre-build placeholders; final APK integrity is verified by the external sidecar and artifact index.
+
+The report-only commit containing this snapshot is a documentation update; the subsequent workflow run on that new HEAD is the final CI check. Physical itel P55 / HiOS QA remains **READY TO RUN — NOT RUN**. PR #24 remains **OPEN / UNMERGED**.
