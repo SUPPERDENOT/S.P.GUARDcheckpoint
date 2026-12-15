@@ -1,3 +1,119 @@
+# Addendum — 2026-12-15: P0 Manual Refresh IPC, Tactical HUD & Matrix Resize
+
+## Status and exact-head CI evidence
+
+- PR: [#24](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/pull/24) — **OPEN / UNMERGED**.
+- Branch: `feat/home-screen-instrument-widgets-part-2-final`.
+- Verified source HEAD: `78a6efa524f2243631dfc610289c12769f9e4154`.
+- CI: **CL1986**, Run ID `49558474471` — all required jobs completed **SUCCESS**:
+  - `Changelog Validation`: SUCCESS.
+  - `Anti-Slop UI Audit Gate`: SUCCESS.
+  - `Build, Unit Tests & APK Provenance`: SUCCESS, including `Embedded Provenance Gate`.
+- JUnit XML: **95 suites / 793 tests / 793 passed / 0 failures / 0 errors / 0 skipped**.
+- Build artifact: `android-debug-build-set-CL1986`, GitHub Artifact ID `16887774379`.
+- Run-level provenance index: `android-build-provenance-index-CL1986`, Artifact ID `16888865077`.
+- APK: `app-debug.apk`, 18,968,489 bytes.
+- APK SHA-256: `9d7a1c3eeb5fbd24c2ea37f66ced82d7b24a8310ccd54370cd7dcbe42f8d6f1d`. The sidecar `app-debug.sha256` and run-level index agree with this digest.
+- Android identity is unchanged: applicationId `com.superdenot.superdguard`, namespace `com.superdenot.powerguard`, versionName `1.0.0`, versionCode `1`.
+- The APK's embedded `build-provenance.json` intentionally retains pre-build placeholders (`size_bytes: 0`, `sha256: EMBEDDED_PRE_BUILD`, and pending-at-generation verification fields); final APK integrity is supplied and verified by the external SHA-256 sidecar and run-level provenance index.
+- Physical QA on itel P55 / Peluncur OS itel 13.0.0.113 remains **NOT RUN**. CI success does not substitute for the requested device interaction/resize test.
+
+## Implemented corrections
+
+### P0 — Manual refresh broadcast IPC
+
+- Added app-owned action `com.superdenot.powerguard.action.MANUAL_WIDGET_REFRESH`.
+- `createWidgetTapRefreshIntent()` now creates an explicit provider Intent, scopes it with `setPackage(context.packageName)`, sets data to null, and supplies both `EXTRA_APPWIDGET_ID` and `EXTRA_APPWIDGET_IDS` plus `EXTRA_MANUAL_REFRESH=true`.
+- Manual refresh PendingIntents use `FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`.
+- `InstrumentWidgetProvider.onReceive()` recognizes the custom action or manual-refresh extra before calling `super.onReceive()`.
+- The cached widget snapshot is rendered immediately after progress starts, so the determinate scan bar visibly begins at 25% before sensor/Bluetooth reads.
+- `goAsync()` completion is protected by a `finally` block and an atomic finish guard.
+- The custom action was added to exactly the four widget receiver intent-filters. No receiver attributes, component permissions, services, or unrelated manifest declarations changed.
+- App-originated config/snapshot refreshes now dispatch directly to provider instances in-process. This also removes remaining app-sent `ACTION_APPWIDGET_UPDATE` protected broadcasts; the standard action remains registered for launcher/system updates. Bento Deck's Bluetooth refresh remains on its separate app-owned `BluetoothWidgetEventReceiver.ACTION_REFRESH` action.
+
+Actual source excerpt:
+
+```kotlin
+internal const val ACTION_MANUAL_WIDGET_REFRESH =
+    "com.superdenot.powerguard.action.MANUAL_WIDGET_REFRESH"
+
+return Intent(context, providerClass)
+    .setAction(ACTION_MANUAL_WIDGET_REFRESH)
+    .setPackage(context.packageName)
+    .setData(null)
+    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(appWidgetId))
+    .putExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, true)
+```
+
+Receiver dispatch begins before the superclass handler:
+
+```kotlin
+val manualRefresh = intent.action == ACTION_MANUAL_WIDGET_REFRESH ||
+    intent.getBooleanExtra(EXTRA_MANUAL_REFRESH, false)
+if (!manualRefresh && !legacyManualRefresh) {
+    super.onReceive(context, intent)
+    return
+}
+```
+
+### P0 — Determinate scan bar height
+
+Both `widget_refresh_progress` and `widget_refresh_progress_light` now declare `layout_height="3dp"`, `minHeight="3dp"`, `maxHeight="3dp"`, `indeterminate="false"`, and `max="100"` in:
+- `widget_precision_telemetry.xml`
+- `widget_telemetry_matrix.xml`
+- `widget_bento_deck.xml`
+- `widget_tactical_hud.xml`
+- `widget_refresh_progress_overlay.xml`
+
+The nine provider/runtime/preview `widget_*.xml` layouts contain zero raw `<View>` tags; the separate refresh overlay was also checked and contains zero.
+
+### P1 — Tactical HUD width tiers
+
+- Below 185dp (2×1): Gear is `GONE`; the content uses 10dp horizontal padding and 11.5dp text.
+- 185–259dp (3×1): Gear is `VISIBLE` at 48×48dp; text is 12dp. Compact metric values omit internal unit spaces to preserve fit, while separators remain `" • "`.
+- At least 260dp (4×1): Gear remains `VISIBLE` at 48×48dp; text is 12dp and the full formatted metric values are restored.
+- The API 31+ runtime Gear width/height actions remain guarded by `Build.VERSION.SDK_INT >= Build.VERSION_CODES.S`.
+- Regression tests measure all three width tiers and assert no line ellipsis for the tested 2×1, 3×1, and 4×1 sample layouts.
+
+Actual visibility rule:
+
+```kotlin
+setViewVisibility(
+    R.id.widget_settings_button,
+    if (small) View.GONE else View.VISIBLE
+)
+```
+
+### P1 — Telemetry Matrix 3×2
+
+- The main grid's two metric columns use `layout_width="0dp"` and `layout_weight="1"`, preserving a 50:50 split.
+- The four-metric grid uses its compact tier below 255dp: 10dp card padding, 6dp total inter-column gap, 10.5dp labels, and 13.5–14.5dp values.
+- Metric labels, values, and sub-labels are single-line with end ellipsis. The separate two-metric layout remains unchanged and retains its previous compact-width threshold.
+- Added explicit 210dp coverage in `WidgetResizeScaleTest.kt`.
+
+Actual responsive threshold:
+
+```kotlin
+val two = metrics.size == 2
+val compact = if (two) activeWidth in 1 until 220 else activeWidth in 1 until 255
+```
+
+## Locked-area and execution guardrails
+
+A comparison from task starting HEAD `4d91423e478918442a6d9960ecf86f8b5b131aac` to verified HEAD `78a6efa524f2243631dfc610289c12769f9e4154` confirms **zero changed paths** in the locked P0 area:
+- `BatteryMonitorService.kt`
+- `PowerConnectionReceiver.kt`
+- Room entities, schema, DAOs, and migrations
+- `RECOVERY_HOLD`
+- `WidgetStyleResolver.kt`
+- `WidgetFrameRenderer.kt`
+- `widget_telemetry_matrix_two.xml`
+
+No local `./gradlew` execution, force-push, or PR merge was performed. PR #24 remains OPEN / UNMERGED so the owner can perform physical testing on the itel P55.
+
+---
+
 # PR #24 — Final synchronization update (2026-12-15 20:00 WIB)
 
 > This addendum supersedes earlier HEAD/CI figures below wherever they conflict. Historical CI evidence is retained as historical evidence and is not a final pass for the current HEAD.
