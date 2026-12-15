@@ -6,8 +6,11 @@
 - Preserved the determinate 3dp top-edge scan bars, refresh feedback phases, two-metric Matrix overlay, and opaque true-black default OLED surface.
 
 ### Verification status
-- Source and targeted Robolectric assertions are updated on PR #24 branch; exact-HEAD GitHub Actions verification is pending.
-- P0 protected files are not part of this P1 change set; physical itel P55 / HiOS QA remains NOT RUN.
+- Exact PR-head CI CL1906 / Run ID 49527479544: Changelog Validation, Anti-Slop UI Audit Gate, Build/Unit Tests/APK Provenance, and Embedded Provenance Gate all COMPLETED / SUCCESS.
+- JUnit XML: 791 tests passed, 0 failures, 0 errors, 0 skipped across 95 suites; `assembleDebug` SUCCESS.
+- Artifact `android-debug-build-set-CL1906` ID 16871113621; APK SHA-256 `5afef67c55a2e3655982bd60f93f522ae0f2628be9fc46b4230a02e736ce8993`.
+- Tactical HUD Gear sizing actions are API-31 guarded; the XML 48×48dp target remains the fallback on API 26.
+- P0 protected files have 0 incremental diff from the main-sync merge commit; physical itel P55 / HiOS QA remains NOT RUN.
 
 ---
 
