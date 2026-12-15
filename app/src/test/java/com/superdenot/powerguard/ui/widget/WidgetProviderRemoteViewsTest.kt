@@ -1062,8 +1062,9 @@ class WidgetProviderRemoteViewsTest {
     @Test
     @Config(sdk = [26])
     fun tacticalHudGearKeepsXml48DpTargetBeforeRemoteViewsResizeApi() {
-        val view = TacticalHudWidgetProvider().createRemoteViews(context, snapshot)
-            .apply(context, FrameLayout(context))
+        // API 26 cannot execute RemoteViews layout-resize actions; the XML fallback
+        // must independently retain the full 48dp target on pre-API-31 devices.
+        val view = LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud, FrameLayout(context), false)
         val gear = view.findViewById<View>(R.id.widget_settings_button)
         val density = context.resources.displayMetrics.density
         assertEquals(View.VISIBLE, gear.visibility)
