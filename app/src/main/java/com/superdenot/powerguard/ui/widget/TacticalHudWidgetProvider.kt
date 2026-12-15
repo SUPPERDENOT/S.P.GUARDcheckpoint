@@ -35,7 +35,11 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val tankW = if (medium) 11 else 14
         val tankH = if (medium) 20 else 26
         val percentSize = if (small || medium) 15f else 21f
-        val textSize = if (small) 8f else if (medium) 8.5f else 12f
+        val textSize = when {
+            small -> 11.5f
+            medium -> 12.5f
+            else -> 12f
+        }
         val status = when (t.batteryChargeStatus) {
             BatteryChargeStatus.CHARGING -> "Charging"
             BatteryChargeStatus.DISCHARGING -> "Discharging"
@@ -51,9 +55,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val eta = etaRaw.takeIf { it !in setOf("~...", "Menunggu data", "Belum tersedia", "Nonaktif", "Mengisi daya", "--", "Unknown") }
             ?: t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
             ?: "SOH --%"
-        val compactSeparators = small || (medium && resolvedWidth < 225)
-        val separator = if (compactSeparators) "•" else " • "
-        fun compactIfNeeded(value: String): String = if (compactSeparators) value.replace(" ", "") else value
+        val separator = " • "
+        fun compactIfNeeded(value: String): String = value
         val compactStatus = if (small) when (status) {
             "Charging" -> "Chg"
             "Discharging" -> "Dischg"
@@ -79,7 +82,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hud_battery_percent, if (small) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.hud_battery_status, View.VISIBLE)
             setViewVisibility(R.id.hud_metric_line, View.VISIBLE)
-            setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
+            setViewVisibility(R.id.widget_settings_button, if (small) View.GONE else View.VISIBLE)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, if (small || medium) 16f else 20f)
             // XML already declares a 48dp target; runtime resizing is available from Android 12 (API 31).
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -87,16 +90,16 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
                 setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
             }
             setViewPadding(R.id.widget_settings_button, 0, 0, 0, 0)
-            setViewPadding(R.id.hud_content_row, if (small) 0 else px(8), 0, px(48), 0)
+            setViewPadding(R.id.hud_content_row, px(if (small) 10 else 8), 0, px(if (small) 10 else 48), 0)
             setFloat(R.id.hud_battery_status, "setTextScaleX", if (small) 0.85f else 1f)
             setFloat(R.id.hud_metric_line, "setTextScaleX", if (small) 0.85f else 1f)
-            setInt(R.id.hud_battery_status, "setGravity", if (small) Gravity.CENTER else Gravity.START)
-            setInt(R.id.hud_metric_line, "setGravity", if (small) Gravity.CENTER else Gravity.START)
+            setInt(R.id.hud_battery_status, "setGravity", Gravity.START)
+            setInt(R.id.hud_metric_line, "setGravity", Gravity.START)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setViewLayoutMargin(R.id.hud_battery_tank, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 2f; else -> 5f }, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 6f; else -> 12f }, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, when { small -> 8f; medium -> 2f; else -> 4f }, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, when { small -> 8f; medium -> 2f; else -> 10f }, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, when { small -> 0f; medium -> 2f; else -> 4f }, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 2f; else -> 10f }, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.hud_metric_line, RemoteViews.MARGIN_TOP, when { small -> 2f; medium -> 3f; else -> 0f }, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.widget_settings_button, RemoteViews.MARGIN_END, 0f, TypedValue.COMPLEX_UNIT_DIP)
             }
