@@ -28,6 +28,13 @@ internal object WidgetRefreshDispatcher {
         BentoDeckWidgetProvider::class.java,
         TelemetryMatrixWidgetProvider::class.java
     )
+    private fun createProvider(providerClass: Class<out InstrumentWidgetProvider>): InstrumentWidgetProvider = when (providerClass) {
+        PrecisionTelemetryWidgetProvider::class.java -> PrecisionTelemetryWidgetProvider()
+        TacticalHudWidgetProvider::class.java -> TacticalHudWidgetProvider()
+        BentoDeckWidgetProvider::class.java -> BentoDeckWidgetProvider()
+        TelemetryMatrixWidgetProvider::class.java -> TelemetryMatrixWidgetProvider()
+        else -> error("Unsupported instrument widget provider: ${providerClass.name}")
+    }
     private val throttle = WidgetRefreshThrottle()
     fun hasPinnedWidgets(context: Context): Boolean {
         val app = context.applicationContext
@@ -48,7 +55,7 @@ internal object WidgetRefreshDispatcher {
             val component = ComponentName(app, providerClass)
             val ids = manager.getAppWidgetIds(component)
             if (ids.isNotEmpty()) {
-                providerClass.getDeclaredConstructor().newInstance().dispatchRefresh(app, manager, ids)
+                createProvider(providerClass).dispatchRefresh(app, manager, ids)
             }
         }
     }
@@ -59,6 +66,6 @@ internal object WidgetRefreshDispatcher {
         val manager = AppWidgetManager.getInstance(app)
         val providerClass = providerClasses.firstOrNull { ComponentName(app, it) == component } ?: return
         if (appWidgetId !in manager.getAppWidgetIds(component)) return
-        providerClass.getDeclaredConstructor().newInstance().dispatchRefresh(app, manager, intArrayOf(appWidgetId))
+        createProvider(providerClass).dispatchRefresh(app, manager, intArrayOf(appWidgetId))
     }
 }
