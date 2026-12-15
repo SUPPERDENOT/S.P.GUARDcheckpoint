@@ -1,3 +1,108 @@
+## 2026-12-15 — In-App Changelog Highlight
+
+- [x] Inspected the actual CL1885 embedded APK asset and post-build provenance sidecar.
+- [x] Confirmed changelog_highlight included a prior verification-status bullet that was stale for the current CI run.
+- [x] Updated the generator to summarize the first non-verification change section only.
+- [x] CL1885 baseline: all 3 required jobs SUCCESS; JUnit 605 passed, 0 failed, 0 errors, 0 skipped; Embedded Provenance Gate PASS; checksum PASS.
+- [x] Exact-HEAD CI for metadata-summary correction: CL1887 SUCCESS.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+
+---
+
+
+
+## 2026-12-15 — Isolate Provenance Reader Tests from WorkManager Startup
+
+- [x] Inspected CL1882 GitHub Actions logs and confirmed failures occurred during default Application / WorkManager initialization, before reader assertions.
+- [x] Added a minimal Robolectric test Application to BuildProvenanceReaderTest.
+- [x] Re-run all CI jobs on latest implementation HEAD and inspect JUnit XML: CL1887 SUCCESS; 605 passed.
+- [x] Verified actual APK asset inclusion, Embedded Provenance Gate, sidecar, and checksum in CL1887 artifact.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
+
+---
+
+
+
+## 2026-12-15 — CI Correction: Embedded Asset Path & Reader Test Runtime
+
+- [x] Inspected CL1881 GitHub Actions job log and identified the exact failing test and generated asset path.
+- [x] Corrected the Gradle asset output to app/src/main/assets/build-provenance.json.
+- [x] Added Robolectric runner/API 34 to BuildProvenanceReaderTest so org.json uses the Android-compatible test runtime.
+- [x] Re-run all required CI jobs on latest implementation HEAD: CL1887 SUCCESS.
+- [ ] Inspect the final JUnit XML, embedded APK asset, provenance sidecar, and checksum.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
+
+---
+
+
+
+## 2026-12-15 — In-App Version & Embedded Build Provenance
+
+- [x] Confirmed branch feat/in-app-version-provenance-card was created from merged PR #25 commit ecc418158230d6a73bc314f12c981cc896b99775.
+- [x] Read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, Build Provenance policy, provenance generator, changelog validator, UI audit, Gradle configuration, and CI workflow.
+- [x] Read upstream Android baseline/testing/Compose and Anti-Slop UI/human skill sources from the supplied archives.
+- [x] Kept applicationId, namespace, version name/code unchanged.
+- [x] Added shared embedded/post-build provenance schema, Gradle providers and non-cacheable preBuild generation, and APK-internal CI validation.
+- [x] Added offline-safe reader, Settings Version action/dialog, clipboard summary, and reader tests.
+- [x] Added six Copilot/AGENTS anti-hallucination guardrails.
+- [x] Added dated changelog entry and this task checklist.
+- [x] Exact-HEAD GitHub Actions verified on implementation HEAD cdd762b / PR CI CL1887: all three required jobs COMPLETED / SUCCESS.
+- [x] Embedded APK asset extraction, CL/SHA metadata assertions, 86 JUnit XML files (605 passed, 0 failed/errors/skipped), artifact ID 16851235676, and SHA-256 verified on CL1887.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+- [x] P0 protected runtime files are not included in this stage's intended change set.
+
+Verification boundary: implementation CI evidence is CL1887 on HEAD cdd762b; subsequent documentation-only follow-up is subject to its own exact-HEAD CI run.
+
+---
+
+
+
+## 2026-12-14 — Automated APK Provenance & Changelog CI
+
+- [x] Confirmed and reused the existing `docs/build-provenance-policy` branch; no changes were made to `main`.
+- [x] Read the current repository instructions, Development Standards, Quality Checklist, ChatGPT Workflow, Android Engineering Guide, Android Skills Index, and the task-matched Android Skills (`android-dev`, `gradle-build-performance`, and `android-gradle-logic`).
+- [x] Audited the existing `.github/workflows/android-ci.yml`, `app/build.gradle.kts`, and `BUILD_PROVENANCE.md` before implementation.
+- [x] Added branch-wide push, PR-to-main, and manual workflow triggers; retained the existing Anti-Slop UI Audit Gate.
+- [x] Added fail-closed changelog validation using the full feature-branch/PR diff and a newly added dated `CHANGELOG.md` heading.
+- [x] Added APK provenance generation with exact checkout SHA verification, APK-extracted application ID/version validation against Gradle configuration, namespace separation, UTC build time, run number/ID/attempt, and changelog reference.
+- [x] Added SHA-256 generation from the final copied APK bytes and a pre-upload check that `sha256sum -c` agrees with the checksum embedded in provenance JSON.
+- [x] Added one primary artifact containing APK, provenance JSON, checksum, and unit-test reports.
+- [x] Added a separate run-level index for the primary GitHub artifact ID, because GitHub only assigns that ID after upload; documented the non-circular artifact-link strategy.
+- [x] Updated `BUILD_PROVENANCE.md`, Development Standards, ChatGPT Workflow, and `CHANGELOG.md`.
+- [x] Preserved app package/application ID, namespace, version name/code, SDK, dependencies, Gradle versions, app source, and runtime behavior.
+- [x] Python provenance generator syntax/behavior: PASS — AST parsing plus mocked APK/aapt scenario; package, namespace, version, SHA-256, CL, JSON, and checksum outputs validated.
+- [x] Changelog validator syntax/behavior: PASS — `bash -n`, simulated feature-branch push, and manual-dispatch branch-diff scenarios.
+- [x] YAML/workflow static validation: PASS — YAML parsed, all three jobs were present, embedded index Python compiled, and build-step shell passed `bash -n`.
+- [ ] Exact-commit GitHub Actions: PENDING; all three jobs must pass and both artifacts must be inspected.
+- [ ] Android unit tests and `assembleDebug`: PENDING exact-commit CI.
+- [ ] Physical-device QA: NOT RUN; not applicable to provenance automation itself, but future app APK runtime checks remain separate.
+
+**Verification boundary:** implementation is present in the branch, but automated enforcement is not marked PASS until the exact final commit's GitHub Actions run completes successfully and the primary build artifact plus run-level artifact index are verified against each other.
+
+---
+
+
+
+## 2026-12-14 — APK Build Provenance & Release Traceability Policy
+
+- [x] Confirmed repository default branch `main` at `e4063a2eb2474fe17522374c2aa107937d3e4640` before work.
+- [x] Inspected `AGENTS.md`, Development Standards, Quality Checklist, ChatGPT Workflow, Android Engineering Guide, Android Skills Index, Anti-Slop Policy, current `CHANGELOG.md`, `app/build.gradle.kts`, and `.github/workflows/android-ci.yml` for the applicable policy and build context.
+- [x] Added `docs/engineering/BUILD_PROVENANCE.md` with required APK identity fields, checksum/sidecar requirements, changelog contract, CI fail-closed requirements, status vocabulary, and delivery report format.
+- [x] Updated `AGENTS.md`, Development Standards, and ChatGPT Workflow to require provenance checks for APK delivery.
+- [x] Updated `CHANGELOG.md` without rewriting historical entries.
+- [x] Kept this work documentation-only; no application source, Gradle configuration, CI workflow, dependencies, SDK, package/application ID, namespace, version name/code, or runtime behavior changed.
+- [x] Reviewed the documented distinction between `namespace` and `applicationId`, and between product version, Android version code, CL/run number, and workflow run ID.
+- [ ] CI provenance sidecar generation and validation: NOT IMPLEMENTED; separate follow-up task.
+- [ ] Automated changelog enforcement: NOT IMPLEMENTED; separate follow-up task.
+- [ ] Android unit tests / APK build: N/A for documentation-only change.
+- [ ] Physical-device QA: N/A.
+
+**Verification boundary:** this commit adopts the policy and agent workflow only. It does not claim that the existing GitHub Actions workflow already generates a provenance JSON or SHA-256 sidecar, or blocks incomplete artifacts.
+
+---
+
+
+
 ## 2026-12-14 — PR #24 Determinate Refresh Follow-up — Final Verification
 
 - [x] Audited the real branch at base SHA 44d86849d7c5cf8d5819e372c44e10dff3722223 and used the actual source path ui/widget/.
@@ -22,6 +127,8 @@ Verification boundary: no local Gradle build was run; GitHub Actions is the auth
 
 ---
 
+
+
 ## 2026-12-14 — PR #24 initial animated scan implementation (superseded by determinate follow-up above)
 
 - [x] Replaced the 16dp / 1200ms refresh ring with dual dark/light horizontal indeterminate scan bars at 3dp; animated sweep duration is 650ms and the visible scan phase is 900ms.
@@ -40,6 +147,8 @@ Verification boundary: no local Gradle build was run; GitHub Actions is the auth
 IPC contract: footer widgets use three full updateAppWidget() renders at 0ms, 900ms, and 2000ms; Tactical HUD uses two at 0ms and 900ms. The former exact-two-IPC restriction is withdrawn.
 
 ---
+
+
 
 ## 2026-12-13 — PR #24 Native ProgressBar refresh + BatteryMonitorService snapshot sync
 
@@ -60,6 +169,8 @@ Note: RemoteViews-hosted ProgressBar animation runs in the Launcher process; the
 
 ---
 
+
+
 ## 2026-12-12 — PR #24 Bitmap Wave + Sweep follow-up
 
 - [x] Manual Refresh PendingIntent uses explicit provider component, ACTION_APPWIDGET_UPDATE, EXTRA_APPWIDGET_IDS, and EXTRA_MANUAL_REFRESH=true; regular system updates remain delegated to AppWidgetProvider.
@@ -73,6 +184,8 @@ Note: RemoteViews-hosted ProgressBar animation runs in the Launcher process; the
 - [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
 
 ---
+
+
 ## 2026-12-12 — PR #24 adaptive diagonal Liquid Wave + Sweep follow-up
 
 - [x] Added six dark and six light 400×200 VectorDrawable frames with a rounded 22dp clip path, diagonal gradient body, and luminous crest.
@@ -89,6 +202,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-11 — PR #24 six-frame water wave and Bento state/action correction
 
 - [x] Added six hollow 200dp VectorDrawable rings with the requested radius, stroke width, and alpha progression.
@@ -103,6 +218,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical HiOS / itel P55 launcher QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-10 — PR #24 water ripple / Precision 2×2 / config window follow-up
 
@@ -119,6 +236,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [x] No new Service, Worker, WorkManager schedule, dependency, or manifest change introduced.
 
 ---
+
+
 
 ## 2026-12-10 — PR #24 Status Strip, radial ripple, persistence, frame and preview follow-up
 
@@ -148,6 +267,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [x] Diagnosed CI attempt #1658: the only remaining failure was a stale Tactical HUD assertion expecting no `HH:mm` text; it now verifies the new footer timestamp. Final-head CI rerun is pending.
 - [ ] Physical HiOS / itel P55 launcher ripple and footer visual QA: NOT RUN.
 
+
+
 ## 2026-12-10 — PR #24 Telemetry Matrix long-value typography
 
 - [x] Compact tier is MIN_WIDTH-first and only active for `activeWidth in 1 until 220`; width 0 falls back to the normal tier.
@@ -157,6 +278,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [x] Scope limited to the four approved files; final compare and protected-path evidence are recorded in the delivery report.
 - [x] Final GitHub Actions gate, JUnit XML totals, and debug APK artifact are verified on this exact commit and recorded in the delivery report.
 - [ ] Physical HiOS / itel P55 launcher clipping verification: NOT RUN; requires device-side QA.
+
+
 
 ## 2026-12-10 — PR #24 theme state / FOLLOW APP canvas / Matrix rows / Precision percentage
 
@@ -182,6 +305,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-09 — PR #24 manual refresh / Matrix / Tactical HUD follow-up
 
 - [x] Audited current branch source, existing widget refresh flow, app-theme palette path, and protected-path scope before implementation.
@@ -198,6 +323,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical HiOS / itel P55 tap, theme-change, and resize QA: NOT RUN.
 
 ---
+
+
 ## 2026-12-09 — PR #24 FOLLOW APP / Matrix Gear / Tactical HUD batch
 
 - [x] Re-read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and scripts/ui-audit.sh.
@@ -212,6 +339,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical HiOS / itel P55 visual and resize QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-09 — PR #24 CI #1588 test correction
 
@@ -228,6 +357,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical HiOS / itel P55 retest: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-09 — PR #24 physical QA follow-up
 
@@ -247,6 +378,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-09 — PR #24 widget frame palette, refresh tap, compact HUD, Precision Telemetry, Bento clock
 
 - [x] Frame accent resolution is explicit per saved palette and independent from battery status/thermal color: SPG CYAN #22D3EE/#0284C7; ELECTRIC COBALT #3B82F6/#1D4ED8; SYSTEM DYNAMIC system_accent1_400 with luminance-guarded #38BDF8 fallback.
@@ -265,6 +398,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-09 — PR #24 Precision Telemetry HiOS width / CI #1560 closure
 
 - [x] Root cause CI #1560: seven stale Precision Telemetry assertions; all corrected without weakening unrelated tests.
@@ -279,6 +414,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-09 — PR #24 Precision Telemetry XML default typography alignment
 
 - [x] CI #1561 JUnit XML inspected: 736 tests, 2 failures, 0 errors; both failures identify the inflated XML percentage default (30dp) conflicting with the approved 26dp value.
@@ -289,6 +426,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical HiOS / itel P55 launcher placement and clipping QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-09 — PR #24 CI #1560 stale Precision Telemetry assertions
 
@@ -303,6 +442,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-09 — PR #24 Precision Telemetry HiOS two-column width calibration
 
 - [x] Precision metadata minWidth/minResizeWidth are 104dp and maxResizeWidth is 122dp; 2×2 target cells, 110–135dp height envelope, and resizeMode=none are preserved.
@@ -316,6 +457,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical HiOS / itel P55 launcher placement and clipping QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-09 — PR #24 widget gear identity and instrument geometry correction
 
@@ -334,6 +477,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-08 — PR #24 Tactical spacing and preview sizing closure
 
 - [x] Tactical percentage end margin is 8dp below 175dp, 10dp from 175dp through 259dp, and 12dp from 260dp; XML fallback is 12dp on Android versions without RemoteViews dynamic margin support.
@@ -345,6 +490,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [x] P0 protected paths and all unrelated service, persistence, worker, sensor, manifest, and build configuration files excluded.
 
 ---
+
+
 
 ## 2026-12-08 — PR #24 1-Pack alignment, HiOS effective dimensions, and widget content formulas
 
@@ -365,6 +512,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [x] P0 protected paths and build configuration excluded from the approved scope.
 
 ---
+
+
 ## 2026-12-08 — PR #24 remaining Bento, Bluetooth, frame, and preview closure
 
 - [x] Kept the existing four-provider architecture: Tactical HUD, Telemetry Matrix, Precision Telemetry, and Bento Deck.
@@ -389,6 +538,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-08 — PR #24 RemoteViews margin constant correction\n\n- [x] Updated Tactical percentage spacing to use the RemoteViews margin selector rather than a MarginLayoutParams constant.\n- [ ] Follow-up CI: PENDING.\n- [ ] Physical HiOS / itel P55 QA: NOT RUN.\n\n---\n\n## 2026-12-08 — PR #24 RemoteViews margin compatibility follow-up
 
 - [x] Replaced the unavailable `MarginLayoutParams.END` constant with the supported right-margin constant after CI compilation identified the exact API mismatch.
@@ -396,6 +547,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical HiOS / itel P55 QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-08 — PR #24 HiOS widget footprint and telemetry refinement
 
@@ -409,6 +562,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-08 — PR #24 Android CI #1514 final Tactical preview assertion
 
 - [x] Retrieved Run #1514 JUnit XML and complete Build and Unit Tests log; 710 tests executed, exactly 1 failure.
@@ -419,6 +574,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [x] P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded.
 
 ---
+
+
 
 ## 2026-12-08 — PR #24 Android CI #1513 runtime regression repair
 
@@ -432,6 +589,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [x] P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded.
 
 ---
+
+
 
 ## 2026-12-08 — PR #24 Android CI #1512 follow-up test contract repair
 
@@ -447,6 +606,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-08 — PR #24 Android CI #1511 runtime failure repair
 
 - [x] Retrieved the complete Build and Unit Tests job log and downloaded the JUnit XML artifact; baseline was 710 tests with 29 failures.
@@ -458,6 +619,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [x] P0 protected source paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded from patch.
 
 ---
+
+
 
 ## 2026-12-08 — PR #24 Android CI #1510 full widget-test sweep
 
@@ -473,6 +636,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-08 — PR #24 Android CI #1509 test-compilation repair
 
 - [x] Confirmed Run #1509 / ID `47949968932` fails only at `:app:compileDebugUnitTestKotlin`; production Kotlin compilation and `:app:assembleDebug` pass.
@@ -486,6 +651,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-07 — PR #24 minimum-footprint regression closure
 
 - [x] Added worst-case Robolectric layout coverage for Tactical HUD 2×1, Precision Telemetry 2×2, Telemetry Matrix 2×2 and 3×2, and Bento 3×2.
@@ -498,6 +665,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical HiOS / itel P55 launcher QA: NOT RUN; PR #24 remains OPEN / UNMERGED.
 
 ---
+
+
 
 ## 2026-12-07 — PR #24 Home-Screen Widget Design Contract v1.1 (approved and verified)
 
@@ -516,6 +685,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-07 — PR #24 v1.1 final CI verification
 
 - [x] Code/test HEAD `809c03b8626d175bab3bcb02ce2c864b922987a4`; Android CI Run #1501 / ID `47794139229`: Build and Unit Tests SUCCESS; Anti-Slop UI Audit Gate SUCCESS.
@@ -527,6 +698,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-07 — PR #24 compact gear clearance
 
 - [x] Precision Telemetry reserves the visible gear target without covering percentage/status or the full-width current/temperature row.
@@ -535,6 +708,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical launcher QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-07 — PR #24 compact-footprint overlap correction
 
@@ -545,6 +720,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical launcher / HiOS QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-07 — PR #24 widget text-fit and resize-boundary hardening
 
@@ -559,6 +736,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [x] P0 protected paths excluded; PR #24 remains OPEN / UNMERGED.
 
 ---
+
+
 
 ## 2026-12-07 — PR #24 targeted widget reliability hardening
 
@@ -579,6 +758,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-06 — Final-head verification — PR #24 / Run #1462
 
 - [x] Final branch HEAD: `4ab8a72d9b67337b49b9659f338bf0c19180bfcd`.
@@ -598,6 +779,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-06 — Run #1461 Robolectric graphics-mode follow-up
 
 - [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `1933691d44d08a6046c575d282c5604392605f8e`.
@@ -613,6 +796,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-06 — Run #1460 circumference-test refinement
 
 - [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `48386ab9d4d99af6dd3bbfec5b95389a4488729d`.
@@ -626,6 +811,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical-device HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
 
 ---
+
+
 
 ## 2026-12-06 — Run #1459 full-circle rasterization follow-up
 
@@ -642,6 +829,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-06 — Run #1458 follow-up
 
 - [x] Anti-Slop UI Audit Gate: SUCCESS on HEAD `f84e116a0e615e1617f8e91f184fd83433aa2d5f`.
@@ -655,6 +844,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical-device HiOS / itel P55 widget-picker verification — NOT RUN; Issue #23 remains OPEN.
 
 ---
+
+
 
 ## 2026-12-06 — Run #1457 regression follow-up / approved exception
 
@@ -671,6 +862,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical-device HiOS / itel P55 widget-picker QA for Issue #23 — NOT RUN by this task; Issue #23 remains OPEN.
 
 ---
+
+
 
 ## 2026-12-06 — Audit Final #2 implementation checklist (CI pending)
 
@@ -692,6 +885,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-06 — Final PR #24 CI verification
 
 - [x] `bash scripts/ui-audit.sh` — SUCCESS (Anti-Slop UI Audit Gate).
@@ -704,6 +899,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-06 — Verification follow-up
 
 - [x] ETA freshness timestamp persisted with the widget snapshot; stale (>5 minutes) ETA is not presented as current.
@@ -714,6 +911,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical-device QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-06 — PR #24 final widget polish
 
@@ -731,6 +930,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-06 — Discharging ETA implementation
 
 - [x] Added pure estimator using existing calibrated LiveBatteryState.currentMa; no sensor API or calibration path added.
@@ -745,6 +946,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 ETA assertion correction after Run #1430
 
 - [x] Run #1430 / ID 47526626755: Anti-Slop UI Audit Gate SUCCESS; compileDebugKotlin, compileDebugUnitTestKotlin and assembleDebug SUCCESS; 651 unit tests executed, 650 passed / 1 failed / 0 skipped.
@@ -756,6 +959,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 CI correction after Run #1429
 
 - [x] Run #1429 / ID 47526291921: Anti-Slop UI Audit Gate SUCCESS; compileDebugKotlin and assembleDebug SUCCESS; test compilation FAILED before unit-test execution.
@@ -766,6 +971,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 CI correction after Run #1428
 
 - [x] Run #1428 / ID 47526124438: Anti-Slop UI Audit Gate SUCCESS; Build and Unit Tests FAILED at compileDebugKotlin before unit-test execution.
@@ -775,6 +982,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [ ] Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
 
 ---
+
+
 
 ## 2026-12-05 — PR #24 final update: ETA, vector rim, Off tap, and TWS disconnect guard
 
@@ -796,6 +1005,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 verification result on code HEAD 688b8ff
 
 - [x] Run #1426 / ID `47503489915` on code HEAD `688b8ff6fbd8e4c2e9658fd66c9feb7296256943`: both `Anti-Slop UI Audit Gate` and `Build and Unit Tests` SUCCESS.
@@ -809,6 +1020,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 test-compile correction before final CI
 
 - [x] Corrected the tank-renderer unit-test call to pass the new density parameter.
@@ -820,6 +1033,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 final verification gate
 
 - [x] Dynamic Bluetooth listener uses the exported runtime receiver flag so broadcasts originating from the Bluetooth system app can be delivered; receiver behavior is limited to accessory snapshot refresh/removal.
@@ -829,6 +1044,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [x] PR #24 remains OPEN / UNMERGED.
 
 ---
+
+
 
 ## 2026-12-05 — PR #24 physical QA follow-up implementation
 
@@ -846,6 +1063,8 @@ Scope boundary: no P0 battery-monitoring/service/receiver/data path, Room schema
 - [x] PR #24 remains OPEN / UNMERGED; no operation against `main`.
 
 ---
+
+
 
 ## 2026-12-05 — PR #24 14-point diff audit and final residual verification
 
@@ -868,6 +1087,8 @@ Scope note: the PR-wide diff also includes the intended integration points `Main
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 final preview regression resolved
 
 - [x] Run #1421 (ID `47480337795`) on implementation HEAD `363459108d5f8fa6fc387697bc0236054bc5f893`: `Anti-Slop UI Audit Gate` **SUCCESS**.
@@ -880,6 +1101,8 @@ Scope note: the PR-wide diff also includes the intended integration points `Main
 - [x] PR #24 remains OPEN / UNMERGED; `main` untouched.
 
 ---
+
+
 
 ## 2026-12-05 — PR #24 final diff audit & CI failure correction
 
@@ -904,6 +1127,8 @@ Scope boundary: no `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBen
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 post-review corrections
 
 - [x] Restricted BLE Battery Service fallback to the `BluetoothProfile.GATT` connection list; bonded-device hidden `isConnected()` results no longer imply LE transport.
@@ -916,6 +1141,8 @@ Scope boundary: no `PowerGuardApp.kt`, `BatteryMonitorService.kt`, `AccessoryBen
 Scope boundary: only widget package source/tests and widget documentation were updated. No protected P0 path, battery monitoring lifecycle, sensor acquisition, persistence schema, background worker, app identity, SDK, dependency, app version, or build number was changed.
 
 ---
+
+
 
 ## 2026-12-05 — PR #24 physical QA follow-up
 
@@ -938,6 +1165,8 @@ Scope boundary: only widget package source/tests and widget documentation were u
 Scope boundary: no protected P0 source path, service lifecycle, sensor sampling cadence, Room schema, background worker, RECOVERY_HOLD, package identity, SDK level, dependency, app version, or build number was changed. MainActivity.kt change is limited to requesting the event-driven Bluetooth snapshot sync on resume.
 
 ---
+
+
 
 ## 2026-12-04 — PR #24 four-provider instrument widget implementation
 
@@ -970,6 +1199,8 @@ Scope boundary: no protected P0 source path, service lifecycle, sensor sampling 
 
 ---
 
+
+
 ## 2026-12-04 — PR #24 itel P55 widget functional and visual polish
 
 - [x] Metric rows use full-row accessible toggle semantics; the final active metric shows a lock and reports the minimum-one-metric snackbar without blocking unchecked rows from being re-enabled.
@@ -989,6 +1220,8 @@ Scope boundary: no protected P0 source path, service lifecycle, sensor sampling 
 Scope boundary: widget configuration/rendering, tests, and documentation only. No battery-monitoring lifecycle, sensor acquisition, Room schema, worker, dependency, SDK, namespace, application ID, app version, or build number changes.
 
 ---
+
+
 
 ## 2026-12-04 — PR #24 itel P55 widget follow-up
 
@@ -1011,6 +1244,8 @@ Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalcu
 
 ---
 
+
+
 ## 2026-12-03 — Fresh-install onboarding and monitoring header state
 
 - [x] Created `fix/onboarding-sheet-and-header-badge` from `main` and fast-forwarded it to PR #21 HEAD `90278a4990368dd42c62823f0f51fa4c262743b9`; widget changes remain intact.
@@ -1031,6 +1266,8 @@ Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalcu
 
 ---
 
+
+
 ## 2026-12-03 — PR #21 consistent static widget previews and itel OS diagnostics
 
 - [x] Confirmed PR #21 remains OPEN / UNMERGED and `feat/instrument-home-widget` starts from the requested HEAD `1032a83008b94cd2c3190fc96e10eced00e0a1cd`.
@@ -1049,6 +1286,8 @@ Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalcu
 **Interpretation:** Android widget metadata lookup, tested preview bitmap loading, and RemoteViews inflation succeeded in the reported diagnostic. The remaining gray-grid symptom is treated as an itel launcher-specific picker-rendering behavior for debug/sideloaded packages, not as proof of a general Android AppWidget API failure. Final static-preview resource coverage and CI still need to pass before PR #21 is considered ready to squash-merge.
 
 ---
+
+
 
 ## 2026-12-03 — PR #21 application theme scope isolation
 
@@ -1069,6 +1308,8 @@ Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalcu
 **Experiment interpretation:** This build isolates only the manifest theme scope. A passing CI run validates manifest packaging and the regression contract; it does not establish that the HiOS widget picker issue is fixed.
 
 ---
+
+
 
 ## 2026-12-03 — PR #21 Tactical HUD naked previewLayout isolation
 
@@ -1093,6 +1334,8 @@ Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalcu
 
 ---
 
+
+
 ## 2026-12-03 — PR #21 three-provider HiOS preview strategy matrix
 
 - [x] Confirmed the three existing provider XMLs and static preview resources on `feat/instrument-home-widget`; current parent HEAD: `d65cc08523c1e76372b5393563571d697d2fd440`.
@@ -1112,6 +1355,8 @@ Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalcu
 **Test interpretation:** CI can prove the metadata matrix is packaged and its regression tests pass; only the physical HiOS Widget Picker can identify which preview strategy the OEM launcher actually honors.
 
 ---
+
+
 
 ## 2026-12-03 — PR #21 isolated Battery-Monitor RGBA preview clone
 
@@ -1137,6 +1382,8 @@ Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalcu
 
 ---
 
+
+
 ## 2026-12-03 — PR #21 final HiOS Widget Picker XML isolation trial
 
 - [x] Inspected the `tswistak/Battery-Monitor` default branch (`master`), its manifest widget receivers, all five `appwidget-provider` XML files, preview layouts, runtime layouts, and preview PNG resource locations.
@@ -1160,6 +1407,8 @@ Scope boundary: no PowerGuardApp, BatteryMonitorService, AccessoryBenchmarkCalcu
 
 ---
 
+
+
 ## 2026-12-03 — PR #21 HiOS Widget Picker preview/runtime separation
 
 - [x] Source-level comparison performed against the accessible tswistak/Battery-Monitor default branch: it uses distinct static previewLayout XML and runtime initialLayout resources for all four provider types inspected.
@@ -1178,6 +1427,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-12-03 — PR #21 HiOS Widget Picker static surface fallback
 
 - [x] Added a default drawable to the primary `widget_surface` ImageView in all three runtime initial layouts; `fitXY` fills the widget bounds.
@@ -1190,6 +1441,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical itel P55 / HiOS Widget Picker confirmation: NOT RUN; PR #21 must remain OPEN / UNMERGED until confirmed.
 
 ---
+
+
 
 ## 2026-12-03 — PR #21 binary-verified HiOS truecolor previews
 
@@ -1205,6 +1458,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-12-03 — PR #21 HiOS vector-free picker preview fallback
 
 - [x] Replaced vector-backed preview ImageViews in all three static picker layouts with TextViews and simple XML shape backgrounds; no preview layout references vector drawable artwork or pathData.
@@ -1218,6 +1473,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] PR #21 remains OPEN and UNMERGED; no merge performed.
 
 ---
+
+
 
 ## 2026-12-03 — PR #21 HiOS preview structure and live telemetry
 
@@ -1234,6 +1491,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical itel P55 / HiOS Widget Picker retest: NOT RUN; verify all three previews and live charging updates with the final APK.
 - [x] PR #21 remains OPEN and UNMERGED.
 
+
+
 ## 2026-12-02 — PR #21 RemoteViews-safe static picker previews
 
 - [x] Added three self-contained static preview layouts: Precision Telemetry (2×2), Tactical HUD (4×1), and Bento Diagnostic Deck (4×2).
@@ -1246,6 +1505,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] Final-HEAD CI status is tracked and reported separately in the delivery report; no local Gradle or physical-device result is inferred.
 - [ ] Physical itel/HiOS Widget Picker retest: NOT RUN; install the final CI APK and verify all three previews.
 - [x] PR #21 remains OPEN and UNMERGED; no merge performed.
+
+
 
 ## 2026-12-02 — PR #21 HiOS widget-picker preview compatibility follow-up
 
@@ -1261,6 +1522,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical itel/HiOS Widget Picker retest: NOT RUN; install the final CI APK and verify all three picker previews.
 - [x] PR #21 remains OPEN and UNMERGED; no merge performed.
 
+
+
 ## 2026-12-02 — PR #21 OEM launcher preview raster compatibility
 
 - [x] Replaced Precision Telemetry, Tactical HUD, and Bento Diagnostic Deck picker previews with PNG assets under `app/src/main/res/drawable-nodpi/` at 320×320, 640×180, and 640×340 respectively.
@@ -1273,6 +1536,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] P0 service/calculator/Room/recovery/background-worker paths excluded from this asset/test/documentation-only follow-up.
 - [ ] Physical itel/HiOS widget-picker verification: NOT RUN.
 - [x] PR #21 remains OPEN and UNMERGED; no merge performed.
+
+
 
 ## 2026-12-02 — Home-Screen Instrument Widgets visual/telemetry follow-up (PR #21)
 
@@ -1290,6 +1555,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] Documentation closeout HEAD `7f2510d6cd10b2be1f9803be8860328bdcfc198e` revalidated by PR workflow #1208: Anti-Slop UI Audit Gate and Build and Unit Tests both SUCCESS; 578 tests / 82 suites, 0 failures/errors/skips.
 - [ ] Physical-device retest of 360dp truncation, OEM widget previews, Bento short-height resize, and SOH horizontal resize — NOT RUN in this session.
 - [x] PR #21 remains OPEN and unmerged; no merge operation performed.
+
+
 
 ## 2026-12-02 — Home-Screen Instrument Widgets Part 2
 
@@ -1311,6 +1578,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device launcher placement / resize / visual / touch QA — NOT RUN.
 - [x] PR #21 opened targeting main: https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/pull/21; state OPEN, not merged.
 
+
+
 ## 2026-12-02 — Home-Screen Instrument Widgets Part 1
 
 - [x] Branch `feat/instrument-home-widget` confirmed at pinned base `46bff97f323d6cf400229bc5bf05996b9b7e5dcc` before implementation.
@@ -1329,6 +1598,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device launcher placement, 2×2/4×1/4×2 rendering, theme changes, and action navigation — NOT RUN.
 - [ ] PR #21 — intentionally NOT OPENED in Part 1; do not merge.
 
+
+
 ## 2026-12-01 — PR #20 pixel-aligned inline info hit-box refinement
 
 - [x] Benchmark modal title and inline info trigger occupy a dedicated centered first row; the wider subtitle is placed on a separate full-width row below, so it cannot push the badge away from “Kabel” or clip its circle.
@@ -1343,6 +1614,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-12-01 — PR #20 inline info-badge alignment correction
 
 - [x] Benchmark modal header uses a full-width top-aligned Row; title/subtitle Column uses `weight(1f, fill = false)` so the info target follows the title block rather than being pushed to the far edge.
@@ -1356,6 +1629,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device / emulator visual QA — NOT RUN.
 
 ---
+
+
 
 ## 2026-12-01 — PR #20 interaction and compact info-badge refinement
 
@@ -1374,6 +1649,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-12-01 — PR #20 compile correction
 
 - [x] Added the missing `androidx.compose.ui.unit.sp` import for the 11sp badge glyph; no other source or behavior changed in this follow-up.
@@ -1382,6 +1659,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---
+
+
 
 ## 2026-12-01 — PR #20 rollback and scoped UI refinement
 
@@ -1396,6 +1675,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---
+
+
 
 ## 2026-12-01 — PR #20 physical QA follow-up: compact header and standby eligibility
 
@@ -1416,6 +1697,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-12-01 — PR #20 follow-up: collapsible audit card and refresh responsiveness
 
 - [x] Hoisted `rememberSaveable { mutableStateOf(false) }` expansion state to `AnalyticsScreen` so it persists across Analisis subtab switches; collapsed by default.
@@ -1432,6 +1715,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device 360dp re-test — NOT RUN; source-level layout changes only.
 
 ---
+
+
 
 ## 2026-12-01 — PR #20 Retroactive Standby Checkpoint & Best/Worst Drain Summary
 
@@ -1451,6 +1736,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---
+
+
 
 ## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep
 - [x] Re-read `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.
@@ -1474,6 +1761,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-30 — PR #18 battery-reading header text micro-spacing
 
 - [x] Inspected only the battery-reading header text/InfoBadge row in `ChargingScreen()` and verified its Row minHeight and InfoBadge clickable target both remain at least 48dp.
@@ -1484,6 +1773,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---
+
+
 
 ## 2026-11-30 — PR #18 Pengisian battery-reading header compactness
 
@@ -1497,6 +1788,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device / 360dp visual QA — NOT RUN.
 
 ---
+
+
 
 ## 2026-11-30 — PR #18 Pengisian & Analisis scroll-density follow-up
 
@@ -1516,6 +1809,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-30 — PR #18 compact benchmark CTA press feedback
 
 - [x] Re-read the branch's `AGENTS.md`, Development Standards, Quality Checklist, `DESIGN.md`, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh`.
@@ -1530,6 +1825,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Android Studio Layout Inspector / physical-device visual QA at 360dp — NOT RUN.
 
 ---
+
+
 
 ## 2026-11-29 — PR #18 final 360dp UI polish
 
@@ -1551,6 +1848,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-29 — PR #18 Charger Benchmark UI polish
 
 - [x] Re-read `AGENTS.md`, Development Standards, Quality Checklist, Design System, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, and `scripts/ui-audit.sh` before editing.
@@ -1571,6 +1870,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-29 — PR #17 Tema & Gauge settings-row alignment
 
 - [x] Inspected `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; reviewed `DESIGN.md`, Android Engineering Guide, Development Standards, Anti-Slop Policy, and task-relevant Android/Compose/Anti-Slop skills.
@@ -1584,6 +1885,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device QA — NOT RUN.
 
 ---
+
+
 
 ## 2026-11-29 — PR #17 targeted UI polish: Charging capability alignment and popup Timeline density
 
@@ -1602,6 +1905,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-29 — PR #17 micro-patch verification
 
 - [x] Inspected the actual Setelan `Card`/`Row`/`Text` modifiers. `Persiapan Izin`, `Kapasitas Baterai`, `Peringatan & Nada`, and `Tema & Gauge` now share a non-clickable card/title component with only the trailing 48dp chevron actionable.
@@ -1617,6 +1922,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device QA — NOT RUN.
 
 ---
+
+
 
 ## 2026-11-29 — PR #17 targeted popup, charging, settings, History, and SOH follow-up
 
@@ -1636,6 +1943,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-29 — PR #17 ETA power-state, status contrast, and History dialog follow-up
 
 - [x] Re-read `docs/engineering/QUALITY_CHECKLIST.md`, `scripts/ui-audit.sh`, and `DESIGN.md` before source edits; retained the 48dp minimum interactive target, semantic theme-token policy, 8dp spacing system, and Industrial Instrument direction.
@@ -1649,6 +1958,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] GitHub Actions #991: Anti-Slop UI Audit Gate SUCCESS; `bash scripts/ui-audit.sh` completed successfully.
 - [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
 - [ ] Physical-device QA at 360dp and Monochrome theme — NOT RUN.
+
+
 
 ## 2026-11-29 — PR #17 calibrated SOH, launcher filtering, and History interaction fixes
 
@@ -1671,6 +1982,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] Corrected CI findings before the passing run: ExperimentalLayoutApi opt-in placement (#984), stale Title Case assertion (#985), and exact delta-weighted average assertion (#988).
 - [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
 - [ ] Physical-device QA, including 360dp layout and Monochrome theme — NOT RUN.
+
+
 
 ## 2026-11-28 — PR #17 SOH criteria, compact UI, safe History clearing, and debug simulation
 
@@ -1698,6 +2011,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Local Gradle/UI audit — NOT RUN (GitHub Actions verification requested).
 - [ ] Physical-device QA at 360dp — NOT RUN.
 
+
+
 ## 2026-11-28 — PR #17 Quick Settings navigation and detector modal refinement
 
 - [x] Re-read `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; repository checklist requires at least 48dp interactive targets and the audit centralizes theme colors under `ui/theme/`.
@@ -1721,6 +2036,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Local `./gradlew --no-daemon testDebugUnitTest assembleDebug` and local `bash scripts/ui-audit.sh` — NOT RUN in connected GitHub-only environment; CI used installed Gradle 8.9 and the same task set.
 - [ ] Physical-device cold-start, Quick Settings routing, filter reset, and 360dp UI QA — NOT RUN.
 
+
+
 ## 2026-11-28 — PR #17 Quick Settings one-shot trigger and UI polish
 
 - [x] Re-read `QUALITY_CHECKLIST.md` and `scripts/ui-audit.sh` before editing; retained the 48dp interactive-target rule and centralized theme-token policy.
@@ -1738,6 +2055,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Local `./gradlew --no-daemon testDebugUnitTest assembleDebug` and local UI audit — NOT RUN in this connected GitHub-only environment.
 - [ ] Physical-device Quick Settings, modal lifecycle, 360dp layout, and icon QA — NOT RUN.
 - [x] No Battery Monitoring lifecycle, sensor/sampling, Room schema, calibration, `RECOVERY_HOLD`, dependencies, SDK, package, app version, or build number changes.
+
+
 
 ## 2026-11-28 — PR #17 UI and detector accuracy follow-up
 
@@ -1757,6 +2076,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Local `bash scripts/ui-audit.sh` — NOT RUN separately; verified by CI.
 - [ ] Physical-device UI/runtime verification at 360dp / 720p — NOT RUN.
 - [x] No battery-monitoring lifecycle, Room schema, sensor/sampling, calibration, `RECOVERY_HOLD`, Gradle/dependency/SDK, application identity, or versioning changes.
+
+
 
 ## 2026-11-28 — PR #17 detector attribution, safe-list reconciliation, and Timeline filters
 
@@ -1780,6 +2101,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device UI and runtime verification — NOT RUN.
 - [x] No AndroidManifest.xml, Room DB v3, BatteryMonitorService, battery sensor/sampling, or P0 charging-protocol/source files changed.
 
+
+
 ## 2026-11-28 — PR #17 multi-activity and PackageManager threading follow-up
 
 - [x] Fast interruption duration selects the last matching ACTIVITY_PAUSED event before the previous app resumes.
@@ -1794,6 +2117,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Exact-HEAD GitHub Actions unit tests, assembleDebug, and Anti-Slop UI Audit Gate — pending.
 - [ ] Physical-device runtime/UI verification — NOT RUN.
 - [x] No AndroidManifest.xml, Room DB v3, BatteryMonitorService, or P0 source/protocol files changed.
+
+
 
 ## 2026-11-28 — PR #17 final detector polish
 
@@ -1813,6 +2138,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Final Anti-Slop UI Audit Gate, testDebugUnitTest, assembleDebug, and Upload APK — pending exact-HEAD workflow.
 - [ ] Physical itel P55 360dp / 720p UI and runtime re-test — NOT RUN.
 
+
+
 ## 2026-11-28 — PR #17 Quick Settings Shield Icon
 
 - [x] Scope limited to the popup tile VectorDrawable, tile service icon refresh, manifest resource reference, and required documentation.
@@ -1824,6 +2151,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] GitHub Actions Run #856 SUCCESS on source HEAD `6825a43aacb93e913eebd63363703db629dca9ab`: `testDebugUnitTest` and `assembleDebug` completed successfully; Anti-Slop UI Audit Gate and both artifact uploads succeeded.
 - [x] Debug APK Artifact ID `15220856236`; unit-test report Artifact ID `15220451734`.
 - [ ] Physical Quick Settings icon rendering and cache refresh on itel P55 — NOT RUN.
+
+
 
 ## 2026-11-27 — PR #17 Calibration / Safe-List Polish
 
@@ -1847,6 +2176,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] App label/package column uses weight(1f); status pill is single-line and non-wrapping.
 - [x] Safe-list rows use original PackageManager icon and readable app label with package fallback.
 - [ ] 360dp / 720p physical layout and touch-target validation — NOT RUN.
+
+
 
 ## 2026-11-27 — PR #17 On-Demand Popup Detector (verification in progress)
 
@@ -1880,6 +2211,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] Run #827 artifacts uploaded: debug APK `15201462713`; unit-test reports `15202417277`.
 
 
+
+
 ## 2026-11-27 — PR #16 focused polish follow-up
 
 - [x] Baseline verified: PR #16 OPEN / UNMERGED; branch feat/compact-overview-and-longpress-info at parent 5225e8a8bc09314afc2446014909fc260d77fa1e; base remains 97a2710ce61f4842f45ad8663ba0f64b0e5d750c.
@@ -1898,6 +2231,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device tap/long-press/haptic QA on itel P55: NOT RUN.
 
 ---
+
+
 
 ## 2026-11-27 — Compact Overview, long-press explanations, and tab polish
 
@@ -1929,6 +2264,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-27 — Wave gauge sweet-spot tuning
 
 - [x] Scope limited to the four Wave calibration constants, focused Wave unit-test assertions, and required engineering documentation.
@@ -1943,6 +2280,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-27 — Wave gauge harmonic surface and liquid depth calibration
 
 - [x] Scope limited to Wave gauge rendering/specification, focused unit tests, and engineering documentation.
@@ -1956,6 +2295,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] Exact documentation-closeout HEAD CI: PASS — Run #791 on HEAD `38ea30a91f2a401cdc931086bfec8121d6213495`; Anti-Slop UI Audit Gate, `testDebugUnitTest`, `assembleDebug`, APK upload, and unit-test report upload all SUCCESS.
 - [ ] Physical-device visual QA: NOT RUN.
 - [ ] PR #15 merge: HOLD — leave OPEN and do not enable auto-merge.
+
+
 
 ## 2026-11-27 — Wave gauge back-surface depth polish
 
@@ -1980,6 +2321,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-27 — PR #15 final theme/dialog polish
 
 ### Draft theme dialog
@@ -2001,6 +2344,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] PR #15 merge: HOLD — remain OPEN and unmerged as explicitly requested.
 
 ---
+
+
 
 ## 2026-11-27 — Restore four standalone theme packs (PR #15)
 
@@ -2034,6 +2379,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-26 — Midnight eye-comfort palette recalibration
 
 ### Theme token verification
@@ -2059,6 +2406,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-26 — PR #12 final polish: Wave phase, outer Comet, Capsule bubbles
 
 - [x] Wave rear direction is `-1f`; normalized phase 0 and 1 have equivalent sine/cosine positions at wrap.
@@ -2077,6 +2426,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-26 — PR #12 hotfix: theme accent, translucent Wave, shared info popups
 
 - [x] `BatteryGaugeView` resolves its main color from `MaterialTheme.colorScheme.primary`; charging state does not select semantic charging green.
@@ -2094,6 +2445,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] PR #12 merge: HOLD — no merge or auto-merge.
 
 ---
+
+
 
 ## 2026-11-26 — PR #12 hotfix: gauge thermal gate, dual-wave tint, temperature presets, slim info popup
 
@@ -2118,6 +2471,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-26 — PR #12 delta-frame / theme-container / info-badge precision fix
 
 - [x] Gauge phase is normalized and accumulated from frame-to-frame delta with a 0–64ms clamp and 2,400ms default cycle; disabled animation resets to 0.
@@ -2139,6 +2494,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-26 — PR #12 precision pass
 
 - [x] Capsule outer frame uses the 1.8dp theme-aware outline; cap remains separate with a 2dp gap.
@@ -2159,6 +2516,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-26 — PR #12 final polish
 
 - [x] Blok segment order starts at 90° (6 o'clock) and advances clockwise; 50% spans bottom → left → top. Sweep/Segmen/Comet head coordinates share the same positive-angle origin — source review and regression tests added.
@@ -2173,6 +2532,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] PR #12 merge: HOLD — no merge or auto-merge.
 
 ---
+
+
 
 ## 2026-11-25 — PR #12 final visual pass
 
@@ -2195,6 +2556,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] PR #12 merge: HOLD — no merge or auto-merge.
 
 ---
+
+
 
 ## 2026-11-25 — PR #12 combined hotfix
 
@@ -2220,6 +2583,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-25 — PR #12 follow-up: smoother button feedback and thinner gauge outline
 
 - [x] `powerButtonClickEffect` uses 0.95 press scale with MediumBouncy / MediumLow spring.
@@ -2237,6 +2602,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] PR #12 merge: HOLD — no merge or auto-merge.
 
 ---
+
+
 
 ## 2026-11-25 — PR #12 final polish: outlined gauge text and uniform interaction system
 
@@ -2264,6 +2631,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-25 — PR #12 final polish
 
 - [x] Midnight display name and all four accent summary labels use Midnight; internal config and persisted keys are unchanged.
@@ -2283,6 +2652,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device QA on itel P55: NOT RUN.
 
 ---
+
+
 
 ## 2026-11-25 — PR #12 polish: Midnight accents and gauge readability
 
@@ -2309,6 +2680,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - The requested 32dp accent pills and 36dp dialog buttons are smaller than the 48dp touch-target guidance in DESIGN.md. CI cannot verify thumb usability; retain physical review as a release gate.
 
 ---
+
+
 ## 2026-11-25 — PR #12: theme packs and animated battery gauges
 
 - [x] Created `feat/theme-system-and-battery-gauges` directly from verified `main` HEAD `229081788c01ebbe1b20d9a0b4c9ce2dac2d122d`.
@@ -2338,6 +2711,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-24 — PR #11 final polish: sticky popup, state-aware footer, and alert repetition
 
 - [x] Charge Guard dialog has a fixed compact header, weighted scrollable body, and sticky compact footer.
@@ -2364,6 +2739,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-24 — PR #11 follow-up: audio fallback, custom vibration, and compact switches
 
 - [x] Replaced all four Settings/Charge Guard Material 3 Switch controls with reusable CompactSwitch (42×24dp track, 18dp thumb, animated movement, 36dp interaction height).
@@ -2389,6 +2766,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-24 — PR #11 follow-up: compact Charge Guard popup and 50°C threshold
 
 - [x] Replaced the expanded Settings Charge Guard controls with a compact one-row `Peringatan & Nada` card, dynamic single-line summary, quick `Tes`, and chevron.
@@ -2406,6 +2785,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] PR #11 merge: HOLD until physical-device QA is confirmed.
 
 ---
+
+
 
 ## 2026-11-24 — PR #11 follow-up: Charge Guard alert tone controls
 
@@ -2425,6 +2806,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] Documentation follow-up CI Run #602: Anti-Slop UI Audit Gate, `testDebugUnitTest`, `assembleDebug`, APK upload, and unit-test report upload all SUCCESS; APK artifact `14925414575`, test report `14926982019`.
 
 ---
+
+
 
 ## 2026-11-24 — PR #11: data consistency, History polish, and Charge Guard alarms
 
@@ -2449,6 +2832,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-24 — PR #10: visual presentation, diagnostic summaries, and live status-bar preview
 
 - [x] Baseline: PR #9 merged at `6fbea39ea0fa694f32b3185b7218f8e5a5238675`; main CI Run #559 SUCCESS. Latest main after the documentation-only restoration is `4140b41313959087a1b97c4a823ff4f176376ed7`; main CI Run #560 SUCCESS. PR #10 targets that main SHA.
@@ -2472,6 +2857,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-24 — PR #9: compact five-tab header, History anomaly filters, and crisp rotation
 
 - [x] Baseline: PR #8 merged and main CI Run #550 SUCCESS on `79c5523704ba62e431d30b31bbdb31da14ecbba0`; branch created from that SHA.
@@ -2493,6 +2880,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-24 — PR #8 follow-up: uniform 32dp Status Bar dialog pills
 
 - [x] Baseline: PASS — branch `feat/crisp-statusbar-indicator` was verified at `907a90a0f3c0668e3e3199688109bf386b1ad6cc`; PR #8 was OPEN / not merged.
@@ -2509,6 +2898,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [!] Accessibility trade-off: 32dp visual control height is below the 48dp touch-target minimum in `DESIGN.md`; retained only because the task explicitly specifies 32dp. Confirm usability on device and consider larger hit regions if the layout permits.
 - [ ] PR #8 merge: HOLD — do not merge before latest APK physical QA.
 
+
+
 ## 2026-11-24 — PR #8 follow-up: compact parameter cells and custom interval input
 
 - [x] Baseline: PASS — branch `feat/crisp-statusbar-indicator` was verified at requested base `d81a016c55b5e5d2dcfa716c901d6d9d02f409b9`; PR #8 was OPEN / not merged.
@@ -2523,6 +2914,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — required before PR #8 merge.
 - [ ] PR #8 merge: HOLD — do not merge before latest APK physical QA.
 
+
+
 ## 2026-11-24 — PR #8 follow-up: compact Settings and Status Bar controls
 
 - [x] Baseline: PASS — branch `feat/crisp-statusbar-indicator` was verified at requested base `446996fed5200bd20179990ced292a5596f8392e`; PR #8 was OPEN / not merged.
@@ -2533,6 +2926,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Anti-Slop UI Audit Gate, `testDebugUnitTest`, `assembleDebug`, and APK upload: NOT RUN — pending CI for latest branch commit.
 - [ ] Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — required before PR #8 merge.
 - [ ] PR #8 merge: HOLD — do not merge before latest APK physical QA.
+
+
 
 ## 2026-11-24 — PR #8 follow-up: calibration draft and Auto-Start diagnostic UI removal
 
@@ -2548,6 +2943,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — required before PR #8 merge.
 - [ ] PR #8 merge: HOLD — do not merge before latest APK physical QA.
 
+
+
 ## 2026-11-24 — PR #8 follow-up: compact Status Bar settings dialog
 
 - [x] Baseline: PASS — PR #8 was OPEN / not merged; branch head matched requested base `6640b05cee520fb79c8231ade79f611548c3c716` before edits.
@@ -2559,6 +2956,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Anti-Slop UI Audit Gate, `testDebugUnitTest`, `assembleDebug`, and APK upload: NOT RUN — pending CI for commit `bac5c77d8f4d9b6c698b0a8ab6d0968df087e04c`.
 - [ ] Physical-device QA at 360dp / 720p on itel P55: NOT RUN — required before merge.
 - [ ] PR #8 merge: HOLD — do not merge before physical-device QA.
+
+
 
 ## 2026-11-24 — PR #8 follow-up: resource-source glyph, custom rotation, accessory label cleanup
 
@@ -2576,6 +2975,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — required before merge.
 - [ ] PR #8 merge: HOLD — do not merge before physical-device QA.
 
+
+
 ## 2026-11-23 — PR #8 follow-up: Status Bar glyph size and tight bounds
 
 - [x] Root-cause review: PASS — existing 48dp bitmap is intended for a system small-icon surface and uses fixed 22dp/11dp text plus FontMetrics baseline centering; the system-sized glyph therefore has excessive apparent whitespace after scaling.
@@ -2591,6 +2992,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] Documentation follow-up commit `e49986f63afe8d9e6c9bac0bcc0a803bcc42251f`: GitHub Actions Run #522 SUCCESS — both jobs and all steps passed; debug APK artifact `14813983055`, unit-test report artifact `14813488060`.
 - [ ] Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — required before PR #8 merge.
 - [ ] PR #8 merge: HOLD — do not merge before the user confirms physical-device QA on the latest APK.
+
+
 
 ## 2026-11-23 — Stacked Status Bar Indicator and global current-scale calibration (PR #8)
 
@@ -2608,6 +3011,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — required before merge.
 - [ ] PR #8 merge: HOLD — do not merge before physical-device QA.
 
+
+
 ## 2026-11-23 — PR #7 Charging Curve header follow-up
 
 - Root-cause source review: PASS — the chart previously placed title and all legend items in a single non-wrapping Row; this could force the rightmost legend outside a 360dp viewport.
@@ -2618,6 +3023,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - Anti-Slop UI Audit Gate and APK upload: NOT RUN — pending CI.
 - 360dp / 720p physical-device screenshot QA on itel P55: NOT RUN — required before PR #7 can be merged.
 - PR #7 remains OPEN / HOLD MERGE.
+
+
 
 ## 2026-11-23 — History curve compact-focus polish (PR #7)
 
@@ -2635,12 +3042,16 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — required before merge.
 - [ ] PR #7 merge: HOLD — do not merge before physical-device QA.
 
+
+
 ## 2026-11-23 — PR #6 post-merge verification
 
 - [x] Run #510 on exact PR #6 head `a50dd540445379b95cd2d2a4b4a2ca833cdb77af`: SUCCESS — Anti-Slop UI Audit Gate and Build and Unit Tests completed successfully; `testDebugUnitTest`, `assembleDebug`, APK upload, and unit-test report upload all succeeded.
 - [x] User confirmed physical QA on itel P55 was completed before merge.
 - [x] PR #6 squash-merged to main; merge commit `d9e489f0e9d7c9a61d3948a58a2f782a12186086`.
 - [x] Main baseline for PR #7: `d9e489f0e9d7c9a61d3948a58a2f782a12186086`.
+
+
 
 ## 2026-11-23 — Overview source-label consistency and drawable cleanup
 
@@ -2655,6 +3066,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device QA on itel P55: NOT RUN — wait for successful CI, then perform the planned single device test.
 - [ ] PR #5 merge: HOLD — do not merge before itel P55 physical QA.
 
+
+
 ## 2026-11-23 — Charging source-capability label clarification
 
 - [x] Main base CI Run #500: PASS — Anti-Slop UI Audit Gate and Build and Unit Tests on `77c8de31bf700e47b00717b85fb398070f2e7f5d`.
@@ -2668,6 +3081,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Anti-Slop UI Audit Gate: NOT RUN at checklist update time.
 - [ ] Physical-device QA on itel P55: NOT RUN — required after CI passes.
 - [ ] PR review and merge: NOT STARTED.
+
+
 
 ## 2026-11-23 — Accessory Benchmark in History (parallel feature branch)
 
@@ -2689,6 +3104,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Physical-device QA on itel P55, including 360dp / 720p layout and Room upgrade from an existing install: NOT RUN — required before PR #6 merge.
 - [ ] PR #6 merge: HOLD — do not merge before itel P55 physical QA.
 
+
+
 ## 2026-11-23 — PR #4 merged to main
 
 - [x] PR #4 `feat/ui-polish-and-session-soh` -> `main`: PASS — squash merge completed; merge commit `94a814479fae8b803b7a27835686712b9408cbab`.
@@ -2702,6 +3119,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Post-merge CI on `main`: NOT RUN at the time this entry was written; verify the workflow triggered by the merge/documentation commits separately.
 - [x] No changes to Room schema, Battery Monitoring lifecycle, Status Bar Indicator lifecycle, RECOVERY_HOLD, package, SDK, dependencies, or app version in this scope.
 
+
+
 ## 2026-11-22 — Run #490 Robolectric SDK version-conflict correction
 
 - Run #490 logs and XML artifact 14756126935 inspected: PASS — exact failure is `LocalDependencyResolver.validateFile` with `Path is not a file` for the API 34 jar; XML confirms 80 API 34 failures and 1 API 26 failure, 214 total tests / 81 failed / 0 skipped.
@@ -2712,6 +3131,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - New CI verification for testDebugUnitTest 214/214, assembleDebug, Anti-Slop gate, and APK upload: NOT RUN — pending workflow triggered by correction.
 - Physical-device QA on itel P55: NOT RUN — required before PR #4 merge.
 - PR #4 remains OPEN and unmerged; main untouched.
+
+
 
 
 ## 2026-11-22 — Initial UI polish and session SOH analytics
@@ -2739,6 +3160,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-21 — P0 Unisoc detection and protocol label clipping follow-up
 
 - [x] Read-only allowlist includes battery/charge_type, sprd-charger/type, sc27xx-fgu/type, and USB usb_type/real_type/type: PASS — source review.
@@ -2757,6 +3180,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] main untouched; no merge performed.
 
 ---
+
+
 
 ## 2026-11-21 — Sprint P2 physical QA and collapsed ETA layout
 
@@ -2778,6 +3203,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-21 — Persistent notification icon test fixture determinism
 
 - [x] CI #397 XML report inspected; exact failure is expected icon type 1 versus observed type 2 at test line 564.
@@ -2794,6 +3221,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Merge to `main` — HOLD / NOT DONE.
 
 ---
+
+
 
 ## 2026-11-21 — Sprint P2: charging ETA and CC/CV stagnant watchdog
 
@@ -2819,6 +3248,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Merge to main — authorized; pending final CI and squash merge.
 
 ---
+
+
 ## 2026-11-21 — Anomaly bitmap cache identity fix
 
 - [x] Root cause verified: anomaly cache key used only icon resource and severity accent color, so distinct critical anomaly types collided.
@@ -2834,6 +3265,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] Five pre-merge gates and squash merge — pending CI and final diff audit.
 
 ---
+
+
 
 ## 2026-11-21 — Final notification cleanup and anomaly copy
 
@@ -2853,6 +3286,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-20 — Notification parameter label and font-safe History range
 
 - [x] HUD_ONLY notification ID 1001 body is formatted from the selected StatusBarParameter using Indonesian labels and the matching measured reading.
@@ -2866,6 +3301,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] No SDK, dependency, package, application version, build number, or Room schema change; main untouched.
 
 ---
+
+
 
 ## 2026-11-20 — Physical QA follow-up: layout, permission refresh, and notification content (CI and device QA verified)
 
@@ -2886,6 +3323,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-20 — Physical QA UI polish (implementation review; CI verified)
 
 - [x] Initial Setup refresh action now shows a Snackbar after refreshing Android permission state.
@@ -2903,6 +3342,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] `main` untouched; no merge performed.
 
 ---
+
+
 
 ## 2026-11-20 — P0/P1 audit fixes ported onto latest UI baseline (implementation review; CI verified)
 
@@ -2927,6 +3368,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [x] `main` untouched; no merge performed.
 
 ---
+
+
 
 ## 2026-11-19 — Unified service lifecycle and persistent notification (implementation review)
 
@@ -2953,6 +3396,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - CHANGELOG updated; package, application ID, SDK, dependencies, version, and release signing unchanged.
 - Branch `main` untouched; merge and push remain prohibited.
 
+
+
 ## 2026-11-19 — Reproducible debug signing (verified)
 
 - Dedicated development keystore added at `app/debug.keystore`: PASS — alias and credentials verified with keytool; SHA-1 fingerprint `AF:4C:A2:92:11:1D:E4:58:2F:A2:18:76:C3:EF:D4:F9:7C:0C:7C:B2`.
@@ -2966,6 +3411,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - Debug signing key is development-only and must never be used for production/release signing.
 - One-time migration note: an already-installed APK signed with a different debug certificate must be uninstalled before installing this fixed-signature build; subsequent local/CI debug updates use the same certificate.
 - Branch `main` untouched; merge remains HOLD.
+
+
 
 ## 2026-11-19 — Tahap 2 lifecycle fallback dan Status Bar Indicator (completed)
 
@@ -2986,6 +3433,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - CHANGELOG dan checklist diperbarui; app version/build number, package, SDK, dan dependencies tidak diubah.
 - Branch main tidak disentuh; merge tetap HOLD.
 
+
+
 ## 2026-11-19 — Tahap 1 availability persistence (completed)
 
 - Scope Tahap 1 dan branch target `fix/auto-start-coordinator-timing`: PASS.
@@ -3005,6 +3454,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 ---
 
+
+
 ## 2026-11-21 — P0 charging protocol detection
 
 - Approved scope and conservative evidence tiers: PASS — exact protocol labels require an allowlisted explicit sysfs/HAL value; BatteryManager labels remain source-capability classifications.
@@ -3022,6 +3473,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 
 # SPG Quality Checklist
 
+
+
 ## 2026-11-24 — PR #11 follow-up: Charge Guard alert tone
 
 - [x] Existing Charge Guard preference file reused; sound selection/title/vibration are persisted separately from Room and calibration.
@@ -3036,6 +3489,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - [ ] PR #11 merge: HOLD until latest CI succeeds and physical-device QA is confirmed.
 
 ---
+
+
 
 ## 2026-11-22 — Robolectric runtime SDK resolution in CI
 
@@ -3059,6 +3514,8 @@ Reference limitation: the requested v2.1.1 ref is not available from the public 
 - Next CI run for API 26/34/35 coverage: NOT RUN — pending.
 
 
+
+
 ## 2026-11-22 — Launcher resource tree cleanup
 
 - All 10 density launcher PNGs plus the 432×432 xxxhdpi adaptive foreground are present under `app/src/main/res/mipmap-*`: PASS — GitHub path checks.
@@ -3077,6 +3534,8 @@ Use only:
 - **N/A** — not relevant to this change, with a reason.
 - **NOT RUN** — relevant but not executed; this blocks a claim of full verification.
 
+
+
 ## 1. Scope and code review
 
 - [ ] Scope matches the approved request.
@@ -3086,6 +3545,8 @@ Use only:
 - [ ] No duplicated state, control, calculation, or data source was introduced.
 - [ ] Existing behavior and compatibility were considered.
 
+
+
 ## 2. Product and diagnostic integrity
 
 - [ ] Measured values, estimates, unavailable values, and interpretations are distinguished.
@@ -3093,6 +3554,8 @@ Use only:
 - [ ] Missing sensor data is not silently represented as zero.
 - [ ] Unknown charging protocol remains unknown without reliable evidence.
 - [ ] Anomaly wording describes evidence/indications rather than asserting unproven hardware failure.
+
+
 
 ## 3. UI/UX (mark N/A for non-UI work)
 
@@ -3105,6 +3568,8 @@ Use only:
 - [ ] Accessibility semantics, labels, contrast, and touch targets were considered.
 - [ ] Scrolling and system insets do not hide important content.
 
+
+
 ## 4. Android architecture and lifecycle
 
 - [ ] Responsibilities remain in the appropriate UI/ViewModel/domain/repository/service layer.
@@ -3112,6 +3577,8 @@ Use only:
 - [ ] No blocking I/O was added to the main thread.
 - [ ] Service/receiver/permission behavior is correct for relevant Android versions.
 - [ ] Persistence and migration compatibility were considered when applicable.
+
+
 
 ## 5. Verification
 
@@ -3122,6 +3589,8 @@ Use only:
 - [ ] Physical-device test performed where needed, or explicitly marked NOT RUN.
 - [ ] Test/build results are reported accurately with run/link/commit when available.
 
+
+
 ## 6. Delivery and documentation
 
 - [ ] `CHANGELOG.md` updated and historical entries preserved.
@@ -3129,6 +3598,8 @@ Use only:
 - [ ] No unapproved version/build number change.
 - [ ] No unapproved commit, push, merge, or main-branch operation.
 - [ ] Known limitations and follow-up work are disclosed.
+
+
 
 ## Required completion report
 
@@ -3143,6 +3614,8 @@ Provide a compact report with:
 A task with a relevant NOT RUN or FAIL item is not fully verified. Do not describe it as complete without stating the limitation.
 
 
+
+
 ## 2026-11-18 — Background Auto Start CI #257 follow-up
 
 - Root cause identified from CI log: stale unit-test references to the renamed `canStartFromPowerConnected` helper: PASS
@@ -3153,6 +3626,8 @@ A task with a relevant NOT RUN or FAIL item is not fully verified. Do not descri
 - UI/UX review: N/A — no UI change
 - Physical-device QA: NOT RUN — requires itel P55 NFC
 - Runtime Battery Monitoring lifecycle and RECOVERY_HOLD regression checks: NOT RUN
+
+
 
 
 ## 2026-11-18 — Background Auto Start implementation checklist
@@ -3167,6 +3642,8 @@ A task with a relevant NOT RUN or FAIL item is not fully verified. Do not descri
 - Android build/CI: NOT RUN — pending branch CI
 - Physical-device QA: NOT RUN — requires the user's itel P55 NFC
 - Changelog updated; app version/build number and dependencies unchanged: PASS
+
+
 
 ## 2026-11-18 — Periodic charging Auto Start recovery
 
@@ -3184,6 +3661,8 @@ A task with a relevant NOT RUN or FAIL item is not fully verified. Do not descri
 - UI/UX review: N/A — no UI changes
 - Changelog updated and historical entries preserved: PASS
 
+
+
 ## 2026-11-18 — Dynamic power-event receiver export experiment
 
 - Scope limited to changing the application-lifetime dynamic receiver flag to `RECEIVER_EXPORTED` and documenting the controlled device experiment: PASS — source review
@@ -3196,6 +3675,8 @@ A task with a relevant NOT RUN or FAIL item is not fully verified. Do not descri
 - Cached-process scheduling and OEM background restrictions: NOT proven resolved by this flag change; physical evidence required
 - UI/UX review: N/A — no UI change
 - Changelog updated; package, SDK, dependencies, app version, and build number unchanged: PASS
+
+
 
 
 ## 2026-11-19 — Hybrid charging Auto Start recovery
@@ -3218,6 +3699,8 @@ A task with a relevant NOT RUN or FAIL item is not fully verified. Do not descri
 
 
 
+
+
 ## 2026-11-19 — Physical-device Auto Start validation (itel P55 NFC)
 
 Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. These are separate captures/test sessions; the UID differs (`u0a282` in the Auto Start log and `u0a283` in the JobScheduler dump). The user confirms an APK reinstall occurred between sessions, so the UID difference is expected and must not be treated as one continuous process identity. The battery dump records 79%; 83% was observed in a separate capture at a different time and is not a conflicting same-time measurement.
@@ -3231,6 +3714,8 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - Root cause attribution to Unisoc HAL / a missing or delayed `ACTION_CHARGING` event: **NOT VERIFIED** — the captures prove the unsatisfied JobScheduler constraint, not the underlying framework/HAL cause.
 - Android build and unit tests: **N/A** — documentation-only recording of device evidence; no application source or runtime behavior changed in this entry.
 - Changelog cross-reference and evidence limitations recorded: **PASS**.
+
+
 
 ## 2026-11-29 — PR #18 Charger & Cable Benchmark (CI PASS; physical-device QA NOT RUN; merge pending)
 
@@ -3252,6 +3737,8 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [ ] Local Gradle and UI audit — NOT RUN (GitHub-connected environment; CI executed both checks).
 - [ ] Physical-device QA at 360dp — NOT RUN.
 - [x] PR #18 opened against main; merge state is tracked in the GitHub PR. At this checklist update, it remains OPEN / UNMERGED.
+
+
 
 ## 2026-12-03 — Home-Screen Instrument Widgets Part 2/2
 
@@ -3276,6 +3763,8 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - Final documentation-only sync included in the final-head workflow rerun.
 
 
+
+
 ## 2026-12-07 — PR #24 responsive widget layout / resize follow-up
 
 - [x] No black glyph shadows; deterministic text polarity retained per `DESIGN.md`.
@@ -3285,6 +3774,8 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [x] Android CI Run #1486 / ID `47695477628`: Build and Unit Tests SUCCESS, `testDebugUnitTest` SUCCESS, `assembleDebug` SUCCESS, Anti-Slop UI Audit Gate SUCCESS.
 - [ ] Physical HiOS / itel P55 resize and visual QA.
 - [x] P0 protected paths excluded; PR #24 remains open and unmerged.
+
+
 
 
 ## PR #24 — Four Home-screen Instrument Widgets

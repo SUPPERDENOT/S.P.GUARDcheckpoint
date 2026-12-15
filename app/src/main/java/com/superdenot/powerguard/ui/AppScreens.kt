@@ -806,6 +806,15 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
     var showStatusBarSettingsDialog by remember { mutableStateOf(false) }
     var showCapacityDialog by remember { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
+    val buildInfo = remember(context) { BuildProvenanceReader.read(context) }
+    var showBuildInfoDialog by remember { mutableStateOf(false) }
+    var buildInfoCopied by remember { mutableStateOf(false) }
+    LaunchedEffect(buildInfoCopied) {
+        if (buildInfoCopied) {
+            delay(1500L)
+            buildInfoCopied = false
+        }
+    }
     var showChargeGuardDialog by remember { mutableStateOf(false) }
     var longPressInfoTitle by remember { mutableStateOf<String?>(null) }
     var longPressInfoBody by remember { mutableStateOf("") }
@@ -956,6 +965,29 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
             )
         }
         item {
+            Card(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .clickable(role = Role.Button, onClick = { showBuildInfoDialog = true }),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Version", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "${buildInfo.versionName} (${buildInfo.versionCode}) • ${buildInfo.ciCl} • ${buildInfo.gitShaShort}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        item {
             PowerActionButton(onClick = { showInfo = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Rounded.Info, null)
                 Text("  Tentang SUPERD POWER GUARD")
@@ -963,6 +995,25 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
         }
     }
     if (showInfo) ReadMoreInfoDialog { showInfo = false }
+    if (showBuildInfoDialog) {
+        BuildProvenanceDialog(
+            info = buildInfo,
+            copied = buildInfoCopied,
+            onCopy = {
+                val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+                if (clipboard != null) {
+                    clipboard.setPrimaryClip(
+                        android.content.ClipData.newPlainText(
+                            "Build information",
+                            BuildProvenanceReader.formatClipboardSummary(buildInfo)
+                        )
+                    )
+                    buildInfoCopied = true
+                }
+            },
+            onDismiss = { showBuildInfoDialog = false }
+        )
+    }
     longPressInfoTitle?.let { title ->
         InfoLongPressDialog(title = title, body = longPressInfoBody, onDismiss = { longPressInfoTitle = null })
     }
@@ -1831,5 +1882,66 @@ private fun InfoGlyphBadge(modifier: Modifier = Modifier) {
             strokeWidth = 1.35.dp.toPx(),
             cap = StrokeCap.Round
         )
+    }
+}
+
+@Composable
+private fun BuildProvenanceDialog(
+    info: BuildProvenanceInfo,
+    copied: Boolean,
+    onCopy: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val scrollState = rememberScrollState()
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().widthIn(max = 440.dp),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 6.dp
+        ) {
+            Column(modifier = Modifier.fillMaxWidth().heightIn(max = 640.dp)) {
+                Text("Informasi Build & Version", modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(
+                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
+                        .heightIn(max = 500.dp).verticalScroll(scrollState)
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    BuildProvenanceInfoLine("Aplikasi & Package", "${info.appLabel} (${info.applicationId})")
+                    BuildProvenanceInfoLine("Versi", "${info.versionName} (versionCode ${info.versionCode})")
+                    BuildProvenanceInfoLine("CI Build", "${info.ciCl} (Run ID: ${info.ciRunId})")
+                    BuildProvenanceInfoLine("Git Commit", "${info.gitShaShort} (${info.gitSha})")
+                    BuildProvenanceInfoLine("Branch", info.gitBranch)
+                    BuildProvenanceInfoLine("Waktu Build", info.buildTimeWib)
+                    BuildProvenanceInfoLine("Sumber Metadata", info.metadataSource)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Text("Pembaruan Terakhir di Build Ini", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    BuildProvenanceInfoLine("Commit terakhir", info.lastCommitSubject)
+                    BuildProvenanceInfoLine("Ringkasan changelog", info.changelogHighlight.ifBlank { "Tidak tersedia" })
+                    Text("5 Commit Terbaru", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (info.recentCommits.isEmpty()) Text("Tidak ada riwayat commit yang tertanam.", style = MaterialTheme.typography.bodySmall)
+                    else info.recentCommits.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PowerActionButton(onClick = onCopy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Text(if (copied) "Tersalin" else "Salin Info Build")
+                    }
+                    PowerActionButton(onClick = onDismiss, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Text("Tutup")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BuildProvenanceInfoLine(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium)
     }
 }

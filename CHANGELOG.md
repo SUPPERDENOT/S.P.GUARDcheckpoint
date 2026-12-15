@@ -1,3 +1,119 @@
+## 2026-12-15 — Final CI Verification: In-App Build Provenance
+
+### Added
+- Verified embedded asset extraction, CL and PR-head SHA binding, offline-safe reader tests, and APK checksum traceability on the latest implementation head.
+
+### Verification status
+- PR CI CL1887 / Run ID 49479387185: Changelog Validation, Anti-Slop UI Audit Gate, Build/Unit Tests/APK Provenance all COMPLETED / SUCCESS.
+- JUnit XML: 605 tests passed, 0 failures, 0 errors, 0 skipped.
+- Embedded Provenance Gate: PASS; artifact android-debug-build-set-CL1887 ID 16851235676; APK SHA-256 733365d037519083fb2a183116c3d5599e9e70a65e0a45de133c7bc8d8f59b8c.
+- Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
+
+---
+
+
+
+## 2026-12-15 — Keep In-App Changelog Highlight Focused on Changes
+
+### Fixed
+- Restrict the embedded changelog highlight to the first non-verification change section so historical CI-pending text is not presented as the current build's feature summary.
+
+### Verification status
+- The preceding PR HEAD 44967b5 passed PR CI CL1885: all three required jobs SUCCESS; 605 unit tests passed; Embedded Provenance Gate and APK SHA-256 verification passed.
+- The current metadata-highlight correction is pending exact-HEAD CI.
+- Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
+
+---
+
+
+
+## 2026-12-15 — Isolate Provenance Reader Tests from WorkManager Startup
+
+### Fixed
+- Configured the Robolectric reader test to use a minimal test Application. The default manifest Application initializes WorkManager during Robolectric startup and caused all four reader tests to fail before assertions ran.
+
+### Verification status
+- Root cause confirmed from GitHub Actions CL1882 logs: four reader tests failed at WorkManagerImpl.java:179; 601 unrelated tests were not reported as failing.
+- Minimal Application isolation committed on feat/in-app-version-provenance-card; latest-HEAD CI rerun pending.
+
+---
+
+
+
+## 2026-12-15 — CI Correction: Embedded Asset Path & Reader Test Runtime
+
+### Fixed
+- Corrected the Gradle-generated asset destination from the nested app/app/src/main/assets path to the Android module's actual src/main/assets directory so the asset is included in the APK.
+- Configured BuildProvenanceReaderTest to run with Robolectric because org.json is an Android API and the plain local JVM test runtime returned the Android stub behavior.
+
+### Verification status
+- Root causes were confirmed from GitHub Actions CL1881 logs.
+- Corrected source is committed on feat/in-app-version-provenance-card; exact-HEAD CI rerun is pending.
+- No application identity, P0 runtime, manifest, Room, or service lifecycle changes.
+
+---
+
+
+
+## 2026-12-15 — In-App Version & Embedded Build Provenance
+
+### Added
+- Added a Settings Version action and scrollable Informasi Build & Version dialog with embedded CI/Git/build metadata, offline-safe BuildConfig fallback, and clipboard export.
+- Extended the single provenance generator to produce the same nested JSON schema before APK assembly and after APK creation, including WIB build time, short SHA, commit subject/history, and changelog highlight.
+- Added non-cacheable Gradle embedded-provenance generation before preBuild, BuildConfig environment identity fields, and an APK-internal Embedded Provenance Gate in GitHub Actions.
+- Added Compose/reader unit tests and six mandatory Copilot/agent anti-hallucination guardrails.
+
+### Verification status
+- Implementation: on feat/in-app-version-provenance-card; PR and CI verification pending.
+- Android unit tests, APK assembly, actual APK asset extraction, checksum, and GitHub artifact inspection: PENDING exact-HEAD CI.
+- Physical-device QA: NOT RUN; the itel P55 / Peluncur OS itel 13.0.0.113 test remains required.
+- Android identity remains applicationId=com.superdenot.superdguard, namespace=com.superdenot.powerguard, versionName=1.0.0, versionCode=1.
+
+---
+
+
+
+## 2026-12-14 — Automated APK Provenance & Changelog CI
+
+### Added
+- Extended `.github/workflows/android-ci.yml` to run on pushes to all branches, pull requests targeting `main`, and manual dispatch. The existing Anti-Slop UI Audit Gate is retained as the single UI audit job.
+- Added `scripts/create-apk-provenance.py`: verifies the checked-out commit SHA, extracts the installed application ID and version metadata from the produced APK using Android `aapt`, cross-checks Gradle namespace/application ID/version values, and generates a SHA-256 checksum plus machine-readable provenance JSON.
+- Added `scripts/validate-changelog.sh` to require a new dated changelog heading for tracked changes in the branch/PR diff.
+- CI uploads the APK, provenance JSON, checksum, and unit-test reports together as `android-debug-build-set-CL<run_number>`.
+- CI creates a separate run-level provenance index containing the primary GitHub artifact ID, workflow run identity, source SHA, APK checksum, and application version identity. The index is separate because GitHub assigns an artifact ID only after the artifact upload has completed.
+- Updated `BUILD_PROVENANCE.md`, Development Standards, and ChatGPT Workflow to describe the implemented automation and its verification boundary.
+
+### Verification status
+- Implementation: committed on `docs/build-provenance-policy`; no merge or PR to `main`.
+- CI validation on the final implementation commit: PENDING.
+- Android unit tests / APK build: PENDING exact-commit GitHub Actions run.
+- Changelog validation and Anti-Slop UI Audit Gate: PENDING exact-commit GitHub Actions run.
+- Physical-device QA: NOT RUN; CI provenance does not validate OEM launcher or device runtime behavior.
+- No application source, Gradle build configuration, dependencies, SDK, package/application ID, namespace, version name/code, or runtime behavior was intentionally changed.
+
+---
+
+
+
+## 2026-12-14 — APK Build Provenance & Release Traceability Policy
+
+### Added
+- Added `docs/engineering/BUILD_PROVENANCE.md` defining the required traceability chain from APK bytes to application identity, product version, CL/CI run, full Git SHA, changelog entry, verification evidence, artifact ID, and SHA-256.
+- Required `applicationId` and Gradle `namespace` to be recorded separately; CL/run number, workflow run ID, and Android version code are distinct identifiers.
+- Added fail-closed CI provenance requirements for future implementation, including APK metadata extraction, checksum generation, sidecar JSON, artifact linkage, and changelog validation.
+- Updated `AGENTS.md`, Development Standards, and ChatGPT workflow so APK provenance is part of the required repository workflow and delivery report.
+
+### Verification and enforcement status
+- Documentation-only change on branch `docs/build-provenance-policy`, based on `main` at `e4063a2eb2474fe17522374c2aa107937d3e4640`.
+- No application source, Gradle build configuration, dependency, SDK, package/application ID, namespace, version name/code, CI workflow, or runtime behavior changed.
+- Android unit tests and APK build: N/A for this documentation-only change.
+- CI provenance generation/validation: NOT IMPLEMENTED by this documentation change; tracked as a separate follow-up task.
+- Physical-device testing: N/A.
+
+---
+
+
+
 ## 2026-12-14 — PR #24 Follow-up: Determinate 3dp Scan Bar & Refresh IPC
 
 ### Implemented
@@ -22,6 +138,8 @@
 - Physical HiOS / itel P55 launcher QA: NOT RUN. CI is not device validation.
 
 ---
+
+
 
 ## 2026-12-14 — PR #24 Delta: Top-Edge Luminous Scan Bar (3dp / 900ms)
 
@@ -51,6 +169,8 @@
 
 ---
 
+
+
 ## 2026-12-13 — PR #24 Native RemoteViews refresh progress + service telemetry synchronization
 
 ### Implemented
@@ -73,6 +193,8 @@ Scope boundary: `AndroidManifest.xml`, `PowerGuardApp.kt`, `PowerConnectionRecei
 
 ---
 
+
+
 ## 2026-12-12 — PR #24 Bitmap LinearGradient diagonal Wave + Sweep (5 × 130ms)
 
 ### Implemented
@@ -92,6 +214,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-12 — PR #24 adaptive diagonal Liquid Wave + Sweep and final widget QA follow-up
 
 ### Implemented
@@ -109,6 +233,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-11 — PR #24 six-frame water wave and Bento state/action correction
 
 ### Implemented
@@ -124,6 +250,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical HiOS / itel P55 launcher QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-10 — PR #24 two-stage water ripple, Precision 2×2 typography, and solid config close
 
@@ -141,6 +269,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - CI #1724 (Run ID `48597954740`) completed successfully on code/test HEAD `14b6d9c679ff9eea4728a06a8a9205bd16f34f0d`: `Anti-Slop UI Audit Gate` and `Build and Unit Tests` both `SUCCESS`. JUnit XML: **772 passed, 0 failed, 0 errors, 0 skipped**. Debug APK artifact `android-debug-apk`: ID `16429368177`, size `18,046,266` bytes.
 
 ---
+
+
 
 ## 2026-12-10 — PR #24 Status Strip, radial ripple, settings persistence, frames, and previews
 
@@ -171,6 +301,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - CI attempt #1652 initially exposed the unsupported `setActivated(boolean)` RemoteViews call (60 widget-render test failures) plus one Tactical HUD child-count assertion; the visibility-controlled pressed overlay and updated layout contract resolved those failures. CI attempt #1658 then found one stale Tactical HUD test that still expected no clock text; the test now verifies the new `hud_updated_at` footer. Final-head Android build, unit-test XML totals, Anti-Slop UI Audit Gate and APK artifact are reported after the corrected HEAD rerun.
 - Physical launcher / HiOS visual QA: NOT RUN; CI does not replace device verification.
 
+
+
 ## 2026-12-10 — PR #24 Telemetry Matrix long-value typography
 
 ### Implemented
@@ -181,6 +313,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ### Verification
 - The exact single-commit HEAD is validated by the two required GitHub Actions jobs after push. Final CI run ID, JUnit XML totals, and debug APK artifact details are recorded in the task delivery report; physical launcher QA remains separate.
+
+
 
 ## 2026-12-10 — PR #24 theme state, FOLLOW APP canvas, Precision 100%, and Telemetry Matrix rows
 
@@ -205,6 +339,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-09 — PR #24 manual refresh, Matrix compact typography, Tactical HUD width tiers
 
 ### Implemented
@@ -222,6 +358,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical HiOS / itel P55 refresh, theme-change, and resize QA: NOT RUN. Automated CI is not launcher validation.
 
 ---
+
+
 ## 2026-12-09 — PR #24 FOLLOW APP / Telemetry Matrix Gear / Tactical HUD calibration
 
 ### Implemented
@@ -239,6 +377,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical HiOS / itel P55 verification: NOT RUN; CI is not a substitute for launcher QA.
 
 ---
+
+
 
 ## 2026-12-09 — PR #24 Android CI #1588 unit-test assertion correction
 
@@ -265,6 +405,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-09 — PR #24 physical QA follow-up: Tactical HUD, frame palette, Bento Deck
 
 ### Fixed
@@ -279,6 +421,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device retest after this fix: PENDING. The 2026-12-09 itel P55 / HiOS QA findings are the input evidence; no post-fix device result is claimed.
 
 ---
+
+
 
 ## 2026-12-09 — PR #24 widget frame palette, refresh tap, compact HUD, Precision Telemetry, Bento clock
 
@@ -300,6 +444,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-09 — PR #24 Precision Telemetry HiOS width / CI #1560 closure
 
 ### Final result
@@ -313,6 +459,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-09 — PR #24 Precision Telemetry XML default typography alignment
 
 ### Root cause and correction
@@ -325,6 +473,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical HiOS / itel P55 launcher placement and clipping: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-09 — PR #24 CI #1560 stale Precision Telemetry assertions
 
@@ -341,6 +491,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-09 — PR #24 Precision Telemetry HiOS two-column width calibration
 
 ### Changed
@@ -354,6 +506,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical HiOS / itel P55 launcher placement and narrow-width clipping: NOT RUN; user device confirmation is still required.
 
 ---
+
+
 
 ## 2026-12-09 — PR #24 widget gear identity and instrument geometry correction
 
@@ -372,6 +526,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-08 — PR #24 Tactical percentage spacing and preview sizing closure
 
 ### Changed
@@ -385,6 +541,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical HiOS / itel P55 widget visual and resize QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-08 — PR #24 1-Pack alignment, HiOS effective dimensions, and widget content formulas
 
@@ -408,6 +566,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - P0 protected paths, Room schema/DAO/migrations, background workers, `RECOVERY_HOLD`, `WidgetCanvasRenderer.kt`, Gradle dependencies, and AndroidManifest component names remain excluded.
 
 ---
+
+
 ## 2026-12-08 — PR #24 Bento preview, Bluetooth contract, and frame follow-up
 
 ### Changed
@@ -440,6 +600,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-08 — PR #24 RemoteViews margin constant correction\n\n- [x] CI #1519 showed `MarginLayoutParams.RIGHT` is not the constant accepted by this RemoteViews API. Switched to `RemoteViews.MARGIN_END`, the documented layout-margin selector.\n- [ ] Follow-up CI: PENDING.\n- [ ] Physical HiOS / itel P55 QA: NOT RUN.\n\n---\n\n## 2026-12-08 — PR #24 RemoteViews margin compatibility follow-up
 
 - [x] CI #1518 identified an unsupported `MarginLayoutParams.END` constant in the Tactical HUD margin call; replaced it with the supported right-margin constant used by the current LTR widget layout.
@@ -447,6 +609,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - [ ] Physical HiOS / itel P55 QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-08 — PR #24 HiOS widget footprint and telemetry refinement
 
@@ -465,6 +629,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-08 — PR #24 Android CI #1514 final Tactical preview assertion
 
 - [x] Retrieved Run #1514 JUnit XML and complete Build and Unit Tests log; 710 tests executed, exactly 1 failure.
@@ -475,6 +641,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - [x] P0 protected paths, Room schema/DAO/migrations, RECOVERY_HOLD, AndroidManifest component names, and Gradle dependencies excluded.
 
 ---
+
+
 
 ## 2026-12-08 — PR #24 Android CI #1513 runtime regression repair
 
@@ -493,6 +661,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-08 — PR #24 Android CI #1512 follow-up test contract repair
 
 ### Run #1512 findings
@@ -507,6 +677,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical HiOS / itel P55 QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-08 — PR #24 Android CI #1511 runtime test failure repair
 
@@ -523,6 +695,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical HiOS / itel P55 QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-08 — PR #24 Android CI #1510 full widget-test sweep and contract correction
 
@@ -544,6 +718,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-08 — PR #24 Android CI #1509 unit-test compilation repair
 
 ### Fixed
@@ -559,6 +735,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical HiOS / itel P55 QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-08 — PR #24 timestamp save and regression assertion recovery
 
@@ -576,6 +754,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical itel P55 / HiOS QA: NOT RUN.
 ---
 
+
+
 ## [Unreleased] — 2026-12-07
 
 ### Changed
@@ -588,6 +768,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 ### Verification
 - Unit tests, assembleDebug and Anti-Slop UI audit pending final branch CI.
 - Physical itel P55 / HiOS validation not yet performed.
+
+
 
 ## 2026-12-07 — PR #24 minimum-footprint text-fit regression coverage
 
@@ -604,6 +786,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - The additional diff from requested base HEAD `80076bbb` changes only the widget Robolectric test; no P0 protected path, app/build configuration, dependency, SDK, namespace, or applicationId changed. PR #24 remains OPEN / UNMERGED.
 
 ---
+
+
 
 ## 2026-12-07 — PR #24 Home-Screen Widget Design Contract v1.1 — implemented
 
@@ -627,6 +811,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-07 — PR #24 final CI verification
 
 - GitHub Actions Run #1494 / ID `47746036681` on source HEAD `b420dece3442c58032ccaf770990664e20d5e077`: **SUCCESS** for Build and Unit Tests and Anti-Slop UI Audit Gate.
@@ -637,6 +823,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-07 — PR #24 compact gear clearance
 
 - Precision Telemetry positions the tank beside the percent/status column and reserves 48dp at the trailing edge for the gear on widths where the gear is shown; the full-width current/temperature row remains below.
@@ -644,6 +832,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - CI Run #1494 / ID `47746036681`: SUCCESS; physical launcher QA remains NOT RUN.
 
 ---
+
+
 
 ## 2026-12-07 — PR #24 compact-footprint overlap correction
 
@@ -653,6 +843,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - CI Run #1494 / ID `47746036681`: SUCCESS; physical launcher QA remains NOT RUN.
 
 ---
+
+
 
 ## 2026-12-07 — PR #24 widget text-fit and resize-boundary hardening
 
@@ -669,6 +861,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - P0 protected paths are excluded; PR #24 remains OPEN / UNMERGED.
 
 ---
+
+
 
 ## 2026-12-07 — PR #24 responsive widget layout and resize specification
 
@@ -689,6 +883,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-07 — PR #24 targeted widget reliability hardening
 
 - Sanitized persisted widget telemetry on both write and read boundaries: battery percentage, voltage, finite floating-point metrics, SOH/sleep percentages, effective capacity, sparkline samples, and positive ETA values.
@@ -703,6 +899,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Local Gradle execution is unavailable in the connected GitHub-only workspace; physical HiOS / itel P55 picker QA remains NOT RUN. PR #24 and Issue #23 remain OPEN.
 
 ---
+
+
 
 ## 2026-12-06 — Final verification PR #24 / Run #1462
 
@@ -719,6 +917,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-06 — Run #1461 Robolectric graphics-mode correction
 
 - Run #1461 / ID `47659291034`, HEAD `1933691d44d08a6046c575d282c5604392605f8e`: Anti-Slop UI Audit Gate SUCCESS; Kotlin compilation and `assembleDebug` SUCCESS.
@@ -729,6 +929,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Final-head CI is pending. Local Gradle remains waived by explicit user approval; no physical-device QA is claimed.
 
 ---
+
+
 
 ## 2026-12-06 — Run #1460 circumference-test sampling refinement
 
@@ -741,6 +943,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-06 — Run #1459 full-circle rasterization correction
 
 - Run #1459 / ID `47658379481`, HEAD `70339ef3fccd1bff57bc203296d5bf82c188ecd6`: Anti-Slop UI Audit Gate SUCCESS; production/test Kotlin compilation and `assembleDebug` SUCCESS.
@@ -752,6 +956,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-06 — Run #1458 ring-test pixel-centre correction
 
 - Run #1458 / ID `47657961868`, HEAD `f84e116a0e615e1617f8e91f184fd83433aa2d5f`: Anti-Slop UI Audit Gate SUCCESS; production/test Kotlin compilation and `assembleDebug` SUCCESS.
@@ -761,6 +967,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Final-head CI after this correction is pending. Local Gradle remains waived by explicit user approval; no local test/build result is claimed.
 
 ---
+
+
 
 ## 2026-12-06 — Run #1457 regression fixes and approved Bluetooth lifecycle exception
 
@@ -785,6 +993,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-06 — Audit Final #2: unplugged FULL ETA and widget geometry
 
 ### Implemented
@@ -807,6 +1017,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-06 — Final PR #24 verification
 
 - Final source HEAD before documentation sync: `5b2ed3915a2375318a662fea4fa7051ceaaa37c9`.
@@ -818,6 +1030,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-06 — ETA estimator coverage completion
 
 - Effective capacity calculation is now a pure helper: configured design capacity × stored SOH, rounded to mAh and range-validated.
@@ -825,6 +1039,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Previous verification checkpoint (HEAD 96a4518): both CI jobs SUCCESS, 666/666 unit tests passed, zero failures/errors/skips. This checkpoint predates the latest test-coverage commit; final-head CI is pending.
 
 ---
+
+
 
 ## 2026-12-06 — PR #24 verification follow-up
 
@@ -835,6 +1051,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Final-head CI and physical-device verification pending.
 
 ---
+
+
 
 ## 2026-12-06 — PR #24 final widget polish follow-up
 
@@ -850,6 +1068,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-06 — Discharging ETA from existing calibrated foreground stream
 
 - Added a pure DischargingEtaEstimator with a three-sample stability gate, 50–6000mA current bounds, and 1-minute–72-hour output bounds.
@@ -859,6 +1079,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Automated verification and physical-device QA are pending CI for this commit.
 
 ---
+
+
 
 ## 2026-12-05 — PR #24 Run #1430 battery ETA fixture correction
 
@@ -870,6 +1092,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 Run #1429 test-compilation correction
 
 - Run #1429 (ID 47526291921): Anti-Slop UI Audit Gate SUCCESS; production compileDebugKotlin and assembleDebug SUCCESS. Build and Unit Tests failed at compileDebugUnitTestKotlin because the test referenced hub_section_divider but the Bento XML still contained an un-IDed plain View. Unit tests did not execute; APK upload was skipped.
@@ -878,6 +1102,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 Run #1428 compile correction
 
 - Run #1428 (ID 47526124438): Anti-Slop UI Audit Gate SUCCESS. Build and Unit Tests failed at compileDebugKotlin because RemoteViews.setImageViewTintList was not available in the project's API surface; no unit tests executed and no Debug APK was uploaded.
@@ -885,6 +1111,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - CI must be rerun on the corrected branch HEAD. Physical itel P55 / HiOS QA remains NOT RUN; Issue #23 and PR #24 remain OPEN, PR unmerged.
 
 ---
+
+
 
 ## 2026-12-05 — PR #24 final update: vector rim, ETA metrics, Off tap, and TWS disconnect
 
@@ -909,6 +1137,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 code verification: Run #1426 SUCCESS
 
 - Run #1426 (ID `47503489915`) on code HEAD `688b8ff6fbd8e4c2e9658fd66c9feb7296256943`: both required jobs **SUCCESS**.
@@ -922,6 +1152,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 correction after Run #1424
 
 ### Verification result
@@ -931,6 +1163,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 final CI trigger after Bluetooth receiver flag review
 
 - Confirmed the dynamic Bluetooth widget listener uses `ContextCompat.RECEIVER_EXPORTED` because Bluetooth broadcasts may originate from the separate privileged Bluetooth system app. Its actions only update the widget snapshot and refresh widgets; it does not control battery monitoring.
@@ -938,6 +1172,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical itel P55 / HiOS widget runtime QA is still NOT RUN; Issue #23 stays OPEN and PR #24 stays OPEN / UNMERGED.
 
 ---
+
+
 
 ## 2026-12-05 — PR #24 physical QA follow-up: Bluetooth listener, unified opacity, tank and deep-link
 
@@ -958,6 +1194,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 final audit residual: Telemetry Matrix glyph contrast
 
 ### Fixed
@@ -974,6 +1212,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 final preview regression resolved
 
 ### Verification
@@ -984,6 +1224,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical itel P55 / HiOS widget-picker and runtime QA: **NOT RUN**. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
 
 ---
+
+
 
 ## 2026-12-05 — PR #24 final diff audit follow-up
 
@@ -1004,6 +1246,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-05 — PR #24 post-review corrections
 
 ### Fixed
@@ -1016,6 +1260,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Final-head CI for these corrections: **PENDING**.
 
 ---
+
+
 
 ## 2026-12-05 — PR #24 physical QA follow-up: widget alignment and Bluetooth
 
@@ -1036,6 +1282,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical itel P55 / HiOS picker and runtime QA: **NOT RUN**. Issue #23 remains OPEN; PR #24 remains OPEN / UNMERGED.
 
 ---
+
+
 
 ## 2026-12-04 — PR #24 four-provider instrument widget implementation
 
@@ -1060,6 +1308,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-04 — PR #24 itel P55 widget polish and bugfix
 
 ### Fixed
@@ -1078,6 +1328,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Final HEAD documentation-only verification CI run #1401 (ID `47266091195`) on `678efcad8d7bad8433ccea445fec50b325e89e81`: both required jobs SUCCESS; 621 tests passed, 0 failures/errors/skips; `scripts/ui-audit.sh` and `assembleDebug` SUCCESS. Debug APK artifact ID: `15809436142`.
 - Physical itel P55 / HiOS retest: pending.
 - P0 protected paths and package identifiers remain unchanged.
+
+
 
 ## 2026-12-04 — PR #24 physical-QA widget alignment and metric visibility follow-up
 
@@ -1101,6 +1353,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #24 remains **OPEN / UNMERGED**; no merge to `main` was performed.
 ---
 
+
+
 ## 2026-12-03 — Fresh-install onboarding and monitoring header state
 
 ### Fixed
@@ -1118,6 +1372,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Widget changes from PR #21 remain in the branch ancestry and working tree; PR #21 remains separate and unmerged.
 
 ---
+
+
 
 ## 2026-12-03 — PR #21 consistent static widget previews and itel OS diagnostics
 
@@ -1145,6 +1401,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-03 — PR #21 application theme scope isolation
 
 ### Changed
@@ -1169,6 +1427,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #21 remains OPEN and UNMERGED.
 
 ---
+
+
 
 ## 2026-12-03 — PR #21 Tactical HUD naked previewLayout isolation
 
@@ -1200,6 +1460,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-03 — PR #21 three-provider HiOS preview strategy matrix
 
 ### Changed
@@ -1221,6 +1483,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical itel P55 / HiOS Widget Picker A/B matrix: NOT RUN. PR #21 remains OPEN / UNMERGED pending user confirmation.
 
 ---
+
+
 
 ## 2026-12-03 — PR #21 isolated Battery-Monitor RGBA preview clone
 
@@ -1245,6 +1509,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
  
 ---
 
+
+
 ## 2026-12-03 — PR #21 final HiOS Widget Picker XML isolation trial
 
 ### Changed
@@ -1263,6 +1529,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - CI, local `scripts/ui-audit.sh`, and physical itel P55 Widget Picker result: pending.
 
 ---
+
+
 
 ## 2026-12-03 — PR #21 HiOS Widget Picker preview/runtime separation
 
@@ -1283,6 +1551,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-03 — PR #21 HiOS Widget Picker static surface fallback
 
 ### Fixed
@@ -1299,6 +1569,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-03 — PR #21 binary-verified HiOS truecolor previews
 
 ### Changed
@@ -1314,6 +1586,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #21 remains OPEN and UNMERGED.
 
 ---
+
+
 
 ## 2026-12-03 — PR #21 HiOS vector-free picker preview fallback
 
@@ -1334,6 +1608,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-03 — PR #21 HiOS preview root sizing correction
 
 ### Changed
@@ -1351,6 +1627,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #21 remains OPEN and UNMERGED.
 
 ---
+
+
 ## 2026-12-03 — PR #21 HiOS preview structure and event-driven charging telemetry
 
 ### Changed
@@ -1366,6 +1644,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - GitHub Actions status and physical-device verification are reported separately in the delivery report. HiOS behavior is not considered physically verified until the final APK is tested on the itel P55.
 
 ---
+
+
 
 ## 2026-12-02 — PR #21 RemoteViews-safe static widget picker previews
 
@@ -1383,6 +1663,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-02 — PR #21 HiOS widget-picker preview compatibility
 
 ### Fixed
@@ -1398,6 +1680,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #21 remains OPEN and UNMERGED.
 
 ---
+
+
 
 ## 2026-12-02 — PR #21 OEM launcher preview raster compatibility
 
@@ -1415,6 +1699,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #21 remains OPEN and UNMERGED.
 
 ---
+
+
 
 ## 2026-12-02 — Home-Screen Instrument Widgets: visual and telemetry follow-up
 
@@ -1436,6 +1722,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-02 — Home-Screen Instrument Widgets: Part 2 launcher providers
 
 ### Changed
@@ -1452,6 +1740,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical launcher placement, actual launcher resize behavior, pixel-level appearance, theme-switch refresh, and touch behavior: NOT RUN on a physical device.
 - Compared the complete Part 2 diff against Part 1 HEAD: 25 changed paths; no BatteryMonitorService, AccessoryBenchmarkCalculator, Room entity/schema/DAO/migration, SessionRecoveryStore, or background-worker path is changed.
 - PR #21 opened against main: https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/pull/21. State OPEN, not merged; final documentation-only HEAD is revalidated by PR CI.
+
+
 
 ## 2026-12-02 — Home-Screen Instrument Widgets: Part 1 core engine and routing
 
@@ -1471,6 +1761,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device launcher placement, visual QA, and interaction QA: NOT RUN.
 - Protected P0 paths excluded from the branch diff: `BatteryMonitorService`, `AccessoryBenchmarkCalculator`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, and background workers.
 
+
+
 ## 2026-12-01 — PR #20 inline info badge hit-box precision
 
 ### Changed
@@ -1488,6 +1780,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-01 — PR #20 inline info-badge alignment correction
 
 ### Changed
@@ -1500,6 +1794,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device / emulator visual QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-01 — PR #20 interaction and compact info-badge refinement
 
@@ -1519,6 +1815,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-01 — PR #20 compile correction
 
 ### Fixed
@@ -1530,6 +1828,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device / 360dp visual QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-12-01 — PR #20 rollback and scoped info-badge refinement
 
@@ -1550,6 +1850,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No dependency, SDK, package, app version, or build-number changes.
 
 ---
+
+
 
 ## 2026-12-01 — PR #20 physical QA follow-up: compact header and standby eligibility
 
@@ -1574,6 +1876,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-12-01 — PR #20 follow-up: collapsible Audit Drain & Deep Sleep panel
 
 ### Changed
@@ -1594,6 +1898,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No dependencies, SDK, package, app version, or build-number changes.
 
 ---
+
+
 
 ## 2026-12-01 — PR #20 Retroactive Standby Checkpoint & Best/Worst Drain Summary (CI PASS; device QA pending)
 
@@ -1618,6 +1924,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No dependency, SDK, package, app version, or build-number changes.
 
 ---
+
+
 
 ## 2026-12-01 — PR #19 Audit Drain & Rasio Deep Sleep (CI PASS; device QA pending)
 
@@ -1644,6 +1952,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-30 — PR #18 battery-reading header text micro-spacing
 
 ### Changed
@@ -1657,6 +1967,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device / 360dp visual QA: NOT RUN.
 
 ---
+
+
 
 ## 2026-11-30 — PR #18 Pengisian battery-reading header compactness (CI PASS — Run #1032)
 
@@ -1677,6 +1989,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No dependency, SDK, package/application ID, app version, or build-number changes.
 
 ---
+
+
 
 ## 2026-11-30 — PR #18 Pengisian & Analisis scroll-density follow-up (CI PASS — Run #1030)
 
@@ -1700,6 +2014,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-30 — PR #18 compact benchmark CTA press feedback (CI pending)
 
 ### Changed
@@ -1718,6 +2034,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No dependency, SDK, package/application ID, app version, or build-number changes.
 
 ---
+
+
 
 ## 2026-11-29 — PR #18 final 360dp UI polish
 
@@ -1744,6 +2062,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-29 — PR #18 Charger Benchmark UI polish
 
 ### Changed
@@ -1767,6 +2087,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No service, Room, RECOVERY_HOLD, sensor sampling, benchmark evaluation, persistence, dependencies, SDK, package, application ID, app version, or build-number behavior changed.
 
 ---
+
+
 
 ## 2026-11-29 — PR #18 Charger & Cable Benchmark (verification pending)
 
@@ -1793,6 +2115,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-29 — PR #17 Tema & Gauge settings-row alignment
 
 ### Changed
@@ -1810,6 +2134,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No BatteryMonitorService, Room schema/migrations, RECOVERY_HOLD, sensor sampling, charging calculations, dependencies, SDK, package, app version, or build-number changes.
 
 ---
+
+
 
 ## 2026-11-29 — PR #17 targeted UI polish: Charging capability alignment and popup Timeline density
 
@@ -1832,6 +2158,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-29 — PR #17 micro-patch: Settings chevrons, History active state, and simulation copy
 
 ### Changed
@@ -1852,6 +2180,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No changes to `BatteryMonitorService`, Room entities/schema/migrations, `RECOVERY_HOLD`, sensor sampling, application ID, app version, SDK, or production runtime dependencies.
 
 ---
+
+
 
 ## 2026-11-29 — PR #17 targeted popup, charging, settings, History, and SOH follow-up
 
@@ -1878,6 +2208,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-29 — PR #17 ETA power-state, status contrast, and History dialog follow-up
 
 ### Changed
@@ -1895,6 +2227,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 ### Protected boundaries
 - No edits to BatteryMonitorService, Room entities/schema/migrations, RECOVERY_HOLD checkpoints, or sensor/sampling logic.
 - No package, SDK, dependency, application version, or build-number changes. PR #17 remains on `feat/on-demand-popup-detector`; no merge to main.
+
+
 
 ## 2026-11-29 — PR #17 calibrated SOH, launcher filtering, and History interaction fixes
 
@@ -1915,6 +2249,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Intermediate CI findings were corrected before the passing run: #984 exposed an ExperimentalLayoutApi opt-in placement error; #985 exposed one stale Title Case assertion. Both were fixed, the weighted-average test was strengthened, and #988 passed.
 - Local shell and physical-device QA: NOT RUN.
 - Protected scope: BatteryMonitorService, Room schema/migrations, RECOVERY_HOLD, and sensor sampling are unchanged.
+
+
 
 ## 2026-11-28 — PR #17 SOH criteria, compact UI, safe History clearing, and debug simulation
 
@@ -1938,6 +2274,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 ### Protected boundaries
 - No edits to BatteryMonitorService, RECOVERY_HOLD checkpoints, sensor/sampling logic, Room schema or migrations, charging protocol detection, dependencies, SDK, application ID, app version, or build number.
 - PR #17 remains open on feat/on-demand-popup-detector; no merge to main.
+
+
 
 ## 2026-11-28 — PR #17 Quick Settings navigation and detector modal refinement
 
@@ -1964,6 +2302,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 ### Protected boundaries
 - No Battery Monitoring lifecycle, sensor/sampling, Room schema, calibration, `RECOVERY_HOLD`, charging calculations, dependency, SDK, package, app version, or build-number changes.
 
+
+
 ## 2026-11-28 — PR #17 Quick Settings one-shot trigger and UI polish
 
 ### Changed
@@ -1987,6 +2327,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 ### Protected boundaries
 - No Battery Monitoring lifecycle, sensor/sampling, Room schema, calibration, `RECOVERY_HOLD`, dependency, SDK, package, app-version, or build-number changes.
 
+
+
 ## 2026-11-28 — PR #17 real app icons, Safe List dialog, compact controls, and rapid-transition detector
 
 ### Changed
@@ -2007,6 +2349,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device visual and interaction QA: NOT RUN.
 - Recent Apps launch-origin limitation: Android Usage Events do not guarantee a dedicated Recent Apps origin event. The detector excludes a recorded SystemUI/OEM launcher surface transition; if Android omits that transition, the origin cannot be proven from UsageStatsManager alone.
 - Protected battery-monitoring lifecycle, Room schema, sensor/sampling, calibration, `RECOVERY_HOLD`, Gradle/dependencies/SDK, app identity, and versioning are outside this change.
+
+
 
 ## 2026-11-28 — PR #17 detector attribution, state reconciliation, and Timeline risk filters
 
@@ -2037,6 +2381,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device verification: NOT RUN.
 - No AndroidManifest.xml, Room DB v3, BatteryMonitorService, battery sensor/sampling, or P0 charging-protocol/source files changed. No merge to `main`.
 
+
+
 ## 2026-11-28 — PR #17 multi-activity timing and UI-thread PackageManager follow-up
 
 ### Changed
@@ -2051,6 +2397,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device verification: NOT RUN.
 - AndroidManifest.xml, Room DB v3, BatteryMonitorService, and P0 charging-protocol/source paths are outside the change.
 - No merge to main.
+
+
 
 ## 2026-11-28 — PR #17 final detector polish
 
@@ -2072,6 +2420,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical itel P55 360dp / 720p re-test: NOT RUN after this source update.
 - Protected P0 paths and AndroidManifest are outside this change.
 
+
+
 ## 2026-11-28 — PR #17 Quick Settings Shield Icon
 
 ### Changed
@@ -2084,6 +2434,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Source and documentation diff review: PASS — five-file diff from baseline contains only the icon resource, tile manifest/service wiring, and required documentation.
 - GitHub Actions Run #856: SUCCESS on source HEAD `6825a43aacb93e913eebd63363703db629dca9ab`; Anti-Slop UI Audit Gate, `testDebugUnitTest`, `assembleDebug`, debug APK upload, and unit-test report upload all succeeded. Debug APK Artifact ID `15220856236`; unit-test report Artifact ID `15220451734`.
 - Physical Quick Settings rendering on itel P55 / SystemUI: NOT RUN — CI cannot verify OEM rendering or icon cache behavior.
+
+
 
 ## 2026-11-27 — PR #17 Calibration and Safe-List Polish
 
@@ -2102,6 +2454,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 ### Verification
 - GitHub Actions Run #846 SUCCESS on implementation HEAD `2c0bf724109b9681bd9c2fc4f31bb3cbedec0ca5`: Anti-Slop UI Audit Gate, `testDebugUnitTest`, `assembleDebug`, debug APK upload, and unit-test report upload all passed. Debug APK Artifact ID `15213563223`; unit-test report Artifact ID `15213702957`.
 - Physical itel P55 360dp / 720p interaction and Quick Settings runtime QA remain NOT RUN. PR remains open and unmerged.
+
+
 
 ## 2026-11-27 — PR #17 On-Demand Popup & Screen-Interruption Detector
 
@@ -2126,6 +2480,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Final diff review confirms no Gradle/dependency, Room, sensor/sampling, calibration, foreground battery service, RECOVERY_HOLD, or applicationId changes. Physical itel P55 / 360dp / 720p and Quick Settings runtime verification remain pending.
 - No changes to Room DB v3, battery sensor/sampling logic, calibration defaults, foreground monitoring lifecycle, RECOVERY_HOLD, applicationId, compileSdk, or Gradle dependencies are intended.
 
+
+
 ## 2026-11-27 — PR #16 focused polish: live peak current, app labels, and long-press consistency
 
 ### Changed
@@ -2148,6 +2504,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #16 remains OPEN and UNMERGED; do not merge without explicit approval.
 
 ---
+
+
 
 ## 2026-11-27 — Compact Overview, long-press explanations, and tab polish
 
@@ -2183,6 +2541,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-27 — Wave gauge sweet-spot tuning
 
 ### Changed
@@ -2204,6 +2564,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-27 — Wave gauge harmonic surface and liquid depth calibration
 
 ### Changed
@@ -2224,6 +2586,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No six-theme palette, Room DB v3/schema, sensor acquisition/sampling, default calibration 1x, foreground monitoring P0/service lifecycle, RECOVERY_HOLD, applicationId, Gradle dependencies, SDK, app version, or build number changes.
 
 ---
+
+
 
 ## 2026-11-27 — Wave gauge back-surface depth polish
 
@@ -2247,6 +2611,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-27 — PR #15 final theme/dialog polish
 
 ### Changed
@@ -2268,6 +2634,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No theme palette token, Room DB v3, sensor acquisition/sampling, default calibration 1x, foreground monitoring P0/service lifecycle, `RECOVERY_HOLD`, `applicationId`, Gradle dependency, SDK, app version, or build number changes.
 
 ---
+
+
 
 ## 2026-11-27 — Restore four standalone theme packs (PR #15)
 
@@ -2302,6 +2670,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-26 — Midnight eye-comfort palette recalibration
 
 ### Changed
@@ -2324,6 +2694,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device visual QA: not run.
 
 ---
+
+
 
 ## 2026-11-26 — PR #12 final polish: Wave phase continuity, unclipped outer Comet, Capsule rising bubbles
 
@@ -2351,6 +2723,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-26 — PR #12 hotfix: theme-following gauge accent, translucent Wave rear layer, shared info popup surface
 
 ### Changed
@@ -2374,6 +2748,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #12 remains OPEN; no merge or auto-merge.
 
 ---
+
+
 
 ## 2026-11-26 — PR #12 hotfix: thermal-independent gauge animation, accent dual-wave, 48°C preset, slim info popup
 
@@ -2401,6 +2777,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #12 remains OPEN; no merge or auto-merge.
 
 ---
+
+
 
 ## 2026-11-26 — PR #12 precision fix: delta-frame gauge, themed popup containers, flat info badges
 
@@ -2430,6 +2808,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-26 — PR #12 precision pass: Capsule contour, Wave motion, and Charging info badges
 
 ### Changed
@@ -2456,6 +2836,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-26 — PR #12 final polish: Blok orientation, Capsule beam, Wave mode separation, Charging label
 
 ### Changed
@@ -2479,6 +2861,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #12 remains OPEN; no merge or auto-merge.
 
 ---
+
+
 
 ## 2026-11-25 — PR #12 final visual pass: four gauge models, live accent preview, solid info dialogs
 
@@ -2507,6 +2891,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #12 remains OPEN; no merge or auto-merge.
 
 ---
+
+
 
 ## 2026-11-25 — PR #12 combined hotfix: Wave, Canvas percentage text, History arrow, Basic Light, ETA, and dialog state
 
@@ -2540,6 +2926,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-25 — PR #12 follow-up: smoother button feedback and thinner gauge outline
 
 ### Changed
@@ -2562,6 +2950,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #12 remains OPEN; no merge or auto-merge was performed.
 
 ---
+
+
 
 ## 2026-11-25 — PR #12 final polish: outlined gauge text, uniform controls, and dirty-state
 
@@ -2594,6 +2984,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-25 — PR #12 final polish: Midnight, Wave, dialogs, and touch feedback
 
 ### Changed
@@ -2614,6 +3006,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device visual/touch QA on itel P55: NOT RUN; 32dp choice controls and 36dp dialog actions remain below the project's 48dp touch-target guidance and require real-device review.
 
 ---
+
+
 
 ## 2026-11-25 — PR #12 polish: Midnight accent variants, gauge legibility, and Indonesian copy
 
@@ -2641,6 +3035,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Compact 32dp accent pills and 36dp dialog buttons remain below the 48dp touch-target guidance in DESIGN.md; retain as explicit physical-usability review items.
 
 ---
+
+
 ## 2026-11-25 — PR #12: two-layer theme packs and four battery gauge models
 
 ### Added
@@ -2669,6 +3065,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-24 — PR #11 final polish: sticky Charge Guard popup and bounded alert repetition
 
 ### Changed
@@ -2690,6 +3088,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #11 remains OPEN and UNMERGED. Merge remains on hold until physical itel P55 QA is confirmed.
 
 ---
+
+
 
 ## 2026-11-24 — PR #11 follow-up: external audio fallback, custom vibration, and compact switches
 
@@ -2714,6 +3114,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-24 — PR #11 follow-up: compact Charge Guard popup and 50°C threshold
 
 ### Changed
@@ -2735,6 +3137,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #11 merge: **HOLD** until physical-device QA is confirmed.
 
 ---
+
+
 
 ## 2026-11-24 — PR #11 follow-up: Charge Guard alert tone controls
 
@@ -2758,6 +3162,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #11 merge: **HOLD** until physical-device QA is confirmed.
 
 ---
+
+
 
 ## 2026-11-24 — PR #11 (pending): data consistency, History polish, and Charge Guard alarms
 
@@ -2784,6 +3190,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - PR #11 merge: HOLD until CI SUCCESS and physical-device QA confirmation.
 
 ---
+
+
 
 ## 2026-11-24 — PR #10: visual presentation, diagnostic summaries, and live status-bar preview
 
@@ -2813,6 +3221,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-24 — PR #9: compact five-tab header, History anomaly filters, and crisp rotation
 
 ### Changed
@@ -2840,6 +3250,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-24 — PR #8 follow-up: uniform 32dp Status Bar dialog pills
 
 ### Changed
@@ -2859,6 +3271,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Accessibility note: the requested 32dp visual controls are below the 48dp touch-target minimum in `DESIGN.md`; this explicit compact-size requirement is retained and must be assessed during physical QA.
 - PR #8 remains OPEN / HOLD MERGE.
 
+
+
 ## 2026-11-24 — PR #8 follow-up: compact parameter cells and custom interval input
 
 ### Changed
@@ -2876,6 +3290,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — required before PR #8 merge.
 - PR #8 remains OPEN / HOLD MERGE.
 
+
+
 ## 2026-11-24 — PR #8 follow-up: compact Settings and Status Bar controls
 
 ### Changed
@@ -2891,6 +3307,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Anti-Slop UI Audit Gate, `testDebugUnitTest`, `assembleDebug`, and APK upload: NOT RUN — pending CI on the latest commit.
 - Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — required before PR #8 merge.
 - PR #8 remains OPEN / HOLD MERGE.
+
+
 
 ## 2026-11-24 — PR #8 follow-up: combine current calibration with Status Bar settings
 
@@ -2914,6 +3332,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — required before PR #8 merge.
 - PR #8 remains OPEN / HOLD MERGE.
 
+
+
 ## 2026-11-24 — PR #8 follow-up: compact Status Bar settings dialog
 
 ### Changed
@@ -2932,6 +3352,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Android CI (Anti-Slop UI Audit Gate, `testDebugUnitTest`, `assembleDebug`, APK upload): pending for commit `bac5c77d8f4d9b6c698b0a8ab6d0968df087e04c`.
 - Physical-device layout verification at 360dp / 720p on itel P55: NOT RUN — required before PR #8 merge.
 - PR #8 remains OPEN / HOLD MERGE.
+
+
 
 ## 2026-11-24 — PR #8 follow-up: resource-source glyph, custom rotation, and accessory-label cleanup
 
@@ -2958,6 +3380,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — required before PR #8 merge.
 - PR #8 remains OPEN / HOLD MERGE.
 
+
+
 ## 2026-11-23 — PR #8 follow-up: larger, tighter Status Bar glyphs
 
 ### Changed
@@ -2973,6 +3397,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Documentation follow-up commit `e49986f63afe8d9e6c9bac0bcc0a803bcc42251f` was revalidated by GitHub Actions Run #522 (run ID `45165674846`): SUCCESS — both CI jobs and all steps passed. APK artifact ID `14813983055`; unit-test report artifact ID `14813488060`.
 - Physical-device QA on itel P55 at 360dp / 720p: NOT RUN — must be repeated with the latest APK before merge.
 - PR #8 remains OPEN / HOLD MERGE.
+
+
 
 ## 2026-11-23 — Stacked Status Bar Indicator and global current-scale calibration (PR #8)
 
@@ -2990,6 +3416,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device verification on itel P55 at 360dp / 720p: NOT RUN; required before merge.
 - PR #8 must remain OPEN / HOLD MERGE until physical-device QA is confirmed.
 
+
+
 ## 2026-11-23 — PR #7 follow-up: responsive Charging Curve header
 
 ### Changed
@@ -3002,12 +3430,16 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Unit tests, assembleDebug, Anti-Slop UI Audit Gate, and APK artifact upload: pending CI for this commit.
 - Physical-device verification at 360dp / 720p on itel P55: NOT RUN for this follow-up. PR #7 remains OPEN and MUST NOT be merged until the user confirms screenshot re-verification.
 
+
+
 ## 2026-11-23 — PR #6 squash merge
 
 - Squash-merged `feat/accessory-benchmark-history` (PR #6) into `main`; merge commit: `d9e489f0e9d7c9a61d3948a58a2f782a12186086`.
 - Run #510 on the exact synchronized PR head `a50dd540445379b95cd2d2a4b4a2ca833cdb77af`: SUCCESS — Anti-Slop UI Audit Gate, unit tests, debug APK build, APK upload, and unit-test report upload completed successfully.
 - Physical QA on itel P55 was confirmed complete by the user before merge. Detailed observations were not included in the merge request.
 - Baseline for subsequent PR #7: `d9e489f0e9d7c9a61d3948a58a2f782a12186086`.
+
+
 
 ## 2026-11-23 — History curve compact-focus polish (PR #7)
 
@@ -3022,6 +3454,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - UI-only scope: no sensor acquisition, charging calculations, Room schema v3, DAO/repository, `AccessoryBenchmarkCalculator`, Battery Monitoring lifecycle, Status Bar Indicator lifecycle, dependencies, SDK, applicationId, package namespace, or app version changes.
 - Source implementation and tests: committed on `polish/history-curve-compact-focus`; Android CI and 360dp / 720p physical-device QA pending.
 - Physical-device QA on itel P55: NOT RUN for PR #7; do not merge until user completes and confirms device QA.
+
+
 
 ## 2026-11-23 — Charging source-capability labels and battery-side power clarity
 
@@ -3042,6 +3476,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Main CI Run #500 on base `77c8de31bf700e47b00717b85fb398070f2e7f5d`: SUCCESS — Anti-Slop UI Audit Gate and Build and Unit Tests.
 - Feature branch implementation and regression tests: pending CI.
 - Physical-device verification on itel P55: pending; do not treat CI as device validation.
+
+
 
 ## 2026-11-23 — Accessory Benchmark for History
 
@@ -3067,6 +3503,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Anti-Slop UI Audit Gate: SUCCESS. APK upload: SUCCESS — artifact 14793940833 (SHA-256 1708e30cea5f71cf998b826c88efbf0656d6e2c6737dc8d810c09b9d0a96717c). Unit-test report upload: SUCCESS — artifact 14793138821.
 - Physical-device QA on itel P55 (including 360dp / 720p layout and upgrade migration): NOT RUN; required before merge.
 
+
+
 ## 2026-11-23 — PR #4 squash merge: UI polish and session-based SOH
 
 - Squash-merged `feat/ui-polish-and-session-soh` into `main` (PR #4); merge commit: `94a814479fae8b803b7a27835686712b9408cbab`.
@@ -3075,6 +3513,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical QA on itel P55: completed and confirmed by the user.
 - The legacy green icon still shown by the Transsion security scanner is explicitly deferred for a separate investigation; no further launcher resource change was made as part of this merge.
 - No Room schema, Battery Monitoring lifecycle, Status Bar Indicator lifecycle, RECOVERY_HOLD, package, SDK, dependency, or app-version changes were part of the approved scope.
+
+
 
 ## 2026-11-22 — Run #490 Robolectric SDK configuration conflict fix
 
@@ -3097,6 +3537,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - New three-configuration staging fix: committed; CI verification pending.
 - Physical-device QA on itel P55: NOT RUN; still required before PR #4 merge.
 - PR #4 remains OPEN and unmerged; `main` untouched.
+
+
 
 ## 2026-11-22 — Robolectric SDK pre-warm for CI reliability
 
@@ -3129,6 +3571,16 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
+### Additional main-branch details merged during synchronization
+- Kept the 11 launcher raster PNG assets only in their Android resource density folders under `app/src/main/res/mipmap-*`.
+- Removed the temporary `ASSET_NOTES.json` and `preview.jpg` files from the repository root and Android resource directory; neither file is an Android runtime resource.
+- GitHub source audit: all 11 expected launcher PNG paths exist under `app/src/main/res/`; root-level mipmap files were not present at audit time.
+- Documentation/resource cleanup only; no Kotlin, manifest, Gradle, dependency, SDK, package, version, or runtime lifecycle changes.
+- GitHub Actions for the cleanup commit: pending.
+- Physical-device launcher verification on itel P55: NOT RUN; required before PR #4 merge.
+
 ## 2026-11-22 — Launcher resource tree cleanup
 
 ### Changed
@@ -3140,6 +3592,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Documentation/resource cleanup only; no Kotlin, manifest, Gradle, dependency, SDK, package, version, or runtime lifecycle changes.
 - GitHub Actions for the cleanup commit: pending.
 - Physical-device launcher verification on itel P55: NOT RUN; required before PR #4 merge.
+
+
 
 ## 2026-11-22 — Initial UI polish and session-based SOH analytics
 
@@ -3162,6 +3616,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No Room schema, service lifecycle, Battery Monitoring, Status Bar Indicator, RECOVERY_HOLD, P0/P1 safeguards, or existing engine SOH persistence logic changes intended.
 - No CSV/JSON export feature added. No merge to main.
 
+
+
 ## 2026-11-21 — P0 Unisoc sysfs coverage, capability thresholds, and narrow-screen protocol layout
 
 - Expanded the fixed read-only sysfs allowlist with Unisoc/Spreadtrum sprd-charger and sc27xx-fgu nodes, battery charge_type, and USB usb_type / real_type / type metadata paths. Specific protocol nodes are read before generic battery charge_type so a generic Fast indication cannot mask a more specific exposed protocol. Existing SecurityException and IOException handling remains in place.
@@ -3171,6 +3627,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Added tests for Unisoc allowlist paths, charge_type Fast/Adaptive, FASTCHARGE, and 2,000,000µA × 5,000,000µV = 10W capability.
 - CI #415 exposed one stale Wireless expected-string assertion (198/199 passed); the test fixture was aligned to the approved concise label. The detector result itself matched the requested label. CI #417 on commit 95ff2d42ae325bd44466d7d70005aaeb8a70b929: SUCCESS — 199/199 unit tests (0 failures/errors/skipped), assembleDebug, Anti-Slop UI Audit Gate, APK artifact 14711582078, and unit-test report 14711875931. Final branch CI #419 on commit 9ceea4cb553e48e90d326b2e99fda72b250da909: SUCCESS — Anti-Slop UI Audit Gate, 199/199 unit tests (0 failures/errors/skipped), assembleDebug, APK artifact 14712121172, and test report artifact 14711607719. Physical-device retest on itel P55 remains pending. Physical-device retest on itel P55: pending.
 - Battery Monitoring lifecycle, HUD_ONLY gating, RECOVERY_HOLD, P1 safeguards, ChargingEtaEstimator, and CcCvStagnantWatchdog: no intended changes.
+
+
 
 ## 2026-11-21 — P0 charging protocol detection audit and conservative classification
 
@@ -3183,6 +3641,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - GitHub Actions run #413 on commit `8decd883c2c89d25c6e54d7e27f1c93df0bf3af6`: SUCCESS — Anti-Slop UI Audit Gate, 197/197 unit tests (0 failures/errors/skipped), `assembleDebug`, APK artifact `14710545989`, and unit-test report artifact `14710610822`.
 - P0 branch CI trigger added. Physical-device protocol exposure on itel P55: NOT RUN — requires APK installation and runtime observation.
 - Battery Monitoring lifecycle, HUD_ONLY behavior, RECOVERY_HOLD, P0/P1 protections outside protocol display, ChargingEtaEstimator, and CcCvStagnantWatchdog: unchanged by scope.
+
+
 
 ## 2026-11-21 — Collapsed notification ETA summary and P2 physical QA
 
@@ -3204,6 +3664,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-21 — Persistent notification icon test fixture determinism
 
 ### Root cause and correction
@@ -3223,6 +3685,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-21 — ETA floating-point rounding correction
 
 ### Changed
@@ -3237,6 +3701,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No change to P0/P1 lifecycle, persistence, RECOVERY_HOLD, sensor cadence, normalization, notification gate, or auto-start behavior. No merge to `main`.
 
 ---
+
+
 
 ## 2026-11-21 — Sprint P2: charging ETA and CC/CV stagnant watchdog
 
@@ -3259,6 +3725,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-21 — Anomaly bitmap cache identity fix
 
 ### Changed
@@ -3274,6 +3742,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - CI for this cache fix: PENDING.
 - Physical-device QA for this cache-only correction: NOT RUN; no runtime service behavior was intentionally changed.
 ---
+
+
 
 ## 2026-11-21 — Notification width and centralized anomaly labels
 
@@ -3295,6 +3765,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-20 — Notification parameter labels and font-safe History range
 
 ### Changed
@@ -3311,6 +3783,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - main untouched; merge remains HOLD.
 
 ---
+
+
 
 ## 2026-11-20 — Physical QA follow-up: five-tab layout, permission refresh, and notification content (implementation; CI pending)
 
@@ -3336,6 +3810,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device re-test on itel P55 for 360×800dp fit, permission return refresh, and collapsed/expanded notification rendering: PASS (user-confirmed).
 - No SDK, dependency, version, namespace, application ID, Room schema, or main-branch change.
 
+
+
 ## 2026-11-20 — Physical QA UI polish (implementation; CI verified)
 
 ### Readiness feedback
@@ -3353,6 +3829,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - No local Gradle build was run in this GitHub-only editing environment.
 
 ---
+
+
 
 ## 2026-11-20 — P0/P1 audit fixes ported to latest Industrial Instrument baseline (CI verified)
 
@@ -3378,6 +3856,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device QA: not run; CI does not establish OEM notification or sensor behavior.
 
 ---
+
+
 
 ## 2026-11-19 — Unified service lifecycle and persistent notification (implementation; verification pending)
 
@@ -3414,6 +3894,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-19 — Reproducible debug signing (selesai; CI PASS)
 
 ### Perubahan
@@ -3432,6 +3914,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Branch `main` tidak disentuh; merge tetap HOLD.
 
 ---
+
+
 
 ## 2026-11-19 — Tahap 2: lifecycle fallback dan pemisahan Status Bar Indicator (selesai)
 
@@ -3462,6 +3946,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-19 — Tahap 1: propagasi availability dan integritas riwayat (selesai)
 
 ### Scope disetujui
@@ -3491,6 +3977,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 # Changelog
 
+
+
 ## 2026-11-24 — PR #11 follow-up: Charge Guard alert tone and preview
 
 ### Implemented
@@ -3510,6 +3998,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 
 ---
 
+
+
 ## 2026-11-19 — Physical-device Auto Start validation (itel P55 NFC)
 
 ### Test results
@@ -3525,6 +4015,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Attribution to a Unisoc HAL defect or a missing/delayed `BatteryManager.ACTION_CHARGING` broadcast is **NOT VERIFIED**. No HAL/framework trace in these files establishes that mechanism.
 - Locking SUPERD POWER GUARD in Recent Apps remains an **UNTESTED mitigation option**, not a validated workaround or guaranteed solution.
 - No application source, build configuration, dependency, package, SDK, app version, or runtime behavior was changed for this documentation entry. No merge to `main` was performed.
+
+
 
 ## 2026-11-19 — Hybrid charging Auto Start recovery
 
@@ -3543,6 +4035,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - BatteryMonitorService, RECOVERY_HOLD, sensor cadence, persistence schema, dependencies, SDK, package, app version, and build number are unchanged.
 
 
+
+
 ## 2026-11-18 — Dynamic power-event receiver export experiment
 
 ### Changed
@@ -3557,6 +4051,8 @@ Scope boundary: no manifest, widget layout, widget metadata, P0 battery-monitori
 - Physical-device scenarios remain required: (A) plug in shortly after Home; (B) wait until the process is cached/frozen, then plug in and observe whether delivery occurs after thaw/resume. Compare receiver-entry and coordinator events in `AutoStartDiagnosticLog`.
 
 All notable changes to Superd Power Guard are documented here. Implementation and device-testing status are tracked separately.
+
+
 
 ## 2026-11-18 — Periodic charging Auto Start recovery
 
@@ -3573,6 +4069,8 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 - Residual edge case: if a start request is accepted but its process-local pending-start marker remains stale without the service reaching RUNNING, the coordinator may report SERVICE_ALREADY_ACTIVE on later checks. This change deliberately does not add a pending-start timeout because that could create duplicate service starts; resolving it needs a separate lifecycle change and regression coverage.
 - Automated verification and physical-device QA are pending for this change.
 
+
+
 ## 2026-11-18 — Background Auto Start CI follow-up
 
 ### Fixed
@@ -3582,6 +4080,8 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 ### Verification
 - CI run #257 confirmed `:app:compileDebugKotlin` and `:app:assembleDebug` succeeded, but `:app:compileDebugUnitTestKotlin` failed because four test calls still referenced the removed helper name.
 - This follow-up corrects those stale test references. CI rerun and physical-device validation remain pending.
+
+
 
 ## 2026-11-18 — Background Auto Start charging trigger
 
@@ -3598,6 +4098,8 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 - Physical-device validation on itel P55 NFC: pending. Confirm background charger connect, process death, unplug/replug, toggle OFF, and RECOVERY_HOLD behavior.
 
 
+
+
 ## 2026-11-18 — Auto Start receiver diagnostic durability
 
 ### Changed
@@ -3612,6 +4114,8 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 - Test harness isolation applied in commit `a83018e0aa83599424a533e6fac59c688f06c2ca`; rerun CI pending.
 - Physical-device reproduction on itel P55 NFC pending; a passing unit test/build does not prove broadcast delivery on the device.
 
+
+
 ## 2026-11-18 — Auto Start diagnostic export
 
 ### Added
@@ -3623,6 +4127,8 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 - Android CI run #251 passed on commit `ea4f6fd7e4e7b204ee72871844237e238adbd534`: `testDebugUnitTest`, `assembleDebug`, and the Anti-Slop UI Audit Gate succeeded; debug APK and unit-test report artifacts were uploaded.
 - Physical-device export/share and Auto Start reproduction: pending; CI success does not verify FileProvider sharing or runtime log capture on the itel P55 NFC.
 - No Auto Start policy, Battery Monitoring lifecycle, RECOVERY_HOLD, sensor polling, Room schema, app version, or dependency changes intended.
+
+
 
 ## 2026-11-18 — Automatic Battery Monitoring startup
 
@@ -3641,6 +4147,8 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 - Charger-disconnect shutdown and RECOVERY_HOLD behavior were not intentionally changed and remain regression-sensitive device checks.
 
 
+
+
 ## 2026-11-17
 
 ### Changed
@@ -3656,6 +4164,8 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 - These source changes are not yet device-tested. Android CI and physical-device verification are pending; do not treat these UI adjustments as verified until the relevant build and user QA pass.
 
 
+
+
 ## 2026-11-17 — Follow-up UI refinement
 
 ### Changed
@@ -3664,6 +4174,8 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 
 ### Verification
 - Source changes only; Android CI and physical-device verification are pending.
+
+
 
 
 ## 2026-11-17 — ChatGPT workflow and Android skill routing
@@ -3682,6 +4194,8 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 - Physical-device testing: N/A.
 - Branch diff and documentation checks remain subject to final review; nothing was merged to `main`.
 
+
+
 ## 2026-11-17 — Engineering standards adoption (documentation only)
 
 ### Added
@@ -3698,6 +4212,8 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 - Documentation content was prepared against the supplied Anti-Slop and Android Skills archives and the existing `DESIGN.md` / `CHANGELOG.md`.
 - Physical-device testing: not applicable to this documentation-only change.
 - Branch review and user approval are pending; nothing was merged to `main`.
+
+
 
 ## 2026-12-03 — Home-Screen Instrument Widgets Part 2/2
 

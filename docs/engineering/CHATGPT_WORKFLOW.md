@@ -52,14 +52,27 @@ After implementation:
 
 The repository already defines an `Anti-Slop UI Audit Gate` job in `.github/workflows/android-ci.yml`, which runs `bash scripts/ui-audit.sh`. It is paired with the Android build and unit-test job. Inspect and reuse this existing gate for applicable UI changes; do not add a second overlapping Anti-Slop workflow or duplicate script. A documentation-only change does not need to trigger UI or Android build checks unless the changed documentation itself alters CI behavior.
 
-## 5. Changelog and quality checklist
+## 5. APK identity and delivery traceability
+
+Before reporting or handing over any APK, read `docs/engineering/BUILD_PROVENANCE.md` and verify the exact artifact against its source commit.
+
+- Record application ID and Gradle namespace separately, plus version name/code.
+- Record CL/run number, workflow run ID/attempt, branch/ref, and full Git SHA.
+- Match the APK SHA-256 and artifact ID to the exact CI run; do not use a checksum or test result from an earlier build.
+- Link the corresponding changelog entry and exact test/build/CI outcomes.
+- State physical-device QA separately. If metadata or a verification link is missing, mark the APK UNVERIFIED / PENDING rather than guessing.
+- Inspect both `android-debug-build-set-CL<run_number>` and `android-build-provenance-index-CL<run_number>` from the exact run. Match the APK checksum in the primary sidecar to the run-level index and the downloaded APK bytes.
+- The provenance generator fails if the checkout SHA or APK application/version metadata conflicts with the checked-out source configuration. The changelog gate requires a new dated heading for tracked project changes.
+- Do not claim automated provenance enforcement for a run that predates this workflow or whose exact-commit CI jobs have not all passed.
+
+## 6. Changelog and quality checklist
 
 - Update `CHANGELOG.md` for every meaningful SPG change, including documentation-policy changes.
 - Preserve prior entries and dates; do not rewrite history to make an unverified change appear complete.
 - Separate implementation status, automated CI/test status, and physical-device QA status.
 - Complete `docs/engineering/QUALITY_CHECKLIST.md`. Use PASS, FAIL, N/A (with reason), or NOT RUN; never mark an unexecuted check PASS.
 
-## 6. Final report
+## 7. Final report
 
 The delivery report must state:
 - repository and branch;
