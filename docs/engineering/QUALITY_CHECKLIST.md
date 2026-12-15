@@ -2,6 +2,7 @@
 
 - [x] Replaced the manual widget-card click broadcast with explicit `ACTION_MANUAL_WIDGET_REFRESH = "com.superdenot.powerguard.action.MANUAL_WIDGET_REFRESH"`; Intent is component-explicit, package-scoped, has null data, both AppWidget ID extras, and `EXTRA_MANUAL_REFRESH=true`.
 - [x] Audited widget click PendingIntents: manual card refresh uses `FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`; Bento Deck's Bluetooth refresh remains its separate app-owned `BluetoothWidgetEventReceiver.ACTION_REFRESH`.
+- [x] Removed app-originated protected `ACTION_APPWIDGET_UPDATE` sends from config-save and snapshot-refresh paths; those paths now dispatch provider updates in-process. The launcher retains the standard system update action registration.
 - [x] `InstrumentWidgetProvider.onReceive()` recognizes the custom action or manual-refresh extra before `super.onReceive()`; the asynchronous receiver result is finished from `finally`.
 - [x] Starts and renders the cached widget snapshot at 25% immediately after the refresh tap, before sensor/Bluetooth reads; later phases remain 55%, 85%, and 100%.
 - [x] Added the custom action to exactly the four widget receiver intent-filters; no component attributes, permissions, services, or unrelated manifest entries changed.
