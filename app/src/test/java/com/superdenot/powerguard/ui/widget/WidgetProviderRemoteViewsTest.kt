@@ -1060,7 +1060,7 @@ class WidgetProviderRemoteViewsTest {
 }
 
     @Test
-    @Config(sdk = [30])
+    @Config(sdk = [26])
     fun tacticalHudGearKeepsXml48DpTargetBeforeRemoteViewsResizeApi() {
         val view = TacticalHudWidgetProvider().createRemoteViews(context, snapshot)
             .apply(context, FrameLayout(context))
