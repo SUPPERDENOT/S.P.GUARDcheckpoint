@@ -1,3 +1,54 @@
+## 2026-12-15 — In-App Changelog Highlight
+
+- [x] Inspected the actual CL1885 embedded APK asset and post-build provenance sidecar.
+- [x] Confirmed changelog_highlight included a prior verification-status bullet that was stale for the current CI run.
+- [x] Updated the generator to summarize the first non-verification change section only.
+- [x] CL1885 baseline: all 3 required jobs SUCCESS; JUnit 605 passed, 0 failed, 0 errors, 0 skipped; Embedded Provenance Gate PASS; checksum PASS.
+- [x] Exact-HEAD CI for metadata-summary correction: CL1887 SUCCESS.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+
+---
+
+## 2026-12-15 — Isolate Provenance Reader Tests from WorkManager Startup
+
+- [x] Inspected CL1882 GitHub Actions logs and confirmed failures occurred during default Application / WorkManager initialization, before reader assertions.
+- [x] Added a minimal Robolectric test Application to BuildProvenanceReaderTest.
+- [x] Re-run all CI jobs on latest implementation HEAD and inspect JUnit XML: CL1887 SUCCESS; 605 passed.
+- [x] Verified actual APK asset inclusion, Embedded Provenance Gate, sidecar, and checksum in CL1887 artifact.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
+
+---
+
+## 2026-12-15 — CI Correction: Embedded Asset Path & Reader Test Runtime
+
+- [x] Inspected CL1881 GitHub Actions job log and identified the exact failing test and generated asset path.
+- [x] Corrected the Gradle asset output to app/src/main/assets/build-provenance.json.
+- [x] Added Robolectric runner/API 34 to BuildProvenanceReaderTest so org.json uses the Android-compatible test runtime.
+- [x] Re-run all required CI jobs on latest implementation HEAD: CL1887 SUCCESS.
+- [ ] Inspect the final JUnit XML, embedded APK asset, provenance sidecar, and checksum.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
+
+---
+
+## 2026-12-15 — In-App Version & Embedded Build Provenance
+
+- [x] Confirmed branch feat/in-app-version-provenance-card was created from merged PR #25 commit ecc418158230d6a73bc314f12c981cc896b99775.
+- [x] Read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, Build Provenance policy, provenance generator, changelog validator, UI audit, Gradle configuration, and CI workflow.
+- [x] Read upstream Android baseline/testing/Compose and Anti-Slop UI/human skill sources from the supplied archives.
+- [x] Kept applicationId, namespace, version name/code unchanged.
+- [x] Added shared embedded/post-build provenance schema, Gradle providers and non-cacheable preBuild generation, and APK-internal CI validation.
+- [x] Added offline-safe reader, Settings Version action/dialog, clipboard summary, and reader tests.
+- [x] Added six Copilot/AGENTS anti-hallucination guardrails.
+- [x] Added dated changelog entry and this task checklist.
+- [x] Exact-HEAD GitHub Actions verified on implementation HEAD cdd762b / PR CI CL1887: all three required jobs COMPLETED / SUCCESS.
+- [x] Embedded APK asset extraction, CL/SHA metadata assertions, 86 JUnit XML files (605 passed, 0 failed/errors/skipped), artifact ID 16851235676, and SHA-256 verified on CL1887.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+- [x] P0 protected runtime files are not included in this stage's intended change set.
+
+Verification boundary: implementation CI evidence is CL1887 on HEAD cdd762b; subsequent documentation-only follow-up is subject to its own exact-HEAD CI run.
+
+---
+
 ## 2026-12-14 — Automated APK Provenance & Changelog CI
 
 - [x] Confirmed and reused the existing `docs/build-provenance-policy` branch; no changes were made to `main`.
