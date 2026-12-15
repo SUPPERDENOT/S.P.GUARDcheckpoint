@@ -190,10 +190,7 @@ class WidgetConfigActivity : ComponentActivity() {
                         touchWidgetSnapshotForConfigSave(this@WidgetConfigActivity)
                         lifecycleScope.launch {
                             withContext(Dispatchers.IO) { widgetStore.save(widgetId, config) }
-                            val update = Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
-                                .setComponent(provider)
-                                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
-                            sendBroadcast(update)
+                            WidgetRefreshDispatcher.requestWidgetRefresh(this@WidgetConfigActivity, provider, widgetId)
                             val resultIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                             setResult(Activity.RESULT_OK, resultIntent)
                             Toast.makeText(this@WidgetConfigActivity, "Tersimpan", Toast.LENGTH_SHORT).show()
