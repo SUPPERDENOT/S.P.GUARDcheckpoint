@@ -382,3 +382,134 @@ JSON embedded aktual CL1912:
 ```
 
 CL1912 menguji branch setelah perubahan dokumen; perubahan source widget tidak terjadi setelah source HEAD `ccb8240`. Report ini kemudian menerima addendum dokumentasi untuk mencatat CL1912. PR tetap OPEN / UNMERGED.
+
+
+---
+
+# PR #24 — Tactical HUD 48dp regression verification (CL1916)
+
+> This section supersedes prior statements about the unresolved three-test Tactical HUD failure. CL1916 completed successfully on the exact PR HEAD recorded below. No additional test-source edit was necessary after that green run; the archive contains passing JUnit XML for the affected regression tests.
+
+## Run identity and outcome
+
+- PR: [#24](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/pull/24) — **OPEN / UNMERGED**.
+- Branch: `feat/home-screen-instrument-widgets-part-2-final`.
+- PR HEAD tested: `9f1096fc571ee1420d96cbd69c3ffa577608ae63`.
+- CI: **CL1916**, Run ID **49546043795** ([GitHub Actions](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/49546043795)).
+- Changelog Validation: COMPLETED / SUCCESS.
+- Anti-Slop UI Audit Gate: COMPLETED / SUCCESS.
+- Build, Unit Tests & APK Provenance: COMPLETED / SUCCESS.
+- Embedded Provenance Gate: COMPLETED / SUCCESS.
+- APK checksum verification and both artifact uploads: SUCCESS.
+
+## JUnit XML — direct artifact inspection
+
+The `android-debug-build-set-CL1916` artifact contains 95 JUnit XML suite files. Aggregating their root counters gives:
+
+| Counter | Result |
+|---|---:|
+| Total tests | **791** |
+| Passed | **791** |
+| Failed | **0** |
+| Errors | **0** |
+| Skipped | **0** |
+
+This is **791/791**, not 790/790. The count above is taken from the archived XML files rather than inferred from the Gradle job conclusion.
+
+The previously failing Tactical HUD regression cases are green in the archived XML:
+- `WidgetProviderRemoteViewsTest.tacticalHudUsesExactTwoThreeAndFourColumnVisibilityAndMetricTiers` — passed.
+- `WidgetProviderRemoteViewsTest.gearVisibilityMatchesMinimumFootprintContracts` — passed.
+- `WidgetResizeScaleTest.tacticalHudDeclaresFourByOneAndUsesTheRequiredContentGeometry` — passed.
+
+Additional Gear/compact-footprint coverage also passed:
+- `tacticalHudTwoByOneKeepsGear48DpAndAllSixMetricsWithoutTextClipping`.
+- `tacticalHudGearKeepsXml48DpTargetBeforeRemoteViewsResizeApi`.
+
+## APK artifact, checksum and provenance index
+
+- Build-set artifact: `android-debug-build-set-CL1916`.
+- GitHub artifact ID: **16881992995**.
+- Artifact ZIP size: 18,362,707 bytes.
+- Provenance-index artifact: `android-build-provenance-index-CL1916`, ID **16881858114**.
+- APK: `app-debug.apk`, size **18,968,185 bytes**.
+- APK SHA-256: `e62a643588ca9c6117743c6cac16a80a7d1176c5426c313f5e76151b1bcdb88b`.
+- The APK hash was independently recomputed from the APK bytes in the downloaded build-set archive and matches both `app-debug.provenance.json` and `build-set-index.json`.
+- Artifact ZIP SHA-256 (different object from the APK): `a3ba080abbd66f003dda4bab8ff5d5417c04b87a5572471756ea81d432206ca7`.
+
+## Exact embedded `assets/build-provenance.json`
+
+Extracted directly from `app-debug.apk` inside `android-debug-build-set-CL1916`:
+
+```json
+{
+  "schema_version": 1,
+  "artifact": {
+    "file_name": "app-debug.apk",
+    "size_bytes": 0,
+    "sha256": "EMBEDDED_PRE_BUILD",
+    "github_artifact_name": "android-debug-build-set-CL1916",
+    "github_artifact_id": null,
+    "github_artifact_id_note": "GitHub assigns the artifact ID after upload; see the run-level provenance index."
+  },
+  "application": {
+    "label": "Superd Guard",
+    "application_id": "com.superdenot.superdguard",
+    "gradle_namespace": "com.superdenot.powerguard",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "build_variant": "debug"
+  },
+  "source": {
+    "repository": "SUPPERDENOT/S.P.GUARDcheckpoint",
+    "branch": "feat/home-screen-instrument-widgets-part-2-final",
+    "git_ref": "refs/pull/24/merge",
+    "build_commit_sha": "26d3408009bfcb52fb4100330a528984a19c5d17",
+    "pull_request_head_sha": "9f1096fc571ee1420d96cbd69c3ffa577608ae63",
+    "event": "pull_request",
+    "workflow": "Android CI"
+  },
+  "ci": {
+    "cl": "CL1916",
+    "run_number": 1916,
+    "run_id": 49546043795,
+    "run_attempt": 1,
+    "run_url": "https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/49546043795",
+    "build_timestamp_utc": "2026-12-15T13:02:09Z"
+  },
+  "changelog": {
+    "file": "CHANGELOG.md",
+    "latest_heading": "2026-12-15 — PR #24 P1 Tactical HUD Gear & Resize Contract"
+  },
+  "verification": {
+    "unit_tests": "PENDING_PRE_BUILD",
+    "assemble_debug": "PENDING_PRE_BUILD",
+    "anti_slop_ui_audit": "REPORTED_AS_SEPARATE_WORKFLOW_JOB",
+    "workflow_conclusion": "PENDING_AT_ARTIFACT_GENERATION",
+    "physical_device_qa": "NOT_RUN_BY_CI"
+  },
+  "build_details": {
+    "build_time_wib": "15 Dec 2026, 20:01 WIB",
+    "git_sha_short": "9f1096f",
+    "last_commit_subject": "Merge 9f1096fc571ee1420d96cbd69c3ffa577608ae63 into 072802846b4746fb75bac0056bfe97c2923867bd",
+    "recent_commits": [
+      "26d3408 Merge 9f1096fc571ee1420d96cbd69c3ffa577608ae63 into 072802846b4746fb75bac0056bfe97c2923867bd",
+      "9f1096f docs: refresh PR24 final audit status for current head",
+      "2ddfe76 docs: add latest PR24 CL1912 verification evidence",
+      "8ee43c8 docs: replace PR24 audit report with final P1 and CL1906 evidence",
+      "87867e0 docs: close PR24 P1 checklist with CL1906 evidence"
+    ],
+    "changelog_highlight": "Kept the Tactical HUD Gear visible at the minimum 2×1 footprint with a 48×48dp touch target; compact status/telemetry text is abbreviated and scaled to fit beside it. • Aligned DESIGN.md widget footprint and resize statements with the tested widget provider metadata: Tactical HUD and Telemetry Matrix horizontal-only; Precision Telemetry fixed 2×2; Bento Deck fixed 2×3. • Preserved the determinate 3dp top-edge scan bars, refresh feedback phases, two-metric Matrix overlay, and opaque true-black default OLED surface."
+  }
+}
+```
+
+The embedded asset is intentionally generated before final APK packaging, so its `size_bytes: 0`, `sha256: EMBEDDED_PRE_BUILD`, and pre-build verification placeholders are expected. The final APK SHA-256 is recorded in the external `app-debug.provenance.json`, `app-debug.sha256`, and run-level `build-set-index.json`; the Embedded Provenance Gate verified the embedded CL and PR-head SHA against this workflow event.
+
+## Device QA and PR state
+
+- itel P55 / HiOS physical launcher, widget-picker, add, resize, and Gear interaction checks: **READY TO RUN — NOT RUN**.
+- CI/Robolectric evidence does not replace physical-device QA.
+- PR #24 remains **OPEN / UNMERGED**.
+- No local `./gradlew`, force-push, or merge was performed.
+
+---
