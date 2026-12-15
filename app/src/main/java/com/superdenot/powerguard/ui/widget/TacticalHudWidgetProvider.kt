@@ -35,7 +35,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val tankW = if (medium) 11 else 14
         val tankH = if (medium) 20 else 26
         val percentSize = if (small || medium) 15f else 21f
-        val textSize = if (small) 9.5f else if (medium) 8.5f else 12f
+        val textSize = if (small) 8f else if (medium) 8.5f else 12f
         val status = when (t.batteryChargeStatus) {
             BatteryChargeStatus.CHARGING -> "Charging"
             BatteryChargeStatus.DISCHARGING -> "Discharging"
@@ -54,8 +54,14 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val compactSeparators = small || (medium && resolvedWidth < 225)
         val separator = if (compactSeparators) "•" else " • "
         fun compactIfNeeded(value: String): String = if (compactSeparators) value.replace(" ", "") else value
-        val line1 = listOf(status, compactIfNeeded(current ?: "-- mA"), compactIfNeeded(temp ?: "--°C")).joinToString(separator)
-        val line2 = listOf(compactIfNeeded(power ?: "-- W"), compactIfNeeded(voltage ?: "-- V"), eta).joinToString(separator)
+        val compactStatus = if (small) when (status) {
+            "Charging" -> "Chg"
+            "Discharging" -> "Dischg"
+            "Not Charging" -> "NotChg"
+            else -> status
+        } else status
+        val line1 = listOf(compactStatus, compactIfNeeded(current ?: "-- mA"), compactIfNeeded(temp ?: "--°C")).joinToString(separator)
+        val line2 = listOf(compactIfNeeded(power ?: "-- W"), compactIfNeeded(voltage ?: "-- V"), compactIfNeeded(eta)).joinToString(separator)
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         return baseViews(context, R.layout.widget_tactical_hud, snapshot, 260f / 48f, appWidgetId, effective).apply {
@@ -73,14 +79,14 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hud_battery_percent, if (small) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.hud_battery_status, View.VISIBLE)
             setViewVisibility(R.id.hud_metric_line, View.VISIBLE)
-            setViewVisibility(R.id.widget_settings_button, if (small) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, if (small || medium) 16f else 20f)
-            setViewLayoutWidth(R.id.widget_settings_button, if (medium) 48f else 40f, TypedValue.COMPLEX_UNIT_DIP)
+            setViewLayoutWidth(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
             setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
-            setViewPadding(R.id.widget_settings_button, 0, 0, if (medium) px(6) else 0, 0)
-            setViewPadding(R.id.hud_content_row, if (small) 0 else px(8), 0, if (small) px(8) else if (medium) px(48) else px(40), 0)
-            setFloat(R.id.hud_battery_status, "setTextScaleX", 1f)
-            setFloat(R.id.hud_metric_line, "setTextScaleX", 1f)
+            setViewPadding(R.id.widget_settings_button, 0, 0, 0, 0)
+            setViewPadding(R.id.hud_content_row, if (small) 0 else px(8), 0, px(48), 0)
+            setFloat(R.id.hud_battery_status, "setTextScaleX", if (small) 0.85f else 1f)
+            setFloat(R.id.hud_metric_line, "setTextScaleX", if (small) 0.85f else 1f)
             setInt(R.id.hud_battery_status, "setGravity", if (small) Gravity.CENTER else Gravity.START)
             setInt(R.id.hud_metric_line, "setGravity", if (small) Gravity.CENTER else Gravity.START)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

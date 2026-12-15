@@ -2,7 +2,7 @@
 
 Version: 1.1
 Direction: Industrial Instrument (In-App Screens) + Adaptive Telemetry Surface (Home-Screen Widgets)
-Scope: Android app screens and Home-Screen Instrument Widgets (`2×1`–`4×1`, `2×2`–`4×2`, `3×2`–`4×2`). Notification visuals and the Status Bar Indicator renderer remain separate surfaces.
+Scope: Android app screens and Home-Screen Instrument Widgets: Tactical HUD `2×1`–`4×1` horizontal-resizable; Telemetry Matrix `3×2`–`4×2` horizontal-resizable; Precision Telemetry fixed `2×2`; Bento Deck fixed `2×3`. Notification visuals and the Status Bar Indicator renderer remain separate surfaces.
 
 ## Product character
 A precise, calm battery diagnostic instrument. The interface should feel engineered and trustworthy, not like a generic fintech dashboard or a decorative gaming HUD. Show measured facts first; label estimates and unavailable values honestly.
@@ -26,23 +26,23 @@ Home-screen widgets are bounded Industrial Instrument surfaces with four distinc
   - Use one `20dp` outer surface with an `8dp` content inset; do not stack an independently filled inner tile. The optional `List Tema` is a crisp `1.5dp` vector rim tinted from the selected accent palette; `Tanpa List` removes it. No raster corner brackets, top handle, shadow blobs, or decorative glyph-shadow layer. At `0%` opacity the fill alpha is exactly zero; only the explicitly selected vector rim may remain.
   - Use deterministic widget text polarity: primary `#F8FAFC` and secondary `#CBD5E1` on dark surfaces (including dark `Follow App`); primary `#0F172A` and secondary `#334155` on light surfaces (including light `Follow App`). Below `45%` opacity (`1–44%`), apply a deterministic background scrim and high-contrast accent variant without adding black glyph shadows to text.
 - **Interaction & Refresh Lifecycle:**
-  - Telemetry labels and values are passive. The widget root has one configured Card Tap Action, including `Nonaktif`; when Off is selected the root has no click `PendingIntent`. The separate Gear remains visible on all four widgets. Bento Refresh and Gear use compact `24×36dp` targets within its fixed 2×3 header; the Tactical HUD keeps Gear visible while the text column compresses at 2×1. The gear reopens settings for the exact `appWidgetId`.
+  - Telemetry labels and values are passive. The widget root has one configured Card Tap Action, including `Nonaktif`; when Off is selected the root has no click `PendingIntent`. The separate Gear remains visible on all four widgets. Bento Refresh and Gear use compact `24×36dp` visual controls within its fixed 2×3 header; the Tactical HUD Gear is a `48×48dp` touch target that remains visible at every supported width, including 2×1, while the telemetry column abbreviates status and scales both metric lines. The gear reopens settings for the exact `appWidgetId`.
   - Keep `updatePeriodMillis=0`. Refresh only from observed snapshot changes, explicit Bluetooth connection/battery events, app resume, widget configuration open, or the Hub's explicit Refresh action. Clean up per-widget state in `onDeleted`.
-- **1. Tactical HUD — Capsule Status Strip (`2×1` to `4×1`, Locked Single Row):**
-  - Metadata bounds: `resizeMode="horizontal"`, default `4×1` (`minWidth="250dp"`, `minHeight="40dp"`, `targetCellWidth="4"`, `targetCellHeight="1"`), resize limits `minResizeWidth="110dp"`, `minResizeHeight="40dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="76dp"`.
+- **1. Tactical HUD — Capsule Status Strip (`2×1` to `4×1`, Horizontal Resize Only):**
+  - Metadata bounds: `resizeMode="horizontal"`, default `4×1` (`minWidth="260dp"`, `minHeight="40dp"`, `targetCellWidth="4"`, `targetCellHeight="1"`), resize limits `minResizeWidth="140dp"`, `minResizeHeight="40dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="56dp"`.
   - Outer capsule geometry: wrap the visible pill card inside a transparent `match_parent` frame with **`layout_height="48dp"`** and **`layout_gravity="center_vertical"`** so its vertical thickness matches the system Google Search bar.
-  - Proportional vertical battery tank: `14×26dp` at `4×1`, `12×22dp` at `3×1`, and `11×20dp` at `2×1`.
-  - Content adaptation: preserve user-selected companion telemetry across all widths (`4×1`, `3×1`, `2×1`) by scaling down typography (`COMPLEX_UNIT_DIP`) and keeping two concise lines (`maxLines="1"` + `ellipsize="end"` per line within the `48dp` capsule) instead of dropping metrics or showing bare `Drain`/`Charge` labels. Omit the ETA segment cleanly when ETA is unavailable so no trailing `• ~` is rendered.
-- **2. Precision Telemetry — Tank Gauge Split Card (`2×2` to `4×2`, Locked Two Rows):**
-  - Metadata bounds: `resizeMode="horizontal|vertical"`, `minResizeWidth="110dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="146dp"`.
-  - Strict two-column horizontal layout across all widths (`2×2` and `4×2`): the left column (`layout_weight="1"`, vertically centered) carries the `SPG BATERAI` header, dominant battery percentage, charge status, valid ETA (or `Menghitung...` when calibrating, never a bare `~`), up to two selected companion metrics, and snapshot timestamp (`HH:mm`); the right column carries an upright proportional vertical battery tank (`34×64dp` at `2×2`, scaling up to `52×96dp` at `4×2`). The tank represents battery level, not SOH.
-- **3. Telemetry Matrix — Configurable Metric Grid (`2×2` to `4×2`, Locked Two Rows):**
-  - Metadata bounds: `resizeMode="horizontal|vertical"`, `minResizeWidth="110dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="146dp"`.
-  - Show 100% of the 2–4 user-selected metrics from `WidgetConfigStore` at every width (`2×2` and `4×2`) without dropping or replacing chosen slots. Two selections use the two-metric layout; three or four selections use the `2×2` grid.
+  - Battery tank geometry: `14×26dp` at `4×1`, `11×20dp` at `3×1`; hide the tank and percentage at `2×1` to preserve the compact telemetry column.
+  - Content adaptation: preserve status, current, temperature, power, voltage, and ETA/SOH across all widths. At `2×1`, abbreviate `Charging`/`Discharging` to `Chg`/`Dischg`, use `8dp` text with `0.85` text scale, compact separators, and two centered single-line rows; the Gear remains `48×48dp` and content reserves `48dp` at the end. At wider widths, retain the larger typography and battery tank/percentage. Omit the ETA segment cleanly when unavailable so no trailing `• ~` is rendered.
+- **2. Precision Telemetry — Tank Gauge Split Card (Fixed `2×2` Footprint):**
+  - Metadata bounds: `resizeMode="none"`, `targetCellWidth="2"`, `targetCellHeight="2"`, fixed footprint `minWidth="104dp"`, `minHeight="110dp"` (metadata maximum envelope `122×135dp`; user resizing is disabled).
+  - Strict two-column horizontal layout at the fixed `2×2` footprint: the left column (`layout_weight="1"`, vertically centered) carries the `SPG BATERAI` header, dominant battery percentage, charge status, valid ETA (or `Menghitung...` when calibrating, never a bare `~`), up to two selected companion metrics, and snapshot timestamp (`HH:mm`); the right column carries an upright proportional vertical battery tank (`34×64dp` at `2×2`, scaling up to `52×96dp` at `4×2`). The tank represents battery level, not SOH.
+- **3. Telemetry Matrix — Configurable Metric Grid (`3×2` to `4×2`, Horizontal Resize Only):**
+  - Metadata bounds: `resizeMode="horizontal"`, `targetCellWidth="3"`, `targetCellHeight="2"`, `minWidth="180dp"`, `minHeight="110dp"`, `minResizeWidth="180dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="134dp".
+  - Show 100% of the 2–4 user-selected metrics from `WidgetConfigStore` at every supported width (`3×2` and `4×2`) without dropping or replacing chosen slots. Two selections use the two-metric layout; three or four selections use the `2×2` grid.
   - Pair ETA labels accurately with state (`Estimasi Penuh` / `Est. Penuh` while charging; `Estimasi Pakai` / `Est. Pakai` while discharging; `Menghitung` or `--` when unavailable). Keep the synchronized snapshot update stamp (`HH:mm`) in the header beside the settings gear.
-- **4. Bento — Device & TWS Battery Hub (`3×2` to `4×2`, Locked Two Rows):**
-  - Metadata bounds: `resizeMode="horizontal|vertical"`, `minResizeWidth="180dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="148dp"`.
-  - Header title adapts to width: `PERANGKAT & TWS` below 4 columns (`3×2`) and `PERANGKAT & AKSESORIS` at 4+ columns (`4×2`). Display the snapshot timestamp (`HH:mm`) beside the `48dp` Refresh target and `48dp` gear target.
+- **4. Bento — Device & TWS Battery Hub (Fixed `2×3` Footprint):**
+  - Metadata bounds: `resizeMode="none"`, `targetCellWidth="2"`, `targetCellHeight="3"`, fixed footprint `minWidth="126dp"`, `minHeight="185dp"`, `minResizeWidth="126dp"`, `minResizeHeight="185dp"`, metadata maximum envelope `168×225dp`.
+  - At the fixed footprint, render the compact `AKSESORIS` header and snapshot timestamp (`HH:mm`) beside the compact `24×36dp` Refresh and Gear controls.
   - Show phone battery percentage/status in a `56–64dp` ring and up to two configured companion metrics (omitting `SOH --%` when SOH is unavailable), plus connected Bluetooth accessories with `40–44dp` rings, category icons, and names. Require `BLUETOOTH_CONNECT` on Android 12+ and show `Izinkan Bluetooth untuk memantau TWS` when permission is missing.
 - **ETA & Bluetooth Provenance:**
   - Charging ETA consumes the resolved service ETA or a positive OS-provided estimate; battery ETA uses design capacity × level and the most recent valid average discharge current from the standby-audit window. Never substitute instantaneous current for a calibrated average or render standalone `~` / `—` characters.
@@ -85,8 +85,8 @@ This contract supersedes earlier widget footprint notes for the four providers, 
 |---|---|---|---|
 | Tactical HUD | 4×1 default; 2×1 min | Horizontal only, 140–360dp; 48dp capsule root | Three width tiers, two telemetric lines, Gear always visible |
 | Telemetry Matrix | 3×2 min; 4×2 max | Horizontal only, two rows fixed | 2–4 selected metrics, separate Est. Penuh / Est. Pakai, HH:mm lower-left |
-| Precision Telemetry | 2×2 min; 2×3 max | Vertical only, width fixed | Left telemetry column, centered right tank, HH:mm lower-left |
-| Bento Deck | Fixed 2×3 | Resize disabled | Bluetooth accessories only; 54dp focus ring or three linear capsule rows, HH:mm lower-left |
+| Precision Telemetry | Fixed 2×2 | Resize disabled; 104×110dp footprint (metadata envelope 122×135dp) | Left telemetry column, centered right tank, HH:mm lower-left |
+| Bento Deck | Fixed 2×3 | Resize disabled; 126×185dp footprint (metadata envelope 168×225dp) | Bluetooth accessories only; 54dp focus ring or three linear capsule rows, HH:mm lower-left |
 
 Bento Deck never renders host-phone battery, SOH or DRAIN data. Bluetooth levels are valid only in 0..100; unknown levels show connected without a percentage. Connected devices are deduplicated and sorted by known battery level ascending, then unknown levels. Permission, adapter-off, previous-accessory and never-connected states remain distinct. Last accessory history uses widget SharedPreferences, not Room.
 

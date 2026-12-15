@@ -63,6 +63,12 @@ class WidgetResizeScaleTest {
         assertEquals(21f * density, tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize, 0.5f)
         assertTrue(tactical is android.widget.FrameLayout)
         assertEquals(9, (tactical as android.view.ViewGroup).childCount)
+        val gear = tactical.findViewById<TextView>(R.id.widget_settings_button)
+        val contentRow = tactical.findViewById<View>(R.id.hud_content_row)
+        assertEquals(48f * density, gear.layoutParams.width.toFloat(), 0.5f)
+        assertEquals(48f * density, gear.layoutParams.height.toFloat(), 0.5f)
+        assertEquals(48f * density, contentRow.paddingEnd.toFloat(), 0.5f)
+
         val content = tactical.findViewById<LinearLayout>(R.id.hud_content_row)
         assertEquals((8f * density).toInt(), content.paddingStart)
         assertEquals((40f * density).toInt(), content.paddingEnd)

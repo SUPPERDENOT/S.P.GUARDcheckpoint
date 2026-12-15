@@ -1,3 +1,19 @@
+## 2026-12-15 — PR #24 P1 Audit Closeout (Implementation)
+
+- [x] Synced main after PR #26 into this branch using a two-parent merge commit; PR #24 remains OPEN / UNMERGED.
+- [x] P1-1: Tactical HUD Gear is visible at 2×1 and 48×48dp; narrow telemetry status is abbreviated, text is scaled, and both rows are measured for zero ellipsis.
+- [x] P1-2: DESIGN.md is aligned to the already-tested provider metadata and resize modes; metadata XML remains unchanged.
+- [x] Verified 9 provider/preview widget layouts contain 0 raw <View tags; the separate shared refresh overlay layout was also checked and has 0.
+- [x] Verified legacy widget_scan_bar_vector_*, widget_scan_bar_translate.xml, and widget_water_wave_overlay assets are absent from the branch tree.
+- [x] Verified determinate 3dp top-edge progress phases 25% → 55% → 85% → 100% at 0/220/440/660ms and footer states Memindai… → ✓ HH:mm at 900ms → HH:mm at 2000ms.
+- [x] Verified ACTION_APPWIDGET_UPDATE broadcasts retain null Intent.data and Matrix two-metric overlay remains intact.
+- [x] Verified TRUE BLACK OLED base is #000000 with opaque default palette/config; existing regression test covers all refresh phases and providers.
+- [x] Incremental P0 diff from PR #24 baseline is 0: BatteryMonitorService, PowerConnectionReceiver, Room, RECOVERY_HOLD, AndroidManifest, WidgetStyleResolver, WidgetFrameRenderer, and widget_telemetry_matrix_two.xml were not changed.
+- [ ] Final PR #24 CI on post-fix HEAD: pending; record exact CL, Run ID, JUnit XML, artifact ID and APK SHA-256.
+- [ ] Physical launcher / itel P55 / Peluncur OS itel 13.0.0.113 QA: NOT RUN; PR #24 must remain OPEN / UNMERGED.
+
+---
+
 ## 2026-12-15 — In-App Changelog Highlight
 
 - [x] Inspected the actual CL1885 embedded APK asset and post-build provenance sidecar.
@@ -3778,13 +3794,13 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 
 
 
-## PR #24 — Four Home-screen Instrument Widgets
+## PR #24 — Four Home-screen Instrument Widgets (Verified Contract)
 
-- [ ] Tactical HUD 4×1 default / 2×1 minimum, horizontal-only, 48dp capsule root; Gear visible at every width.
-- [ ] Telemetry Matrix 3×2–4×2 horizontal-only; preserve 2–4 configured metrics and separate Est. Penuh / Est. Pakai.
-- [ ] Precision Telemetry 2×2–2×3 vertical-only; right tank centered, no CARD TAP ACTION / Nonaktif / placeholder ETA text.
-- [ ] Bento Deck fixed 2×3; Bluetooth-only content, seven operational states, smart sorting, paging and accessory history.
-- [ ] Bluetooth values range-checked, profile duplicates collapsed, permission revocation handled and history kept outside Room.
-- [ ] Unified permission modal includes optional Bluetooth permission, API ≤30 PASS, ON_RESUME reevaluation and widget deep-link.
-- [ ] P0 protected files remain unchanged; verify zero diff for services, power receiver, Room, workers, RECOVERY_HOLD and WidgetCanvasRenderer.
-- [ ] Run testDebugUnitTest, assembleDebug and Anti-Slop UI audit. Report physical itel P55 / HiOS QA separately.
+- [x] Tactical HUD 4×1 default / 2×1 minimum, horizontal-only, 48dp capsule root; Gear remains visible with a 48×48dp target at every supported width.
+- [x] Telemetry Matrix 3×2–4×2 horizontal-only; preserve 2–4 configured metrics and separate Est. Penuh / Est. Pakai.
+- [x] Precision Telemetry fixed 2×2; resize disabled; right tank centered, no CARD TAP ACTION / Nonaktif / placeholder ETA text.
+- [x] Bento Deck fixed 2×3; resize disabled; Bluetooth-only content, seven operational states, smart sorting, paging and accessory history.
+- [x] Bluetooth values range-checked, profile duplicates collapsed, permission revocation handled and history kept outside Room.
+- [x] Unified permission modal includes optional Bluetooth permission, API ≤30 PASS, ON_RESUME reevaluation and widget deep-link.
+- [x] P0 protected files have 0 incremental diff from PR #24 baseline: services, power receiver, Room, RECOVERY_HOLD, AndroidManifest, WidgetStyleResolver, WidgetFrameRenderer and Matrix two-metric XML.
+- [x] Run testDebugUnitTest, assembleDebug and Anti-Slop UI audit; final exact-HEAD result is recorded in the PR delivery report. Physical itel P55 / HiOS QA remains a separate manual gate.

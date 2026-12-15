@@ -1,3 +1,16 @@
+## 2026-12-15 — PR #24 P1 Tactical HUD Gear & Resize Contract
+
+### Fixed
+- Kept the Tactical HUD Gear visible at the minimum 2×1 footprint with a 48×48dp touch target; compact status/telemetry text is abbreviated and scaled to fit beside it.
+- Aligned DESIGN.md widget footprint and resize statements with the tested widget provider metadata: Tactical HUD and Telemetry Matrix horizontal-only; Precision Telemetry fixed 2×2; Bento Deck fixed 2×3.
+- Preserved the determinate 3dp top-edge scan bars, refresh feedback phases, two-metric Matrix overlay, and opaque true-black default OLED surface.
+
+### Verification status
+- Source and targeted Robolectric assertions are updated on PR #24 branch; exact-HEAD GitHub Actions verification is pending.
+- P0 protected files are not part of this P1 change set; physical itel P55 / HiOS QA remains NOT RUN.
+
+---
+
 ## 2026-12-15 — Final CI Verification: In-App Build Provenance
 
 ### Added
