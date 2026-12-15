@@ -22,7 +22,7 @@ internal class WidgetRefreshThrottle(private val minimumChargingIntervalMs: Long
 }
 
 internal object WidgetRefreshDispatcher {
-    internal val providerClasses = listOf(
+    internal val providerClasses: List<Class<out InstrumentWidgetProvider>> = listOf(
         PrecisionTelemetryWidgetProvider::class.java,
         TacticalHudWidgetProvider::class.java,
         BentoDeckWidgetProvider::class.java,
@@ -44,12 +44,21 @@ internal object WidgetRefreshDispatcher {
         if (!throttle.shouldDispatch(SystemClock.elapsedRealtime(), isCharging, forceImmediate)) return
         val app = context.applicationContext
         val manager = AppWidgetManager.getInstance(app)
-        providerClasses.forEach { provider ->
-            val component = ComponentName(app, provider)
+        providerClasses.forEach { providerClass ->
+            val component = ComponentName(app, providerClass)
             val ids = manager.getAppWidgetIds(component)
-            app.sendBroadcast(Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
-                .setComponent(component)
-                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids))
+            if (ids.isNotEmpty()) {
+                providerClass.getDeclaredConstructor().newInstance().dispatchRefresh(app, manager, ids)
+            }
         }
+    }
+
+    /** Refreshes one configured widget after its settings Activity saves, without a protected broadcast. */
+    fun requestWidgetRefresh(context: Context, component: ComponentName, appWidgetId: Int) {
+        val app = context.applicationContext
+        val manager = AppWidgetManager.getInstance(app)
+        val providerClass = providerClasses.firstOrNull { ComponentName(app, it) == component } ?: return
+        if (appWidgetId !in manager.getAppWidgetIds(component)) return
+        providerClass.getDeclaredConstructor().newInstance().dispatchRefresh(app, manager, intArrayOf(appWidgetId))
     }
 }
