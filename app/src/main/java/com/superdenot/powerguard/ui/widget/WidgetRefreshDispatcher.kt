@@ -3,7 +3,6 @@ package com.superdenot.powerguard.ui.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.os.SystemClock
 
 internal class WidgetRefreshThrottle(private val minimumChargingIntervalMs: Long = 2_500L) {
