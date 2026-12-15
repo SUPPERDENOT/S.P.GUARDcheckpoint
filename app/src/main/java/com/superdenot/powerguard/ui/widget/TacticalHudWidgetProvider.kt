@@ -37,7 +37,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val percentSize = if (small || medium) 15f else 21f
         val textSize = when {
             small -> 11.5f
-            medium -> 12.5f
+            medium -> 12f
             else -> 12f
         }
         val status = when (t.batteryChargeStatus) {
@@ -56,8 +56,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             ?: t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
             ?: "SOH --%"
         val separator = " • "
-        fun compactIfNeeded(value: String): String = value
-        val compactStatus = if (small) when (status) {
+        fun compactIfNeeded(value: String): String = if (small || medium) value.replace(" ", "") else value
+        val compactStatus = if (small || medium) when (status) {
             "Charging" -> "Chg"
             "Discharging" -> "Dischg"
             "Not Charging" -> "NotChg"
@@ -91,8 +91,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             }
             setViewPadding(R.id.widget_settings_button, 0, 0, 0, 0)
             setViewPadding(R.id.hud_content_row, px(if (small) 10 else 8), 0, px(if (small) 10 else 48), 0)
-            setFloat(R.id.hud_battery_status, "setTextScaleX", if (small) 0.85f else 1f)
-            setFloat(R.id.hud_metric_line, "setTextScaleX", if (small) 0.85f else 1f)
+            setFloat(R.id.hud_battery_status, "setTextScaleX", if (small || medium) 0.85f else 0.9f)
+            setFloat(R.id.hud_metric_line, "setTextScaleX", if (small || medium) 0.85f else 0.9f)
             setInt(R.id.hud_battery_status, "setGravity", Gravity.START)
             setInt(R.id.hud_metric_line, "setGravity", Gravity.START)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
