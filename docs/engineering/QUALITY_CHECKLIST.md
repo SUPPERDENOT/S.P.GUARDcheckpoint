@@ -14,7 +14,9 @@
 - [x] Android identity unchanged: applicationId `com.superdenot.superdguard`, namespace `com.superdenot.powerguard`, versionName `1.0.0`, versionCode `1`.
 - [x] Locked P0 paths have 0 incremental diff from the task starting HEAD: `BatteryMonitorService.kt`, `PowerConnectionReceiver.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, `WidgetStyleResolver.kt`, `WidgetFrameRenderer.kt`, and `widget_telemetry_matrix_two.xml`.
 - [x] Read `scripts/validate-changelog.sh` and `scripts/ui-audit.sh`; added this dated changelog heading and updated `DESIGN.md`.
-- [ ] Exact-final-HEAD CI: pending; all required jobs and Embedded Provenance Gate must complete SUCCESS before delivery.
+- [x] CL1986 / Run ID `49558474471` passed on implementation HEAD `78a6efa524f2243631dfc610289c12769f9e4154`: Changelog Validation, Anti-Slop UI Audit Gate, Build/Unit Tests/APK Provenance, and Embedded Provenance Gate all SUCCESS; JUnit 793/793 across 95 XML suites.
+- [x] CL1986 APK artifact `android-debug-build-set-CL1986` (Artifact ID `16887774379`) verified; SHA-256 `9d7a1c3eeb5fbd24c2ea37f66ced82d7b24a8310ccd54370cd7dcbe42f8d6f1d`.
+- [ ] Exact-final-HEAD CI revalidation after the documentation-only audit report/changelog/checklist commits is pending; keep PR #24 OPEN / UNMERGED until the latest run completes SUCCESS.
 - [ ] Physical itel P55 / Peluncur OS itel 13.0.0.113 QA: NOT RUN. PR #24 must remain OPEN / UNMERGED.
 
 ---
