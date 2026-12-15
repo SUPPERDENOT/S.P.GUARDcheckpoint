@@ -1,3 +1,23 @@
+## 2026-12-15 — PR #24 P0 Manual Refresh & Widget Resize Corrections
+
+- [x] Replaced the manual widget-card click broadcast with explicit `ACTION_MANUAL_WIDGET_REFRESH = "com.superdenot.powerguard.action.MANUAL_WIDGET_REFRESH"`; Intent is component-explicit, package-scoped, has null data, both AppWidget ID extras, and `EXTRA_MANUAL_REFRESH=true`.
+- [x] Audited widget click PendingIntents: manual card refresh uses `FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`; Bento Deck's Bluetooth refresh remains its separate app-owned `BluetoothWidgetEventReceiver.ACTION_REFRESH`.
+- [x] `InstrumentWidgetProvider.onReceive()` recognizes the custom action or manual-refresh extra before `super.onReceive()`; the asynchronous receiver result is finished from `finally`.
+- [x] Starts and renders the cached widget snapshot at 25% immediately after the refresh tap, before sensor/Bluetooth reads; later phases remain 55%, 85%, and 100%.
+- [x] Added the custom action to exactly the four widget receiver intent-filters; no component attributes, permissions, services, or unrelated manifest entries changed.
+- [x] Both `widget_refresh_progress` and `widget_refresh_progress_light` are determinate, max=100, and fixed to `layout_height/minHeight/maxHeight=3dp` in Precision Telemetry, Telemetry Matrix, Bento Deck, Tactical HUD, and the shared refresh overlay.
+- [x] Verified 0 raw `<View>` tags in all 9 provider/runtime/preview widget layout XMLs and the separate refresh overlay; the locked `widget_telemetry_matrix_two.xml` was read-only during this change.
+- [x] Tactical HUD: Gear is `GONE` below 185dp; Gear is visible at 48×48dp from 3×1 upward. All three width tiers use the spaced `" • "` separator; 2×1 uses 11.5dp text and 10dp horizontal padding, 3×1 uses 12.5dp, and 4×1 uses 12dp.
+- [x] Telemetry Matrix: both grid columns remain `0dp` + `layout_weight="1"`; compact width below 255dp uses 10dp card padding, 6dp column gap, 10.5dp labels, 13.5–14.5dp values, and single-line end ellipsis.
+- [x] Added regression coverage for action/manifest registration, Gear visibility and touch-target dimensions, separator spacing, 3dp min/max heights, and the 210dp 3×2 Matrix tier.
+- [x] Android identity unchanged: applicationId `com.superdenot.superdguard`, namespace `com.superdenot.powerguard`, versionName `1.0.0`, versionCode `1`.
+- [x] Locked P0 paths have 0 incremental diff from the task starting HEAD: `BatteryMonitorService.kt`, `PowerConnectionReceiver.kt`, Room entities/schema/DAOs/migrations, `RECOVERY_HOLD`, `WidgetStyleResolver.kt`, `WidgetFrameRenderer.kt`, and `widget_telemetry_matrix_two.xml`.
+- [x] Read `scripts/validate-changelog.sh` and `scripts/ui-audit.sh`; added this dated changelog heading and updated `DESIGN.md`.
+- [ ] Exact-final-HEAD CI: pending; all required jobs and Embedded Provenance Gate must complete SUCCESS before delivery.
+- [ ] Physical itel P55 / Peluncur OS itel 13.0.0.113 QA: NOT RUN. PR #24 must remain OPEN / UNMERGED.
+
+---
+
 ## 2026-12-15 — PR #24 P1 Audit Closeout (Implementation)
 
 - [x] Synced main after PR #26 into this branch using a two-parent merge commit; PR #24 remains OPEN / UNMERGED.
