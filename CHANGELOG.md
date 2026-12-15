@@ -1,3 +1,16 @@
+## 2026-12-15 — Final CI Verification: In-App Build Provenance
+
+### Added
+- Verified embedded asset extraction, CL and PR-head SHA binding, offline-safe reader tests, and APK checksum traceability on the latest implementation head.
+
+### Verification status
+- PR CI CL1887 / Run ID 49479387185: Changelog Validation, Anti-Slop UI Audit Gate, Build/Unit Tests/APK Provenance all COMPLETED / SUCCESS.
+- JUnit XML: 605 tests passed, 0 failures, 0 errors, 0 skipped.
+- Embedded Provenance Gate: PASS; artifact android-debug-build-set-CL1887 ID 16851235676; APK SHA-256 733365d037519083fb2a183116c3d5599e9e70a65e0a45de133c7bc8d8f59b8c.
+- Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
+
+---
+
 ## 2026-12-15 — Keep In-App Changelog Highlight Focused on Changes
 
 ### Fixed

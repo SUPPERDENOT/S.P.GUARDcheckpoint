@@ -4,7 +4,7 @@
 - [x] Confirmed changelog_highlight included a prior verification-status bullet that was stale for the current CI run.
 - [x] Updated the generator to summarize the first non-verification change section only.
 - [x] CL1885 baseline: all 3 required jobs SUCCESS; JUnit 605 passed, 0 failed, 0 errors, 0 skipped; Embedded Provenance Gate PASS; checksum PASS.
-- [ ] Exact-HEAD CI for this metadata-summary correction: PENDING.
+- [x] Exact-HEAD CI for metadata-summary correction: CL1887 SUCCESS.
 - [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
 
 ---
@@ -13,8 +13,8 @@
 
 - [x] Inspected CL1882 GitHub Actions logs and confirmed failures occurred during default Application / WorkManager initialization, before reader assertions.
 - [x] Added a minimal Robolectric test Application to BuildProvenanceReaderTest.
-- [ ] Re-run all CI jobs on the latest branch HEAD and inspect JUnit XML.
-- [ ] Verify actual APK asset inclusion, Embedded Provenance Gate, sidecar, and checksum.
+- [x] Re-run all CI jobs on latest implementation HEAD and inspect JUnit XML: CL1887 SUCCESS; 605 passed.
+- [x] Verified actual APK asset inclusion, Embedded Provenance Gate, sidecar, and checksum in CL1887 artifact.
 - [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
 
 ---
@@ -24,7 +24,7 @@
 - [x] Inspected CL1881 GitHub Actions job log and identified the exact failing test and generated asset path.
 - [x] Corrected the Gradle asset output to app/src/main/assets/build-provenance.json.
 - [x] Added Robolectric runner/API 34 to BuildProvenanceReaderTest so org.json uses the Android-compatible test runtime.
-- [ ] Re-run all required CI jobs on the new branch HEAD.
+- [x] Re-run all required CI jobs on latest implementation HEAD: CL1887 SUCCESS.
 - [ ] Inspect the final JUnit XML, embedded APK asset, provenance sidecar, and checksum.
 - [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
 
@@ -40,12 +40,12 @@
 - [x] Added offline-safe reader, Settings Version action/dialog, clipboard summary, and reader tests.
 - [x] Added six Copilot/AGENTS anti-hallucination guardrails.
 - [x] Added dated changelog entry and this task checklist.
-- [ ] Exact-HEAD GitHub Actions (Changelog Validation, Anti-Slop UI Audit Gate, Build/Unit Tests/Provenance): PENDING.
-- [ ] Embedded APK asset extraction, metadata assertions, JUnit XML inspection, artifact and SHA-256 verification: PENDING exact-HEAD CI.
+- [x] Exact-HEAD GitHub Actions verified on implementation HEAD cdd762b / PR CI CL1887: all three required jobs COMPLETED / SUCCESS.
+- [x] Embedded APK asset extraction, CL/SHA metadata assertions, 86 JUnit XML files (605 passed, 0 failed/errors/skipped), artifact ID 16851235676, and SHA-256 verified on CL1887.
 - [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
 - [x] P0 protected runtime files are not included in this stage's intended change set.
 
-Verification boundary: source implementation is staged for CI. Do not mark automated checks PASS until the latest PR HEAD completes all required jobs and the JUnit XML / actual APK asset are inspected.
+Verification boundary: implementation CI evidence is CL1887 on HEAD cdd762b; subsequent documentation-only follow-up is subject to its own exact-HEAD CI run.
 
 ---
 
