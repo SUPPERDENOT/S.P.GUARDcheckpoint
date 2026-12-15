@@ -303,6 +303,53 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(0f, params.marginEnd / density, 0.5f)
     }
 
+    @Test fun telemetryMatrixThreeByTwoAt210DpUsesResponsiveHalfWidthColumns() {
+        val widgetId = 24_920
+        val manager = AppWidgetManager.getInstance(context)
+        manager.bindAppWidgetIdIfAllowed(widgetId, ComponentName(context, TelemetryMatrixWidgetProvider::class.java))
+        manager.updateAppWidgetOptions(widgetId, android.os.Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 210)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 280)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110)
+        })
+        val metrics = listOf(
+            WidgetMetric.BATTERY_STATUS,
+            WidgetMetric.DEEP_SLEEP_PERCENT,
+            WidgetMetric.CHARGING_ETA,
+            WidgetMetric.CURRENT_MA
+        )
+        val config = WidgetConfig(metricOrder = metrics, visibleMetrics = metrics.toSet())
+        val snapshot = WidgetSnapshotStore(context).readSnapshot()
+        val view = TelemetryMatrixWidgetProvider().createRemoteViews(context, snapshot, widgetId, config)
+            .apply(context, android.widget.FrameLayout(context))
+        val density = context.resources.displayMetrics.density
+        assertEquals(10f, view.findViewById<View>(R.id.matrix_content).paddingStart / density, 0.5f)
+        assertEquals(10f, view.findViewById<View>(R.id.matrix_content).paddingEnd / density, 0.5f)
+        val left = view.findViewById<LinearLayout>(R.id.matrix_metric_cell_1)
+        val right = view.findViewById<LinearLayout>(R.id.matrix_metric_cell_2)
+        val leftParams = left.layoutParams as LinearLayout.LayoutParams
+        val rightParams = right.layoutParams as LinearLayout.LayoutParams
+        assertEquals(0, leftParams.width)
+        assertEquals(0, rightParams.width)
+        assertEquals(1f, leftParams.weight, 0f)
+        assertEquals(1f, rightParams.weight, 0f)
+        assertEquals(3f, leftParams.marginEnd / density, 0.5f)
+        assertEquals(3f, rightParams.marginStart / density, 0.5f)
+        assertEquals(10.5f, view.findViewById<TextView>(R.id.matrix_metric_1_label).textSize / density, 0.1f)
+        assertEquals(14.5f, view.findViewById<TextView>(R.id.matrix_metric_1_value).textSize / density, 0.1f)
+        assertEquals(13.5f, view.findViewById<TextView>(R.id.matrix_metric_3_value).textSize / density, 0.1f)
+        listOf(
+            R.id.matrix_metric_1_label, R.id.matrix_metric_1_value,
+            R.id.matrix_metric_3_label, R.id.matrix_metric_3_value,
+            R.id.matrix_metric_3_subtitle
+        ).forEach { id ->
+            val text = view.findViewById<TextView>(id)
+            assertEquals(1, text.maxLines)
+            assertEquals(android.text.TextUtils.TruncateAt.END, text.ellipsize)
+        }
+    }
+
     @Test fun tacticalHudPercentageSpacingMatchesEffectiveWidthTiersAndKeepsTextColumnBalanced() {
         val cases = listOf(
             Triple(140, View.GONE, 0f),
@@ -1805,7 +1852,7 @@ class WidgetProviderRemoteViewsTest {
         providers.forEach { (providerClass, widgetId) ->
             val intent = requireNotNull(createWidgetTapRefreshIntent(context, providerClass, widgetId))
             assertEquals(ACTION_MANUAL_WIDGET_REFRESH, intent.action)
-            assertEquals(context.packageName, intent.package)
+            assertEquals(context.packageName, intent.`package`)
             assertEquals(ComponentName(context, providerClass), intent.component)
             assertEquals(listOf(widgetId), intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
             assertEquals(widgetId, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
