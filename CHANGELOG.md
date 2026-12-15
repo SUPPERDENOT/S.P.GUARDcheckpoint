@@ -9,7 +9,9 @@
 - Added the Telemetry Matrix compact tier below 255dp: 10dp card padding, 6dp column gap, 10.5dp labels, 13.5–14.5dp values, and end ellipsis for single-line metric labels/values/subtitles. Both metric columns retain equal 0dp/weight=1 allocation.
 
 ### Verification status
-- Source and test updates are committed to `feat/home-screen-instrument-widgets-part-2-final`; exact-HEAD GitHub Actions verification is pending.
+- Implementation HEAD `78a6efa524f2243631dfc610289c12769f9e4154` passed CL1986 (Run ID `49558474471`): 793/793 JUnit tests passed across 95 XML suites; Changelog Validation, Anti-Slop UI Audit Gate, Build/Unit Tests/APK Provenance, and Embedded Provenance Gate all succeeded.
+- CL1986 build artifact: `android-debug-build-set-CL1986` (Artifact ID `16887774379`); APK SHA-256 `9d7a1c3eeb5fbd24c2ea37f66ced82d7b24a8310ccd54370cd7dcbe42f8d6f1d`.
+- The detailed audit report addendum is a subsequent documentation-only commit; exact-final-HEAD CI is re-running to validate that report update.
 - Unit coverage updated for the custom action and four manifest registrations, Tactical HUD Gear/separator tiers, determinate 3dp bars, and the Telemetry Matrix 210dp 3×2 resize tier.
 - Android identity remains unchanged: applicationId `com.superdenot.superdguard`, namespace `com.superdenot.powerguard`, versionName `1.0.0`, versionCode `1`.
 - Locked P0 service, receiver, Room, recovery, style/frame renderer, and two-metric Matrix XML files remain untouched.
