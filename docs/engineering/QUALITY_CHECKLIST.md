@@ -1,3 +1,22 @@
+## 2026-12-15 — In-App Version & Embedded Build Provenance
+
+- [x] Confirmed branch feat/in-app-version-provenance-card was created from merged PR #25 commit ecc418158230d6a73bc314f12c981cc896b99775.
+- [x] Read AGENTS.md, Development Standards, Quality Checklist, DESIGN.md, Anti-Slop Policy, Android Engineering Guide/Skills Index, ChatGPT Workflow, Build Provenance policy, provenance generator, changelog validator, UI audit, Gradle configuration, and CI workflow.
+- [x] Read upstream Android baseline/testing/Compose and Anti-Slop UI/human skill sources from the supplied archives.
+- [x] Kept applicationId, namespace, version name/code unchanged.
+- [x] Added shared embedded/post-build provenance schema, Gradle providers and non-cacheable preBuild generation, and APK-internal CI validation.
+- [x] Added offline-safe reader, Settings Version action/dialog, clipboard summary, and reader tests.
+- [x] Added six Copilot/AGENTS anti-hallucination guardrails.
+- [x] Added dated changelog entry and this task checklist.
+- [ ] Exact-HEAD GitHub Actions (Changelog Validation, Anti-Slop UI Audit Gate, Build/Unit Tests/Provenance): PENDING.
+- [ ] Embedded APK asset extraction, metadata assertions, JUnit XML inspection, artifact and SHA-256 verification: PENDING exact-HEAD CI.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+- [x] P0 protected runtime files are not included in this stage's intended change set.
+
+Verification boundary: source implementation is staged for CI. Do not mark automated checks PASS until the latest PR HEAD completes all required jobs and the JUnit XML / actual APK asset are inspected.
+
+---
+
 ## 2026-12-14 — Automated APK Provenance & Changelog CI
 
 - [x] Confirmed and reused the existing `docs/build-provenance-policy` branch; no changes were made to `main`.

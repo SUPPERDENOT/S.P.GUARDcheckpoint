@@ -59,10 +59,55 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Prepare build identity environment
+        shell: bash
+        run: |
+          GIT_SHA='\${{ github.event.pull_request.head.sha || github.sha }}'
+          GIT_SHA_SHORT="\${GIT_SHA:0:7}"
+          GIT_BRANCH='\${{ github.head_ref || github.ref_name }}'
+          BUILD_TIME_WIB="$(TZ='Asia/Jakarta' date '+%d %b %Y, %H:%M WIB')"
+          echo "CI_CL=CL\${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "GIT_SHA=$GIT_SHA" >> "$GITHUB_ENV"
+          echo "GIT_SHA_SHORT=$GIT_SHA_SHORT" >> "$GITHUB_ENV"
+          echo "GIT_BRANCH=$GIT_BRANCH" >> "$GITHUB_ENV"
+          echo "BUILD_TIME_WIB=$BUILD_TIME_WIB" >> "$GITHUB_ENV"
+          echo "CI_RUN_ID=\${{ github.run_id }}" >> "$GITHUB_ENV"
       - name: Pre-warm Robolectric SDK artifacts
         run: gradle --no-daemon :app:prepareRobolectricSdk
       - name: Build debug APK and run unit tests
         run: gradle --no-daemon testDebugUnitTest assembleDebug
+      - name: Embedded Provenance Gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          EMBEDDED="build/embedded-build-provenance.json"
+          mkdir -p build
+          unzip -p "$APK" assets/build-provenance.json > "$EMBEDDED"
+          test -s "$EMBEDDED"
+          export EXPECTED_CI_CL="$CI_CL"
+          export EXPECTED_GIT_SHA="$GIT_SHA"
+          export EVENT_NAME="\${{ github.event_name }}"
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          data = json.loads(Path("build/embedded-build-provenance.json").read_text(encoding="utf-8"))
+          if data.get("ci", {}).get("cl") != os.environ["EXPECTED_CI_CL"]:
+              raise SystemExit("Embedded provenance CL does not match this workflow run")
+          source = data.get("source", {})
+          actual_sha = source.get("pull_request_head_sha") if os.environ["EVENT_NAME"] == "pull_request" else source.get("build_commit_sha")
+          if actual_sha != os.environ["EXPECTED_GIT_SHA"]:
+              raise SystemExit("Embedded provenance source SHA does not match this workflow event")
+          details = data.get("build_details", {})
+          if not isinstance(details.get("recent_commits"), list):
+              raise SystemExit("Embedded provenance recent_commits must be an array")
+          print("Embedded Provenance Gate passed.")
+          print(f'CL: {data["ci"]["cl"]}')
+          print(f'Source SHA: {actual_sha}')
+          print(f'Git short SHA: {details.get("git_sha_short", "")}')
+          print(f'Recent commits: {len(details["recent_commits"])}')
+          PY
       - name: Generate traceable APK build set
         env:
           GITHUB_SHA: ${{ github.sha }}

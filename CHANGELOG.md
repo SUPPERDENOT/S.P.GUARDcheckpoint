@@ -1,3 +1,19 @@
+## 2026-12-15 — In-App Version & Embedded Build Provenance
+
+### Added
+- Added a Settings Version action and scrollable Informasi Build & Version dialog with embedded CI/Git/build metadata, offline-safe BuildConfig fallback, and clipboard export.
+- Extended the single provenance generator to produce the same nested JSON schema before APK assembly and after APK creation, including WIB build time, short SHA, commit subject/history, and changelog highlight.
+- Added non-cacheable Gradle embedded-provenance generation before preBuild, BuildConfig environment identity fields, and an APK-internal Embedded Provenance Gate in GitHub Actions.
+- Added Compose/reader unit tests and six mandatory Copilot/agent anti-hallucination guardrails.
+
+### Verification status
+- Implementation: on feat/in-app-version-provenance-card; PR and CI verification pending.
+- Android unit tests, APK assembly, actual APK asset extraction, checksum, and GitHub artifact inspection: PENDING exact-HEAD CI.
+- Physical-device QA: NOT RUN; the itel P55 / Peluncur OS itel 13.0.0.113 test remains required.
+- Android identity remains applicationId=com.superdenot.superdguard, namespace=com.superdenot.powerguard, versionName=1.0.0, versionCode=1.
+
+---
+
 ## 2026-12-14 — Automated APK Provenance & Changelog CI
 
 ### Added
