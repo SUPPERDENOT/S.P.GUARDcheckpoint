@@ -42,12 +42,14 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val views = baseViews(context, layout, snapshot, 180f / 110f, appWidgetId, effective).apply {
-            val cardPadding = px(if (compact) 10 else 8)
-            setViewPadding(R.id.matrix_content, cardPadding, 0, cardPadding, 0)
-            setViewPadding(R.id.matrix_header_row, px(if (compact) 10 else 12), px(8), px(if (compact) 10 else 8), 0)
-            val cellPadding = px(if (compact) 4 else 8)
-            listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2, R.id.matrix_metric_cell_3, R.id.matrix_metric_cell_4)
-                .forEach { setViewPadding(it, cellPadding, 0, cellPadding, 0) }
+            if (!two) {
+                val cardPadding = px(if (compact) 10 else 8)
+                setViewPadding(R.id.matrix_content, cardPadding, 0, cardPadding, 0)
+                setViewPadding(R.id.matrix_header_row, px(if (compact) 10 else 12), px(8), px(if (compact) 10 else 8), 0)
+                val cellPadding = px(if (compact) 4 else 8)
+                listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2, R.id.matrix_metric_cell_3, R.id.matrix_metric_cell_4)
+                    .forEach { setViewPadding(it, cellPadding, 0, cellPadding, 0) }
+            }
             setTextViewText(R.id.matrix_header, "DIAGNOSTIK")
             setTextViewTextSize(R.id.matrix_header, TypedValue.COMPLEX_UNIT_DIP, if (compact) 11f else 12f)
             setTextViewText(R.id.matrix_updated_at, if (effective.cardTapAction == WidgetCardTapAction.REFRESH_WIDGET) {
