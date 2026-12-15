@@ -1,3 +1,13 @@
+## 2026-12-15 — Isolate Provenance Reader Tests from WorkManager Startup
+
+- [x] Inspected CL1882 GitHub Actions logs and confirmed failures occurred during default Application / WorkManager initialization, before reader assertions.
+- [x] Added a minimal Robolectric test Application to BuildProvenanceReaderTest.
+- [ ] Re-run all CI jobs on the latest branch HEAD and inspect JUnit XML.
+- [ ] Verify actual APK asset inclusion, Embedded Provenance Gate, sidecar, and checksum.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
+
+---
+
 ## 2026-12-15 — CI Correction: Embedded Asset Path & Reader Test Runtime
 
 - [x] Inspected CL1881 GitHub Actions job log and identified the exact failing test and generated asset path.

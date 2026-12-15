@@ -9,8 +9,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+class BuildProvenanceReaderTestApplication : android.app.Application()
+
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], application = BuildProvenanceReaderTestApplication::class)
 class BuildProvenanceReaderTest {
     @Test
     fun parsesNestedEmbeddedProvenanceJson() {

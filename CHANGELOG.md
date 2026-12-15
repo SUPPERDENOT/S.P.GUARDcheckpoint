@@ -1,3 +1,14 @@
+## 2026-12-15 — Isolate Provenance Reader Tests from WorkManager Startup
+
+### Fixed
+- Configured the Robolectric reader test to use a minimal test Application. The default manifest Application initializes WorkManager during Robolectric startup and caused all four reader tests to fail before assertions ran.
+
+### Verification status
+- Root cause confirmed from GitHub Actions CL1882 logs: four reader tests failed at WorkManagerImpl.java:179; 601 unrelated tests were not reported as failing.
+- Minimal Application isolation committed on feat/in-app-version-provenance-card; latest-HEAD CI rerun pending.
+
+---
+
 ## 2026-12-15 — CI Correction: Embedded Asset Path & Reader Test Runtime
 
 ### Fixed
