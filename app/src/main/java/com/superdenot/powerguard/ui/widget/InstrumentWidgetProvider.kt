@@ -234,6 +234,29 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    /**
+     * In-process counterpart to the protected system APPWIDGET_UPDATE broadcast.
+     * App-owned refresh sources use this path so Android never has to accept a protected broadcast from us.
+     */
+    internal fun dispatchRefresh(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
+        val app = context.applicationContext
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                WidgetTelemetryObserver.ensureStarted(app)
+                beforeRender(app)
+                val snapshot = readWidgetSnapshotWithSensorFallback(app)
+                appWidgetIds.forEach { id ->
+                    if (id in manager.getAppWidgetIds(ComponentName(app, javaClass))) {
+                        val config = WidgetConfigStore(app).read(id)
+                        updateWidget(app, manager, id, config, snapshot)
+                    }
+                }
+            } catch (error: Exception) {
+                Log.w("PowerGuard", "Dispatched widget refresh failed", error)
+            }
+        }
+    }
+
     final override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
         super.onAppWidgetOptionsChanged(context, manager, appWidgetId, newOptions)
         val pending = goAsync()
