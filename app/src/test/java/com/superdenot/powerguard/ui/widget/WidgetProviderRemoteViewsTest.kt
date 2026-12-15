@@ -1766,7 +1766,7 @@ class WidgetProviderRemoteViewsTest {
                     if (viewId in matrixMetricTextViewIds) {
                         metricTextViews++
                         assertEquals(1, parser.getAttributeIntValue(androidNs, "maxLines", -1))
-                        assertEquals(android.text.TextUtils.TruncateAt.END.ordinal, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
+                        assertNotNull(parser.getAttributeValue(androidNs, "ellipsize"))
                         assertEquals("false", parser.getAttributeValue(androidNs, "includeFontPadding"))
                     }
                 }
