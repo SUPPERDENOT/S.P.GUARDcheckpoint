@@ -1,3 +1,21 @@
+## 2026-12-15 — PR #24 P0 Manual Refresh IPC & Compact Widget Corrections
+
+### Fixed
+- Replaced the widget-card manual-refresh click broadcast with the explicit app-owned `com.superdenot.powerguard.action.MANUAL_WIDGET_REFRESH` action, package-scoped to the app and carrying both widget ID extras plus `EXTRA_MANUAL_REFRESH=true`. Registered the action only on the four widget receivers.
+- Rendered the cached widget snapshot immediately at the initial 25% scan phase before sensor/Bluetooth reads; kept asynchronous completion protected by `finally`.
+- Locked both dark/light refresh scan bars to `3dp` using `layout_height`, `minHeight`, and `maxHeight` in all five runtime refresh layouts.
+- Restored Tactical HUD spacing with the literal `" • "` separator across 2×1, 3×1, and 4×1. Gear is `GONE` below 185dp; it returns as a 48×48dp target from 3×1. The 2×1 tier uses 11.5dp text and 10dp horizontal content padding; 3×1 uses 12.5dp and 4×1 uses 12dp.
+- Added the Telemetry Matrix compact tier below 255dp: 10dp card padding, 6dp column gap, 10.5dp labels, 13.5–14.5dp values, and end ellipsis for single-line metric labels/values/subtitles. Both metric columns retain equal 0dp/weight=1 allocation.
+
+### Verification status
+- Source and test updates are committed to `feat/home-screen-instrument-widgets-part-2-final`; exact-HEAD GitHub Actions verification is pending.
+- Unit coverage updated for the custom action and four manifest registrations, Tactical HUD Gear/separator tiers, determinate 3dp bars, and the Telemetry Matrix 210dp 3×2 resize tier.
+- Android identity remains unchanged: applicationId `com.superdenot.superdguard`, namespace `com.superdenot.powerguard`, versionName `1.0.0`, versionCode `1`.
+- Locked P0 service, receiver, Room, recovery, style/frame renderer, and two-metric Matrix XML files remain untouched.
+- Physical itel P55 / Peluncur OS itel 13.0.0.113 verification remains NOT RUN; PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-15 — PR #24 P1 Tactical HUD Gear & Resize Contract
 
 ### Fixed
