@@ -1,4 +1,4 @@
-# PR #24 — Laporan Audit dan Verifikasi Akhir Refresh Widget
+# PR #24 — Final P1 Widget Audit & Verification
 
 ## 1. Identitas dan status
 
@@ -7,184 +7,233 @@
 | Repository | SUPPERDENOT/S.P.GUARDcheckpoint |
 | PR | [#24](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/pull/24) |
 | Branch | feat/home-screen-instrument-widgets-part-2-final |
-| Base audit SHA | 44d86849d7c5cf8d5819e372c44e10dff3722223 |
-| Implementation/source-test SHA | 5eba12af05849113f3cbfb5ab4ee2cb9975a9b1c |
-| Package | com.superdenot.powerguard |
-| PR state at implementation verification | OPEN / UNMERGED |
-| Merge / force-push / main operation | Tidak dilakukan |
+| Base branch | main |
+| Main SHA yang disinkronkan | 072802846b4746fb75bac0056bfe97c2923867bd |
+| Merge commit sinkronisasi main → PR #24 | 6d0a7ca0037e2a9112ba1c1ebe1394bcd247e828 |
+| Final PR head/source SHA terverifikasi | ccb82409110f6eefbabd030d91ed1597448cd7b7 |
+| PR merge-ref commit yang diuji CI | 3f9bcc67d8e4e55f6e2faf60b115278e832e12d8 |
+| Status PR | OPEN / UNMERGED |
+| Merge / force-push | Tidak dilakukan |
 | Physical HiOS / itel P55 QA | NOT RUN |
 
-Path aktual source widget adalah app/src/main/java/com/superdenot/powerguard/ui/widget/. Path widget/ tanpa ui/ pada brief tidak cocok dengan struktur repository.
+Merge commit `6d0a7ca` memiliki main SHA `0728028` sebagai parent. Karena main sudah menjadi ancestor branch, tidak dibuat merge kedua yang tidak diperlukan. PR #24 tetap terbuka dan belum digabung.
 
-## 2. Ringkasan audit awal
+## 2. P1-1 — Gear Tactical HUD 48×48dp pada 2×1
 
-### 2.1 IPC refresh — akar masalah terverifikasi
+### Implementasi aktual
 
-Pada base SHA:
-- manualRefreshRequestCode(appWidgetId) menggunakan appWidgetId * 31 + 17.
-- createWidgetTapRefreshIntent() membuat Intent eksplisit ke provider dengan ACTION_APPWIDGET_UPDATE, EXTRA_APPWIDGET_IDS, dan EXTRA_MANUAL_REFRESH=true.
-- Intent tersebut juga menetapkan setData(Uri.parse("powerguard://widget/manual-refresh/$appWidgetId")).
-- EXTRA_APPWIDGET_ID belum dikirim.
+`TacticalHudWidgetProvider.kt` menentukan tier kecil di bawah 185dp, menghilangkan gauge dan persentase baterai pada tier tersebut, tetapi mempertahankan dua baris teks telemetri. Gear selalu dipaksa terlihat dan targetnya 48×48dp:
 
-Akar masalah yang terbukti adalah Intent.data non-null pada broadcast manual refresh. Request code per widget dan EXTRA_APPWIDGET_IDS sudah mengidentifikasi target; URI tambahan tidak diperlukan. Implementasi sekarang mempertahankan explicit provider broadcast, menambah EXTRA_APPWIDGET_ID, dan tidak mengatur Intent.data sehingga null.
+```kotlin
+setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
+setTextViewTextSize(
+    R.id.widget_settings_button,
+    TypedValue.COMPLEX_UNIT_DIP,
+    if (small || medium) 16f else 20f
+)
+setViewPadding(R.id.widget_settings_button, 0, 0, 0, 0)
+setViewPadding(R.id.hud_content_row, if (small) 0 else px(8), 0, px(48), 0)
+setFloat(R.id.hud_battery_status, "setTextScaleX", if (small) 0.85f else 1f)
+setFloat(R.id.hud_metric_line, "setTextScaleX", if (small) 0.85f else 1f)
+```
 
-onReceive() sudah mengintersep ACTION_APPWIDGET_UPDATE + EXTRA_MANUAL_REFRESH sebelum super.onReceive(); bagian ini dipertahankan. goAsync() tetap diselesaikan melalui AtomicBoolean guard di finally.
+Runtime sizing memakai API RemoteViews yang tersedia mulai Android 12/API 31. Untuk API lebih lama, ukuran 48dp tetap berasal dari XML:
 
-### 2.2 Isolasi MainActivity — koreksi berdasarkan source
+```kotlin
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    setViewLayoutWidth(
+        R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP
+    )
+    setViewLayoutHeight(
+        R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP
+    )
+}
+```
 
-Audit tidak menemukan PendingIntent.getActivity(MainActivity) pada cabang WidgetCardTapAction.REFRESH_WIDGET di InstrumentWidgetProvider.baseViews(). Cabang refresh memakai PendingIntent.getBroadcast() ke provider. WidgetDeepLinkContract dipakai untuk aksi kartu non-refresh. Pada Bento, tombol permission action disembunyikan saat card action adalah REFRESH_WIDGET.
+XML `widget_tactical_hud.xml`:
 
-Jadi tidak ada bukti bahwa MainActivity memang dipasang pada jalur refresh di base SHA. Perbaikan mempertahankan jalur broadcast dan menambah click target root serta main content container. Aksi OFF tetap tanpa body click PendingIntent.
+```xml
+<TextView
+    android:id="@+id/widget_settings_button"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:elevation="2dp"
+    android:layout_gravity="end|center_vertical"
+    android:gravity="center"
+    android:contentDescription="Pengaturan widget"
+    android:text="⚙"
+    android:textSize="20dp"
+    android:maxLines="1"
+    android:ellipsize="end" />
+```
 
-Enum yang benar-benar tersimpan saat ini adalah OVERVIEW, CHARGING, ANALYSIS, POPUP_CHECK, CHARGER_30D, REFRESH_WIDGET, dan OFF. Repository tidak memiliki enum OPEN_APP atau NONE. Tidak ada enum atau skema preferensi yang diubah.
+Regression coverage diperbarui untuk:
+- Gear tetap `View.VISIBLE` pada lebar 160dp / 2×1.
+- Lebar dan tinggi Gear 48dp pada semua tier.
+- Padding area konten menyediakan ruang 48dp untuk Gear.
+- Label status dan metrik memakai bentuk compact pada tier sempit.
+- Fallback XML 48dp diverifikasi pada API 26; RemoteViews resize API hanya dipanggil pada API 31+.
 
-### 2.3 Aset animasi lama
+### Hasil P1-1
 
-Ditemukan pada base SHA:
-- widget_scan_bar_dark.xml dan widget_scan_bar_light.xml masih berupa animated-vector.
-- widget_scan_bar_vector_dark.xml dan widget_scan_bar_vector_light.xml adalah vector target.
-- widget_scan_bar_translate.xml berisi objectAnimator repeatCount=infinite dengan durasi 650ms.
-- widget_water_wave_overlay masih menjadi child pada empat layout runtime: Precision, Matrix, Bento, dan Tactical HUD.
-- Empat layout runtime dan widget_refresh_progress_overlay.xml mendeklarasikan progress bar indeterminate.
+<badge color="success">SOURCE + REGRESSION TEST PASS</badge>
 
-Tidak ditemukan file terpisah bernama widget_refresh_sweep_ring_* atau widget_water_wave* pada tree base SHA; water-wave merupakan view child di empat layout runtime.
+CI CL1906 lulus seluruh unit test, termasuk regresi Tactical HUD.
 
-## 3. Implementasi
+## 3. P1-2 — DESIGN.md dan kontrak resize metadata
 
-### 3.1 Top-Edge Luminous Scan Bar
+Metadata provider dipertahankan sesuai kontrak yang diuji:
 
-Lima layout yang dapat diubah (empat runtime + widget_refresh_progress_overlay.xml) sekarang menggunakan dua ProgressBar horizontal dark/light:
-- height 3dp dan layout_gravity top;
-- android:indeterminate=false;
-- max 100, progress awal 0;
-- progressDrawable menggunakan clipped layer-list dark/light.
+| Widget | Metadata resize | Kontrak DESIGN.md |
+|---|---|---|
+| Tactical HUD | `resizeMode="horizontal"`; default 4×1; `minResizeWidth=140dp`; maksimum 360dp | 2×1–4×1, horizontal-only |
+| Telemetry Matrix | `resizeMode="horizontal"`; default 3×2; rentang lebar 180–360dp | 3×2–4×2, horizontal-only |
+| Precision Telemetry | `resizeMode="none"`; target 2×2; footprint 104×110dp | Fixed 2×2 |
+| Bento Deck | `resizeMode="none"`; target 2×3; footprint 126×185dp | Fixed 2×3 |
 
-Drawable dark:
-- gradient #38BDF8 → #7DD3FC → #E0F2FE;
-- background #1A38BDF8.
+`DESIGN.md` telah diperbarui agar konsisten dengan empat file metadata XML tersebut. Regression test `manifestRegistersExactlyFourResizableProviders` memeriksa target cell dan mode resize provider.
 
-Drawable light:
-- gradient #0284C7 → #0369A1;
-- background #1A0284C7.
+### Hasil P1-2
 
-Tahapan elapsed-time:
-| Waktu target | Progress |
-|---:|---:|
-| 0ms | 25% |
-| 220ms | 55% |
-| 440ms | 85% |
-| 660ms | 100% |
-| 900ms | Bar disembunyikan |
+<badge color="success">DESIGN / XML CONTRACT ALIGNED</badge>
 
-Setiap tahap mengirim RemoteViews penuh melalui builder yang sama. Footer widgets menampilkan ✓ HH:mm setelah scan sampai 2000ms, kemudian kembali ke HH:mm. Tactical HUD tidak memiliki footer dan kembali ke IDLE pada 900ms.
+Tidak ada perubahan pada metadata provider untuk mengubah kontrak yang sudah lulus pengujian.
 
-Matrix dua-metrik memakai widget_refresh_progress_overlay.xml melalui RemoteViews. Overlay tersebut juga menerima nilai progress determinate; XML widget_telemetry_matrix_two.xml tetap 0 diff.
+## 4. Audit refresh, scan bar, dan layout
 
-### 3.2 Refresh broadcast dan click routing
+- Scan bar tetap determinate, horizontal, di tepi atas, tinggi 3dp, maksimum 100.
+- Tahapan progres tetap 25% → 55% → 85% → 100% pada 0ms, 220ms, 440ms, dan 660ms; progress window 900ms.
+- Matrix dua-metrik tetap menggunakan `widget_refresh_progress_overlay.xml`; `widget_telemetry_matrix_two.xml` tidak diubah.
+- `createWidgetTapRefreshIntent()` tidak menetapkan data URI. Test `cardTapRefreshUsesExplicitProviderIntentAndUniqueWidgetRequestCodes` dan `refreshWidgetRoutesRootAndMainContentToProviderBroadcastOnly` memverifikasi `Intent.data == null`.
+- Test `allWidgetLayoutsAvoidRawViewElements` memeriksa sembilan layout: Precision runtime/preview, Tactical runtime/preview, Bento runtime/preview, Matrix runtime/preview, dan Matrix two-metric. Tidak ada tag mentah `<View>`.
+- Git tree HEAD tidak memiliki `widget_scan_bar_vector_dark.xml`, `widget_scan_bar_vector_light.xml`, `widget_scan_bar_translate.xml`, atau path `widget_water_wave_overlay`.
+- `widget_refresh_progress_overlay.xml` adalah layout overlay tambahan di luar sembilan layout yang diperiksa oleh test raw-`<View>`; layout tersebut juga memakai ProgressBar determinate 3dp.
 
-Intent manual refresh:
-- explicit component: provider class;
-- action: AppWidgetManager.ACTION_APPWIDGET_UPDATE;
-- extras: EXTRA_APPWIDGET_ID, EXTRA_APPWIDGET_IDS, EXTRA_MANUAL_REFRESH=true;
-- data: null;
-- request code: REFRESH_REQUEST_CODE_BASE + appWidgetId * 31.
+## 5. Guardrail P0 dan identitas aplikasi
 
-REFRESH_WIDGET dipasang ke root dan kontainer konten utama:
-- Precision Telemetry: precision content stack/row;
-- Telemetry Matrix: grid rows atau metric cells untuk layout dua-metrik;
-- Bento Deck: body/empty-state container;
-- Tactical HUD: hud content row.
+Compare incremental dari merge commit sinkronisasi `6d0a7ca0037e2a9112ba1c1ebe1394bcd247e828` ke final source HEAD `ccb82409110f6eefbabd030d91ed1597448cd7b7` hanya menunjukkan perubahan pada CHANGELOG, DESIGN, Tactical HUD provider/layout/preview, widget regression tests, dan QUALITY_CHECKLIST.
 
-Gear dan tombol Bluetooth Refresh Bento tetap terpisah. Aksi OFF tidak memasang body PendingIntent. Refresh tidak diarahkan ke MainActivity.
+**0 diff incremental** pada area P0 berikut:
+- `BatteryMonitorService.kt`, `PowerConnectionReceiver.kt`.
+- Room entities, schema, DAOs, migrations.
+- `RECOVERY_HOLD`.
+- `AndroidManifest.xml`.
+- `WidgetStyleResolver.kt`, `WidgetFrameRenderer.kt`.
+- `widget_telemetry_matrix_two.xml`.
+- `app/build.gradle.kts` / identitas aplikasi.
 
-### 3.3 TRUE BLACK OLED dan render lifecycle
+Identitas yang diperiksa pada `app/build.gradle.kts`:
+- `applicationId = "com.superdenot.superdguard"`
+- `namespace = "com.superdenot.powerguard"`
+- `versionName = "1.0.0"`
+- `versionCode = 1`
 
-TRUE BLACK OLED tetap menggunakan WidgetStyleResolver yang ada: background #000000 dan opacity 100%. Tidak ada perubahan pada WidgetStyleResolver.kt atau WidgetFrameRenderer.kt. Regression test memeriksa color filter, imageAlpha 255, dan warna background hitam pada keempat provider dalam fase SCANNING, CONFIRMED, dan IDLE.
+Pengecualian Bluetooth pada `BatteryMonitorService.kt` adalah bagian dari baseline PR #24 yang sudah ada sebelum P1 follow-up ini; tidak ada perubahan incremental terhadap file tersebut pada rangkaian perbaikan ini.
 
-Periodic update tetap melewati full RemoteViews builder dan membaca konfigurasi per widget. Tidak ada partial update path baru.
+## 6. Verifikasi GitHub Actions final
 
-### 3.4 Aset yang dihapus
+[Android CI CL1906 / Run ID 49527479544](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/49527479544)
 
-- app/src/main/res/drawable/widget_scan_bar_vector_dark.xml
-- app/src/main/res/drawable/widget_scan_bar_vector_light.xml
-- app/src/main/res/animator/widget_scan_bar_translate.xml
-- View widget_water_wave_overlay dari empat layout runtime.
-
-widget_card_ripple dipertahankan karena merupakan feedback tap umum, bukan animasi refresh. widget_action_overlay tetap sebagai target navigasi transparan.
-
-## 4. Unit tests dan CI
-
-[Android CI Run #1854](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/49283250330)
-
-| Job / pemeriksaan | Status |
+| Pemeriksaan | Status |
 |---|---|
+| Changelog Validation | COMPLETED / SUCCESS |
 | Anti-Slop UI Audit Gate | COMPLETED / SUCCESS |
-| Build and Unit Tests | COMPLETED / SUCCESS |
-| assembleDebug | SUCCESS |
-| testDebugUnitTest | SUCCESS |
+| Build, Unit Tests & APK Provenance | COMPLETED / SUCCESS |
+| Embedded Provenance Gate | COMPLETED / SUCCESS |
+| `testDebugUnitTest` | SUCCESS |
+| `assembleDebug` | SUCCESS |
 
-JUnit XML artifact berisi 94 suite:
-- 786 tests;
-- 0 failures;
-- 0 errors;
-- 0 skipped.
+JUnit XML di dalam artifact diekstrak dan dijumlahkan dari 95 file suite:
+- Total: **791**
+- Lulus: **791**
+- Gagal: **0**
+- Error: **0**
+- Skipped: **0**
 
 Artifact:
-| Artifact | ID | Ukuran |
+| Nama | ID | Ukuran |
 |---|---:|---:|
-| android-debug-apk | 16750755613 | 18,053,896 bytes |
-| android-unit-test-reports | 16750490775 | 280,583 bytes |
+| `android-debug-build-set-CL1906` | `16871113621` | 18,362,808 bytes |
+| `android-build-provenance-index-CL1906` | `16872905396` | 519 bytes |
 
-SHA-256 APK: dcccaa6f0c6e9bc8ee0cee67652a732ff60b6e68006db99b373917586f56082e.
+APK:
+- File: `app-debug.apk`
+- Ukuran: 18,968,197 bytes
+- SHA-256: `5afef67c55a2e3655982bd60f93f522ae0f2628be9fc46b4230a02e736ce8993`
 
-Tidak ada local Gradle invocation; verifikasi build/test menggunakan GitHub Actions sesuai workflow branch.
+Checksum dihitung ulang dari APK di artifact dan cocok dengan `app-debug.sha256` serta `apk_sha256` pada run-level artifact index.
 
-## 5. Diff boundary
+## 7. Isi aktual assets/build-provenance.json di dalam APK
 
-### File implementasi yang berubah
-- app/src/main/java/com/superdenot/powerguard/ui/widget/InstrumentWidgetProvider.kt
-- app/src/main/java/com/superdenot/powerguard/ui/widget/TelemetryMatrixWidgetProvider.kt
-- app/src/main/res/layout/widget_precision_telemetry.xml
-- app/src/main/res/layout/widget_telemetry_matrix.xml
-- app/src/main/res/layout/widget_bento_deck.xml
-- app/src/main/res/layout/widget_tactical_hud.xml
-- app/src/main/res/layout/widget_refresh_progress_overlay.xml
-- app/src/main/res/drawable/widget_scan_bar_dark.xml
-- app/src/main/res/drawable/widget_scan_bar_light.xml
-- app/src/test/java/com/superdenot/powerguard/ui/widget/WidgetProviderRemoteViewsTest.kt
+Embedded Provenance Gate menjalankan `unzip -p app-debug.apk assets/build-provenance.json`, lalu memvalidasi CL dan source SHA terhadap event PR. JSON berikut diekstrak langsung dari APK CL1906, bukan dari file sidecar pasca-build:
 
-### File dokumentasi
-- CHANGELOG.md
-- docs/engineering/QUALITY_CHECKLIST.md
-- docs/engineering/PR24_FINAL_AUDIT_REPORT.md
+```json
+{
+  "schema_version": 1,
+  "artifact": {
+    "file_name": "app-debug.apk",
+    "size_bytes": 0,
+    "sha256": "EMBEDDED_PRE_BUILD",
+    "github_artifact_name": "android-debug-build-set-CL1906",
+    "github_artifact_id": null,
+    "github_artifact_id_note": "GitHub assigns the artifact ID after upload; see the run-level provenance index."
+  },
+  "application": {
+    "label": "Superd Guard",
+    "application_id": "com.superdenot.superdguard",
+    "gradle_namespace": "com.superdenot.powerguard",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "build_variant": "debug"
+  },
+  "source": {
+    "repository": "SUPPERDENOT/S.P.GUARDcheckpoint",
+    "branch": "feat/home-screen-instrument-widgets-part-2-final",
+    "git_ref": "refs/pull/24/merge",
+    "build_commit_sha": "3f9bcc67d8e4e55f6e2faf60b115278e832e12d8",
+    "pull_request_head_sha": "ccb82409110f6eefbabd030d91ed1597448cd7b7",
+    "event": "pull_request",
+    "workflow": "Android CI"
+  },
+  "ci": {
+    "cl": "CL1906",
+    "run_number": 1906,
+    "run_id": 49527479544,
+    "run_attempt": 1,
+    "run_url": "https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/49527479544",
+    "build_timestamp_utc": "2026-12-15T11:17:18Z"
+  },
+  "changelog": {
+    "file": "CHANGELOG.md",
+    "latest_heading": "2026-12-15 — PR #24 P1 Tactical HUD Gear & Resize Contract"
+  },
+  "verification": {
+    "unit_tests": "PENDING_PRE_BUILD",
+    "assemble_debug": "PENDING_PRE_BUILD",
+    "anti_slop_ui_audit": "REPORTED_AS_SEPARATE_WORKFLOW_JOB",
+    "workflow_conclusion": "PENDING_AT_ARTIFACT_GENERATION",
+    "physical_device_qa": "NOT_RUN_BY_CI"
+  },
+  "build_details": {
+    "build_time_wib": "15 Dec 2026, 18:16 WIB",
+    "git_sha_short": "ccb8240",
+    "last_commit_subject": "Merge ccb82409110f6eefbabd030d91ed1597448cd7b7 into 072802846b4746fb75bac0056bfe97c2923867bd",
+    "recent_commits": [
+      "3f9bcc6 Merge ccb82409110f6eefbabd030d91ed1597448cd7b7 into 072802846b4746fb75bac0056bfe97c2923867bd",
+      "ccb8240 test: verify 48dp Tactical HUD XML fallback on API 26",
+      "a2a781a test: use prewarmed API 26 for legacy widget target coverage",
+      "654ad85 test: verify Tactical HUD Gear target on pre-Android 12",
+      "7c4d52e fix(widget): guard RemoteViews gear sizing on API 31+"
+    ],
+    "changelog_highlight": "Kept the Tactical HUD Gear visible at the minimum 2×1 footprint with a 48×48dp touch target; compact status/telemetry text is abbreviated and scaled to fit beside it. • Aligned DESIGN.md widget footprint and resize statements with the tested widget provider metadata: Tactical HUD and Telemetry Matrix horizontal-only; Precision Telemetry fixed 2×2; Bento Deck fixed 2×3. • Preserved the determinate 3dp top-edge scan bars, refresh feedback phases, two-metric Matrix overlay, and opaque true-black default OLED surface."
+  }
+}
+```
 
-### File dihapus
-- widget_scan_bar_vector_dark.xml
-- widget_scan_bar_vector_light.xml
-- widget_scan_bar_translate.xml
+**Interpretasi penting:** embedded JSON memang dibuat sebelum APK final selesai. Karena itu `size_bytes=0`, `sha256=EMBEDDED_PRE_BUILD`, dan status test/build di dalam embedded JSON masih `PENDING_PRE_BUILD`. SHA-256 final APK dan artifact ID setelah upload dicatat pada sidecar `app-debug.provenance.json`, `app-debug.sha256`, dan run-level artifact index. Embedded Provenance Gate membuktikan identitas CL dan source SHA di dalam APK cocok dengan workflow PR.
 
-### File yang diaudit dan tetap tidak berubah
-- WidgetConfigStore.kt: key tap_action dan enum name konsisten; tidak perlu perubahan.
-- WidgetRefreshDispatcher.kt: dispatch tetap memakai ACTION_APPWIDGET_UPDATE; fase aktif dipertahankan oleh full provider builder.
-- WidgetResizeScaleTest.kt: tidak diubah karena resize geometry/scale contract tidak berubah.
-- WidgetSnapshotAndFormatterTest.kt: tidak diubah karena snapshot/formatter tidak berubah; progress stage dan RemoteViews regression ditambahkan pada WidgetProviderRemoteViewsTest.kt.
-- WidgetStyleResolver.kt, WidgetFrameRenderer.kt, MainActivity.kt, WidgetConfigActivity.kt.
-- AndroidManifest.xml, PowerGuardApp.kt, BatteryMonitorService.kt, PowerConnectionReceiver.kt.
-- AccessoryBenchmarkCalculator.kt, Room schema/entities/DAOs/migrations, RECOVERY_HOLD.
-- WidgetCanvasRenderer.kt, dependencies, SDK, package/version/build number.
-- widget_telemetry_matrix_two.xml, seluruh widget metadata, seluruh preview layouts.
+## 8. Pekerjaan tersisa dan keputusan
 
-Compare base SHA → implementation SHA tidak menunjukkan perubahan pada protected path di atas. Sembilan layout widget tetap memiliki regression guard untuk nol raw <View> tag.
-
-## 6. Risiko dan pekerjaan tersisa
-
-- Physical HiOS / itel P55 launcher QA: NOT RUN. Robolectric dan CI tidak membuktikan tampilan launcher OEM, penerimaan klik di home screen, atau rendering OLED pada panel fisik.
-- RemoteViews progress timing mengikuti scheduler Android; CI membuktikan tahapan nilai dan render contract, bukan cadence frame visual pada launcher.
-- Final dokumentasi-only commit akan menjalankan workflow PR lagi; hasil exact final HEAD akan dicatat pada delivery message setelah polling selesai.
-
-## 7. Keputusan akhir
-
-- Implementasi source/test SHA 5eba12af05849113f3cbfb5ab4ee2cb9975a9b1c: CI PASS.
-- Tidak ada perubahan package, versi aplikasi, dependency, SDK, arsitektur, lifecycle Battery Monitoring, sensor cadence, Room, atau RECOVERY_HOLD.
-- PR #24 harus tetap OPEN / UNMERGED.
-- Tidak ada merge ke main, force-push, atau operasi main-branch.
+- Physical QA pada launcher HiOS / itel P55, widget picker, dan tampilan perangkat nyata: **NOT RUN**. CI/Robolectric bukan pengganti pengujian perangkat.
+- PR #24 harus tetap **OPEN / UNMERGED**.
+- Tidak ada merge ke main, force-push, atau perubahan P0 pada follow-up P1 ini.
