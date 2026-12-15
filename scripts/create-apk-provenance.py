@@ -40,7 +40,22 @@ def changelog_metadata() -> tuple[str, str]:
         return "Unavailable", ""
     entries = re.split(r"^##\s+", content, maxsplit=1, flags=re.MULTILINE)[-1]
     entries = re.split(r"^##\s+", entries, maxsplit=1, flags=re.MULTILINE)[0]
-    bullets = [line.strip()[2:].strip() for line in entries.splitlines() if line.strip().startswith(("- ", "* "))]
+    sections = re.split(r"^###\s+", entries, flags=re.MULTILINE)[1:]
+    bullets = []
+    if sections:
+        for section in sections:
+            section_heading, _, section_body = section.partition("\n")
+            if "verification" in section_heading.lower() or "status" in section_heading.lower():
+                continue
+            bullets.extend(
+                line.strip()[2:].strip()
+                for line in section_body.splitlines()
+                if line.strip().startswith(("- ", "* "))
+            )
+            if bullets:
+                break
+    else:
+        bullets = [line.strip()[2:].strip() for line in entries.splitlines() if line.strip().startswith(("- ", "* "))]
     return headings[0], " • ".join(bullets[:3]) if bullets else headings[0]
 
 def build_record(*, embedded: bool, digest: str = "", size_bytes: int = 0,

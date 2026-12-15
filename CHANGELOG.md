@@ -1,3 +1,15 @@
+## 2026-12-15 — Keep In-App Changelog Highlight Focused on Changes
+
+### Fixed
+- Restrict the embedded changelog highlight to the first non-verification change section so historical CI-pending text is not presented as the current build's feature summary.
+
+### Verification status
+- The preceding PR HEAD 44967b5 passed PR CI CL1885: all three required jobs SUCCESS; 605 unit tests passed; Embedded Provenance Gate and APK SHA-256 verification passed.
+- The current metadata-highlight correction is pending exact-HEAD CI.
+- Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
+
+---
+
 ## 2026-12-15 — Isolate Provenance Reader Tests from WorkManager Startup
 
 ### Fixed

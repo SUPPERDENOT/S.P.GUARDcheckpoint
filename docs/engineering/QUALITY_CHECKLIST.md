@@ -1,3 +1,14 @@
+## 2026-12-15 — In-App Changelog Highlight
+
+- [x] Inspected the actual CL1885 embedded APK asset and post-build provenance sidecar.
+- [x] Confirmed changelog_highlight included a prior verification-status bullet that was stale for the current CI run.
+- [x] Updated the generator to summarize the first non-verification change section only.
+- [x] CL1885 baseline: all 3 required jobs SUCCESS; JUnit 605 passed, 0 failed, 0 errors, 0 skipped; Embedded Provenance Gate PASS; checksum PASS.
+- [ ] Exact-HEAD CI for this metadata-summary correction: PENDING.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+
+---
+
 ## 2026-12-15 — Isolate Provenance Reader Tests from WorkManager Startup
 
 - [x] Inspected CL1882 GitHub Actions logs and confirmed failures occurred during default Application / WorkManager initialization, before reader assertions.

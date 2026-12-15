@@ -145,3 +145,6 @@ The pre-build asset at app/src/main/assets/build-provenance.json and post-build 
 The build_details object records build_time_wib (Asia/Jakarta), git_sha_short, last_commit_subject, recent_commits, and changelog_highlight. The Settings Version dialog reads the embedded asset offline and falls back to generated BuildConfig fields if the asset is missing or invalid.
 
 The Embedded Provenance Gate extracts assets/build-provenance.json from the actual APK and fails CI if the CL or event-specific source SHA does not match the GitHub run. It also requires recent_commits to remain an array. The embedded record is build metadata, not a cryptographic attestation; the post-build SHA-256 sidecar and run-level artifact index remain authoritative for APK byte identity.
+
+
+The changelog highlight deliberately summarizes the first non-verification change section (Added, Changed, or Fixed). Verification-status bullets are excluded so an earlier PENDING statement is not surfaced as a current feature summary after a later CI run succeeds.
