@@ -3804,3 +3804,19 @@ Evidence reviewed: `SPG_AutoStart_Filtered.txt` and `spg_job_and_battrey.txt`. T
 - [x] Unified permission modal includes optional Bluetooth permission, API ≤30 PASS, ON_RESUME reevaluation and widget deep-link.
 - [x] P0 protected files have 0 incremental diff from PR #24 baseline: services, power receiver, Room, RECOVERY_HOLD, AndroidManifest, WidgetStyleResolver, WidgetFrameRenderer and Matrix two-metric XML.
 - [x] Run testDebugUnitTest, assembleDebug and Anti-Slop UI audit; final exact-HEAD result is recorded in the PR delivery report. Physical itel P55 / HiOS QA remains a separate manual gate.
+
+
+## 2026-12-15 — PR #24 Final P1 Widget Gate (CL1906)
+
+- [x] P1-1: Tactical HUD Gear remains `View.VISIBLE` at every supported width, including 2×1 / below 185dp; runtime target is 48×48dp and XML fallback is 48×48dp.
+- [x] P1-1: Narrow-width status/metric strings use compact labels, separator removal, and reduced text scale; regression tests cover 2×1, medium, and full-width tiers.
+- [x] P1-1: Guarded `RemoteViews.setViewLayoutWidth/Height` behind API 31+; legacy API 26 retains the XML 48dp target.
+- [x] P1-2: DESIGN.md matches provider metadata: Tactical HUD and Telemetry Matrix horizontal-resizable; Precision Telemetry fixed 2×2; Bento Deck fixed 2×3.
+- [x] P1-3: PR #24 audit report and PR description updated with exact-head CI, JUnit XML, embedded provenance, artifact ID, and APK checksum.
+- [x] Scan contract retained: determinate top-edge 3dp ProgressBar, stages 25 → 55 → 85 → 100, and refresh broadcast `Intent.data == null`.
+- [x] Nine widget layouts pass the raw `<View>` element regression test; legacy scan-vector, translate, and water-wave assets are absent from the branch tree.
+- [x] P0 incremental diff from main-sync merge commit `6d0a7ca0037e2a9112ba1c1ebe1394bcd247e828`: 0 changes to locked services, receiver, Room, RECOVERY_HOLD, manifest, widget renderer/resolver, Matrix two-metric layout, or app identity.
+- [x] Exact-head PR CI CL1906 / Run ID `49527479544`: all three required jobs SUCCESS; Embedded Provenance Gate SUCCESS; 791/791 JUnit tests passed; assembleDebug SUCCESS.
+- [x] APK artifact `android-debug-build-set-CL1906` ID `16871113621`; SHA-256 `5afef67c55a2e3655982bd60f93f522ae0f2628be9fc46b4230a02e736ce8993`.
+- [ ] Physical HiOS / itel P55 widget-picker and launcher QA — NOT RUN; remains a separate manual gate.
+- [x] PR #24 remains OPEN / UNMERGED.
