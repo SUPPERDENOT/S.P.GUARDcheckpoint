@@ -1010,11 +1010,11 @@ class WidgetProviderRemoteViewsTest {
             if (expectedVisibility == View.VISIBLE) {
                 assertEquals(expectedTankWidth, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / density, 0.5f)
             }
-            assertEquals(if (widthDp < 225) "Charging•+1907mA•39.4°C" else "Charging • +1907 mA • 39.4°C", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+            assertEquals(when { widthDp < 185 -> "Chg•+1907mA•39.4°C"; widthDp < 225 -> "Charging•+1907mA•39.4°C"; else -> "Charging • +1907 mA • 39.4°C" }, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
             val secondLine = view.findViewById<TextView>(R.id.hud_metric_line).text.toString()
             assertTrue(secondLine.contains("+8.1W") || secondLine.contains("+8.1 W"))
             assertTrue(secondLine.contains("4.24V") || secondLine.contains("4.24 V"))
-            if (widthDp < 185) assertEquals("+8.1W•4.24V•~43m penuh", secondLine)
+            if (widthDp < 185) assertEquals("+8.1W•4.24V•~43mpenuh", secondLine)
             else assertTrue(secondLine.contains("~43m") || secondLine.contains("SOH 88%"))
             if (widthDp < 185) {
                 val widthPx = (widthDp * density).toInt()
@@ -1033,8 +1033,8 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(if (widthDp < 185) 8f else if (widthDp < 260) 2f else 4f, params.marginStart / density, 0.5f)
             assertEquals(Gravity.CENTER, textColumn.gravity)
             assertEquals(if (widthDp < 185) 8f else if (widthDp < 260) 2f else 10f, params.marginEnd / density, 0.5f)
-            assertEquals(if (widthDp < 185) View.GONE else View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
-            assertEquals(if (widthDp < 185) 9.5f else if (widthDp < 260) 8.5f else 12f,
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
+            assertEquals(if (widthDp < 185) 8f else if (widthDp < 260) 8.5f else 12f,
                 view.findViewById<TextView>(R.id.hud_battery_status).textSize / density, 0.5f)
             if (widthDp >= 175) {
                 val tankParams = view.findViewById<View>(R.id.hud_battery_tank).layoutParams as android.widget.LinearLayout.LayoutParams
@@ -1045,8 +1045,8 @@ class WidgetProviderRemoteViewsTest {
                     view.findViewById<TextView>(R.id.hud_battery_percent).textSize / density, 0.5f)
             }
             val gear = view.findViewById<TextView>(R.id.widget_settings_button)
-            assertEquals(if (widthDp in 185..259) 48f else 40f, gear.layoutParams.width / density, 0.5f)
-            assertEquals(if (widthDp in 185..259) 6f else 0f, gear.paddingEnd / density, 0.5f)
+            assertEquals(48f, gear.layoutParams.width / density, 0.5f)
+            assertEquals(0f, gear.paddingEnd / density, 0.5f)
             assertEquals(if (widthDp < 260) 16f else 20f, gear.textSize / density, 0.5f)
         }
     }
@@ -1064,7 +1064,11 @@ class WidgetProviderRemoteViewsTest {
         val tacticalId = 994
         setWidgetOptions(tacticalId, TacticalHudWidgetProvider::class.java, 160, 40, maxWidth = 260)
         val tactical = render(TacticalHudWidgetProvider(), id = tacticalId)
-        assertEquals(View.GONE, tactical.findViewById<View>(R.id.widget_settings_button).visibility)
+        assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.widget_settings_button).visibility)
+        val tacticalGear = tactical.findViewById<View>(R.id.widget_settings_button)
+        val density = context.resources.displayMetrics.density
+        assertEquals(48f, tacticalGear.layoutParams.width / density, 0.5f)
+        assertEquals(48f, tacticalGear.layoutParams.height / density, 0.5f)
 
         val precisionId = 995
         setWidgetOptions(precisionId, PrecisionTelemetryWidgetProvider::class.java, 104, 110)
