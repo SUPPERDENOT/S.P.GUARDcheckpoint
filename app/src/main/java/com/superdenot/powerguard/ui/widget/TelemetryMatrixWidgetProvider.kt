@@ -33,9 +33,9 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
         val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
         val activeWidth = if (minWidth > 0) minWidth else maxWidth
-        val compact = activeWidth in 1 until 255
-        val charging = t.batteryChargeStatus == BatteryChargeStatus.CHARGING || (t.batteryChargeStatus == BatteryChargeStatus.FULL && t.isPowerConnected)
         val two = metrics.size == 2
+        val compact = if (two) activeWidth in 1 until 220 else activeWidth in 1 until 255
+        val charging = t.batteryChargeStatus == BatteryChargeStatus.CHARGING || (t.batteryChargeStatus == BatteryChargeStatus.FULL && t.isPowerConnected)
         val layout = if (two) R.layout.widget_telemetry_matrix_two else R.layout.widget_telemetry_matrix
         val stampAt = snapshot.updatedAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis()
         val stamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(stampAt))
@@ -133,8 +133,12 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setInt(slot.subtitleId, "setMaxLines", 1)
                     setTextColor(slot.subtitleId, palette.secondary)
                 }
-                setTextViewTextSize(slot.labelId, TypedValue.COMPLEX_UNIT_DIP, if (compact) 10.5f else 9f)
+                setTextViewTextSize(slot.labelId, TypedValue.COMPLEX_UNIT_DIP, if (!two && compact) 10.5f else 9f)
                 val valueSize = when {
+                    two && compact && valueText.trim().length >= 9 -> 9.5f
+                    two && (metric == WidgetMetric.BATTERY_STATUS || metric == WidgetMetric.DEEP_SLEEP_PERCENT) ->
+                        if (compact) 14f else 16f
+                    two -> if (compact) 13.5f else 15.5f
                     compact && valueText.trim().length >= 9 -> 13.5f
                     metric == WidgetMetric.BATTERY_STATUS || metric == WidgetMetric.DEEP_SLEEP_PERCENT ->
                         if (compact) 14.5f else 16f
