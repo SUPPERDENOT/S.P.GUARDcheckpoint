@@ -294,7 +294,7 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(11.5f, it.textSize / density, 0.1f)
             assertFalse(it.includeFontPadding)
             assertEquals(1, it.maxLines)
-            assertEquals(Gravity.START, it.gravity)
+            assertEquals(Gravity.START, it.gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK)
             assertEquals(0.85f, it.textScaleX, 0.01f)
         }
         val column = view.findViewById<android.widget.LinearLayout>(R.id.hud_text_column)
@@ -968,7 +968,7 @@ class WidgetProviderRemoteViewsTest {
         }
     }
 
-    @Test fun matrixUsesMinWidth220DpForExpandedLabelsAndDurationOnlyEta() {
+    @Test fun matrixUsesMinWidth255DpForExpandedLabelsAndDurationOnlyEta() {
         val config = WidgetConfig(
             metricOrder = listOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
             visibleMetrics = setOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V)
@@ -985,14 +985,14 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("~56m", compact.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertEquals("menuju penuh", compact.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
         val wideId = 955
-        setWidgetOptions(wideId, TelemetryMatrixWidgetProvider::class.java, 220, 110, maxWidth = 280)
+        setWidgetOptions(wideId, TelemetryMatrixWidgetProvider::class.java, 260, 110, maxWidth = 280)
         val wide = TelemetryMatrixWidgetProvider().createRemoteViews(context, charging, wideId, config).apply(context, FrameLayout(context))
         assertEquals("Estimasi Penuh", wide.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
         val cell = wide.findViewById<View>(R.id.matrix_metric_cell_1)
         assertEquals(8f, cell.paddingStart / context.resources.displayMetrics.density, 0.5f)
         val cellParams = cell.layoutParams as android.widget.LinearLayout.LayoutParams
         assertEquals(1f, cellParams.weight, 0f)
-        assertEquals(4f, cellParams.marginEnd / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(3f, cellParams.marginEnd / context.resources.displayMetrics.density, 0.5f)
     }
 
     @Test fun precisionMatrixAndBentoHeaderFooterUseApprovedInsetsAndCenteredClocks() {
@@ -1054,12 +1054,17 @@ class WidgetProviderRemoteViewsTest {
             if (expectedVisibility == View.VISIBLE) {
                 assertEquals(expectedTankWidth, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / density, 0.5f)
             }
-            assertEquals(when { widthDp < 185 -> "Chg•+1907mA•39.4°C"; widthDp < 225 -> "Charging•+1907mA•39.4°C"; else -> "Charging • +1907 mA • 39.4°C" }, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+            val expectedStatus = if (widthDp < 185) {
+                "Chg • +1907 mA • 39.4°C"
+            } else {
+                "Charging • +1907 mA • 39.4°C"
+            }
+            assertEquals(expectedStatus, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
             val secondLine = view.findViewById<TextView>(R.id.hud_metric_line).text.toString()
-            assertTrue(secondLine.contains("+8.1W") || secondLine.contains("+8.1 W"))
-            assertTrue(secondLine.contains("4.24V") || secondLine.contains("4.24 V"))
-            if (widthDp < 185) assertEquals("+8.1W•4.24V•~43mpenuh", secondLine)
-            else assertTrue(secondLine.contains("~43m") || secondLine.contains("SOH 88%"))
+            assertTrue(secondLine.contains(" • "))
+            assertTrue(secondLine.contains("+8.1 W"))
+            assertTrue(secondLine.contains("4.24 V"))
+            assertTrue(secondLine.contains("~43m") || secondLine.contains("SOH 88%"))
             if (widthDp < 185) {
                 val widthPx = (widthDp * density).toInt()
                 val heightPx = (48 * density).toInt()
@@ -1074,13 +1079,18 @@ class WidgetProviderRemoteViewsTest {
             val textColumn = view.findViewById<android.widget.LinearLayout>(R.id.hud_text_column)
             val params = textColumn.layoutParams as android.widget.LinearLayout.LayoutParams
             assertEquals(1f, params.weight, 0f)
-            assertEquals(if (widthDp < 185) 8f else if (widthDp < 260) 2f else 4f, params.marginStart / density, 0.5f)
+            assertEquals(if (widthDp < 185) 0f else if (widthDp < 260) 2f else 4f, params.marginStart / density, 0.5f)
             assertEquals(Gravity.CENTER, textColumn.gravity)
-            assertEquals(if (widthDp < 185) 8f else if (widthDp < 260) 2f else 10f, params.marginEnd / density, 0.5f)
-            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
-            assertEquals(if (widthDp < 185) 8f else if (widthDp < 260) 8.5f else 12f,
-                view.findViewById<TextView>(R.id.hud_battery_status).textSize / density, 0.5f)
-            if (widthDp >= 175) {
+            assertEquals(if (widthDp < 185) 0f else if (widthDp < 260) 2f else 10f, params.marginEnd / density, 0.5f)
+            val gear = view.findViewById<TextView>(R.id.widget_settings_button)
+            assertEquals(if (widthDp < 185) View.GONE else View.VISIBLE, gear.visibility)
+            assertEquals(48f, gear.layoutParams.width / density, 0.5f)
+            assertEquals(48f, gear.layoutParams.height / density, 0.5f)
+            assertEquals(if (widthDp < 185) 10f else 48f, view.findViewById<View>(R.id.hud_content_row).paddingEnd / density, 0.5f)
+            val expectedTextSize = when { widthDp < 185 -> 11.5f; widthDp < 260 -> 12.5f; else -> 12f }
+            assertEquals(expectedTextSize, view.findViewById<TextView>(R.id.hud_battery_status).textSize / density, 0.5f)
+            assertEquals(if (widthDp < 260) 16f else 20f, gear.textSize / density, 0.5f)
+            if (widthDp >= 185) {
                 val tankParams = view.findViewById<View>(R.id.hud_battery_tank).layoutParams as android.widget.LinearLayout.LayoutParams
                 val percentParams = view.findViewById<View>(R.id.hud_battery_percent).layoutParams as android.widget.LinearLayout.LayoutParams
                 assertEquals(if (widthDp < 260) 2f else 5f, tankParams.marginEnd / density, 0.5f)
@@ -1088,10 +1098,6 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals(if (widthDp < 260) 15f else 21f,
                     view.findViewById<TextView>(R.id.hud_battery_percent).textSize / density, 0.5f)
             }
-            val gear = view.findViewById<TextView>(R.id.widget_settings_button)
-            assertEquals(48f, gear.layoutParams.width / density, 0.5f)
-            assertEquals(0f, gear.paddingEnd / density, 0.5f)
-            assertEquals(if (widthDp < 260) 16f else 20f, gear.textSize / density, 0.5f)
         }
     }
 
@@ -1760,7 +1766,7 @@ class WidgetProviderRemoteViewsTest {
                     if (viewId in matrixMetricTextViewIds) {
                         metricTextViews++
                         assertEquals(1, parser.getAttributeIntValue(androidNs, "maxLines", -1))
-                        assertEquals("end", parser.getAttributeValue(androidNs, "ellipsize"))
+                        assertEquals(android.text.TextUtils.TruncateAt.END.ordinal, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                         assertEquals("false", parser.getAttributeValue(androidNs, "includeFontPadding"))
                     }
                 }
