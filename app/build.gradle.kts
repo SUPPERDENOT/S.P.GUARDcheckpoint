@@ -167,7 +167,7 @@ tasks.withType(org.gradle.api.tasks.testing.Test::class.java).configureEach {
 }
 
 
-val embeddedProvenanceFile = layout.projectDirectory.file("app/src/main/assets/build-provenance.json")
+val embeddedProvenanceFile = layout.projectDirectory.file("src/main/assets/build-provenance.json")
 val provenanceGeneratorScript = rootProject.file("scripts/create-apk-provenance.py")
 val generateEmbeddedBuildProvenance = tasks.register("generateEmbeddedBuildProvenance") {
     outputs.file(embeddedProvenanceFile)

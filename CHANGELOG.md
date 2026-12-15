@@ -1,3 +1,16 @@
+## 2026-12-15 — CI Correction: Embedded Asset Path & Reader Test Runtime
+
+### Fixed
+- Corrected the Gradle-generated asset destination from the nested app/app/src/main/assets path to the Android module's actual src/main/assets directory so the asset is included in the APK.
+- Configured BuildProvenanceReaderTest to run with Robolectric because org.json is an Android API and the plain local JVM test runtime returned the Android stub behavior.
+
+### Verification status
+- Root causes were confirmed from GitHub Actions CL1881 logs.
+- Corrected source is committed on feat/in-app-version-provenance-card; exact-HEAD CI rerun is pending.
+- No application identity, P0 runtime, manifest, Room, or service lifecycle changes.
+
+---
+
 ## 2026-12-15 — In-App Version & Embedded Build Provenance
 
 ### Added

@@ -1,3 +1,14 @@
+## 2026-12-15 — CI Correction: Embedded Asset Path & Reader Test Runtime
+
+- [x] Inspected CL1881 GitHub Actions job log and identified the exact failing test and generated asset path.
+- [x] Corrected the Gradle asset output to app/src/main/assets/build-provenance.json.
+- [x] Added Robolectric runner/API 34 to BuildProvenanceReaderTest so org.json uses the Android-compatible test runtime.
+- [ ] Re-run all required CI jobs on the new branch HEAD.
+- [ ] Inspect the final JUnit XML, embedded APK asset, provenance sidecar, and checksum.
+- [ ] Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113 remains NOT RUN.
+
+---
+
 ## 2026-12-15 — In-App Version & Embedded Build Provenance
 
 - [x] Confirmed branch feat/in-app-version-provenance-card was created from merged PR #25 commit ecc418158230d6a73bc314f12c981cc896b99775.
