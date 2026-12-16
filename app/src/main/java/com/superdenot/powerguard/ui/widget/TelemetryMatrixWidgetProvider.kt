@@ -148,15 +148,17 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                         if (compact) 14f else 16f
                     two -> if (compact) 13.5f else 15.5f
                     !two && compact && valueText.trim().length >= 9 -> {
+                        val maxLongValueSize = 12.5f
                         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                             typeface = Typeface.DEFAULT_BOLD
-                            textSize = 13.5f * density
+                            textSize = maxLongValueSize * density
                         }
                         val measuredWidthPx = paint.measureText(valueText.trim())
                         val fittedSize = if (measuredWidthPx > 0f) {
-                            (13.5f * compactCellTextWidthPx / measuredWidthPx).coerceIn(9.5f, 13.5f)
-                        } else 13.5f
-                        (kotlin.math.floor(fittedSize * 2f) / 2f).coerceIn(9.5f, 13.5f)
+                            (maxLongValueSize * compactCellTextWidthPx / measuredWidthPx)
+                                .coerceIn(9.5f, maxLongValueSize)
+                        } else maxLongValueSize
+                        (kotlin.math.floor(fittedSize * 2f) / 2f).coerceIn(9.5f, maxLongValueSize)
                     }
                     metric == WidgetMetric.BATTERY_STATUS || metric == WidgetMetric.DEEP_SLEEP_PERCENT ->
                         if (compact) 14.5f else 16f
