@@ -1,3 +1,20 @@
+## 2026-12-16 — PR #24 Ronde 2 Matrix Typography Regression Recovery
+
+### Fixed
+- Root cause confirmed from `git show adcbb99`: the compact four-metric Matrix tier changed labels from 9dp to 10.5dp and long values (trimmed text length ≥9) from 9.5dp to 13.5dp. This caused the compact right-side diagnostic/ETA typography regression.
+- Restored compact four-metric Matrix labels to **9dp** and long values (trimmed text length ≥9) to **9.5dp**. The 255dp compact threshold, 10dp card inset, 6dp column gap, 4dp cell padding, and all other metric-specific compact/default sizes remain unchanged.
+- Removed the `TextPaint` width-measurement/fitting path and the 12.5dp cap introduced by `621d79e` and `5ad05fd`; long compact values now use the explicit 9.5dp contract.
+- Restored full ETA labels at every width: `Estimasi Penuh` and `Estimasi Pakai`. No abbreviated aliases are used.
+- Preserved the legacy two-metric compact breakpoint (`<220dp`) and its metric sizing behavior; its ETA labels are full-length as before the alias change.
+- Updated Matrix regression assertions for 210dp compact labels, exact `Menghitung` 9.5dp sizing, and unchanged non-compact sizing at 255dp and above. Tactical HUD implementation and tests were not changed in this round.
+
+### Verification status
+- Implementation source/design commit: `2eda426c4fadc94e6ccca5bb9b0c815cae925418`; final CI for the complete documentation-updated HEAD is pending.
+- Refresh audit-only: compared the original `4470ad9` refresh lifecycle with the current custom-action IPC; see the Ronde 2 final report for behavioral differences. D3 is **NO**; no `PowerGuardRefresh` runtime logs were added.
+- **Physical QA: NOT RUN.** Matrix typography and refresh behavior are changed in code and require repeat device verification on itel P55.
+
+---
+
 ## 2026-12-15 — PR #24 P0 Manual Refresh IPC & Compact Widget Corrections
 
 ### Fixed
