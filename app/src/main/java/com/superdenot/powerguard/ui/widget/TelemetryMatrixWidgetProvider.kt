@@ -133,7 +133,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setInt(slot.subtitleId, "setMaxLines", 1)
                     setTextColor(slot.subtitleId, palette.secondary)
                 }
-                setTextViewTextSize(slot.labelId, TypedValue.COMPLEX_UNIT_DIP, if (!two && compact) 9f else 9f)
+                setTextViewTextSize(slot.labelId, TypedValue.COMPLEX_UNIT_DIP, 9f)
                 val valueSize = when {
                     two && compact && valueText.trim().length >= 9 -> 9.5f
                     two && (metric == WidgetMetric.BATTERY_STATUS || metric == WidgetMetric.DEEP_SLEEP_PERCENT) ->
