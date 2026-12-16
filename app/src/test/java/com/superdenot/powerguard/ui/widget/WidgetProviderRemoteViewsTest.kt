@@ -649,7 +649,7 @@ class WidgetProviderRemoteViewsTest {
         val compact = render(TelemetryMatrixWidgetProvider(), id = threeByTwoId)
         val compactLabel = compact.findViewById<TextView>(R.id.matrix_metric_1_label)
         val compactValue = compact.findViewById<TextView>(R.id.matrix_metric_1_value)
-        assertEquals(10.5f, compactLabel.textSize / density, 0.1f)
+        assertEquals(9f, compactLabel.textSize / density, 0.1f)
         assertEquals(13.5f, compactValue.textSize / density, 0.1f)
         assertEquals(1, compactLabel.maxLines)
         assertEquals(1, compactValue.maxLines)
@@ -992,13 +992,23 @@ class WidgetProviderRemoteViewsTest {
         val compactId = 954
         setWidgetOptions(compactId, TelemetryMatrixWidgetProvider::class.java, 180, 110, maxWidth = 259)
         val compact = TelemetryMatrixWidgetProvider().createRemoteViews(context, charging, compactId, config).apply(context, FrameLayout(context))
-        assertEquals("Est. Penuh", compact.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
+        assertEquals("Estimasi Penuh", compact.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
         assertEquals("~56m", compact.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertEquals("menuju penuh", compact.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
         val wideId = 955
         setWidgetOptions(wideId, TelemetryMatrixWidgetProvider::class.java, 260, 110, maxWidth = 280)
         val wide = TelemetryMatrixWidgetProvider().createRemoteViews(context, charging, wideId, config).apply(context, FrameLayout(context))
         assertEquals("Estimasi Penuh", wide.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
+        val twoMetricConfig = config.copy(
+            metricOrder = listOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA),
+            visibleMetrics = setOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA)
+        )
+        val twoMetricId = 956
+        setWidgetOptions(twoMetricId, TelemetryMatrixWidgetProvider::class.java, 180, 110, maxWidth = 220)
+        val twoMetricCompact = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, charging, twoMetricId, twoMetricConfig)
+            .apply(context, FrameLayout(context))
+        assertEquals("Estimasi Penuh", twoMetricCompact.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
         val cell = wide.findViewById<View>(R.id.matrix_metric_cell_1)
         assertEquals(8f, cell.paddingStart / context.resources.displayMetrics.density, 0.5f)
         val cellParams = cell.layoutParams as android.widget.LinearLayout.LayoutParams
@@ -1650,26 +1660,26 @@ class WidgetProviderRemoteViewsTest {
         val percentageValue = compact.findViewById<TextView>(R.id.matrix_metric_4_value)
 
         assertEquals("Menghitung", longValue.text.toString())
-        assertTrue("Long compact value must not exceed its measured 12.5dp cap", longValue.textSize / density <= 12.5f)
-        assertTrue(longValue.textSize / density >= 9.5f)
+        assertEquals(9.5f, longValue.textSize / density, 0.1f)
         assertEquals("-700 mA", currentValue.text.toString())
         assertEquals(13.5f, currentValue.textSize / density, 0.1f)
         assertEquals("4.15 V", voltageValue.text.toString())
         assertEquals(13.5f, voltageValue.textSize / density, 0.1f)
         assertEquals("92%", percentageValue.text.toString())
         assertEquals(14.5f, percentageValue.textSize / density, 0.1f)
-        assertEquals(10.5f, compact.findViewById<TextView>(R.id.matrix_metric_1_label).textSize / density, 0.1f)
+        assertEquals(9f, compact.findViewById<TextView>(R.id.matrix_metric_1_label).textSize / density, 0.1f)
         listOf(longValue, currentValue, voltageValue, percentageValue).forEach {
             assertEquals(1, it.maxLines)
             assertEquals(android.text.TextUtils.TruncateAt.END, it.ellipsize)
             assertFalse(it.includeFontPadding)
         }
 
-        setWidgetOptions(widgetId, TelemetryMatrixWidgetProvider::class.java, 280, 110)
+        setWidgetOptions(widgetId, TelemetryMatrixWidgetProvider::class.java, 255, 110)
         val wide = provider.createRemoteViews(context, longAndShortValues, widgetId, config)
             .apply(context, FrameLayout(context))
         assertEquals("Menghitung", wide.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertEquals(15.5f, wide.findViewById<TextView>(R.id.matrix_metric_1_value).textSize / density, 0.1f)
+        assertEquals(9f, wide.findViewById<TextView>(R.id.matrix_metric_1_label).textSize / density, 0.1f)
         assertEquals(16f, wide.findViewById<TextView>(R.id.matrix_metric_4_value).textSize / density, 0.1f)
 
         val unspecifiedWidth = provider.createRemoteViews(
@@ -1719,7 +1729,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("Deep Sleep %", view.findViewById<TextView>(R.id.matrix_metric_2_label).text.toString())
         assertEquals("42%", sleepValue.text.toString())
         assertFalse(sleepValue.text.toString().contains("Sleep"))
-        assertEquals("Est. Penuh", view.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
+        assertEquals("Estimasi Penuh", view.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
         assertEquals("~1j 47m", etaValue.text.toString())
         assertEquals("menuju penuh", etaSubtitle.text.toString())
         listOf(statusValue, statusSubtitle, sleepValue, etaValue, etaSubtitle).forEach {
@@ -1762,7 +1772,7 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         assertEquals("55%", dischargingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertEquals("Discharging", dischargingView.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
-        assertEquals("Est. Pakai", dischargingView.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
+        assertEquals("Estimasi Pakai", dischargingView.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
         assertEquals("~1j 47m", dischargingView.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
         assertEquals("tersisa", dischargingView.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
     }
