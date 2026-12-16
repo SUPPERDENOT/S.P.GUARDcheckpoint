@@ -9,7 +9,8 @@
 - [x] Corrected `DESIGN.md` to specify full ETA labels, 9dp compact labels, 9.5dp long compact values, and preserved two-metric <220dp behavior.
 - [x] Tactical HUD source and tests were not changed in this round.
 - [x] D3 refresh diagnostics set to NO: no `PowerGuardRefresh` logging added.
-- [ ] Exact-final-HEAD CI: pending; require Changelog Validation, Anti-Slop UI Audit Gate, Build/Unit Tests/APK Provenance, and Embedded Provenance Gate to complete SUCCESS.
+- [x] Exact documentation-updated HEAD `c8847717665f6edde4b4ee9d288c26b161907a72` passed CL2018 / Run ID `49744494172`: Changelog Validation, Anti-Slop UI Audit Gate, Build/Unit Tests/APK Provenance, and Embedded Provenance Gate all SUCCESS; JUnit 793/793 across 95 XML files. Artifact `android-debug-build-set-CL2018` ID `16972679561`; APK SHA-256 `fdabda464f2c6cbc07d401322018f563b39d6fccf36c2d97e21c290f6084c5e5`.
+- [ ] Revalidate CI after this final verification-record update; the implementation itself is unchanged.
 - [ ] Physical QA: NOT RUN. Repeat manual refresh, Matrix 3×2/4×2, Tactical HUD 2×1/3×1/4×1, TRUE BLACK OLED, and LIGHT theme checks on itel P55.
 
 ---
