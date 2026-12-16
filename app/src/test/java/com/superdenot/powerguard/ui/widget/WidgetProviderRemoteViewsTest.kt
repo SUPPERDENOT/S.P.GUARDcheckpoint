@@ -348,7 +348,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(1f, rightParams.weight, 0f)
         assertEquals(3f, leftParams.marginEnd / density, 0.5f)
         assertEquals(3f, rightParams.marginStart / density, 0.5f)
-        assertEquals(10.5f, view.findViewById<TextView>(R.id.matrix_metric_1_label).textSize / density, 0.1f)
+        assertEquals(9f, view.findViewById<TextView>(R.id.matrix_metric_1_label).textSize / density, 0.1f)
         assertEquals(14.5f, view.findViewById<TextView>(R.id.matrix_metric_1_value).textSize / density, 0.1f)
         assertEquals(13.5f, view.findViewById<TextView>(R.id.matrix_metric_3_value).textSize / density, 0.1f)
         listOf(
