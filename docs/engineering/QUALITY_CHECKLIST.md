@@ -6,6 +6,7 @@
 - [x] Added A3 regression tests for power-connected/disconnected action mapping and immediate throttle bypass.
 - [x] Added `PowerGuardWidget` Log.i diagnostics with `SystemClock.elapsedRealtime()` for manual tap action/widget ID/card action/progress-start result, charger receiver action, refresh source/force/throttle decision/widget IDs, and per-widget `updateAppWidget`.
 - [x] Confirmed task-protected paths and app identity remain excluded from the intended diff before commit; exact commit diff verification and CI JUnit inspection remain pending.
+- [x] CI test-harness correction: A3 pure action/throttle tests run without Robolectric application startup; A1 dispatch asserts the package-scoped broadcast while the separate intent-builder test verifies the explicit provider component.
 - [ ] Exact-HEAD GitHub Actions: Changelog Validation, Anti-Slop UI Audit Gate, and Build, Unit Tests & APK Provenance — PENDING.
 - [ ] Physical QA on itel P55 / Peluncur OS itel 13.0.0.113 — NOT RUN; collect `adb logcat -s PowerGuardWidget` after installing the exact Round A APK.
 - [ ] PR #24 remains OPEN / UNMERGED.

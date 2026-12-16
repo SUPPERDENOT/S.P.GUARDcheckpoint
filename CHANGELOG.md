@@ -6,6 +6,10 @@
 - Added `PowerGuardWidget` elapsed-realtime diagnostics for manual widget taps, charger broadcasts, refresh throttle decisions, dispatched widget IDs, and the exact per-widget `updateAppWidget` call.
 - Added regression coverage for service StateFlow collection/freshness, real RemoteViews root PendingIntent broadcast dispatch for all four providers, and charger-event immediate throttle bypass.
 
+### Test harness follow-up
+- Kept charger action/throttle regression checks as plain JVM unit tests so they do not initialize AndroidX WorkManager/Robolectric application startup.
+- The widget-root tap dispatch test checks the explicit app package and dispatched extras; provider component identity remains asserted independently by the existing PendingIntent-intent construction test.
+
 ### Verification
 - Round A CI is pending for the exact pushed HEAD. Physical verification on itel P55 remains NOT RUN until the new APK is installed and its logcat evidence is reviewed.
 - No app identity, SDK, dependency, manifest, workflow, Room schema, monitoring service, power receiver, RECOVERY_HOLD, or protected widget renderer/style assets were changed.

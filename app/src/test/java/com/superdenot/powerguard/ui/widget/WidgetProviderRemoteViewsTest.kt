@@ -646,7 +646,7 @@ class WidgetProviderRemoteViewsTest {
             assertTrue("Root tap must send a broadcast for ${case.provider.javaClass.simpleName}", broadcasts.isNotEmpty())
             val broadcast = broadcasts.last()
             assertEquals(ACTION_MANUAL_WIDGET_REFRESH, broadcast.action)
-            assertEquals(ComponentName(context, case.provider.javaClass), broadcast.component)
+            assertEquals(context.packageName, broadcast.`package`)
             assertEquals(case.widgetId, broadcast.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
             assertEquals(listOf(case.widgetId), broadcast.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
             assertTrue(broadcast.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
