@@ -93,8 +93,9 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewPadding(R.id.hud_content_row, px(if (small) 10 else 8), 0, px(if (small) 10 else 48), 0)
             setFloat(R.id.hud_battery_status, "setTextScaleX", if (small || medium) 0.85f else 0.9f)
             setFloat(R.id.hud_metric_line, "setTextScaleX", if (small || medium) 0.85f else 0.9f)
-            setInt(R.id.hud_battery_status, "setGravity", Gravity.START)
-            setInt(R.id.hud_metric_line, "setGravity", Gravity.START)
+            val textGravity = if (small) Gravity.CENTER_HORIZONTAL else Gravity.START
+            setInt(R.id.hud_battery_status, "setGravity", textGravity)
+            setInt(R.id.hud_metric_line, "setGravity", textGravity)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setViewLayoutMargin(R.id.hud_battery_tank, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 2f; else -> 5f }, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 6f; else -> 12f }, TypedValue.COMPLEX_UNIT_DIP)
