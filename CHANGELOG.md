@@ -9,7 +9,7 @@
 - Updated Matrix regression assertions for 210dp compact labels, exact `Menghitung` 9.5dp sizing, and unchanged non-compact sizing at 255dp and above. Tactical HUD implementation and tests were not changed in this round.
 
 ### Verification status
-- Implementation source/design commit: `2eda426c4fadc94e6ccca5bb9b0c815cae925418`; final CI for the complete documentation-updated HEAD is pending.
+- Implementation source/design commit: `2eda426c4fadc94e6ccca5bb9b0c815cae925418`; exact final documentation-updated HEAD `c8847717665f6edde4b4ee9d288c26b161907a72` passed CL2018 / Run ID `49744494172`: all three required jobs and Embedded Provenance Gate SUCCESS; JUnit 793/793 across 95 XML files. APK artifact `android-debug-build-set-CL2018` ID `16972679561`, SHA-256 `fdabda464f2c6cbc07d401322018f563b39d6fccf36c2d97e21c290f6084c5e5`.
 - Refresh audit-only: compared the original `4470ad9` refresh lifecycle with the current custom-action IPC; see the Ronde 2 final report for behavioral differences. D3 is **NO**; no `PowerGuardRefresh` runtime logs were added.
 - **Physical QA: NOT RUN.** Matrix typography and refresh behavior are changed in code and require repeat device verification on itel P55.
 
