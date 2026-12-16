@@ -1650,7 +1650,7 @@ class WidgetProviderRemoteViewsTest {
         val percentageValue = compact.findViewById<TextView>(R.id.matrix_metric_4_value)
 
         assertEquals("Menghitung", longValue.text.toString())
-        assertTrue("Long compact value must shrink to its measured cell width", longValue.textSize / density < 13.5f)
+        assertTrue("Long compact value must not exceed its measured 12.5dp cap", longValue.textSize / density <= 12.5f)
         assertTrue(longValue.textSize / density >= 9.5f)
         assertEquals("-700 mA", currentValue.text.toString())
         assertEquals(13.5f, currentValue.textSize / density, 0.1f)
