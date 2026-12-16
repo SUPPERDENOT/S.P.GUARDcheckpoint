@@ -1,3 +1,19 @@
+## 2026-12-16 — PR #24 Ronde 2 Matrix Typography Regression Recovery
+
+- [x] Verified the starting PR HEAD was `db7be565ba9b7352a917773474aa44d3c0b13fef`; PR #24 remains OPEN / UNMERGED.
+- [x] Audited regression history with `git show`: `adcbb99` changed compact four-metric Matrix labels 9→10.5dp and long values 9.5→13.5dp; `621d79e` introduced compact ETA aliases and TextPaint fitting; `5ad05fd` added the 12.5dp cap; `db7be56` asserted that cap. `daae2bd` restored 9.5dp only for the two-metric branch.
+- [x] Restored full ETA labels (`Estimasi Penuh` / `Estimasi Pakai`) at all widths, including the two-metric compact tier below 220dp; no aliases remain.
+- [x] Removed Matrix `TextPaint` width measurement/fitting and the 12.5dp cap.
+- [x] Restored the compact four-metric tier below 255dp to 9dp labels and 9.5dp values when trimmed value length is at least nine characters. Kept 255dp breakpoint, 10dp card padding, 6dp column gap, 4dp cell padding, and other metric-specific compact/default sizes unchanged.
+- [x] Updated `WidgetProviderRemoteViewsTest.kt` for full ETA labels, exact 9dp/9.5dp compact values, and unchanged non-compact behavior at 255dp; updated `WidgetResizeScaleTest.kt` for 9dp labels at 210dp.
+- [x] Corrected `DESIGN.md` to specify full ETA labels, 9dp compact labels, 9.5dp long compact values, and preserved two-metric <220dp behavior.
+- [x] Tactical HUD source and tests were not changed in this round.
+- [x] D3 refresh diagnostics set to NO: no `PowerGuardRefresh` logging added.
+- [ ] Exact-final-HEAD CI: pending; require Changelog Validation, Anti-Slop UI Audit Gate, Build/Unit Tests/APK Provenance, and Embedded Provenance Gate to complete SUCCESS.
+- [ ] Physical QA: NOT RUN. Repeat manual refresh, Matrix 3×2/4×2, Tactical HUD 2×1/3×1/4×1, TRUE BLACK OLED, and LIGHT theme checks on itel P55.
+
+---
+
 ## 2026-12-15 — PR #24 P0 Manual Refresh & Widget Resize Corrections
 
 - [x] Replaced the manual widget-card click broadcast with explicit `ACTION_MANUAL_WIDGET_REFRESH = "com.superdenot.powerguard.action.MANUAL_WIDGET_REFRESH"`; Intent is component-explicit, package-scoped, has null data, both AppWidget ID extras, and `EXTRA_MANUAL_REFRESH=true`.
