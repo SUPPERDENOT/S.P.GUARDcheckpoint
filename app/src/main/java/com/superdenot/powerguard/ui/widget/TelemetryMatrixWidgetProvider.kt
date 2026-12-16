@@ -4,6 +4,9 @@ import android.appwidget.AppWidgetManager
 import android.os.Build
 import android.os.Bundle
 import android.content.Context
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.text.TextPaint
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -40,6 +43,11 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val stampAt = snapshot.updatedAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis()
         val stamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(stampAt))
         val density = context.resources.displayMetrics.density
+        // Compact 3×2 cell text width: (widget width − 10dp card insets × 2 − 6dp column gap) / 2,
+        // then subtract the 4dp inner cell padding on both sides.
+        val compactCellTextWidthPx = if (!two && compact) {
+            (((activeWidth - 20 - 6) / 2f) - 8f).coerceAtLeast(1f) * density
+        } else Float.POSITIVE_INFINITY
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val views = baseViews(context, layout, snapshot, 180f / 110f, appWidgetId, effective).apply {
             if (!two) {
@@ -87,8 +95,8 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     metric == null -> ""
                     metric == WidgetMetric.BATTERY_STATUS -> "Status Baterai"
                     metric == WidgetMetric.DEEP_SLEEP_PERCENT -> "Deep Sleep %"
-                    fullEta -> "Estimasi Penuh"
-                    useEta -> "Estimasi Pakai"
+                    fullEta -> WidgetTelemetryFormatter.metricLabel(requireNotNull(metric), compact)
+                    useEta -> WidgetTelemetryFormatter.metricLabel(requireNotNull(metric), compact)
                     else -> WidgetTelemetryFormatter.metricLabel(metric, compact)
                 }
                 val raw = when {
@@ -139,7 +147,17 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     two && (metric == WidgetMetric.BATTERY_STATUS || metric == WidgetMetric.DEEP_SLEEP_PERCENT) ->
                         if (compact) 14f else 16f
                     two -> if (compact) 13.5f else 15.5f
-                    compact && valueText.trim().length >= 9 -> 13.5f
+                    !two && compact && valueText.trim().length >= 9 -> {
+                        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                            typeface = Typeface.DEFAULT_BOLD
+                            textSize = 13.5f * density
+                        }
+                        val measuredWidthPx = paint.measureText(valueText.trim())
+                        val fittedSize = if (measuredWidthPx > 0f) {
+                            (13.5f * compactCellTextWidthPx / measuredWidthPx).coerceIn(9.5f, 13.5f)
+                        } else 13.5f
+                        (kotlin.math.floor(fittedSize * 2f) / 2f).coerceIn(9.5f, 13.5f)
+                    }
                     metric == WidgetMetric.BATTERY_STATUS || metric == WidgetMetric.DEEP_SLEEP_PERCENT ->
                         if (compact) 14.5f else 16f
                     else -> if (compact) 13.5f else 15.5f
