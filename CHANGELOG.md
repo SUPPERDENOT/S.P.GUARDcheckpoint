@@ -1,3 +1,15 @@
+## 2026-12-17 — PR #24 Round A widget dispatch and live telemetry
+
+### Fixed
+- Reconnected the existing `BatteryMonitorService.liveState` StateFlow to the widget snapshot pipeline through the existing `widgetTelemetryEvents()` adapter. Collection is active only while the service reports running with a published sample; stale emissions are ignored.
+- Preserved the dynamic `ACTION_BATTERY_CHANGED` receiver for battery level/status and one-shot sensor fallback when service telemetry is unavailable or stale. No service start, sensor polling loop, alarm, wake lock, or dependency was added.
+- Added `PowerGuardWidget` elapsed-realtime diagnostics for manual widget taps, charger broadcasts, refresh throttle decisions, dispatched widget IDs, and the exact per-widget `updateAppWidget` call.
+- Added regression coverage for service StateFlow collection/freshness, real RemoteViews root PendingIntent broadcast dispatch for all four providers, and charger-event immediate throttle bypass.
+
+### Verification
+- Round A CI is pending for the exact pushed HEAD. Physical verification on itel P55 remains NOT RUN until the new APK is installed and its logcat evidence is reviewed.
+- No app identity, SDK, dependency, manifest, workflow, Room schema, monitoring service, power receiver, RECOVERY_HOLD, or protected widget renderer/style assets were changed.
+
 ## 2026-12-16 — PR #24 Ronde 2 Matrix Typography Regression Recovery
 
 ### Fixed

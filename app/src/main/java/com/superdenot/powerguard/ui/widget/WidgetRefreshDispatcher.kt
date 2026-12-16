@@ -4,6 +4,9 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.os.SystemClock
+import android.util.Log
+
+internal const val WIDGET_DIAGNOSTICS_TAG = "PowerGuardWidget"
 
 internal class WidgetRefreshThrottle(private val minimumChargingIntervalMs: Long = 2_500L) {
     private var lastChargingRefreshElapsedRealtime: Long? = null
@@ -43,20 +46,33 @@ internal object WidgetRefreshDispatcher {
     fun refreshAll(context: Context) {
         val app = context.applicationContext
         val isCharging = WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging
-        requestRefresh(app, isCharging, forceImmediate = true)
+        requestRefresh(app, isCharging, forceImmediate = true, source = "refresh_all")
     }
 
-    fun requestRefresh(context: Context, isCharging: Boolean, forceImmediate: Boolean = false) {
-        if (!throttle.shouldDispatch(SystemClock.elapsedRealtime(), isCharging, forceImmediate)) return
+    fun requestRefresh(
+        context: Context,
+        isCharging: Boolean,
+        forceImmediate: Boolean = false,
+        source: String = "unspecified"
+    ) {
+        val elapsed = SystemClock.elapsedRealtime()
+        val shouldDispatch = throttle.shouldDispatch(elapsed, isCharging, forceImmediate)
+        if (!shouldDispatch) {
+            Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=$elapsed source=$source forceImmediate=$forceImmediate throttle=BLOCK isCharging=$isCharging appWidgetIds=[]")
+            return
+        }
         val app = context.applicationContext
         val manager = AppWidgetManager.getInstance(app)
+        val dispatchedTargets = mutableListOf<String>()
         providerClasses.forEach { providerClass ->
             val component = ComponentName(app, providerClass)
             val ids = manager.getAppWidgetIds(component)
             if (ids.isNotEmpty()) {
+                dispatchedTargets += "${providerClass.simpleName}:${ids.contentToString()}"
                 createProvider(providerClass).dispatchRefresh(app, manager, ids)
             }
         }
+        Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} source=$source forceImmediate=$forceImmediate throttle=ALLOW appWidgetIds=${dispatchedTargets.joinToString("|").ifEmpty { "[]" }}")
     }
 
     /** Refreshes one configured widget after its settings Activity saves, without a protected broadcast. */

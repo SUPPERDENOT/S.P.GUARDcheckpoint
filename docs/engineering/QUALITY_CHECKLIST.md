@@ -1,3 +1,15 @@
+## 2026-12-17 — PR #24 Round A widget dispatch and live telemetry
+
+- [x] Restored collection of the existing `BatteryMonitorService.liveState` StateFlow through `widgetServiceTelemetryEvents()`; collection is gated by service-running state and a valid sensor sample, and stale emissions are rejected.
+- [x] Preserved `ACTION_BATTERY_CHANGED` receiver behavior for battery status/level and one-shot stale/inactive-service fallback; no service start, polling, alarm, wake lock, or dependency added.
+- [x] Added A1 regression test that performs the actual widget-root click and asserts the resulting app-owned PendingIntent broadcast for all four widget providers.
+- [x] Added A3 regression tests for power-connected/disconnected action mapping and immediate throttle bypass.
+- [x] Added `PowerGuardWidget` Log.i diagnostics with `SystemClock.elapsedRealtime()` for manual tap action/widget ID/card action/progress-start result, charger receiver action, refresh source/force/throttle decision/widget IDs, and per-widget `updateAppWidget`.
+- [x] Confirmed task-protected paths and app identity remain excluded from the intended diff before commit; exact commit diff verification and CI JUnit inspection remain pending.
+- [ ] Exact-HEAD GitHub Actions: Changelog Validation, Anti-Slop UI Audit Gate, and Build, Unit Tests & APK Provenance — PENDING.
+- [ ] Physical QA on itel P55 / Peluncur OS itel 13.0.0.113 — NOT RUN; collect `adb logcat -s PowerGuardWidget` after installing the exact Round A APK.
+- [ ] PR #24 remains OPEN / UNMERGED.
+
 ## 2026-12-16 — PR #24 Ronde 2 Matrix Typography Regression Recovery
 
 - [x] Verified the starting PR HEAD was `db7be565ba9b7352a917773474aa44d3c0b13fef`; PR #24 remains OPEN / UNMERGED.

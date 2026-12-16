@@ -266,6 +266,62 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
+    fun widgetServiceTelemetryFlowCollectsOnlyFreshSamplesWhileServiceRuns() = runTest {
+        val liveState = MutableStateFlow(LiveBatteryState(isCharging = true, currentMa = 100))
+        val serviceRunning = MutableStateFlow(false)
+        val lastSensorUpdate = MutableStateFlow(0L)
+        var nowElapsedMs = 10_000L
+        val events = mutableListOf<WidgetTelemetryEvent>()
+        val job = backgroundScope.launch {
+            widgetServiceTelemetryEvents(
+                liveState = liveState,
+                serviceRunning = serviceRunning,
+                lastSensorUpdateElapsedRealtime = lastSensorUpdate,
+                sampleIntervalMs = 2_500L,
+                elapsedRealtime = { nowElapsedMs }
+            ).collect(events::add)
+        }
+
+        runCurrent()
+        assertEquals("No service means no active telemetry collector", 0, events.size)
+        serviceRunning.value = true
+        runCurrent()
+        assertEquals("A running service without a sample is not yet a valid source", 0, events.size)
+
+        lastSensorUpdate.value = 9_500L
+        runCurrent()
+        assertEquals("First fresh service state is published immediately", 1, events.size)
+        assertEquals(100, events.last().state.currentMa)
+
+        liveState.value = LiveBatteryState(isCharging = true, currentMa = 200)
+        advanceTimeBy(2_500L)
+        runCurrent()
+        assertEquals(2, events.size)
+        assertEquals(200, events.last().state.currentMa)
+
+        nowElapsedMs = 30_000L
+        liveState.value = LiveBatteryState(isCharging = true, currentMa = 300)
+        advanceTimeBy(2_500L)
+        runCurrent()
+        assertEquals("Stale service emissions must not overwrite the widget cache", 2, events.size)
+
+        lastSensorUpdate.value = 29_500L
+        liveState.value = LiveBatteryState(isCharging = true, currentMa = 400)
+        advanceTimeBy(2_500L)
+        runCurrent()
+        assertEquals(3, events.size)
+        assertEquals(400, events.last().state.currentMa)
+
+        serviceRunning.value = false
+        runCurrent()
+        liveState.value = LiveBatteryState(isCharging = true, currentMa = 500)
+        advanceTimeBy(5_000L)
+        runCurrent()
+        assertEquals("Stopping the service cancels the active StateFlow collection", 3, events.size)
+        job.cancel()
+    }
+
+    @Test
     fun widgetSnapshotStorePersistsChargingStateWithoutInventingSensorValues() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.getSharedPreferences(WidgetSnapshotStore.PREFERENCES_NAME, Context.MODE_PRIVATE)

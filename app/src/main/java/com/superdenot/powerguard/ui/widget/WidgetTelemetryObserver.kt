@@ -13,17 +13,26 @@ import com.superdenot.powerguard.data.repository.BatteryRepository
 import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import com.superdenot.powerguard.domain.model.LiveBatteryState
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.sample
+import kotlinx.coroutines.launch
 
 internal data class WidgetTelemetryEvent(val state: LiveBatteryState, val forceImmediate: Boolean)
 
@@ -74,17 +83,67 @@ internal fun shouldReadWidgetSensorsWhenServiceIsStale(
 ): Boolean = !serviceRunning || lastSensorUpdateElapsedMs <= 0L ||
     nowElapsedMs - lastSensorUpdateElapsedMs >= freshnessWindowMs
 
+/**
+ * Observes the service's existing StateFlow only while the service is running and has
+ * published a sensor sample. Stale emissions are rejected; battery broadcasts retain
+ * responsibility for one-shot fallback reads while monitoring is inactive.
+ */
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+internal fun widgetServiceTelemetryEvents(
+    liveState: StateFlow<LiveBatteryState>,
+    serviceRunning: StateFlow<Boolean>,
+    lastSensorUpdateElapsedRealtime: StateFlow<Long>,
+    sampleIntervalMs: Long = 2_500L,
+    elapsedRealtime: () -> Long = { SystemClock.elapsedRealtime() }
+): Flow<WidgetTelemetryEvent> =
+    combine(serviceRunning, lastSensorUpdateElapsedRealtime) { running, sampleAt ->
+        running && sampleAt > 0L
+    }.distinctUntilChanged().flatMapLatest { serviceActive ->
+        if (!serviceActive) emptyFlow()
+        else liveState.widgetTelemetryEvents(sampleIntervalMs).filter {
+            !shouldReadWidgetSensorsWhenServiceIsStale(
+                serviceRunning = serviceRunning.value,
+                lastSensorUpdateElapsedMs = lastSensorUpdateElapsedRealtime.value,
+                nowElapsedMs = elapsedRealtime()
+            )
+        }
+    }
+
 internal object WidgetTelemetryObserver {
     private val lock = Any()
+    private val observerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var batteryStatusReceiver: BroadcastReceiver? = null
+    private var serviceTelemetryJob: Job? = null
 
     fun ensureStarted(context: Context) {
         val app = context.applicationContext
         if (!WidgetRefreshDispatcher.hasPinnedWidgets(app)) return
         synchronized(lock) {
-            // BatteryMonitorService owns active sampling. This receiver handles status events
-            // and one-shot sensor fallback only when the service sample is stale; it never polls.
+            // The service remains the sole active sensor sampler. This observer only collects
+            // its existing StateFlow; ACTION_BATTERY_CHANGED supplies status and stale fallback.
             registerBatteryStatusReceiver(app)
+            if (serviceTelemetryJob?.isActive != true) {
+                serviceTelemetryJob = observerScope.launch {
+                    val store = WidgetSnapshotStore(app)
+                    widgetServiceTelemetryEvents(
+                        liveState = BatteryMonitorService.liveState,
+                        serviceRunning = BatteryMonitorService.isRunningFlow,
+                        lastSensorUpdateElapsedRealtime = BatteryMonitorService.lastSensorUpdateElapsedRealtime
+                    ).collect { event ->
+                        val previous = store.readSnapshot().telemetry
+                        store.updateTelemetry(
+                            WidgetTelemetrySnapshot.from(
+                                event.state,
+                                previous.sohPercent,
+                                previous.averageDischargeCurrentMa,
+                                previous.averageDischargeCurrentUpdatedAtMillis
+                            ),
+                            forceImmediate = event.forceImmediate,
+                            refreshSource = "service_live_state_flow"
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -154,6 +213,8 @@ internal object WidgetTelemetryObserver {
     fun stopIfNoWidgets(context: Context) {
         if (WidgetRefreshDispatcher.hasPinnedWidgets(context)) return
         synchronized(lock) {
+            serviceTelemetryJob?.cancel()
+            serviceTelemetryJob = null
             batteryStatusReceiver?.let { receiver -> runCatching { context.applicationContext.unregisterReceiver(receiver) } }
             batteryStatusReceiver = null
         }

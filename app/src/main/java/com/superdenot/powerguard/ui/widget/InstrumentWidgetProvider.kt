@@ -89,9 +89,16 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         } else {
             intArrayOf(intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
         }
-        val appWidgetId = appWidgetIds.firstOrNull { it != AppWidgetManager.INVALID_APPWIDGET_ID } ?: return
+        val appWidgetId = appWidgetIds.firstOrNull { it != AppWidgetManager.INVALID_APPWIDGET_ID } ?: run {
+            Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_tap_rejected action=${intent.action} appWidgetId=INVALID cardTapAction=UNKNOWN progressStarted=false reason=missing_widget_id")
+            return
+        }
         val manager = AppWidgetManager.getInstance(app)
-        if (appWidgetId !in manager.getAppWidgetIds(ComponentName(app, javaClass))) return
+        if (appWidgetId !in manager.getAppWidgetIds(ComponentName(app, javaClass))) {
+            Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_tap_rejected action=${intent.action} appWidgetId=$appWidgetId cardTapAction=UNKNOWN progressStarted=false reason=widget_not_pinned")
+            return
+        }
+        Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_tap_received action=${intent.action} appWidgetId=$appWidgetId")
 
         val generation = WidgetManualRefreshProgress.begin(appWidgetId)
         val pending = goAsync()
@@ -103,18 +110,19 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 val activeConfig = WidgetConfigStore(app).read(appWidgetId)
                 config = activeConfig
                 if (activeConfig.cardTapAction != WidgetCardTapAction.REFRESH_WIDGET) {
+                    Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_tap_result action=${intent.action} appWidgetId=$appWidgetId cardTapAction=${activeConfig.cardTapAction} progressStarted=false")
                     WidgetManualRefreshProgress.complete(appWidgetId, generation)
                     WidgetManualRefreshFeedback.clear(app, appWidgetId)
                     val latestChargingState = runCatching { WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging }.getOrDefault(false)
-                    WidgetRefreshDispatcher.requestRefresh(app, latestChargingState, forceImmediate = true)
+                    WidgetRefreshDispatcher.requestRefresh(app, latestChargingState, forceImmediate = true, source = "manual_tap_fallback")
                     return@launch
                 }
 
                 val store = WidgetSnapshotStore(app)
                 val startedAt = SystemClock.elapsedRealtime()
-                if (!WidgetManualRefreshProgress.start(appWidgetId, generation, startedAt)) {
-                    return@launch
-                }
+                val progressStarted = WidgetManualRefreshProgress.start(appWidgetId, generation, startedAt)
+                Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_tap_result action=${intent.action} appWidgetId=$appWidgetId cardTapAction=${activeConfig.cardTapAction} progressStarted=$progressStarted")
+                if (!progressStarted) return@launch
                 WidgetManualRefreshFeedback.mark(app, appWidgetId, System.currentTimeMillis(), generation)
                 // Render the cached snapshot immediately so the native scan bar starts at 25%
                 // before sensor or Bluetooth reads can delay the first visible response.
@@ -209,6 +217,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             views,
             WidgetResizeScale.from(manager.getAppWidgetOptions(appWidgetId), resizeBaseWidthDp, resizeBaseHeightDp)
         )
+        Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=update_app_widget provider=${javaClass.simpleName} appWidgetId=$appWidgetId")
         manager.updateAppWidget(appWidgetId, views)
     }
 

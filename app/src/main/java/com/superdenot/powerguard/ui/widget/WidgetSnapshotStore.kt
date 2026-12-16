@@ -23,7 +23,8 @@ class WidgetSnapshotStore(context: Context) {
     fun updateTelemetry(
         snapshot: WidgetTelemetrySnapshot,
         forceImmediate: Boolean = false,
-        dispatchRefresh: Boolean = true
+        dispatchRefresh: Boolean = true,
+        refreshSource: String = "telemetry_snapshot"
     ) {
         val safeSnapshot = snapshot.sanitizedForWidget()
         val editor = preferences.edit()
@@ -52,7 +53,7 @@ class WidgetSnapshotStore(context: Context) {
         editor.putString(KEY_VOLTAGE_SPARKLINE, appendSparkline(KEY_VOLTAGE_SPARKLINE, safeSnapshot.voltageMv?.let { it / 1000f }).joinToString(","))
         editor.apply()
         if (dispatchRefresh) {
-            WidgetRefreshDispatcher.requestRefresh(appContext, safeSnapshot.isCharging, forceImmediate)
+            WidgetRefreshDispatcher.requestRefresh(appContext, safeSnapshot.isCharging, forceImmediate, source = refreshSource)
         }
     }
 
@@ -65,7 +66,7 @@ class WidgetSnapshotStore(context: Context) {
             .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
             .apply()
         if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
-            WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging)
+            WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging, source = "discharging_eta")
         }
     }
 
@@ -80,7 +81,7 @@ class WidgetSnapshotStore(context: Context) {
         editor.putNullableInt(KEY_BATTERY_PERCENT, levelPercent?.takeIf { it in 0..100 })
         editor.apply()
         if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
-            WidgetRefreshDispatcher.requestRefresh(appContext, status == BatteryChargeStatus.CHARGING)
+            WidgetRefreshDispatcher.requestRefresh(appContext, status == BatteryChargeStatus.CHARGING, source = "battery_status_receiver")
         }
     }
 

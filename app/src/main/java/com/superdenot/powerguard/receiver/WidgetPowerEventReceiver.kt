@@ -3,8 +3,10 @@ package com.superdenot.powerguard.receiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.util.Log
 import com.superdenot.powerguard.domain.engine.BatteryMonitorEngine
+import com.superdenot.powerguard.ui.widget.WIDGET_DIAGNOSTICS_TAG
 import com.superdenot.powerguard.ui.widget.WidgetRefreshDispatcher
 import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
 import com.superdenot.powerguard.ui.widget.WidgetTelemetryObserver
@@ -15,12 +17,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
+internal data class WidgetPowerTransition(val isCharging: Boolean, val forceImmediate: Boolean = true)
+
+internal fun widgetPowerTransitionForAction(action: String?): WidgetPowerTransition? = when (action) {
+    Intent.ACTION_POWER_CONNECTED -> WidgetPowerTransition(isCharging = true)
+    Intent.ACTION_POWER_DISCONNECTED -> WidgetPowerTransition(isCharging = false)
+    else -> null
+}
+
 /** One-shot charger-transition refresh; never starts monitoring or schedules follow-up work. */
 class WidgetPowerEventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_POWER_CONNECTED &&
-            intent.action != Intent.ACTION_POWER_DISCONNECTED
-        ) return
+        val action = intent.action
+        Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=power_receiver_on_receive action=$action")
+        val transition = widgetPowerTransitionForAction(action) ?: return
         val app = context.applicationContext
         if (!WidgetRefreshDispatcher.hasPinnedWidgets(app)) return
 
@@ -34,14 +44,15 @@ class WidgetPowerEventReceiver : BroadcastReceiver() {
                     com.superdenot.powerguard.ui.widget.WidgetStandbyEtaReader.read(app)
                 store.updateTelemetry(
                     WidgetTelemetrySnapshot.from(state, soh, averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis),
-                    forceImmediate = true
+                    forceImmediate = transition.forceImmediate,
+                    refreshSource = "power_event_receiver"
                 )
                 WidgetTelemetryObserver.ensureStarted(app)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 Log.w("PowerGuard", "Widget refresh on charger transition failed", error)
-                WidgetRefreshDispatcher.requestRefresh(app, isCharging = false, forceImmediate = true)
+                WidgetRefreshDispatcher.requestRefresh(app, isCharging = transition.isCharging, forceImmediate = transition.forceImmediate, source = "power_event_receiver_fallback")
             } finally {
                 pending.finish()
             }

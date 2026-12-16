@@ -622,6 +622,38 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun manualRefreshRootTapDispatchesAppOwnedBroadcastForEveryProvider() {
+        val application = shadowOf(context.applicationContext as Application)
+        data class Case(val provider: InstrumentWidgetProvider, val widgetId: Int)
+        val cases = listOf(
+            Case(PrecisionTelemetryWidgetProvider(), 24_401),
+            Case(TacticalHudWidgetProvider(), 24_402),
+            Case(BentoDeckWidgetProvider(), 24_403),
+            Case(TelemetryMatrixWidgetProvider(), 24_404)
+        )
+
+        cases.forEach { case ->
+            val beforeCount = application.broadcastIntents.size
+            val view = render(
+                case.provider,
+                id = case.widgetId,
+                config = WidgetConfig(cardTapAction = WidgetCardTapAction.REFRESH_WIDGET)
+            )
+            val root = view.findViewById<View>(R.id.widget_root)
+            assertTrue("Configured widget root must dispatch its PendingIntent", root.performClick())
+
+            val broadcasts = application.broadcastIntents.drop(beforeCount)
+            assertTrue("Root tap must send a broadcast for ${case.provider.javaClass.simpleName}", broadcasts.isNotEmpty())
+            val broadcast = broadcasts.last()
+            assertEquals(ACTION_MANUAL_WIDGET_REFRESH, broadcast.action)
+            assertEquals(ComponentName(context, case.provider.javaClass), broadcast.component)
+            assertEquals(case.widgetId, broadcast.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
+            assertEquals(listOf(case.widgetId), broadcast.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)?.toList())
+            assertTrue(broadcast.getBooleanExtra(InstrumentWidgetProvider.EXTRA_MANUAL_REFRESH, false))
+        }
+    }
+
+    @Test
     fun refreshWidgetRoutesRootAndMainContentToProviderBroadcastOnly() {
         data class Case(val provider: InstrumentWidgetProvider, val widgetId: Int, val contentId: Int)
         val cases = listOf(
