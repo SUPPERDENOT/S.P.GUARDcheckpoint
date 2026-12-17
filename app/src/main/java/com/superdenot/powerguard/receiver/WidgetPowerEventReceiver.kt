@@ -11,6 +11,7 @@ import com.superdenot.powerguard.ui.widget.WidgetRefreshDispatcher
 import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
 import com.superdenot.powerguard.ui.widget.WidgetTelemetryObserver
 import com.superdenot.powerguard.ui.widget.WidgetTelemetrySnapshot
+import com.superdenot.powerguard.ui.widget.widgetDiagnosticExceptionType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
