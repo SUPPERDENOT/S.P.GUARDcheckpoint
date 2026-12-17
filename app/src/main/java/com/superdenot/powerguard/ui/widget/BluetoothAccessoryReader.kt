@@ -18,6 +18,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,28 +53,55 @@ internal class BluetoothAccessoryReader(private val context: Context) {
             ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("MissingPermission")
-    fun readConnectedDevices(): BluetoothAccessorySnapshot = try {
-        readConnectedDevicesUnsafe()
-    } catch (_: SecurityException) {
-        bluetoothPermissionDeniedSnapshot()
+    fun readConnectedDevices(): BluetoothAccessorySnapshot {
+        val permissionGranted = hasConnectPermission()
+        Log.i(
+            WIDGET_DIAGNOSTICS_TAG,
+            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_started bluetoothConnectPermission=$permissionGranted"
+        )
+        return try {
+            readConnectedDevicesUnsafe()
+        } catch (error: SecurityException) {
+            Log.w(
+                WIDGET_DIAGNOSTICS_TAG,
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_permission_denied exceptionType=${widgetDiagnosticExceptionType(error)}",
+                error
+            )
+            bluetoothPermissionDeniedSnapshot().also { snapshot ->
+                Log.i(
+                    WIDGET_DIAGNOSTICS_TAG,
+                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_completed reason=permission_denied ${bluetoothSnapshotDiagnosticSummary(snapshot)}"
+                )
+            }
+        }
     }
 
     @SuppressLint("MissingPermission")
     private fun readConnectedDevicesUnsafe(): BluetoothAccessorySnapshot {
         val now = System.currentTimeMillis()
         if (!hasConnectPermission()) {
-            return BluetoothAccessorySnapshot(updatedAtMillis = now, permissionGranted = false, adapterEnabled = null)
+            val snapshot = BluetoothAccessorySnapshot(updatedAtMillis = now, permissionGranted = false, adapterEnabled = null)
+            Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_unavailable reason=permission_denied ${bluetoothSnapshotDiagnosticSummary(snapshot)}")
+            return snapshot
         }
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-            ?: return BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = null)
+            ?: return BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = null).also {
+                Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_unavailable reason=manager_unavailable ${bluetoothSnapshotDiagnosticSummary(it)}")
+            }
         val adapter = manager.adapter
-            ?: return BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = null)
+            ?: return BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = null).also {
+                Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_unavailable reason=adapter_unavailable ${bluetoothSnapshotDiagnosticSummary(it)}")
+            }
         val adapterEnabled = bluetoothApiCall { adapter.isEnabled }
+        Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_adapter_state adapterState=${adapterEnabled?.let { if (it) "ON" else "OFF" } ?: "UNKNOWN"}")
         if (adapterEnabled != true) {
-            return BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = adapterEnabled)
+            val snapshot = BluetoothAccessorySnapshot(updatedAtMillis = now, adapterEnabled = adapterEnabled)
+            Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_unavailable reason=adapter_not_enabled ${bluetoothSnapshotDiagnosticSummary(snapshot)}")
+            return snapshot
         }
 
         val devices = linkedMapOf<String, BluetoothAccessory>()
+        val profileCounts = mutableListOf<String>()
         val profiles = mutableListOf(
             BluetoothProfile.GATT to "BLE",
             BluetoothProfile.HEADSET to "Headset",
@@ -84,6 +112,11 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         }
         profiles.forEach { (profile, profileName) ->
             val connected = bluetoothApiCall { manager.getConnectedDevices(profile) }.orEmpty()
+            profileCounts += "$profileName=${connected.size}"
+            Log.i(
+                WIDGET_DIAGNOSTICS_TAG,
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_profile_checked profile=$profileName resultCount=${connected.size}"
+            )
             connected.forEach { device ->
                 addDevice(devices, device, profileName, shouldAttemptGattBatteryRead(profile))
             }
@@ -91,30 +124,47 @@ internal class BluetoothAccessoryReader(private val context: Context) {
 
         // Some vendor stacks expose the connected state on bonded devices only.
         // This hidden method is best-effort and is never required for normal operation.
-        bluetoothApiCall { adapter.bondedDevices }.orEmpty().forEach { device ->
+        val bondedDevices = bluetoothApiCall { adapter.bondedDevices }.orEmpty()
+        var bondedConnectedCount = 0
+        bondedDevices.forEach { device ->
             val connected = bluetoothApiCall {
                 BluetoothDevice::class.java.getMethod("isConnected").invoke(device) as? Boolean
             } == true
             // The hidden isConnected() result does not identify the profile. Use the
             // public device type only to allow GATT fallback for LE-capable devices.
             val gattCapable = bluetoothApiCall { supportsGattBatteryService(device.type) } ?: false
-            if (connected) addDevice(devices, device, "Bluetooth", gattCapable)
+            if (connected) {
+                bondedConnectedCount++
+                addDevice(devices, device, "Bluetooth", gattCapable)
+            }
         }
+        profileCounts += "BondedConnected=$bondedConnectedCount"
 
-        return BluetoothAccessorySnapshot(
+        val snapshot = BluetoothAccessorySnapshot(
             accessories = devices.values.sortedBy { it.name.lowercase() },
             updatedAtMillis = now,
             permissionGranted = true,
             adapterEnabled = true
         )
+        Log.i(
+            WIDGET_DIAGNOSTICS_TAG,
+            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_completed checkedProfiles=${profileCounts.joinToString(",")} ${bluetoothSnapshotDiagnosticSummary(snapshot)}"
+        )
+        return snapshot
     }
 
     /** One-shot HEADSET/A2DP profile-proxy read, in addition to the synchronous manager snapshot. */
     @SuppressLint("MissingPermission")
     fun requestProfileProxySnapshot(onSnapshot: (BluetoothAccessorySnapshot) -> Unit) {
+        Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_started")
         try {
             requestProfileProxySnapshotUnsafe(onSnapshot)
-        } catch (_: SecurityException) {
+        } catch (error: SecurityException) {
+            Log.w(
+                WIDGET_DIAGNOSTICS_TAG,
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_failed exceptionType=${widgetDiagnosticExceptionType(error)}",
+                error
+            )
             onSnapshot(bluetoothPermissionDeniedSnapshot())
         }
     }
@@ -123,6 +173,10 @@ internal class BluetoothAccessoryReader(private val context: Context) {
     private fun requestProfileProxySnapshotUnsafe(onSnapshot: (BluetoothAccessorySnapshot) -> Unit) {
         val initial = readConnectedDevices()
         if (!initial.permissionGranted || initial.adapterEnabled != true) {
+            Log.i(
+                WIDGET_DIAGNOSTICS_TAG,
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_skipped reason=reader_unavailable ${bluetoothSnapshotDiagnosticSummary(initial)}"
+            )
             onSnapshot(initial)
             return
         }
@@ -136,11 +190,15 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         val pendingProfiles = mutableSetOf(BluetoothProfile.HEADSET, BluetoothProfile.A2DP).apply {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(BluetoothProfile.LE_AUDIO)
         }
+        Log.i(
+            WIDGET_DIAGNOSTICS_TAG,
+            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_profiles_requested profileCount=${pendingProfiles.size}"
+        )
         val lock = Any()
         val completed = AtomicBoolean(false)
         val handler = Handler(Looper.getMainLooper())
         var timeout: Runnable? = null
-        fun complete(resultOverride: BluetoothAccessorySnapshot? = null) {
+        fun complete(resultOverride: BluetoothAccessorySnapshot? = null, reason: String = "profiles_complete") {
             if (!completed.compareAndSet(false, true)) return
             timeout?.let(handler::removeCallbacks)
             profileProxyReadInFlight.set(false)
@@ -152,38 +210,61 @@ internal class BluetoothAccessoryReader(private val context: Context) {
                     adapterEnabled = initial.adapterEnabled
                 )
             }
+            Log.i(
+                WIDGET_DIAGNOSTICS_TAG,
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_completed reason=$reason ${bluetoothSnapshotDiagnosticSummary(result)}"
+            )
             onSnapshot(result)
         }
-        timeout = Runnable { complete() }
+        timeout = Runnable { complete(reason = "timeout") }
         handler.postDelayed(timeout!!, PROFILE_PROXY_TIMEOUT_MS)
         val listener = object : BluetoothProfile.ServiceListener {
             override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
                 if (completed.get()) {
-                    runCatching { adapter.closeProfileProxy(profile, proxy) }
+                    runCatching { adapter.closeProfileProxy(profile, proxy) }.onFailure { error ->
+                        Log.w(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_close_failed profile=$profile exceptionType=${widgetDiagnosticExceptionType(error)}", error)
+                    }
                     return
                 }
                 val shouldComplete = try {
                     val connectedDevices = bluetoothApiCall { proxy.connectedDevices }.orEmpty()
+                    val profileName = when (profile) {
+                        BluetoothProfile.HEADSET -> "Headset"
+                        BluetoothProfile.A2DP -> "Audio"
+                        BluetoothProfile.LE_AUDIO -> "LE Audio"
+                        else -> "Bluetooth"
+                    }
+                    Log.i(
+                        WIDGET_DIAGNOSTICS_TAG,
+                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_result profile=$profileName resultCount=${connectedDevices.size}"
+                    )
                     synchronized(lock) {
-                        val profileName = when (profile) {
-                            BluetoothProfile.HEADSET -> "Headset"
-                            BluetoothProfile.A2DP -> "Audio"
-                            BluetoothProfile.LE_AUDIO -> "LE Audio"
-                            else -> "Bluetooth"
-                        }
                         connectedDevices.forEach { device -> addDevice(merged, device, profileName, gattConnected = false) }
                         pendingProfiles.remove(profile)
                         pendingProfiles.isEmpty()
                     }
-                } catch (_: SecurityException) {
-                    runCatching { adapter.closeProfileProxy(profile, proxy) }
-                    complete(bluetoothPermissionDeniedSnapshot())
+                } catch (error: SecurityException) {
+                    Log.w(
+                        WIDGET_DIAGNOSTICS_TAG,
+                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_permission_revoked profile=$profile exceptionType=${widgetDiagnosticExceptionType(error)}",
+                        error
+                    )
+                    runCatching { adapter.closeProfileProxy(profile, proxy) }.onFailure { closeError ->
+                        Log.w(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_close_failed profile=$profile exceptionType=${widgetDiagnosticExceptionType(closeError)}", closeError)
+                    }
+                    complete(bluetoothPermissionDeniedSnapshot(), "permission_revoked")
                     return
                 }
-                runCatching { adapter.closeProfileProxy(profile, proxy) }
+                runCatching { adapter.closeProfileProxy(profile, proxy) }.onFailure { error ->
+                    Log.w(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_close_failed profile=$profile exceptionType=${widgetDiagnosticExceptionType(error)}", error)
+                }
                 if (shouldComplete) complete()
             }
             override fun onServiceDisconnected(profile: Int) {
+                Log.i(
+                    WIDGET_DIAGNOSTICS_TAG,
+                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_disconnected profile=$profile"
+                )
                 val shouldComplete = synchronized(lock) {
                     pendingProfiles.remove(profile)
                     pendingProfiles.isEmpty()
@@ -193,6 +274,10 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         }
         pendingProfiles.toList().forEach { profile ->
             val accepted = bluetoothApiCall { adapter.getProfileProxy(app, listener, profile) } ?: false
+            Log.i(
+                WIDGET_DIAGNOSTICS_TAG,
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_request profile=$profile accepted=$accepted"
+            )
             if (!accepted) synchronized(lock) { pendingProfiles.remove(profile) }
         }
         if (synchronized(lock) { pendingProfiles.isEmpty() }) complete()
@@ -241,6 +326,17 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         private const val PROFILE_PROXY_TIMEOUT_MS = 1_800L
         private val profileProxyReadInFlight = AtomicBoolean(false)
     }
+}
+
+internal fun bluetoothSnapshotDiagnosticSummary(snapshot: BluetoothAccessorySnapshot): String {
+    val available = snapshot.accessories.count { accessory -> accessory.batteryPercent?.let { it in 0..100 } == true }
+    val unavailable = snapshot.accessories.size - available
+    val adapterState = when (snapshot.adapterEnabled) {
+        true -> "ON"
+        false -> "OFF"
+        null -> "UNKNOWN"
+    }
+    return "permissionGranted=${snapshot.permissionGranted} adapterState=$adapterState totalDevices=${snapshot.accessories.size} batteryLevelAvailable=$available batteryLevelUnavailable=$unavailable"
 }
 
 internal object BluetoothBatteryLevelCache {
@@ -423,11 +519,33 @@ internal fun bluetoothPermissionDeniedSnapshot(nowMillis: Long = System.currentT
 internal inline fun <T> bluetoothApiCall(block: () -> T): T? = try {
     block()
 } catch (error: SecurityException) {
+    Log.w(
+        WIDGET_DIAGNOSTICS_TAG,
+        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error)}",
+        error
+    )
     throw error
 } catch (error: java.lang.reflect.InvocationTargetException) {
-    if (error.targetException is SecurityException) throw error.targetException as SecurityException
+    if (error.targetException is SecurityException) {
+        Log.w(
+            WIDGET_DIAGNOSTICS_TAG,
+            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error.targetException)}",
+            error.targetException
+        )
+        throw error.targetException as SecurityException
+    }
+    Log.w(
+        WIDGET_DIAGNOSTICS_TAG,
+        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error.targetException ?: error)}",
+        error
+    )
     null
-} catch (_: Exception) {
+} catch (error: Exception) {
+    Log.w(
+        WIDGET_DIAGNOSTICS_TAG,
+        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error)}",
+        error
+    )
     null
 }
 

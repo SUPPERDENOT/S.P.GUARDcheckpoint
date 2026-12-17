@@ -36,6 +36,7 @@ class WidgetPowerEventReceiver : BroadcastReceiver() {
 
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            var refreshSource = "power_event_receiver"
             try {
                 val state = BatteryMonitorEngine(app).readCurrentState(includeProtocolDetection = false)
                 val store = WidgetSnapshotStore(app)
@@ -51,9 +52,18 @@ class WidgetPowerEventReceiver : BroadcastReceiver() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                Log.w("PowerGuard", "Widget refresh on charger transition failed", error)
-                WidgetRefreshDispatcher.requestRefresh(app, isCharging = transition.isCharging, forceImmediate = transition.forceImmediate, source = "power_event_receiver_fallback")
+                refreshSource = "power_event_receiver_fallback"
+                Log.w(
+                    WIDGET_DIAGNOSTICS_TAG,
+                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=power_receiver_refresh_failed action=$action refreshSource=$refreshSource exceptionType=${widgetDiagnosticExceptionType(error)}",
+                    error
+                )
+                WidgetRefreshDispatcher.requestRefresh(app, isCharging = transition.isCharging, forceImmediate = transition.forceImmediate, source = refreshSource)
             } finally {
+                Log.i(
+                    WIDGET_DIAGNOSTICS_TAG,
+                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=power_receiver_before_pending_finish action=$action refreshSource=$refreshSource"
+                )
                 pending.finish()
             }
         }

@@ -113,7 +113,15 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_tap_result action=${intent.action} appWidgetId=$appWidgetId cardTapAction=${activeConfig.cardTapAction} progressStarted=false")
                     WidgetManualRefreshProgress.complete(appWidgetId, generation)
                     WidgetManualRefreshFeedback.clear(app, appWidgetId)
-                    val latestChargingState = runCatching { WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging }.getOrDefault(false)
+                    val chargingStateRead = runCatching { WidgetSnapshotStore(app).readSnapshot().telemetry.isCharging }
+                    chargingStateRead.exceptionOrNull()?.let { error ->
+                        Log.w(
+                            WIDGET_DIAGNOSTICS_TAG,
+                            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_tap_charging_state_fallback appWidgetId=$appWidgetId fallback=false exceptionType=${widgetDiagnosticExceptionType(error)}",
+                            error
+                        )
+                    }
+                    val latestChargingState = chargingStateRead.getOrDefault(false)
                     WidgetRefreshDispatcher.requestRefresh(app, latestChargingState, forceImmediate = true, source = "manual_tap_fallback")
                     return@launch
                 }
@@ -139,10 +147,26 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 val state = engine.readCurrentState(includeProtocolDetection = false)
                 if (!WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) return@launch
 
-                val bluetoothSnapshot = runCatching {
+                val bluetoothSnapshotRead = runCatching {
                     BluetoothAccessoryReader(app).readConnectedDevices()
-                }.getOrNull()
-                if (bluetoothSnapshot != null) BluetoothAccessorySnapshotStore(app).write(bluetoothSnapshot)
+                }
+                val bluetoothSnapshot = bluetoothSnapshotRead.getOrNull()
+                bluetoothSnapshotRead.exceptionOrNull()?.let { error ->
+                    Log.w(
+                        WIDGET_DIAGNOSTICS_TAG,
+                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_refresh_bluetooth_snapshot_failed appWidgetId=$appWidgetId exceptionType=${widgetDiagnosticExceptionType(error)}",
+                        error
+                    )
+                }
+                if (bluetoothSnapshot == null && bluetoothSnapshotRead.isSuccess) {
+                    Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_refresh_bluetooth_snapshot_unavailable appWidgetId=$appWidgetId")
+                } else if (bluetoothSnapshot != null) {
+                    Log.i(
+                        WIDGET_DIAGNOSTICS_TAG,
+                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_refresh_bluetooth_snapshot_read appWidgetId=$appWidgetId ${bluetoothSnapshotDiagnosticSummary(bluetoothSnapshot)}"
+                    )
+                    BluetoothAccessorySnapshotStore(app).write(bluetoothSnapshot)
+                }
 
                 store.updateTelemetry(
                     WidgetTelemetrySnapshot.from(
@@ -187,13 +211,30 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                Log.w("PowerGuard", "Manual widget refresh failed", error)
+                Log.w(
+                    WIDGET_DIAGNOSTICS_TAG,
+                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_widget_refresh_failed appWidgetId=$appWidgetId exceptionType=${widgetDiagnosticExceptionType(error)}",
+                    error
+                )
                 if (WidgetManualRefreshProgress.isCurrent(appWidgetId, generation)) {
                     WidgetManualRefreshProgress.finishProgress(appWidgetId, generation)
                     WidgetManualRefreshFeedback.clear(app, appWidgetId, generation)
                     val failedConfig = config
                     if (hasRenderedInitialState && failedConfig != null) {
                         runCatching { updateWidget(app, manager, appWidgetId, failedConfig, WidgetSnapshotStore(app).readSnapshot()) }
+                            .onSuccess {
+                                Log.i(
+                                    WIDGET_DIAGNOSTICS_TAG,
+                                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_refresh_recovery_render_success appWidgetId=$appWidgetId"
+                                )
+                            }
+                            .onFailure { recoveryError ->
+                                Log.w(
+                                    WIDGET_DIAGNOSTICS_TAG,
+                                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_refresh_recovery_render_failed appWidgetId=$appWidgetId exceptionType=${widgetDiagnosticExceptionType(recoveryError)}",
+                                    recoveryError
+                                )
+                            }
                     }
                     WidgetManualRefreshProgress.complete(appWidgetId, generation)
                 }
@@ -219,6 +260,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
         )
         Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=update_app_widget provider=${javaClass.simpleName} appWidgetId=$appWidgetId")
         manager.updateAppWidget(appWidgetId, views)
+        Log.i(
+            WIDGET_DIAGNOSTICS_TAG,
+            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=update_app_widget_completed provider=${javaClass.simpleName} appWidgetId=$appWidgetId"
+        )
     }
 
     protected open val resizeBaseWidthDp: Int = 180
@@ -249,6 +294,10 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
      */
     internal fun dispatchRefresh(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         val app = context.applicationContext
+        Log.i(
+            WIDGET_DIAGNOSTICS_TAG,
+            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=dispatch_refresh_started provider=${javaClass.simpleName} appWidgetIds=${appWidgetIds.contentToString()}"
+        )
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 WidgetTelemetryObserver.ensureStarted(app)
@@ -261,12 +310,20 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                     }
                 }
             } catch (error: Exception) {
-                Log.w("PowerGuard", "Dispatched widget refresh failed", error)
+                Log.w(
+                    WIDGET_DIAGNOSTICS_TAG,
+                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=dispatch_refresh_failed provider=${javaClass.simpleName} appWidgetIds=${appWidgetIds.contentToString()} exceptionType=${widgetDiagnosticExceptionType(error)}",
+                    error
+                )
             }
         }
     }
 
     final override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        Log.i(
+            WIDGET_DIAGNOSTICS_TAG,
+            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=options_changed_entered provider=${javaClass.simpleName} appWidgetId=$appWidgetId minWidthDp=${newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, -1)} maxWidthDp=${newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, -1)} minHeightDp=${newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, -1)} maxHeightDp=${newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, -1)}"
+        )
         super.onAppWidgetOptionsChanged(context, manager, appWidgetId, newOptions)
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -278,6 +335,24 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 val scale = WidgetResizeScale.from(newOptions, resizeBaseWidthDp, resizeBaseHeightDp)
                 applyResizeScale(views, scale)
                 manager.updateAppWidget(appWidgetId, views)
+                Log.i(
+                    WIDGET_DIAGNOSTICS_TAG,
+                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=update_app_widget_completed source=options_changed provider=${javaClass.simpleName} appWidgetId=$appWidgetId"
+                )
+            } catch (cancelled: CancellationException) {
+                Log.w(
+                    WIDGET_DIAGNOSTICS_TAG,
+                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=options_changed_cancelled provider=${javaClass.simpleName} appWidgetId=$appWidgetId exceptionType=${widgetDiagnosticExceptionType(cancelled)}",
+                    cancelled
+                )
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w(
+                    WIDGET_DIAGNOSTICS_TAG,
+                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=options_changed_failed provider=${javaClass.simpleName} appWidgetId=$appWidgetId exceptionType=${widgetDiagnosticExceptionType(error)}",
+                    error
+                )
+                throw error
             } finally { pending.finish() }
         }
     }

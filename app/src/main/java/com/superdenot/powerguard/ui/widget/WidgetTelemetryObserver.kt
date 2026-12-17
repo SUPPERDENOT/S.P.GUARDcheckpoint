@@ -198,6 +198,10 @@ internal object WidgetTelemetryObserver {
                 )
             }
         }
+        Log.i(
+            WIDGET_DIAGNOSTICS_TAG,
+            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=observer_receiver_register_started action=ACTION_BATTERY_CHANGED"
+        )
         val registration = runCatching {
             ContextCompat.registerReceiver(
                 app,
@@ -206,8 +210,20 @@ internal object WidgetTelemetryObserver {
                 ContextCompat.RECEIVER_NOT_EXPORTED
             )
         }
-        if (registration.isFailure) return
+        val registrationError = registration.exceptionOrNull()
+        if (registrationError != null) {
+            Log.w(
+                WIDGET_DIAGNOSTICS_TAG,
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=observer_receiver_register_failed action=ACTION_BATTERY_CHANGED exceptionType=${widgetDiagnosticExceptionType(registrationError)}",
+                registrationError
+            )
+            return
+        }
         batteryStatusReceiver = receiver
+        Log.i(
+            WIDGET_DIAGNOSTICS_TAG,
+            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=observer_receiver_register_success action=ACTION_BATTERY_CHANGED"
+        )
     }
 
     fun stopIfNoWidgets(context: Context) {
@@ -215,7 +231,22 @@ internal object WidgetTelemetryObserver {
         synchronized(lock) {
             serviceTelemetryJob?.cancel()
             serviceTelemetryJob = null
-            batteryStatusReceiver?.let { receiver -> runCatching { context.applicationContext.unregisterReceiver(receiver) } }
+            batteryStatusReceiver?.let { receiver ->
+                val unregistration = runCatching { context.applicationContext.unregisterReceiver(receiver) }
+                val unregistrationError = unregistration.exceptionOrNull()
+                if (unregistrationError == null) {
+                    Log.i(
+                        WIDGET_DIAGNOSTICS_TAG,
+                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=observer_receiver_unregister_success action=ACTION_BATTERY_CHANGED"
+                    )
+                } else {
+                    Log.w(
+                        WIDGET_DIAGNOSTICS_TAG,
+                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=observer_receiver_unregister_failed action=ACTION_BATTERY_CHANGED exceptionType=${widgetDiagnosticExceptionType(unregistrationError)}",
+                        unregistrationError
+                    )
+                }
+            }
             batteryStatusReceiver = null
         }
     }

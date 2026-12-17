@@ -12,6 +12,8 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -71,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -187,14 +190,62 @@ class WidgetConfigActivity : ComponentActivity() {
                     onBack = { closeWithoutTransition() },
                     onConfigChange = { config = it },
                     onSave = {
-                        touchWidgetSnapshotForConfigSave(this@WidgetConfigActivity)
-                        lifecycleScope.launch {
-                            withContext(Dispatchers.IO) { widgetStore.save(widgetId, config) }
-                            WidgetRefreshDispatcher.requestWidgetRefresh(this@WidgetConfigActivity, provider, widgetId)
-                            val resultIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                            setResult(Activity.RESULT_OK, resultIntent)
-                            Toast.makeText(this@WidgetConfigActivity, "Tersimpan", Toast.LENGTH_SHORT).show()
-                            closeWithoutTransition()
+                        Log.i(
+                            WIDGET_DIAGNOSTICS_TAG,
+                            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_save_started component=${provider.flattenToShortString()} appWidgetId=$widgetId"
+                        )
+                        try {
+                            touchWidgetSnapshotForConfigSave(this@WidgetConfigActivity)
+                            lifecycleScope.launch {
+                                try {
+                                    Log.i(
+                                        WIDGET_DIAGNOSTICS_TAG,
+                                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_store_save_started appWidgetId=$widgetId"
+                                    )
+                                    withContext(Dispatchers.IO) { widgetStore.save(widgetId, config) }
+                                    Log.i(
+                                        WIDGET_DIAGNOSTICS_TAG,
+                                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_store_save_completed appWidgetId=$widgetId"
+                                    )
+                                    Log.i(
+                                        WIDGET_DIAGNOSTICS_TAG,
+                                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_refresh_dispatch appWidgetId=$widgetId component=${provider.flattenToShortString()}"
+                                    )
+                                    WidgetRefreshDispatcher.requestWidgetRefresh(this@WidgetConfigActivity, provider, widgetId)
+                                    val resultIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                                    setResult(Activity.RESULT_OK, resultIntent)
+                                    Toast.makeText(this@WidgetConfigActivity, "Tersimpan", Toast.LENGTH_SHORT).show()
+                                    closeWithoutTransition()
+                                } catch (cancelled: CancellationException) {
+                                    Log.w(
+                                        WIDGET_DIAGNOSTICS_TAG,
+                                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_save_cancelled appWidgetId=$widgetId exceptionType=${widgetDiagnosticExceptionType(cancelled)}",
+                                        cancelled
+                                    )
+                                    throw cancelled
+                                } catch (error: Exception) {
+                                    Log.w(
+                                        WIDGET_DIAGNOSTICS_TAG,
+                                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_save_failed appWidgetId=$widgetId exceptionType=${widgetDiagnosticExceptionType(error)}",
+                                        error
+                                    )
+                                    throw error
+                                }
+                            }
+                        } catch (cancelled: CancellationException) {
+                            Log.w(
+                                WIDGET_DIAGNOSTICS_TAG,
+                                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_save_cancelled appWidgetId=$widgetId exceptionType=${widgetDiagnosticExceptionType(cancelled)}",
+                                cancelled
+                            )
+                            throw cancelled
+                        } catch (error: Exception) {
+                            Log.w(
+                                WIDGET_DIAGNOSTICS_TAG,
+                                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_save_failed appWidgetId=$widgetId exceptionType=${widgetDiagnosticExceptionType(error)}",
+                                error
+                            )
+                            throw error
                         }
                     }
                 )

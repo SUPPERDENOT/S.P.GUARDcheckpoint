@@ -1,3 +1,19 @@
+## 2026-12-18 — PR #24 Commit 1 observability checklist
+
+- [x] P0-1: widget error logs use the single `PowerGuardWidget` tag.
+- [x] P0-2: observer receiver registration/unregistration logs success/failure and exception type without changing retry or lifecycle behavior.
+- [x] P0-3: dispatcher reports `unknown_provider` and `widget_not_pinned` with component and widget ID before returning.
+- [x] P0-4: charger receiver logs immediately before `pending.finish()`; existing `goAsync()` ordering and ownership remain unchanged.
+- [x] P0-5: Bluetooth logs action, permission, adapter state, checked profiles, result counts, and battery-level availability counts without accessory identities.
+- [x] Manual refresh fallback, dispatch start, update completion, configuration save, and resize boundaries are instrumented.
+- [x] Behavior-focused tests added for dispatcher early returns, safe exception handling, Bluetooth permission handling, and aggregate-only privacy summaries.
+- [ ] Exact-HEAD CI (Changelog Validation, Anti-Slop UI Audit Gate, Build/Unit Tests/APK Provenance + Embedded Provenance Gate): PENDING for this commit.
+- [ ] Physical QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN. Required before marking launcher/device behavior verified.
+- [x] Historical Round A entries retained unchanged.
+- [x] PR #24 remains OPEN / UNMERGED; no merge, rebase, force-push, or new branch.
+
+---
+
 ## 2026-12-17 — PR #24 Round A widget dispatch and live telemetry
 
 - [x] Restored collection of the existing `BatteryMonitorService.liveState` StateFlow through `widgetServiceTelemetryEvents()`; collection is gated by service-running state and a valid sensor sample, and stale emissions are rejected.

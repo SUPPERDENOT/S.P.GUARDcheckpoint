@@ -1,3 +1,18 @@
+## 2026-12-18 — PR #24 Commit 1 widget diagnostics (P0-1..P0-5)
+
+### Added
+- Unified manual-refresh and charger-receiver failures on `WIDGET_DIAGNOSTICS_TAG` (`PowerGuardWidget`); recorded the manual-refresh fallback outcomes and the refresh-dispatch start/completion boundary.
+- Added save/resize lifecycle timestamps, observer receiver registration outcomes, dispatcher early-return reasons, and charger `pending.finish()` boundary telemetry without changing the existing asynchronous ownership.
+- Added Bluetooth permission/adapter/profile/result/battery-availability diagnostics. Logs contain aggregate counts and exception types only; accessory names, aliases, MAC addresses, and owner identifiers are excluded.
+- Added behavior-focused tests for unknown/unpinned widget refresh targets, Bluetooth permission/error handling, aggregate battery availability, and privacy-safe summaries.
+
+### Verification status at Commit 1 creation
+- Exact-HEAD CI: PENDING; do not treat previous CL2027 as evidence for this commit.
+- Physical QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+- Commit 1 does not change dispatch routing, coroutine ownership, receiver lifecycle, sensor sampling, persistence, widget rendering, app identity, protected paths, or widget layouts.
+
+---
+
 ## 2026-12-17 — PR #24 Round A widget dispatch and live telemetry
 
 ### Fixed

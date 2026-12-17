@@ -8,6 +8,9 @@ import android.util.Log
 
 internal const val WIDGET_DIAGNOSTICS_TAG = "PowerGuardWidget"
 
+internal fun widgetDiagnosticExceptionType(error: Throwable): String =
+    error.javaClass.simpleName.ifBlank { "UnknownException" }
+
 internal class WidgetRefreshThrottle(private val minimumChargingIntervalMs: Long = 2_500L) {
     private var lastChargingRefreshElapsedRealtime: Long? = null
     init { require(minimumChargingIntervalMs > 0L) }
@@ -79,8 +82,21 @@ internal object WidgetRefreshDispatcher {
     fun requestWidgetRefresh(context: Context, component: ComponentName, appWidgetId: Int) {
         val app = context.applicationContext
         val manager = AppWidgetManager.getInstance(app)
-        val providerClass = providerClasses.firstOrNull { ComponentName(app, it) == component } ?: return
-        if (appWidgetId !in manager.getAppWidgetIds(component)) return
+        val providerClass = providerClasses.firstOrNull { ComponentName(app, it) == component }
+        if (providerClass == null) {
+            Log.i(
+                WIDGET_DIAGNOSTICS_TAG,
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=unknown_provider component=${component.flattenToShortString()} appWidgetId=$appWidgetId"
+            )
+            return
+        }
+        if (appWidgetId !in manager.getAppWidgetIds(component)) {
+            Log.i(
+                WIDGET_DIAGNOSTICS_TAG,
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_not_pinned component=${component.flattenToShortString()} appWidgetId=$appWidgetId"
+            )
+            return
+        }
         createProvider(providerClass).dispatchRefresh(app, manager, intArrayOf(appWidgetId))
     }
 }
