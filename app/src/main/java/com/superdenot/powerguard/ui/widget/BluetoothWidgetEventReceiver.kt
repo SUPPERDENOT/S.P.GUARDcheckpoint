@@ -34,8 +34,7 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
             }.onFailure { error ->
                 Log.w(
                     WIDGET_DIAGNOSTICS_TAG,
-                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_receiver_adapter_state_failed action=$action exceptionType=${widgetDiagnosticExceptionType(error)}",
-                    error
+                    "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_receiver_adapter_state_failed action=$action exceptionType=${widgetDiagnosticExceptionType(error)}"
                 )
             }.getOrDefault("ERROR")
         }
@@ -65,8 +64,7 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
         addressRead.exceptionOrNull()?.let { error ->
             Log.w(
                 WIDGET_DIAGNOSTICS_TAG,
-                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_receiver_device_address_unavailable action=$action exceptionType=${widgetDiagnosticExceptionType(error)}",
-                error
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_receiver_device_address_unavailable action=$action exceptionType=${widgetDiagnosticExceptionType(error)}"
             )
         }
         val address = addressRead.getOrNull()

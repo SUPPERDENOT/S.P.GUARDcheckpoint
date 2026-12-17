@@ -64,8 +64,7 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         } catch (error: SecurityException) {
             Log.w(
                 WIDGET_DIAGNOSTICS_TAG,
-                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_permission_denied exceptionType=${widgetDiagnosticExceptionType(error)}",
-                error
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_reader_permission_denied exceptionType=${widgetDiagnosticExceptionType(error)}"
             )
             bluetoothPermissionDeniedSnapshot().also { snapshot ->
                 Log.i(
@@ -162,8 +161,7 @@ internal class BluetoothAccessoryReader(private val context: Context) {
         } catch (error: SecurityException) {
             Log.w(
                 WIDGET_DIAGNOSTICS_TAG,
-                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_failed exceptionType=${widgetDiagnosticExceptionType(error)}",
-                error
+                "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_failed exceptionType=${widgetDiagnosticExceptionType(error)}"
             )
             onSnapshot(bluetoothPermissionDeniedSnapshot())
         }
@@ -222,7 +220,7 @@ internal class BluetoothAccessoryReader(private val context: Context) {
             override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
                 if (completed.get()) {
                     runCatching { adapter.closeProfileProxy(profile, proxy) }.onFailure { error ->
-                        Log.w(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_close_failed profile=$profile exceptionType=${widgetDiagnosticExceptionType(error)}", error)
+                        Log.w(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_close_failed profile=$profile exceptionType=${widgetDiagnosticExceptionType(error)}")
                     }
                     return
                 }
@@ -246,17 +244,16 @@ internal class BluetoothAccessoryReader(private val context: Context) {
                 } catch (error: SecurityException) {
                     Log.w(
                         WIDGET_DIAGNOSTICS_TAG,
-                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_permission_revoked profile=$profile exceptionType=${widgetDiagnosticExceptionType(error)}",
-                        error
+                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_permission_revoked profile=$profile exceptionType=${widgetDiagnosticExceptionType(error)}"
                     )
                     runCatching { adapter.closeProfileProxy(profile, proxy) }.onFailure { closeError ->
-                        Log.w(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_close_failed profile=$profile exceptionType=${widgetDiagnosticExceptionType(closeError)}", closeError)
+                        Log.w(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_close_failed profile=$profile exceptionType=${widgetDiagnosticExceptionType(closeError)}")
                     }
                     complete(bluetoothPermissionDeniedSnapshot(), "permission_revoked")
                     return
                 }
                 runCatching { adapter.closeProfileProxy(profile, proxy) }.onFailure { error ->
-                    Log.w(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_close_failed profile=$profile exceptionType=${widgetDiagnosticExceptionType(error)}", error)
+                    Log.w(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_profile_proxy_close_failed profile=$profile exceptionType=${widgetDiagnosticExceptionType(error)}")
                 }
                 if (shouldComplete) complete()
             }
@@ -521,30 +518,26 @@ internal inline fun <T> bluetoothApiCall(block: () -> T): T? = try {
 } catch (error: SecurityException) {
     Log.w(
         WIDGET_DIAGNOSTICS_TAG,
-        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error)}",
-        error
+        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error)}"
     )
     throw error
 } catch (error: java.lang.reflect.InvocationTargetException) {
     if (error.targetException is SecurityException) {
         Log.w(
             WIDGET_DIAGNOSTICS_TAG,
-            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error.targetException)}",
-            error.targetException
+            "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error.targetException)}"
         )
         throw error.targetException as SecurityException
     }
     Log.w(
         WIDGET_DIAGNOSTICS_TAG,
-        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error.targetException ?: error)}",
-        error
+        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error.targetException ?: error)}"
     )
     null
 } catch (error: Exception) {
     Log.w(
         WIDGET_DIAGNOSTICS_TAG,
-        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error)}",
-        error
+        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_api_call_failed exceptionType=${widgetDiagnosticExceptionType(error)}"
     )
     null
 }

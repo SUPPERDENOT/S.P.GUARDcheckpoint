@@ -154,8 +154,7 @@ abstract class InstrumentWidgetProvider : AppWidgetProvider() {
                 bluetoothSnapshotRead.exceptionOrNull()?.let { error ->
                     Log.w(
                         WIDGET_DIAGNOSTICS_TAG,
-                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_refresh_bluetooth_snapshot_failed appWidgetId=$appWidgetId exceptionType=${widgetDiagnosticExceptionType(error)}",
-                        error
+                        "elapsedRealtime=${SystemClock.elapsedRealtime()} event=manual_refresh_bluetooth_snapshot_failed appWidgetId=$appWidgetId exceptionType=${widgetDiagnosticExceptionType(error)}"
                     )
                 }
                 if (bluetoothSnapshot == null && bluetoothSnapshotRead.isSuccess) {

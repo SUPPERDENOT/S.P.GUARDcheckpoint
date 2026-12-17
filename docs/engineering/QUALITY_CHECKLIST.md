@@ -1,3 +1,15 @@
+## 2026-12-18 — PR #24 Commit 1 Bluetooth privacy hardening
+
+- [x] Bluetooth diagnostic Log.w calls no longer include Throwable objects or stack traces; only exception class names are emitted.
+- [x] Bluetooth log content remains aggregate-only and excludes accessory names, aliases, MAC addresses, and owner identifiers.
+- [x] Bluetooth reader/receiver control flow, profile checks, cache writes, dispatch, and lifecycle remain unchanged by the logging privacy hardening.
+- [ ] Exact-HEAD CI after this follow-up: PENDING.
+- [ ] Physical QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+- [ ] Tactical HUD Commit 2: STOPPED before implementation because the full status line overflows the calculated 248dp text column; no alias or unit-spacing fallback was introduced.
+- [x] PR #24 remains OPEN / UNMERGED.
+
+---
+
 ## 2026-12-18 — PR #24 Commit 1 observability checklist
 
 - [x] P0-1: widget error logs use the single `PowerGuardWidget` tag.

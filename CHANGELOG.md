@@ -1,3 +1,17 @@
+## 2026-12-18 — PR #24 Commit 1 Bluetooth diagnostic privacy hardening
+
+### Changed
+- Removed exception-object/stack-trace arguments from Bluetooth diagnostic log calls, including manual Bluetooth snapshot fallback. Diagnostic records retain event, permission, adapter/profile status, aggregate counts, and exception class only.
+- This prevents exception messages originating in Bluetooth APIs from becoming an indirect channel for accessory identity. MAC addresses, device names/aliases, and owner identifiers remain excluded.
+- No Bluetooth query order, profile selection, snapshot contents, caching, refresh dispatch, or receiver lifecycle was changed.
+
+### Verification status
+- Exact-HEAD CI after this privacy hardening: PENDING.
+- Physical QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+- Tactical HUD Commit 2 was not started: the 248dp measurement indicates the required full status line exceeds its available text column. See the external execution report for the measurement and stop condition.
+
+---
+
 ## 2026-12-18 — PR #24 Commit 1 widget diagnostics (P0-1..P0-5)
 
 ### Added
