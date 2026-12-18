@@ -61,7 +61,7 @@ internal object WidgetRefreshDispatcher {
         val elapsed = SystemClock.elapsedRealtime()
         val shouldDispatch = throttle.shouldDispatch(elapsed, isCharging, forceImmediate)
         if (!shouldDispatch) {
-            Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=$elapsed source=$source forceImmediate=$forceImmediate throttle=BLOCK isCharging=$isCharging appWidgetIds=[]")
+            widgetDiagnosticInfo(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=$elapsed source=$source forceImmediate=$forceImmediate throttle=BLOCK isCharging=$isCharging appWidgetIds=[]")
             return
         }
         val app = context.applicationContext
@@ -75,7 +75,7 @@ internal object WidgetRefreshDispatcher {
                 createProvider(providerClass).dispatchRefresh(app, manager, ids)
             }
         }
-        Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} source=$source forceImmediate=$forceImmediate throttle=ALLOW appWidgetIds=${dispatchedTargets.joinToString("|").ifEmpty { "[]" }}")
+        widgetDiagnosticInfo(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} source=$source forceImmediate=$forceImmediate throttle=ALLOW appWidgetIds=${dispatchedTargets.joinToString("|").ifEmpty { "[]" }}")
     }
 
     /** Refreshes one configured widget after its settings Activity saves, without a protected broadcast. */
@@ -84,14 +84,14 @@ internal object WidgetRefreshDispatcher {
         val manager = AppWidgetManager.getInstance(app)
         val providerClass = providerClasses.firstOrNull { ComponentName(app, it) == component }
         if (providerClass == null) {
-            Log.i(
+            widgetDiagnosticInfo(
                 WIDGET_DIAGNOSTICS_TAG,
                 "elapsedRealtime=${SystemClock.elapsedRealtime()} event=unknown_provider component=${component.flattenToShortString()} appWidgetId=$appWidgetId"
             )
             return
         }
         if (appWidgetId !in manager.getAppWidgetIds(component)) {
-            Log.i(
+            widgetDiagnosticInfo(
                 WIDGET_DIAGNOSTICS_TAG,
                 "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_not_pinned component=${component.flattenToShortString()} appWidgetId=$appWidgetId"
             )

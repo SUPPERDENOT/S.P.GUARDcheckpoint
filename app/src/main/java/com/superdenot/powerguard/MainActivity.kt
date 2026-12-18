@@ -69,6 +69,7 @@ import com.superdenot.powerguard.ui.widget.WidgetStyleResolver
 import com.superdenot.powerguard.ui.widget.WidgetRefreshDispatcher
 import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
 import com.superdenot.powerguard.ui.widget.WidgetTelemetrySnapshot
+import com.superdenot.powerguard.ui.widget.WidgetDiagnosticsBuffer
 
 class MainActivity : ComponentActivity() {
     private val popupDetectorOpenTrigger = mutableStateOf(PopupDetectorOpenTrigger())
@@ -102,27 +103,27 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun consumeWidgetLaunchIntent(source: Intent?) {
+    private fun consumeWidgetLaunchIntent(source: Intent?): Boolean {
         val action = WidgetDeepLinkContract.consumeAction(source)
-        if (action != null) {
-            dispatchWidgetAction(action)
-        } else if (consumePopupDetectorLaunchExtra(source)) {
-            // Retain compatibility with the existing Quick Settings tile entry point.
-            dispatchWidgetAction(WidgetDeepLinkContract.Action.POPUP_DETECTOR)
-        }
+        val legacyPopupAction = action == null && consumePopupDetectorLaunchExtra(source)
+        if (action != null) dispatchWidgetAction(action)
+        else if (legacyPopupAction) dispatchWidgetAction(WidgetDeepLinkContract.Action.POPUP_DETECTOR)
+        return action != null || legacyPopupAction
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        consumeWidgetLaunchIntent(intent)
+        val hasWidgetAction = consumeWidgetLaunchIntent(intent)
+        WidgetDiagnosticsBuffer.recordAction("main_activity_on_new_intent", "hasWidgetAction" to hasWidgetAction)
         consumePermissionSetupExtra(intent)
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        consumeWidgetLaunchIntent(intent)
+        val hasWidgetAction = consumeWidgetLaunchIntent(intent)
+        WidgetDiagnosticsBuffer.recordAction("main_activity_on_create", "hasWidgetAction" to hasWidgetAction)
         consumePermissionSetupExtra(intent)
         setContent {
             val vm: PowerGuardViewModel = viewModel()

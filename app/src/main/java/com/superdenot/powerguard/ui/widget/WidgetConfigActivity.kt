@@ -190,7 +190,7 @@ class WidgetConfigActivity : ComponentActivity() {
                     onBack = { closeWithoutTransition() },
                     onConfigChange = { config = it },
                     onSave = {
-                        Log.i(
+                        widgetDiagnosticInfo(
                             WIDGET_DIAGNOSTICS_TAG,
                             "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_save_started component=${provider.flattenToShortString()} appWidgetId=$widgetId"
                         )
@@ -198,16 +198,16 @@ class WidgetConfigActivity : ComponentActivity() {
                             touchWidgetSnapshotForConfigSave(this@WidgetConfigActivity)
                             lifecycleScope.launch {
                                 try {
-                                    Log.i(
+                                    widgetDiagnosticInfo(
                                         WIDGET_DIAGNOSTICS_TAG,
                                         "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_store_save_started appWidgetId=$widgetId"
                                     )
                                     withContext(Dispatchers.IO) { widgetStore.save(widgetId, config) }
-                                    Log.i(
+                                    widgetDiagnosticInfo(
                                         WIDGET_DIAGNOSTICS_TAG,
                                         "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_store_save_completed appWidgetId=$widgetId"
                                     )
-                                    Log.i(
+                                    widgetDiagnosticInfo(
                                         WIDGET_DIAGNOSTICS_TAG,
                                         "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_refresh_dispatch appWidgetId=$widgetId component=${provider.flattenToShortString()}"
                                     )
@@ -217,14 +217,14 @@ class WidgetConfigActivity : ComponentActivity() {
                                     Toast.makeText(this@WidgetConfigActivity, "Tersimpan", Toast.LENGTH_SHORT).show()
                                     closeWithoutTransition()
                                 } catch (cancelled: CancellationException) {
-                                    Log.w(
+                                    widgetDiagnosticWarn(
                                         WIDGET_DIAGNOSTICS_TAG,
                                         "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_save_cancelled appWidgetId=$widgetId exceptionType=${widgetDiagnosticExceptionType(cancelled)}",
                                         cancelled
                                     )
                                     throw cancelled
                                 } catch (error: Exception) {
-                                    Log.w(
+                                    widgetDiagnosticWarn(
                                         WIDGET_DIAGNOSTICS_TAG,
                                         "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_save_failed appWidgetId=$widgetId exceptionType=${widgetDiagnosticExceptionType(error)}",
                                         error
@@ -233,14 +233,14 @@ class WidgetConfigActivity : ComponentActivity() {
                                 }
                             }
                         } catch (cancelled: CancellationException) {
-                            Log.w(
+                            widgetDiagnosticWarn(
                                 WIDGET_DIAGNOSTICS_TAG,
                                 "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_save_cancelled appWidgetId=$widgetId exceptionType=${widgetDiagnosticExceptionType(cancelled)}",
                                 cancelled
                             )
                             throw cancelled
                         } catch (error: Exception) {
-                            Log.w(
+                            widgetDiagnosticWarn(
                                 WIDGET_DIAGNOSTICS_TAG,
                                 "elapsedRealtime=${SystemClock.elapsedRealtime()} event=widget_config_save_failed appWidgetId=$widgetId exceptionType=${widgetDiagnosticExceptionType(error)}",
                                 error

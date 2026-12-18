@@ -32,13 +32,13 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
                 (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter?.state?.toString()
                     ?: "UNAVAILABLE"
             }.onFailure { error ->
-                Log.w(
+                widgetDiagnosticWarn(
                     WIDGET_DIAGNOSTICS_TAG,
                     "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_receiver_adapter_state_failed action=$action exceptionType=${widgetDiagnosticExceptionType(error)}"
                 )
             }.getOrDefault("ERROR")
         }
-        Log.i(
+        widgetDiagnosticInfo(
             WIDGET_DIAGNOSTICS_TAG,
             "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_receiver_received action=$action bluetoothConnectPermission=$permissionGranted adapterState=$adapterState"
         )
@@ -46,7 +46,7 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
             val id = intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID)
             val prefs = context.getSharedPreferences("spg_widget_bento_pages", Context.MODE_PRIVATE)
             prefs.edit().putInt("page_$id", prefs.getInt("page_$id", 0) + 1).apply()
-            Log.i(
+            widgetDiagnosticInfo(
                 WIDGET_DIAGNOSTICS_TAG,
                 "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_page_refresh appWidgetId=$id"
             )
@@ -62,7 +62,7 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
         }
         val addressRead = runCatching { device?.address }
         addressRead.exceptionOrNull()?.let { error ->
-            Log.w(
+            widgetDiagnosticWarn(
                 WIDGET_DIAGNOSTICS_TAG,
                 "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_receiver_device_address_unavailable action=$action exceptionType=${widgetDiagnosticExceptionType(error)}"
             )
@@ -71,13 +71,13 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
         val profileState = intent.getIntExtra(BluetoothProfile.EXTRA_STATE, UNKNOWN_STATE)
         val rawAdapterState = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, UNKNOWN_STATE)
         val connectionState = intent.getIntExtra(BluetoothAdapter.EXTRA_CONNECTION_STATE, UNKNOWN_STATE)
-        Log.i(
+        widgetDiagnosticInfo(
             WIDGET_DIAGNOSTICS_TAG,
             "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_receiver_state action=$action profileState=$profileState adapterEventState=$rawAdapterState connectionState=$connectionState"
         )
 
         if (isDisconnectEvent(action, profileState, rawAdapterState, connectionState)) {
-            Log.i(
+            widgetDiagnosticInfo(
                 WIDGET_DIAGNOSTICS_TAG,
                 "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_disconnect_event action=$action profileState=$profileState adapterEventState=$rawAdapterState connectionState=$connectionState"
             )
@@ -93,7 +93,7 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
 
         if (action == ACTION_BATTERY_LEVEL_CHANGED) {
             val level = intent.getIntExtra(EXTRA_BATTERY_LEVEL, -1)
-            Log.i(
+            widgetDiagnosticInfo(
                 WIDGET_DIAGNOSTICS_TAG,
                 "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_battery_level_event action=$action batteryLevelAvailable=${level in 0..100}"
             )
@@ -101,11 +101,11 @@ class BluetoothWidgetEventReceiver : BroadcastReceiver() {
         }
 
         if (isConnectEvent(action, profileState, rawAdapterState, connectionState)) {
-            Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_connect_event action=$action")
+            widgetDiagnosticInfo(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_connect_event action=$action")
             if (!address.isNullOrBlank()) clearRecentlyDisconnectedAddress(context, address)
             BluetoothWidgetSync.refreshBurst(context) { pending.finish() }
         } else {
-            Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_refresh_event action=$action")
+            widgetDiagnosticInfo(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=bluetooth_refresh_event action=$action")
             BluetoothWidgetSync.refresh(context) { pending.finish() }
         }
     }
