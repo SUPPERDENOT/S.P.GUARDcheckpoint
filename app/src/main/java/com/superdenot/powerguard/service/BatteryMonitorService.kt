@@ -5,11 +5,16 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.bluetooth.BluetoothA2dp
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothHeadset
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.net.Uri
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
@@ -23,6 +28,12 @@ import androidx.core.graphics.drawable.IconCompat
 import androidx.core.content.ContextCompat
 import com.superdenot.powerguard.MainActivity
 import com.superdenot.powerguard.receiver.ChargeGuardAlertDismissReceiver
+import com.superdenot.powerguard.ui.widget.BluetoothWidgetEventReceiver
+import com.superdenot.powerguard.ui.widget.InstrumentWidgetProvider
+import com.superdenot.powerguard.ui.widget.WidgetRefreshDispatcher
+import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
+import com.superdenot.powerguard.ui.widget.WidgetServiceSnapshotThrottle
+import com.superdenot.powerguard.ui.widget.WidgetTelemetrySnapshot
 import com.superdenot.powerguard.R
 import com.superdenot.powerguard.data.local.AppDatabase
 import com.superdenot.powerguard.data.local.SessionRecoveryStore
@@ -245,8 +256,11 @@ class BatteryMonitorService : Service() {
     }
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val bluetoothWidgetEventReceiver = BluetoothWidgetEventReceiver()
+    private var bluetoothWidgetEventReceiverRegistered = false
     private val lifecycleChannel = Channel<LifecycleCommand>(Channel.UNLIMITED)
     private val destroyRequested = AtomicBoolean(false)
+    private val widgetSnapshotThrottle = WidgetServiceSnapshotThrottle()
 
     // State lifecycle dimiliki dan dimutasi secara eksklusif oleh satu coroutine lifecycleActor
     @Volatile
@@ -300,6 +314,35 @@ class BatteryMonitorService : Service() {
     private fun resolveDao(): BatteryDao = daoOverride ?: database.batteryDao()
     private fun resolveEngine(): BatteryMonitorEngine = engineOverride ?: engine
 
+    /**
+     * The service owns live sensor publication while it is sampling. Widget refreshes are
+     * throttled to 15 seconds, except battery level/status transitions which publish immediately.
+     * This deliberately does not run from RECOVERY_HOLD or alter sensor sampling cadence.
+     */
+    private fun publishWidgetSnapshotIfNeeded(state: LiveBatteryState) {
+        if (!WidgetRefreshDispatcher.hasPinnedWidgets(applicationContext)) return
+        val batteryPercent = state.level.takeIf { state.isLevelAvailable && it in 0..100 }
+        if (!widgetSnapshotThrottle.shouldPublish(
+                SystemClock.elapsedRealtime(),
+                batteryPercent,
+                state.batteryChargeStatus
+            )
+        ) return
+
+        val store = WidgetSnapshotStore(applicationContext)
+        val previous = store.readSnapshot().telemetry
+        store.updateTelemetry(
+            WidgetTelemetrySnapshot.from(
+                state,
+                previous.sohPercent,
+                previous.averageDischargeCurrentMa,
+                previous.averageDischargeCurrentUpdatedAtMillis
+            ),
+            dispatchRefresh = false
+        )
+        InstrumentWidgetProvider.requestAllWidgetsRefresh(applicationContext)
+    }
+
     private suspend fun effectiveDesignCapacityMah(): Int =
         runCatching {
             DesignCapacitySettings.resolve(applicationContext, resolveEngine().designCapacityMah)
@@ -350,6 +393,7 @@ class BatteryMonitorService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        registerBluetoothWidgetEventReceiver()
         AutoStartDiagnosticLog.record(this, "R5 service onCreate")
         synchronized(lifecycleLock) {
             activeInstance = this
@@ -365,6 +409,34 @@ class BatteryMonitorService : Service() {
         if (hasPendingStarts()) {
             lifecycleChannel.trySend(LifecycleCommand.PrepareStart(latestStartGeneration.get()))
         }
+    }
+
+    private fun registerBluetoothWidgetEventReceiver() {
+        if (bluetoothWidgetEventReceiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+            addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+            addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED)
+            addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
+            addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
+            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+            addAction(BluetoothWidgetEventReceiver.ACTION_BATTERY_LEVEL_CHANGED)
+            addAction(BluetoothWidgetEventReceiver.ACTION_REFRESH)
+        }
+        bluetoothWidgetEventReceiverRegistered = runCatching {
+            // Bluetooth broadcasts can originate from the privileged Bluetooth system app, not only system_server.
+            ContextCompat.registerReceiver(this, bluetoothWidgetEventReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
+            true
+        }.onFailure { error ->
+            Log.w("PowerGuard", "Gagal mendaftarkan listener Bluetooth widget", error)
+        }.getOrDefault(false)
+    }
+
+    private fun unregisterBluetoothWidgetEventReceiver() {
+        if (!bluetoothWidgetEventReceiverRegistered) return
+        runCatching { unregisterReceiver(bluetoothWidgetEventReceiver) }
+            .onFailure { error -> Log.w("PowerGuard", "Gagal melepas listener Bluetooth widget", error) }
+        bluetoothWidgetEventReceiverRegistered = false
     }
 
     private fun observeStatusBarIndicatorSettings() {
@@ -2040,6 +2112,7 @@ class BatteryMonitorService : Service() {
                         val hudState = effectiveSensor.copy(sessionMahDelivered = 0.0, sessionDurationSec = 0L, anomalyAlert = null, chargingEtaMinutes = null)
                         publishLiveState(hudState)
                         _lastSensorUpdateElapsedRealtime.value = SystemClock.elapsedRealtime()
+                        publishWidgetSnapshotIfNeeded(hudState)
                         _lastMonitorError.value = null
                         notificationSummaryToPost = NotificationVisualRenderer.formatStatusBarParameterText(
                             hudState,
@@ -2152,6 +2225,7 @@ class BatteryMonitorService : Service() {
                         ).forEach(::sendChargeGuardAlertNotification)
                         publishLiveState(updatedState)
                         _lastSensorUpdateElapsedRealtime.value = SystemClock.elapsedRealtime()
+                        publishWidgetSnapshotIfNeeded(updatedState)
                         _lastMonitorError.value = null
 
                         if (activeSessionId != null && checkpointSavePendingRetry) {
@@ -4042,6 +4116,7 @@ class BatteryMonitorService : Service() {
     }
 
     override fun onDestroy() {
+        unregisterBluetoothWidgetEventReceiver()
         if (::notificationManager.isInitialized) {
             notificationManager.cancel(LEGACY_STATUS_BAR_INDICATOR_NOTIFICATION_ID)
         }

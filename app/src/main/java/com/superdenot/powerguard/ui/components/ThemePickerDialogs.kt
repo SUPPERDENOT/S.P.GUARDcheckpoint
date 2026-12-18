@@ -34,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,12 +43,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogWindowProvider
 import com.superdenot.powerguard.domain.analytics.ChargingThermalPhaseAnalyzer
 import com.superdenot.powerguard.ui.theme.BasicAccent
 import com.superdenot.powerguard.ui.theme.BasicAppearanceMode
@@ -74,6 +77,13 @@ import com.superdenot.powerguard.ui.components.PowerSaveButton
 import com.superdenot.powerguard.ui.theme.basicAccentSwatches
 import com.superdenot.powerguard.ui.theme.midnightAccentSwatches
 import com.superdenot.powerguard.ui.components.pressScale
+
+
+@Composable
+private fun ApplyThemeDialogScrim() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect { window?.setDimAmount(0.65f) }
+}
 
 @Composable
 fun ThemePickerDialogs(
@@ -104,11 +114,12 @@ fun ThemePickerDialogs(
 
     if (showPackagePicker) {
         Dialog(onDismissRequest = { showPackagePicker = false }) {
+            ApplyThemeDialogScrim()
             Surface(
                 modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).imePadding()
                     .heightIn(max = 560.dp),
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surface,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 1f),
                 tonalElevation = 6.dp
             ) {
                 Column(
@@ -195,11 +206,12 @@ fun ThemePickerDialogs(
         val previewColorScheme = themeColorScheme(previewConfig, isSystemInDarkTheme())
         val hasUnsavedChanges = hasThemeGaugeUnsavedChanges(draft, config)
         Dialog(onDismissRequest = { showConfiguration = false }) {
+            ApplyThemeDialogScrim()
             MaterialTheme(colorScheme = previewColorScheme) {
                 Surface(
                 modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).imePadding(),
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surface,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 1f),
                 tonalElevation = 6.dp
             ) {
                 Column(Modifier.fillMaxWidth().heightIn(max = 650.dp)) {

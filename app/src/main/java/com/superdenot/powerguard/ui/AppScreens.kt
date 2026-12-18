@@ -98,6 +98,7 @@ import com.superdenot.powerguard.ui.components.InfoLongPressContentFactory
 import com.superdenot.powerguard.ui.components.infoLongPress
 import com.superdenot.powerguard.ui.dashboard.ReadMoreInfoDialog
 import com.superdenot.powerguard.ui.dashboard.selectDashboardLiveState
+import com.superdenot.powerguard.ui.widget.WidgetDiagnosticsBuffer
 import com.superdenot.powerguard.ui.dashboard.OverviewMetricsFormatter
 import com.superdenot.powerguard.ui.dashboard.OVERVIEW_GRID_GAP_DP
 import com.superdenot.powerguard.ui.dashboard.OVERVIEW_GRID_MIN_CELL_HEIGHT_DP
@@ -151,7 +152,11 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
     val serviceAt by vm.lastSensorUpdateElapsedRealtime.collectAsState()
     val fallbackAt by vm.fallbackUpdatedAtElapsedRealtime.collectAsState()
     val state = selectDashboardLiveState(running, service, fallback, serviceAt, fallbackAt, SystemClock.elapsedRealtime())
+    val isUnpluggedDischarging = !state.isPowerConnected &&
+        state.batteryChargeStatus != com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING &&
+        state.isChargingStatusAvailable && state.isCurrentAvailable && state.currentMa in -6_000..-50
     val health by vm.latestHealth.collectAsState()
+    val dischargingEtaMinutes by vm.dischargingEtaMinutes.collectAsState()
     val healthSummary = remember(health) {
         health?.let { BatteryHealthSummaryMapper.map(it.estimatedCapacityMah, it.healthPercentage, it.designCapacityMah) }
     }
@@ -180,7 +185,7 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
         longPressInfoTitle = title
         longPressInfoBody = body
     }
-    val overviewMetrics = remember(state, currentSessionSamples, healthSummary, inMemorySessionPeakCurrentMa) {
+    val overviewMetrics = remember(state, currentSessionSamples, healthSummary, inMemorySessionPeakCurrentMa, dischargingEtaMinutes) {
         OverviewMetricsFormatter.format(
             isChargingStatusAvailable = state.isChargingStatusAvailable,
             isCharging = state.isCharging,
@@ -196,7 +201,9 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
             liveCurrentMa = state.currentMa.takeIf { state.isCurrentAvailable },
             inMemoryPeakCurrentMa = inMemorySessionPeakCurrentMa.takeIf { it > 0 },
             batteryLevel = state.level.takeIf { state.isLevelAvailable },
-            isPowerConnected = state.isPowerConnected
+            isPowerConnected = state.isPowerConnected,
+            isDischarging = isUnpluggedDischarging,
+            dischargingEtaMinutes = dischargingEtaMinutes
         )
     }
     val sohSummary = OverviewMetricsFormatter.formatSohSummary(healthSummary?.healthPercentage)
@@ -266,6 +273,15 @@ fun SuperdDashboardScreen(vm: PowerGuardViewModel, padding: PaddingValues, isAct
                             Spacer(Modifier.width(6.dp))
                             Text(gaugeStatus, style = MaterialTheme.typography.labelLarge,
                                 color = gaugeColor, fontWeight = FontWeight.Bold)
+                        }
+                        if (isUnpluggedDischarging) {
+                            Text(
+                                "Estimasi Baterai · " + com.superdenot.powerguard.domain.engine.DischargingEtaEstimator.formatCompact(dischargingEtaMinutes),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             HeroMetric("Daya", if (state.isPowerAvailable) String.format(Locale.US, "%.2f W", state.powerWatt) else "—",
@@ -438,10 +454,14 @@ fun ChargingScreen(
     }
     val service by vm.liveState.collectAsState()
     val fallback by vm.fallbackState.collectAsState()
+    val dischargingEtaMinutes by vm.dischargingEtaMinutes.collectAsState()
     val running by vm.isServiceRunning.collectAsState()
     val serviceAt by vm.lastSensorUpdateElapsedRealtime.collectAsState()
     val fallbackAt by vm.fallbackUpdatedAtElapsedRealtime.collectAsState()
     val state = selectDashboardLiveState(running, service, fallback, serviceAt, fallbackAt, SystemClock.elapsedRealtime())
+    val isUnpluggedDischarging = !state.isPowerConnected &&
+        state.batteryChargeStatus != com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING &&
+        state.isChargingStatusAvailable && state.isCurrentAvailable && state.currentMa in -6_000..-50
     val currentSamples by vm.currentSessionSamples.collectAsState()
     val thermalSummary = remember(currentSamples) {
         ChargingThermalPhaseAnalyzer.analyze(currentSamples.map { sample ->
@@ -562,6 +582,12 @@ fun ChargingScreen(
                             else if (state.isCharging) "Menunggu pemantauan"
                             else "Tidak mengisi"
                         )
+                        if (isUnpluggedDischarging) {
+                            DiagnosticLine(
+                                "Estimasi baterai",
+                                com.superdenot.powerguard.domain.engine.DischargingEtaEstimator.formatCompact(dischargingEtaMinutes)
+                            )
+                        }
                     }
                 }
             }
@@ -784,6 +810,8 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
     val buildInfo = remember(context) { BuildProvenanceReader.read(context) }
     var showBuildInfoDialog by remember { mutableStateOf(false) }
     var buildInfoCopied by remember { mutableStateOf(false) }
+    var diagnosticCopyStatus by remember { mutableStateOf("") }
+    LaunchedEffect(diagnosticCopyStatus) { if (diagnosticCopyStatus.isNotBlank()) { delay(3000L); diagnosticCopyStatus = "" } }
     LaunchedEffect(buildInfoCopied) {
         if (buildInfoCopied) {
             delay(1500L)
@@ -974,6 +1002,15 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
         BuildProvenanceDialog(
             info = buildInfo,
             copied = buildInfoCopied,
+            diagnosticCopyStatus = diagnosticCopyStatus,
+            onCopyDiagnostics = {
+                val diagnostics = WidgetDiagnosticsBuffer.snapshot(buildInfo.ciCl, buildInfo.gitSha, buildInfo.gitBranch)
+                val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+                if (clipboard != null) {
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("PowerGuard diagnostics", diagnostics.text))
+                    diagnosticCopyStatus = "Disalin: ${diagnostics.lineCount} baris · PID ${diagnostics.pid}"
+                }
+            },
             onCopy = {
                 val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
                 if (clipboard != null) {
@@ -1860,11 +1897,12 @@ private fun InfoGlyphBadge(modifier: Modifier = Modifier) {
     }
 }
 
-
 @Composable
 private fun BuildProvenanceDialog(
     info: BuildProvenanceInfo,
     copied: Boolean,
+    diagnosticCopyStatus: String,
+    onCopyDiagnostics: () -> Unit,
     onCopy: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -1901,13 +1939,13 @@ private fun BuildProvenanceDialog(
                     else info.recentCommits.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PowerActionButton(onClick = onCopy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
-                        Text(if (copied) "Tersalin" else "Salin Info Build")
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PowerActionButton(onClick = onCopy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { Text(if (copied) "Tersalin" else "Salin Info Build") }
+                        PowerActionButton(onClick = onDismiss, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Tutup") }
                     }
-                    PowerActionButton(onClick = onDismiss, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
-                        Text("Tutup")
-                    }
+                    PowerActionButton(onClick = onCopyDiagnostics, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Salin Log Diagnostik") }
+                    if (diagnosticCopyStatus.isNotBlank()) Text(diagnosticCopyStatus, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
