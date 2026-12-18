@@ -19,7 +19,7 @@ class WidgetDiagnosticsBufferTest {
         WidgetDiagnosticsBuffer.resetForTests()
         repeat(148) { WidgetDiagnosticsBuffer.recordAction("widget_config_store_save_started", "appWidgetId" to it) }
         val lines = WidgetDiagnosticsBuffer.snapshot("CL", "sha", "branch").text.lines().filter { it.contains("event=widget_config_store_save_started") }
-        assertEquals(128, lines.size); assertTrue(lines.first().contains("appWidgetId=20")); assertTrue(lines.last().contains("appWidgetId=147"))
+        assertEquals(127, lines.size); assertTrue(lines.first().contains("appWidgetId=21")); assertTrue(lines.last().contains("appWidgetId=147"))
     }
     @Test fun telemetryBufferIsBoundedAndChronologicalAfterWrap() {
         WidgetDiagnosticsBuffer.resetForTests()

@@ -12,7 +12,8 @@ internal object WidgetDiagnosticsBuffer {
     internal data class Snapshot(val text: String, val lineCount: Int, val pid: Int, val emissionCount: Long, val staleSkipCount: Long)
     private data class Entry(val elapsedRealtime: Long, val text: String)
     private val lock = Any()
-    private val actionEntries = ArrayDeque<Entry>(ACTION_CAPACITY)
+    private val actionEntries = ArrayDeque<Entry>(ACTION_CAPACITY - 1)
+    private var processStartedEntry: Entry? = null
     private val telemetryEntries = ArrayDeque<Entry>(TELEMETRY_CAPACITY)
     private var processPid = Process.myPid()
     private var emissionCount = 0L
@@ -73,16 +74,17 @@ internal object WidgetDiagnosticsBuffer {
             if (event in telemetryEvents) {
                 if (event == "observer_flow_emitted") emissionCount++
                 appendBounded(telemetryEntries, entry, TELEMETRY_CAPACITY)
-            } else appendBounded(actionEntries, entry, ACTION_CAPACITY)
+            } else if (event == "process_started") processStartedEntry = entry
+            else appendBounded(actionEntries, entry, ACTION_CAPACITY - 1)
         }
     }
     fun snapshot(cl: String, sha: String, branch: String): Snapshot = synchronized(lock) {
-        val entries = (actionEntries.toList() + telemetryEntries.toList()).sortedBy { it.elapsedRealtime }
+        val entries = (listOfNotNull(processStartedEntry) + actionEntries.toList() + telemetryEntries.toList()).sortedBy { it.elapsedRealtime }
         val lines = buildList {
             add("SUPERD POWER GUARD — IN-APP DIAGNOSTICS")
             add("CL=${safeHeader(cl)} SHA=${safeHeader(sha)} branch=${safeHeader(branch)} pid=$processPid")
             add("process-local=true; log resets when Android terminates the app process")
-            add("action=${actionEntries.size}/$ACTION_CAPACITY telemetry=${telemetryEntries.size}/$TELEMETRY_CAPACITY emissions=$emissionCount staleSkips=$staleSkipCount")
+            add("action=${actionEntries.size + if (processStartedEntry != null) 1 else 0}/$ACTION_CAPACITY telemetry=${telemetryEntries.size}/$TELEMETRY_CAPACITY emissions=$emissionCount staleSkips=$staleSkipCount")
             entries.forEach { add(it.text) }
         }
         Snapshot(lines.joinToString("\n"), lines.size, processPid, emissionCount, staleSkipCount)
@@ -91,7 +93,7 @@ internal object WidgetDiagnosticsBuffer {
         synchronized(lock) {
             actionEntries.clear(); telemetryEntries.clear()
             processPid = pid; emissionCount = 0L; staleSkipCount = 0L
-            appendBounded(actionEntries, Entry(nowElapsedRealtime, formatEntry(nowElapsedRealtime, "process_started", mapOf("pid" to pid.toString()))), ACTION_CAPACITY)
+            processStartedEntry = Entry(nowElapsedRealtime, formatEntry(nowElapsedRealtime, "process_started", mapOf("pid" to pid.toString())))
         }
     }
     private fun isActionEvent(event: String): Boolean =
@@ -115,7 +117,11 @@ internal object WidgetDiagnosticsBuffer {
     }
     private fun safeToken(value: String): String? = value.takeIf { it.length in 1..64 && it.matches(Regex("""[A-Za-z0-9_.-]+""")) }
     private fun recordActionAt(event: String, elapsedRealtime: Long, fields: Map<String, String>) {
-        synchronized(lock) { appendBounded(actionEntries, Entry(elapsedRealtime, formatEntry(elapsedRealtime, event, fields)), ACTION_CAPACITY) }
+        synchronized(lock) {
+            val entry = Entry(elapsedRealtime, formatEntry(elapsedRealtime, event, fields))
+            if (event == "process_started") processStartedEntry = entry
+            else appendBounded(actionEntries, entry, ACTION_CAPACITY - 1)
+        }
     }
     private fun formatEntry(elapsedRealtime: Long, event: String, fields: Map<String, String>): String = buildString {
         append("t=").append(elapsedRealtime).append(" event=").append(event)
