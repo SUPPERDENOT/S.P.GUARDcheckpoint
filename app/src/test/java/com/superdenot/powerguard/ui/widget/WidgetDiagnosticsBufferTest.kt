@@ -66,6 +66,15 @@ class WidgetDiagnosticsBufferTest {
         assertTrue(snapshot.text.contains("event=process_started")); assertTrue(snapshot.text.contains("process-local=true"))
         assertEquals(5, snapshot.lineCount)
     }
+
+    @Test fun providerEarlyReturnEventsAreCaptured() {
+        WidgetDiagnosticsBuffer.resetForTests()
+        WidgetDiagnosticsBuffer.recordLogMessage("elapsedRealtime=50 event=unknown_provider appWidgetId=41")
+        WidgetDiagnosticsBuffer.recordLogMessage("elapsedRealtime=51 event=widget_not_pinned appWidgetId=42")
+        val text = WidgetDiagnosticsBuffer.snapshot("CL", "sha", "branch").text
+        assertTrue(text.contains("event=unknown_provider appWidgetId=41"))
+        assertTrue(text.contains("event=widget_not_pinned appWidgetId=42"))
+    }
     @Test fun parserNeverCopiesBluetoothIdentityOrRawExceptionMessage() {
         WidgetDiagnosticsBuffer.resetForTests()
         WidgetDiagnosticsBuffer.recordLogMessage("elapsedRealtime=50 event=bluetooth_reader_completed resultCount=2 totalDevices=2 name=PrivateTws address=AA:BB:CC:DD:EE:FF exceptionMessage=secret_failure")

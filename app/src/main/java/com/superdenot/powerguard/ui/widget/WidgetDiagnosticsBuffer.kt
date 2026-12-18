@@ -97,7 +97,8 @@ internal object WidgetDiagnosticsBuffer {
         }
     }
     private fun isActionEvent(event: String): Boolean =
-        event == "process_started" || event.startsWith("widget_config_") || event.startsWith("dispatch_") ||
+        event == "process_started" || event == "unknown_provider" || event == "widget_not_pinned" ||
+            event.startsWith("widget_config_") || event.startsWith("dispatch_") ||
             event.startsWith("update_widget") || event.startsWith("update_app_widget") ||
             event.startsWith("options_changed") || event.startsWith("manual_tap") ||
             event.startsWith("manual_widget") || event.startsWith("manual_refresh") ||
