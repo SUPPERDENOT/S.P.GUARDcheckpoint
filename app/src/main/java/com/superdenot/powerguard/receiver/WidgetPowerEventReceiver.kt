@@ -12,6 +12,8 @@ import com.superdenot.powerguard.ui.widget.WidgetSnapshotStore
 import com.superdenot.powerguard.ui.widget.WidgetTelemetryObserver
 import com.superdenot.powerguard.ui.widget.WidgetTelemetrySnapshot
 import com.superdenot.powerguard.ui.widget.widgetDiagnosticExceptionType
+import com.superdenot.powerguard.ui.widget.widgetDiagnosticInfo
+import com.superdenot.powerguard.ui.widget.widgetDiagnosticWarn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +32,7 @@ internal fun widgetPowerTransitionForAction(action: String?): WidgetPowerTransit
 class WidgetPowerEventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
-        Log.i(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=power_receiver_on_receive action=$action")
+        widgetDiagnosticInfo(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} event=power_receiver_on_receive action=$action")
         val transition = widgetPowerTransitionForAction(action) ?: return
         val app = context.applicationContext
         if (!WidgetRefreshDispatcher.hasPinnedWidgets(app)) return
@@ -54,14 +56,14 @@ class WidgetPowerEventReceiver : BroadcastReceiver() {
                 throw cancelled
             } catch (error: Exception) {
                 refreshSource = "power_event_receiver_fallback"
-                Log.w(
+                widgetDiagnosticWarn(
                     WIDGET_DIAGNOSTICS_TAG,
                     "elapsedRealtime=${SystemClock.elapsedRealtime()} event=power_receiver_refresh_failed action=$action refreshSource=$refreshSource exceptionType=${widgetDiagnosticExceptionType(error)}",
                     error
                 )
                 WidgetRefreshDispatcher.requestRefresh(app, isCharging = transition.isCharging, forceImmediate = transition.forceImmediate, source = refreshSource)
             } finally {
-                Log.i(
+                widgetDiagnosticInfo(
                     WIDGET_DIAGNOSTICS_TAG,
                     "elapsedRealtime=${SystemClock.elapsedRealtime()} event=power_receiver_before_pending_finish action=$action refreshSource=$refreshSource"
                 )
