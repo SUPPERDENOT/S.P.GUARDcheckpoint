@@ -98,7 +98,6 @@ import com.superdenot.powerguard.ui.components.InfoLongPressContentFactory
 import com.superdenot.powerguard.ui.components.infoLongPress
 import com.superdenot.powerguard.ui.dashboard.ReadMoreInfoDialog
 import com.superdenot.powerguard.ui.dashboard.selectDashboardLiveState
-import com.superdenot.powerguard.ui.widget.WidgetDiagnosticsBuffer
 import com.superdenot.powerguard.ui.dashboard.OverviewMetricsFormatter
 import com.superdenot.powerguard.ui.dashboard.OVERVIEW_GRID_GAP_DP
 import com.superdenot.powerguard.ui.dashboard.OVERVIEW_GRID_MIN_CELL_HEIGHT_DP
@@ -810,8 +809,6 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
     val buildInfo = remember(context) { BuildProvenanceReader.read(context) }
     var showBuildInfoDialog by remember { mutableStateOf(false) }
     var buildInfoCopied by remember { mutableStateOf(false) }
-    var diagnosticCopyStatus by remember { mutableStateOf("") }
-    LaunchedEffect(diagnosticCopyStatus) { if (diagnosticCopyStatus.isNotBlank()) { delay(3000L); diagnosticCopyStatus = "" } }
     LaunchedEffect(buildInfoCopied) {
         if (buildInfoCopied) {
             delay(1500L)
@@ -1002,15 +999,6 @@ fun SettingsScreen(vm: PowerGuardViewModel, padding: PaddingValues, onOpenPermis
         BuildProvenanceDialog(
             info = buildInfo,
             copied = buildInfoCopied,
-            diagnosticCopyStatus = diagnosticCopyStatus,
-            onCopyDiagnostics = {
-                val diagnostics = WidgetDiagnosticsBuffer.snapshot(buildInfo.ciCl, buildInfo.gitSha, buildInfo.gitBranch)
-                val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
-                if (clipboard != null) {
-                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("PowerGuard diagnostics", diagnostics.text))
-                    diagnosticCopyStatus = "Disalin: ${diagnostics.lineCount} baris · PID ${diagnostics.pid}"
-                }
-            },
             onCopy = {
                 val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
                 if (clipboard != null) {
@@ -1901,8 +1889,6 @@ private fun InfoGlyphBadge(modifier: Modifier = Modifier) {
 private fun BuildProvenanceDialog(
     info: BuildProvenanceInfo,
     copied: Boolean,
-    diagnosticCopyStatus: String,
-    onCopyDiagnostics: () -> Unit,
     onCopy: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -1939,13 +1925,13 @@ private fun BuildProvenanceDialog(
                     else info.recentCommits.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PowerActionButton(onClick = onCopy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { Text(if (copied) "Tersalin" else "Salin Info Build") }
-                        PowerActionButton(onClick = onDismiss, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Tutup") }
+                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PowerActionButton(onClick = onCopy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Text(if (copied) "Tersalin" else "Salin Info Build")
                     }
-                    PowerActionButton(onClick = onCopyDiagnostics, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Salin Log Diagnostik") }
-                    if (diagnosticCopyStatus.isNotBlank()) Text(diagnosticCopyStatus, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    PowerActionButton(onClick = onDismiss, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Text("Tutup")
+                    }
                 }
             }
         }

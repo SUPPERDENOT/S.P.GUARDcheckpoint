@@ -61,6 +61,7 @@ internal object WidgetRefreshDispatcher {
         val elapsed = SystemClock.elapsedRealtime()
         val shouldDispatch = throttle.shouldDispatch(elapsed, isCharging, forceImmediate)
         if (!shouldDispatch) {
+            WidgetDiagnosticsBuffer.recordAction("dispatch_throttle_blocked", "source" to source, "result" to "BLOCK", "forceImmediate" to forceImmediate, "isCharging" to isCharging)
             widgetDiagnosticInfo(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=$elapsed source=$source forceImmediate=$forceImmediate throttle=BLOCK isCharging=$isCharging appWidgetIds=[]")
             return
         }
@@ -75,6 +76,7 @@ internal object WidgetRefreshDispatcher {
                 createProvider(providerClass).dispatchRefresh(app, manager, ids)
             }
         }
+        WidgetDiagnosticsBuffer.recordAction("dispatch_requested", "source" to source, "result" to "ALLOW", "forceImmediate" to forceImmediate, "isCharging" to isCharging)
         widgetDiagnosticInfo(WIDGET_DIAGNOSTICS_TAG, "elapsedRealtime=${SystemClock.elapsedRealtime()} source=$source forceImmediate=$forceImmediate throttle=ALLOW appWidgetIds=${dispatchedTargets.joinToString("|").ifEmpty { "[]" }}")
     }
 

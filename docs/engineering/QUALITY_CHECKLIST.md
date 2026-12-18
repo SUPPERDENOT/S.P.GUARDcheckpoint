@@ -1,17 +1,3 @@
-## 2026-12-18 — PR #24 P1-D bounded in-app diagnostics
-
-- [x] Separate synchronized in-memory action/lifecycle ring (128) and telemetry/battery-broadcast ring (32); no disk writes, WorkManager, wake lock, polling, or service lifecycle changes.
-- [x] Process start records monotonic elapsed time and PID; copied snapshot includes CL, SHA, branch, PID, counters, and process-local reset notice.
-- [x] Structured PowerGuardWidget logs are parsed into allowlisted fields only; Bluetooth identities, raw Intent extras, payloads, Throwable messages, and stack traces are excluded from copied diagnostics.
-- [x] MainActivity create/new-intent records only the boolean `hasWidgetAction`.
-- [x] Build & Version dialog adds a 48dp `Salin Log Diagnostik` control without changing `Salin Info Build`.
-- [x] Buffer tests cover capacities/wrap ordering, independent rings, concurrent access, process-start metadata, and privacy filtering.
-- [ ] Exact-HEAD GitHub Actions, JUnit XML, APK provenance: PENDING.
-- [ ] Physical QA on itel P55: NOT RUN.
-- [ ] P1-A, P1-B, P1-C, P2, and Commit 2: NOT STARTED.
-
----
-
 ## 2026-12-18 — PR #24 Commit 1 Bluetooth privacy hardening
 
 - [x] Bluetooth diagnostic Log.w calls no longer include Throwable objects or stack traces; only exception class names are emitted.

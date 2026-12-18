@@ -102,12 +102,11 @@ internal fun widgetServiceTelemetryEvents(
     }.distinctUntilChanged().flatMapLatest { serviceActive ->
         if (!serviceActive) emptyFlow()
         else liveState.widgetTelemetryEvents(sampleIntervalMs).filter {
-            val now = elapsedRealtime()
-            val running = serviceRunning.value
-            val sampleAt = lastSensorUpdateElapsedRealtime.value
-            val stale = shouldReadWidgetSensorsWhenServiceIsStale(running, sampleAt, now)
-            if (stale) WidgetDiagnosticsBuffer.recordTelemetry("observer_stale_fallback", running, (now - sampleAt).coerceAtLeast(0L), true, "service_live_state_flow", staleSkip = true)
-            !stale
+            !shouldReadWidgetSensorsWhenServiceIsStale(
+                serviceRunning = serviceRunning.value,
+                lastSensorUpdateElapsedMs = lastSensorUpdateElapsedRealtime.value,
+                nowElapsedMs = elapsedRealtime()
+            )
         }
     }
 
@@ -132,9 +131,6 @@ internal object WidgetTelemetryObserver {
                         serviceRunning = BatteryMonitorService.isRunningFlow,
                         lastSensorUpdateElapsedRealtime = BatteryMonitorService.lastSensorUpdateElapsedRealtime
                     ).collect { event ->
-                        val now = SystemClock.elapsedRealtime()
-                        val serviceRunning = BatteryMonitorService.isRunningFlow.value
-                        val sampleAt = BatteryMonitorService.lastSensorUpdateElapsedRealtime.value
                         val previous = store.readSnapshot().telemetry
                         store.updateTelemetry(
                             WidgetTelemetrySnapshot.from(
@@ -146,7 +142,6 @@ internal object WidgetTelemetryObserver {
                             forceImmediate = event.forceImmediate,
                             refreshSource = "service_live_state_flow"
                         )
-                        WidgetDiagnosticsBuffer.recordTelemetry("observer_flow_emitted", serviceRunning, (now - sampleAt).coerceAtLeast(0L), shouldReadWidgetSensorsWhenServiceIsStale(serviceRunning, sampleAt, now), "service_live_state_flow", store.readSnapshot().updatedAtMillis)
                     }
                 }
             }
@@ -172,11 +167,12 @@ internal object WidgetTelemetryObserver {
                 val store = WidgetSnapshotStore(app)
                 val nowElapsedMs = SystemClock.elapsedRealtime()
                 val serviceSampleAt = BatteryMonitorService.lastSensorUpdateElapsedRealtime.value
-                val serviceRunning = BatteryMonitorService.isRunningFlow.value
-                val stalePredicate = shouldReadWidgetSensorsWhenServiceIsStale(serviceRunning, serviceSampleAt, nowElapsedMs)
-                WidgetDiagnosticsBuffer.recordTelemetry("observer_battery_broadcast_received", serviceRunning, (nowElapsedMs - serviceSampleAt).coerceAtLeast(0L), stalePredicate, "battery_status_receiver", store.readSnapshot().updatedAtMillis)
-                if (stalePredicate) {
-                    WidgetDiagnosticsBuffer.recordTelemetry("observer_stale_fallback", serviceRunning, (nowElapsedMs - serviceSampleAt).coerceAtLeast(0L), true, "battery_status_receiver")
+                if (shouldReadWidgetSensorsWhenServiceIsStale(
+                        BatteryMonitorService.isRunningFlow.value,
+                        serviceSampleAt,
+                        nowElapsedMs
+                    )
+                ) {
                     // The service owns active sampling. When it is stopped or in standby, use this
                     // OS battery event as a one-shot fallback; never start a service or poll.
                     val previous = store.readSnapshot().telemetry
@@ -203,7 +199,7 @@ internal object WidgetTelemetryObserver {
                 )
             }
         }
-        widgetDiagnosticInfo(
+        Log.i(
             WIDGET_DIAGNOSTICS_TAG,
             "elapsedRealtime=${SystemClock.elapsedRealtime()} event=observer_receiver_register_started action=ACTION_BATTERY_CHANGED"
         )
@@ -217,7 +213,7 @@ internal object WidgetTelemetryObserver {
         }
         val registrationError = registration.exceptionOrNull()
         if (registrationError != null) {
-            widgetDiagnosticWarn(
+            Log.w(
                 WIDGET_DIAGNOSTICS_TAG,
                 "elapsedRealtime=${SystemClock.elapsedRealtime()} event=observer_receiver_register_failed action=ACTION_BATTERY_CHANGED exceptionType=${widgetDiagnosticExceptionType(registrationError)}",
                 registrationError
@@ -225,7 +221,7 @@ internal object WidgetTelemetryObserver {
             return
         }
         batteryStatusReceiver = receiver
-        widgetDiagnosticInfo(
+        Log.i(
             WIDGET_DIAGNOSTICS_TAG,
             "elapsedRealtime=${SystemClock.elapsedRealtime()} event=observer_receiver_register_success action=ACTION_BATTERY_CHANGED"
         )
@@ -240,12 +236,12 @@ internal object WidgetTelemetryObserver {
                 val unregistration = runCatching { context.applicationContext.unregisterReceiver(receiver) }
                 val unregistrationError = unregistration.exceptionOrNull()
                 if (unregistrationError == null) {
-                    widgetDiagnosticInfo(
+                    Log.i(
                         WIDGET_DIAGNOSTICS_TAG,
                         "elapsedRealtime=${SystemClock.elapsedRealtime()} event=observer_receiver_unregister_success action=ACTION_BATTERY_CHANGED"
                     )
                 } else {
-                    widgetDiagnosticWarn(
+                    Log.w(
                         WIDGET_DIAGNOSTICS_TAG,
                         "elapsedRealtime=${SystemClock.elapsedRealtime()} event=observer_receiver_unregister_failed action=ACTION_BATTERY_CHANGED exceptionType=${widgetDiagnosticExceptionType(unregistrationError)}",
                         unregistrationError

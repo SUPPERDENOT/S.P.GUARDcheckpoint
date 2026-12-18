@@ -26,6 +26,8 @@ class WidgetDiagnosticsBufferTest {
         repeat(40) { WidgetDiagnosticsBuffer.recordTelemetry("observer_flow_emitted", true, it.toLong(), false, "service_live_state_flow") }
         val lines = WidgetDiagnosticsBuffer.snapshot("CL", "sha", "branch").text.lines().filter { it.contains("event=observer_flow_emitted") }
         assertEquals(32, lines.size); assertTrue(lines.first().contains("sampleAgeMs=8")); assertTrue(lines.last().contains("sampleAgeMs=39"))
+        WidgetDiagnosticsBuffer.recordTelemetry("observer_stale_fallback", true, 20L, true, "service_live_state_flow", staleSkip = true)
+        assertEquals(1L, WidgetDiagnosticsBuffer.snapshot("CL", "sha", "branch").staleSkipCount)
     }
     @Test fun telemetryFloodDoesNotEvictConfigSaveAction() {
         WidgetDiagnosticsBuffer.resetForTests()

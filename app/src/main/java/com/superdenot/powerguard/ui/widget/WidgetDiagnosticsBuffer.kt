@@ -20,16 +20,13 @@ internal object WidgetDiagnosticsBuffer {
     private val telemetryEvents = setOf("observer_flow_emitted", "observer_battery_broadcast_received", "observer_stale_fallback")
     private val safeFieldNames = setOf(
         "pid", "provider", "appWidgetId", "source", "result", "exceptionType", "forceImmediate", "isCharging",
-        "progressStarted", "fallback", "throttle", "reason", "bluetoothConnectPermission", "adapterState",
-        "profileState", "adapterEventState", "connectionState", "batteryLevelAvailable", "resultCount",
+        "progressStarted", "fallback", "bluetoothConnectPermission", "batteryLevelAvailable", "resultCount",
         "totalDevices", "batteryLevelUnavailable", "profileCount", "serviceRunning", "sampleAgeMs",
-        "stalePredicate", "dispatchSource", "snapshotUpdatedAt", "minWidthDp", "maxWidthDp", "minHeightDp",
-        "maxHeightDp", "elapsedRealtime", "hasWidgetAction"
+        "stalePredicate", "dispatchSource", "snapshotUpdatedAt", "elapsedRealtime", "hasWidgetAction"
     )
     private val numericFields = setOf(
         "pid", "appWidgetId", "resultCount", "totalDevices", "batteryLevelAvailable", "batteryLevelUnavailable",
-        "profileCount", "sampleAgeMs", "snapshotUpdatedAt", "minWidthDp", "maxWidthDp", "minHeightDp",
-        "maxHeightDp", "elapsedRealtime"
+        "profileCount", "sampleAgeMs", "snapshotUpdatedAt", "elapsedRealtime"
     )
     private val booleanFields = setOf(
         "forceImmediate", "isCharging", "progressStarted", "fallback", "bluetoothConnectPermission",
@@ -112,8 +109,7 @@ internal object WidgetDiagnosticsBuffer {
         if (key in numericFields) return value.toLongOrNull()?.takeIf { it >= 0L }?.toString()
         if (key in booleanFields) return value.takeIf { it == "true" || it == "false" }
         return when (key) {
-            "provider", "exceptionType", "source", "dispatchSource", "result", "throttle", "reason", "adapterState" -> safeToken(value)
-            "profileState", "adapterEventState", "connectionState" -> value.toIntOrNull()?.toString()
+            "provider", "exceptionType", "source", "dispatchSource", "result" -> safeToken(value)
             else -> null
         }
     }

@@ -1,18 +1,3 @@
-## 2026-12-18 — PR #24 P1-D bounded in-app diagnostics
-
-### Added
-- Added independent process-local in-memory rings for action/lifecycle diagnostics (128 entries) and telemetry/battery-broadcast diagnostics (32 entries), with synchronized snapshots and emission/stale-skip counters.
-- Added `Salin Log Diagnostik` to the Build & Version dialog. The copied report includes CL/SHA/branch/PID, a process-local reset notice, monotonic event timestamps, and bounded entries; raw Intent extras, Bluetooth identities, payloads, exception messages, and stack traces are excluded.
-- Captured process start, MainActivity widget-action booleans, refresh dispatch boundaries, observer flow/freshness/battery broadcasts, and existing structured PowerGuardWidget events.
-- No disk persistence, WorkManager, wake lock, polling, service start, dispatch ownership, sensor sampling, or widget rendering behavior was added or changed.
-
-### Verification status
-- P1-D source implementation is pushed for exact-HEAD GitHub Actions verification.
-- Physical QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
-- P1-A, P1-B, P1-C, P2, and Commit 2 remain not started.
-
----
-
 ## 2026-12-18 — PR #24 Commit 1 Bluetooth diagnostic privacy hardening
 
 ### Changed
