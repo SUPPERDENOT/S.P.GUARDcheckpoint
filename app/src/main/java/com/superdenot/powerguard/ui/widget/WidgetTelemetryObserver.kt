@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -33,7 +32,7 @@ internal fun Flow<LiveBatteryState>.widgetTelemetryEvents(
     require(sampleIntervalMs > 0L)
     val source = this
     return distinctUntilChangedBy { it.isCharging }.flatMapLatest { transition ->
-        if (!transition.isCharging) emptyFlow()
+        if (!transition.isCharging) flowOf(WidgetTelemetryEvent(transition, forceImmediate = true))
         else merge(
             flowOf(WidgetTelemetryEvent(transition, forceImmediate = false)),
             source.filter { it.isCharging }

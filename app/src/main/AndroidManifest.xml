@@ -59,7 +59,15 @@
             </intent-filter>
         </activity>
 
-        <!-- Launcher widgets: immediate placement, no configuration activity, no periodic updates. -->
+        <activity
+            android:name=".ui.widget.MatrixWidgetConfigActivity"
+            android:exported="true"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.PowerGuard" />
+
+        <!-- Existing launcher providers remain unchanged. -->
+
         <receiver
             android:name=".ui.widget.PrecisionTelemetryWidgetProvider"
             android:enabled="true"
@@ -97,6 +105,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_bento_deck_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.TelemetryMatrixWidgetProvider"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/widget_matrix_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_telemetry_matrix_info" />
         </receiver>
 
         <!-- Foreground Service dengan tipe specialUse (Wajib di Android 14+) -->

@@ -1,3 +1,21 @@
+## 2026-12-19 — Telemetry Matrix Widget Replacement (Tahap 1)
+
+- [x] Base and target branch pre-flight: both at `072802846b4746fb75bac0056bfe97c2923867bd`; PR #24 remains OPEN / UNMERGED.
+- [x] Android identity preserved: applicationId `com.superdenot.superdguard`, namespace `com.superdenot.powerguard`, versionName `1.0.0`, versionCode `1`.
+- [x] Matrix implementation isolated from Bluetooth and existing Precision / Tactical / Bento providers.
+- [x] Two-metric minimum locks Status Baterai and Arus Baterai; extended preset allows three or four metrics.
+- [x] Fallback contract encoded: timestamp `--:--`; Estimasi Pakai `Tidak tersedia` with no sublabel; invalid Deep Sleep `—`.
+- [x] Configuration action buttons have a minimum 48dp height.
+- [ ] Static diff review on final commit: pending.
+- [ ] Android unit tests and APK build: pending exact-HEAD CI.
+- [ ] Changelog Validation, Anti-Slop UI Audit Gate, and Build, Unit Tests & APK Provenance: pending exact-HEAD CI.
+- [ ] JUnit XML, APK provenance, artifact ID, and checksum inspection: pending exact-HEAD CI.
+- [ ] Physical QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+
+**Verification boundary:** the implementation and static checks do not establish Android compilation, launcher behavior, or physical-device correctness. Those results must be reported from exact-HEAD CI and separate user device QA.
+
+---
+
 ## 2026-12-15 — In-App Changelog Highlight
 
 - [x] Inspected the actual CL1885 embedded APK asset and post-build provenance sidecar.

@@ -24,6 +24,10 @@ class WidgetSnapshotStore(context: Context) {
             .putNullableFloat(KEY_TEMPERATURE_C, snapshot.temperatureCelsius)
             .putNullableFloat(KEY_SOH_PERCENT, snapshot.sohPercent)
             .putBoolean(KEY_IS_CHARGING, snapshot.isCharging)
+            .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, snapshot.isChargingStatusAvailable)
+            .putBoolean(KEY_POWER_CONNECTED, snapshot.isPowerConnected)
+            .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
+            .putNullableLong(KEY_CHARGING_ETA_MINUTES, snapshot.chargingEtaMinutes)
         val existing = readSparkline()
         val next = WidgetSparklineBuffer(initialValues = existing).let { buffer ->
             snapshot.currentMa?.toFloat()?.let(buffer::append) ?: buffer.snapshot()
@@ -80,6 +84,9 @@ class WidgetSnapshotStore(context: Context) {
                 temperatureCelsius = preferences.getFloatOrNull(KEY_TEMPERATURE_C),
                 sohPercent = preferences.getFloatOrNull(KEY_SOH_PERCENT),
                 isCharging = preferences.getBoolean(KEY_IS_CHARGING, false),
+                isChargingStatusAvailable = preferences.getBoolean(KEY_CHARGING_STATUS_AVAILABLE, false),
+                isPowerConnected = preferences.getBoolean(KEY_POWER_CONNECTED, false),
+                chargingEtaMinutes = preferences.getLongOrNull(KEY_CHARGING_ETA_MINUTES),
                 sleepPercent = preferences.getFloatOrNull(KEY_SLEEP_PERCENT),
                 currentSparklineMa = readSparkline()
             ),
@@ -100,7 +107,8 @@ class WidgetSnapshotStore(context: Context) {
                 anomaly = preferences.getInt(KEY_PALETTE_ANOMALY, fallback.anomaly),
                 outline = preferences.getInt(KEY_PALETTE_OUTLINE, fallback.outline),
                 isDark = preferences.getBoolean(KEY_PALETTE_DARK, fallback.isDark)
-            )
+            ),
+            updatedAtMillis = preferences.getLong(KEY_UPDATED_AT, 0L)
         )
     }
 
@@ -113,6 +121,9 @@ class WidgetSnapshotStore(context: Context) {
     private fun SharedPreferences.Editor.putNullableInt(key: String, value: Int?) =
         if (value == null) remove(key) else putInt(key, value)
 
+    private fun SharedPreferences.Editor.putNullableLong(key: String, value: Long?) =
+        if (value == null || value <= 0L) remove(key) else putLong(key, value)
+
     private fun SharedPreferences.Editor.putNullableFloat(key: String, value: Float?) =
         if (value == null) remove(key) else putFloat(key, value)
 
@@ -121,6 +132,9 @@ class WidgetSnapshotStore(context: Context) {
 
     private fun SharedPreferences.getIntOrNull(key: String): Int? =
         if (contains(key)) getInt(key, 0) else null
+
+    private fun SharedPreferences.getLongOrNull(key: String): Long? =
+        if (contains(key)) getLong(key, 0L) else null
 
     private fun SharedPreferences.getFloatOrNull(key: String): Float? =
         if (contains(key)) getFloat(key, 0f) else null
@@ -137,6 +151,10 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_TEMPERATURE_C = "temperature_c"
         private const val KEY_SOH_PERCENT = "soh_percent"
         private const val KEY_IS_CHARGING = "is_charging"
+        private const val KEY_CHARGING_STATUS_AVAILABLE = "charging_status_available"
+        private const val KEY_POWER_CONNECTED = "power_connected"
+        private const val KEY_CHARGING_ETA_MINUTES = "charging_eta_minutes"
+        private const val KEY_UPDATED_AT = "updated_at_millis"
         private const val KEY_SLEEP_PERCENT = "sleep_percent"
         private const val KEY_SPARKLINE = "current_sparkline"
         private const val KEY_TOP_CHARGER_NAME = "top_charger_name"
@@ -159,5 +177,6 @@ class WidgetSnapshotStore(context: Context) {
 data class StoredWidgetSnapshot(
     val telemetry: WidgetTelemetrySnapshot,
     val benchmark: WidgetBenchmarkSnapshot,
-    val palette: WidgetPalette
+    val palette: WidgetPalette,
+    val updatedAtMillis: Long = 0L
 )

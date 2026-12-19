@@ -1,3 +1,18 @@
+## 2026-12-19 — Telemetry Matrix Widget Replacement (Tahap 1)
+
+### Added / Changed
+- Added an isolated Telemetry Matrix AppWidget provider, per-widget configuration activity/store, and System/Dark/Light/OLED surface resolver.
+- Added two-metric and three-to-four-metric presets with Status Baterai and Arus Baterai locked as the minimum selection.
+- Added timestamp, charging ETA, and diagnostic fallback handling. Estimasi Pakai remains "Tidak tersedia" until a validated discharge-ETA source exists; no 5000 mAh assumption is introduced.
+- Kept existing Precision, Tactical HUD, and Bento providers and Android identity unchanged. No Bluetooth capability or monitoring lifecycle change.
+
+### Verification status
+- Source implementation and static diff review: pending exact commit.
+- Unit tests, Android build, Changelog Validation, Anti-Slop UI Audit Gate, and Build/Unit Tests/APK Provenance: pending exact-HEAD Android CI.
+- Physical QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+
+---
+
 ## 2026-12-15 — Final CI Verification: In-App Build Provenance
 
 ### Added

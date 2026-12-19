@@ -83,3 +83,16 @@ A UI change is not ready unless all are true:
 - Future widget skins beyond the initial Home-Screen Instrument Widget contract.
 - Charger cutoff / charge limiting.
 - Battery monitoring engine, service lifecycle, sensor polling, repository, and database behavior.
+
+
+## Telemetry Matrix Widget — Tahap 1
+
+- Footprint launcher: 3×2 hingga 4×2, horizontal resize saja, tanpa refresh periodik.
+- Preset konfigurasi: dua metrik atau tiga–empat metrik. Status Baterai dan Arus Baterai adalah dua metrik minimum yang selalu terkunci.
+- Permukaan: System mengikuti palet aplikasi; Dark, Light, dan OLED mengubah permukaan tanpa mengubah tema aplikasi.
+- Label metrik menggunakan 9dp. Nilai sepanjang minimal sembilan karakter menggunakan 9.5dp ketika lebar widget kurang dari 255dp.
+- Timestamp snapshot yang tidak valid atau belum tersedia (`updatedAtMillis <= 0`) ditampilkan sebagai `--:--`.
+- Estimasi Pakai ditampilkan sebagai `Tidak tersedia` selama tidak ada sumber estimasi discharge yang tervalidasi; sublabel disembunyikan. Tidak ada asumsi kapasitas 5000 mAh.
+- Deep Sleep yang null, non-finite, atau di luar 0–100% ditampilkan sebagai `—`.
+- Pengaturan hanya mengubah konfigurasi widget Matrix per widget ID. Tidak ada akses Bluetooth, perubahan lifecycle monitoring, atau perubahan pada widget lain.
+- Tombol Batal dan Simpan pada aktivitas konfigurasi memiliki tinggi minimum 48dp.

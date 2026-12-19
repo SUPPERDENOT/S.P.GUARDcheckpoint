@@ -37,7 +37,8 @@ internal object WidgetRefreshDispatcher {
     internal val providerClasses = listOf(
         PrecisionTelemetryWidgetProvider::class.java,
         TacticalHudWidgetProvider::class.java,
-        BentoDeckWidgetProvider::class.java
+        BentoDeckWidgetProvider::class.java,
+        TelemetryMatrixWidgetProvider::class.java
     )
     private val throttle = WidgetRefreshThrottle()
 

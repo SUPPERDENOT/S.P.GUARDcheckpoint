@@ -14,7 +14,10 @@ data class WidgetTelemetrySnapshot(
     val sohPercent: Float? = null,
     val sleepPercent: Float? = null,
     val currentSparklineMa: List<Float> = emptyList(),
-    val isCharging: Boolean = false
+    val isCharging: Boolean = false,
+    val isChargingStatusAvailable: Boolean = false,
+    val isPowerConnected: Boolean = false,
+    val chargingEtaMinutes: Long? = null
 ) {
     companion object {
         const val MAX_SPARKLINE_SAMPLES = 24
@@ -47,7 +50,14 @@ data class WidgetTelemetrySnapshot(
                 powerWatt = resolvedPowerWatt(state),
                 temperatureCelsius = state.tempCelsius.takeIf { state.isTemperatureAvailable && it.isFinite() },
                 sohPercent = sohPercent?.takeIf { it.isFinite() && it in 0f..200f },
-                isCharging = state.isCharging
+                isCharging = state.isCharging,
+                isChargingStatusAvailable = state.isChargingStatusAvailable,
+                isPowerConnected = state.isPowerConnected,
+                chargingEtaMinutes = state.chargingEtaMinutes
+                    ?.takeIf { state.isChargingEtaTracking && it > 0L }
+                    ?: state.osChargingEtaMillis
+                        ?.takeIf { it > 0L }
+                        ?.let { (it / 60_000L + if (it % 60_000L == 0L) 0L else 1L).coerceAtLeast(1L) }
             )
     }
 }
