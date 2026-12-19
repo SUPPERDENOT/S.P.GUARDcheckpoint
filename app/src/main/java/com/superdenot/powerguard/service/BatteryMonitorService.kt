@@ -5,11 +5,16 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.bluetooth.BluetoothA2dp
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothHeadset
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.net.Uri
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
@@ -23,6 +28,7 @@ import androidx.core.graphics.drawable.IconCompat
 import androidx.core.content.ContextCompat
 import com.superdenot.powerguard.MainActivity
 import com.superdenot.powerguard.receiver.ChargeGuardAlertDismissReceiver
+import com.superdenot.powerguard.ui.widget.BluetoothWidgetEventReceiver
 import com.superdenot.powerguard.R
 import com.superdenot.powerguard.data.local.AppDatabase
 import com.superdenot.powerguard.data.local.SessionRecoveryStore
@@ -245,6 +251,8 @@ class BatteryMonitorService : Service() {
     }
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val bluetoothWidgetEventReceiver = BluetoothWidgetEventReceiver()
+    private var bluetoothWidgetEventReceiverRegistered = false
     private val lifecycleChannel = Channel<LifecycleCommand>(Channel.UNLIMITED)
     private val destroyRequested = AtomicBoolean(false)
 
@@ -350,6 +358,7 @@ class BatteryMonitorService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        registerBluetoothWidgetEventReceiver()
         AutoStartDiagnosticLog.record(this, "R5 service onCreate")
         synchronized(lifecycleLock) {
             activeInstance = this
@@ -365,6 +374,34 @@ class BatteryMonitorService : Service() {
         if (hasPendingStarts()) {
             lifecycleChannel.trySend(LifecycleCommand.PrepareStart(latestStartGeneration.get()))
         }
+    }
+
+    private fun registerBluetoothWidgetEventReceiver() {
+        if (bluetoothWidgetEventReceiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+            addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+            addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED)
+            addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
+            addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
+            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+            addAction(BluetoothWidgetEventReceiver.ACTION_BATTERY_LEVEL_CHANGED)
+            addAction(BluetoothWidgetEventReceiver.ACTION_REFRESH)
+        }
+        bluetoothWidgetEventReceiverRegistered = runCatching {
+            // Bluetooth broadcasts can originate from the privileged Bluetooth system app, not only system_server.
+            ContextCompat.registerReceiver(this, bluetoothWidgetEventReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
+            true
+        }.onFailure { error ->
+            Log.w("PowerGuard", "Gagal mendaftarkan listener Bluetooth widget", error)
+        }.getOrDefault(false)
+    }
+
+    private fun unregisterBluetoothWidgetEventReceiver() {
+        if (!bluetoothWidgetEventReceiverRegistered) return
+        runCatching { unregisterReceiver(bluetoothWidgetEventReceiver) }
+            .onFailure { error -> Log.w("PowerGuard", "Gagal melepas listener Bluetooth widget", error) }
+        bluetoothWidgetEventReceiverRegistered = false
     }
 
     private fun observeStatusBarIndicatorSettings() {
@@ -4042,6 +4079,7 @@ class BatteryMonitorService : Service() {
     }
 
     override fun onDestroy() {
+        unregisterBluetoothWidgetEventReceiver()
         if (::notificationManager.isInitialized) {
             notificationManager.cancel(LEGACY_STATUS_BAR_INDICATOR_NOTIFICATION_ID)
         }

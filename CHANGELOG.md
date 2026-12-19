@@ -2710,3 +2710,14 @@ All notable changes to Superd Power Guard are documented here. Implementation an
 - Documentation content was prepared against the supplied Anti-Slop and Android Skills archives and the existing `DESIGN.md` / `CHANGELOG.md`.
 - Physical-device testing: not applicable to this documentation-only change.
 - Branch review and user approval are pending; nothing was merged to `main`.
+
+
+## 2026-12-19 — CL1563 widget implementation migration
+
+- [x] Source snapshot verified against CL1563 GitHub Actions run #1563 / run ID 48196003725, branch `feat/home-screen-instrument-widgets-part-2-final`, source tree `0131a762c19b1ec6c38d170629be3a6e742904e1`.
+- [x] Replaced the isolated CL2045 Matrix implementation with the CL1563 shared widget configuration, provider, rendering, resize, telemetry snapshot, refresh, and action implementation.
+- [x] Migrated CL1563 widget-related manifest, UI entry points, telemetry model/ETA integration, resources, and regression tests as one source snapshot; preserved Android identity and build configuration.
+- [x] Preserved the existing branch's app-screen design direction while aligning the widget design-system section with the CL1563 widget contract.
+- [ ] Exact-HEAD Android CI, unit-test XML, APK provenance, and artifact verification: pending.
+- [ ] Physical-device QA on itel P55 / HiOS: pending; CL2045 QA findings remain open until re-tested against the migrated build.
+- [ ] Review Battery Monitoring lifecycle, RECOVERY_HOLD, and optional Bluetooth permission/receiver behavior in the final diff before delivery.

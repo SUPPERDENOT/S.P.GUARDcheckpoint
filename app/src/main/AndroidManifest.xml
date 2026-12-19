@@ -23,6 +23,9 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Izin Pelacakan Aplikasi Latar Belakang (Wakelock Heuristics) -->
@@ -50,6 +53,13 @@
         </provider>
 
         <activity
+            android:name=".ui.widget.WidgetConfigActivity"
+            android:exported="true"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.PowerGuard" />
+
+        <activity
             android:name=".MainActivity"
             android:exported="true"
             android:theme="@style/Theme.PowerGuard">
@@ -59,15 +69,7 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".ui.widget.MatrixWidgetConfigActivity"
-            android:exported="true"
-            android:taskAffinity=""
-            android:excludeFromRecents="true"
-            android:theme="@style/Theme.PowerGuard" />
-
-        <!-- Existing launcher providers remain unchanged. -->
-
+        <!-- Launcher widgets: four resizable providers, per-widget configuration, no periodic updates. -->
         <receiver
             android:name=".ui.widget.PrecisionTelemetryWidgetProvider"
             android:enabled="true"
@@ -118,6 +120,21 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_telemetry_matrix_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.BluetoothWidgetEventReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+                <action android:name="android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED" />
+                <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
+                <action android:name="android.bluetooth.device.action.BATTERY_LEVEL_CHANGED" />
+                <action android:name="android.bluetooth.adapter.action.STATE_CHANGED" />
+                <action android:name="android.bluetooth.adapter.action.CONNECTION_STATE_CHANGED" />
+            </intent-filter>
         </receiver>
 
         <!-- Foreground Service dengan tipe specialUse (Wajib di Android 14+) -->

@@ -30,7 +30,12 @@ class WidgetPowerEventReceiver : BroadcastReceiver() {
                 val state = BatteryMonitorEngine(app).readCurrentState(includeProtocolDetection = false)
                 val store = WidgetSnapshotStore(app)
                 val soh = store.readSnapshot().telemetry.sohPercent
-                store.updateTelemetry(WidgetTelemetrySnapshot.from(state, soh), forceImmediate = true)
+                val (averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis) =
+                    com.superdenot.powerguard.ui.widget.WidgetStandbyEtaReader.read(app)
+                store.updateTelemetry(
+                    WidgetTelemetrySnapshot.from(state, soh, averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis),
+                    forceImmediate = true
+                )
                 WidgetTelemetryObserver.ensureStarted(app)
             } catch (cancelled: CancellationException) {
                 throw cancelled

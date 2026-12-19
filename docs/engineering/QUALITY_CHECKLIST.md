@@ -1,4 +1,17 @@
-## 2026-12-19 — Telemetry Matrix Widget Replacement (Tahap 1)
+## 2026-12-19 — CL1563 widget implementation migration
+
+- [x] Verified CL1563 build source tree from workflow run #1563 / run ID 48196003725, source SHA `0131a762c19b1ec6c38d170629be3a6e742904e1`.
+- [x] Replaced isolated Matrix configuration/provider implementation with CL1563 shared WidgetConfig, WidgetConfigStore, WidgetConfigActivity, WidgetStyleResolver, resize scaling, renderers, telemetry observer/snapshot, and refresh dispatcher.
+- [x] Migrated widget providers, layouts, metadata, resources, deep-link contracts, ETA estimator integration, and widget regression tests from the CL1563 snapshot.
+- [x] Removed only the CL2045-specific Matrix config implementation and its dedicated test after replacing it with CL1563 shared configuration.
+- [x] Preserved applicationId, namespace, versionName, versionCode, dependencies, SDK, and Gradle build configuration.
+- [ ] Full diff review including BatteryMonitorService, RECOVERY_HOLD, sensor sampling, and optional Bluetooth lifecycle: pending.
+- [ ] Exact-HEAD Android unit tests/build/Anti-Slop/Changelog CI and JUnit/provenance inspection: pending.
+- [ ] Physical itel P55 / HiOS QA: pending.
+
+**Verification boundary:** source snapshot migration is not a build or runtime pass. No PR was opened and no merge to main was performed.
+
+## 2026-12-19 — Telemetry Matrix Widget Replacement (superseded by CL1563 migration)
 
 - [x] Base and target branch pre-flight: both at `072802846b4746fb75bac0056bfe97c2923867bd`; PR #24 remains OPEN / UNMERGED.
 - [x] Android identity preserved: applicationId `com.superdenot.superdguard`, namespace `com.superdenot.powerguard`, versionName `1.0.0`, versionCode `1`.

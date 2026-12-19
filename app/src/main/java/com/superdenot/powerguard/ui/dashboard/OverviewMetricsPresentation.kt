@@ -1,6 +1,7 @@
 package com.superdenot.powerguard.ui.dashboard
 
 import com.superdenot.powerguard.data.local.entity.BatterySampleEntity
+import com.superdenot.powerguard.domain.engine.DischargingEtaEstimator
 import com.superdenot.powerguard.ui.isSystemReadinessGranted
 import java.text.NumberFormat
 import java.util.Locale
@@ -39,10 +40,13 @@ internal object OverviewMetricsFormatter {
         liveCurrentMa: Int? = null,
         inMemoryPeakCurrentMa: Int? = null,
         batteryLevel: Int? = null,
-        isPowerConnected: Boolean? = null
+        isPowerConnected: Boolean? = null,
+        isDischarging: Boolean = false,
+        dischargingEtaMinutes: Long? = null
     ): OverviewMetricsPresentation = OverviewMetricsPresentation(
         estimatedTime = formatEstimatedTime(
-            isChargingStatusAvailable, isCharging, etaMinutes, isEtaTracking, batteryLevel, isPowerConnected
+            isChargingStatusAvailable, isCharging, etaMinutes, isEtaTracking, batteryLevel, isPowerConnected,
+            isDischarging, dischargingEtaMinutes
         ),
         peakCurrent = formatPeakCurrent(
             isChargingStatusAvailable, isCharging, currentSamples, liveCurrentMa, inMemoryPeakCurrentMa
@@ -59,11 +63,14 @@ internal object OverviewMetricsFormatter {
         etaMinutes: Long?,
         isEtaTracking: Boolean,
         batteryLevel: Int? = null,
-        isPowerConnected: Boolean? = null
+        isPowerConnected: Boolean? = null,
+        isDischarging: Boolean = false,
+        dischargingEtaMinutes: Long? = null
     ): String {
         if (isPowerConnected == true && batteryLevel != null && batteryLevel >= 100) {
             return "Terisi penuh (100%)"
         }
+        if (isDischarging) return DischargingEtaEstimator.formatCompact(dischargingEtaMinutes)
         if (isPowerConnected == false || (isChargingStatusAvailable && !isCharging)) {
             return "Tidak mengisi"
         }

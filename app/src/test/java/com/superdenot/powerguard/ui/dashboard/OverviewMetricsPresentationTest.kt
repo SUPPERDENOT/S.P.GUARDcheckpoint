@@ -1,6 +1,7 @@
 package com.superdenot.powerguard.ui.dashboard
 
 import com.superdenot.powerguard.data.local.entity.BatterySampleEntity
+import com.superdenot.powerguard.domain.engine.DischargingEtaEstimator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,6 +60,25 @@ class OverviewMetricsPresentationTest {
                 isPowerConnected = true
             )
         )
+    }
+
+    @Test
+    fun unpluggedFullStatusUsesTheSharedDischargingEtaAtNinetySevenAndOneHundredPercent() {
+        listOf(97 to 888L, 100 to 915L).forEach { (level, eta) ->
+            assertEquals(
+                DischargingEtaEstimator.formatCompact(eta),
+                OverviewMetricsFormatter.formatEstimatedTime(
+                    isChargingStatusAvailable = true,
+                    isCharging = false,
+                    etaMinutes = null,
+                    isEtaTracking = false,
+                    batteryLevel = level,
+                    isPowerConnected = false,
+                    isDischarging = true,
+                    dischargingEtaMinutes = eta
+                )
+            )
+        }
     }
 
     @Test
