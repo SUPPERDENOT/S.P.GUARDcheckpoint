@@ -1,3 +1,18 @@
+## 2026-12-19 — Home-Screen Widget Telemetry Layout Corrections
+
+### Fixed
+- Tactical HUD now uses charge-state-aware current and power signs, full spaced units at 4×1, and compact units at 3×1 while preserving its two-line telemetry layout.
+- Telemetry Matrix ETA cells now use separate single-line label, value, and directional subtitle views. ETA labels are fully spelled out; inactive estimates show `--` without a subtitle.
+- Precision Telemetry now separates temperature and SOH into distinct single-line rows and keeps its timestamp centered below the telemetry area.
+- Bento Deck action guidance is placed outside the Bluetooth status frame so the action cannot cover the empty-state message; empty, single-accessory, and list states remain mutually exclusive.
+
+### Verification status
+- Source changes and regression tests: implemented; exact diff review and CI verification pending.
+- Unit tests, Android debug build, Changelog Validation, Anti-Slop UI Audit Gate, APK provenance, and JUnit XML inspection: pending exact-HEAD CI.
+- Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+
+---
+
 ## 2026-12-19 — Telemetry Matrix Widget Replacement (Tahap 1)
 
 ### Added / Changed

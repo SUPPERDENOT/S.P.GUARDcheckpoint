@@ -297,12 +297,17 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("-320 mA", WidgetTelemetryFormatter.current(-320))
         assertEquals("+7.4 W", WidgetTelemetryFormatter.power(7.4f))
         assertEquals("4.21 V", WidgetTelemetryFormatter.voltage(4210))
-        assertEquals("34.2°C", WidgetTelemetryFormatter.temperature(34.2f))
+        assertEquals("34.2 °C", WidgetTelemetryFormatter.temperature(34.2f))
         assertEquals("SOH 88.5%", WidgetTelemetryFormatter.soh(88.5f))
         assertEquals("Sleep 72%", WidgetTelemetryFormatter.sleep(72.4f))
         assertEquals("Sleep --", WidgetTelemetryFormatter.sleep(null))
         assertEquals("— mA", WidgetTelemetryFormatter.current(null))
         assertEquals("— V", WidgetTelemetryFormatter.voltage(null))
+        assertEquals("-381 mA", WidgetTelemetryFormatter.currentForStatus(381, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, false, false))
+        assertEquals("+2131 mA", WidgetTelemetryFormatter.currentForStatus(-2131, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true, false))
+        assertEquals("-381mA", WidgetTelemetryFormatter.currentForStatus(381, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, false, true))
+        assertEquals("+8.7 W", WidgetTelemetryFormatter.powerForStatus(-8.7f, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true, false))
+        assertEquals("-1.7W", WidgetTelemetryFormatter.powerForStatus(1.7f, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, false, true))
     }
 
     @Test
@@ -513,7 +518,7 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("--% · Unknown", WidgetTelemetryFormatter.batteryStatus(telemetry))
         assertEquals("— V", WidgetTelemetryFormatter.voltage(telemetry.voltageMv))
         assertEquals("— W", WidgetTelemetryFormatter.power(telemetry.powerWatt))
-        assertEquals("—°C", WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius))
+        assertEquals("— °C", WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius))
         assertEquals("SOH --%", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.SOH_PERCENT, telemetry))
         assertEquals("Sleep --", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.DEEP_SLEEP_PERCENT, telemetry))
         val zeroRate = WidgetTelemetrySnapshot(
@@ -638,7 +643,7 @@ class WidgetSnapshotAndFormatterTest {
     fun companionSohMetricIncludesItsDiagnosticLabel() {
         val snapshot = WidgetTelemetrySnapshot(sohPercent = 95f, temperatureCelsius = 32.5f)
         assertEquals("SOH 95%", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.SOH_PERCENT, snapshot))
-        assertEquals("32.5°C", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.TEMPERATURE_C, snapshot))
+        assertEquals("32.5 °C", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.TEMPERATURE_C, snapshot))
         assertEquals("95%", WidgetTelemetryFormatter.metricValue(WidgetMetric.SOH_PERCENT, snapshot))
     }
 
@@ -680,8 +685,8 @@ class WidgetSnapshotAndFormatterTest {
             dischargingEtaMinutes = 445L,
             dischargingEtaUpdatedAtMillis = System.currentTimeMillis()
         )
-        assertEquals("Est. Penuh", WidgetTelemetryFormatter.metricLabel(WidgetMetric.CHARGING_ETA, compact = true))
-        assertEquals("Est. Pakai", WidgetTelemetryFormatter.metricLabel(WidgetMetric.BATTERY_ETA, compact = true))
+        assertEquals("Estimasi Penuh", WidgetTelemetryFormatter.metricLabel(WidgetMetric.CHARGING_ETA, compact = true))
+        assertEquals("Estimasi Pakai", WidgetTelemetryFormatter.metricLabel(WidgetMetric.BATTERY_ETA, compact = true))
         assertEquals("~7j 25m", WidgetTelemetryFormatter.batteryEta(discharging))
         assertEquals("Nonaktif", WidgetTelemetryFormatter.chargingEta(discharging))
         assertEquals("Nonaktif", WidgetTelemetryFormatter.chargingEta(

@@ -74,7 +74,27 @@ internal fun WidgetTelemetrySnapshot.sanitizedForWidget(): WidgetTelemetrySnapsh
 data class WidgetBenchmarkSnapshot(val topChargerName: String? = null, val topSustainedPowerW: Double? = null, val stabilityPercent: Int? = null)
 object WidgetTelemetryFormatter {
     fun current(v: Int?): String = v?.let { String.format(Locale.US, "%+d mA", it) } ?: "— mA"
+    fun currentForStatus(v: Int?, status: BatteryChargeStatus, powerConnected: Boolean, compact: Boolean): String {
+        if (v == null) return if (compact) "—mA" else "— mA"
+        val signed = when {
+            status == BatteryChargeStatus.CHARGING || (status == BatteryChargeStatus.FULL && powerConnected) -> kotlin.math.abs(v)
+            status == BatteryChargeStatus.DISCHARGING || (status == BatteryChargeStatus.FULL && !powerConnected) -> -kotlin.math.abs(v)
+            else -> v
+        }
+        val value = String.format(Locale.US, "%+d", signed)
+        return if (compact) "${value}mA" else "${value} mA"
+    }
     fun power(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%+.1f W", it) } ?: "— W"
+    fun powerForStatus(v: Float?, status: BatteryChargeStatus, powerConnected: Boolean, compact: Boolean): String {
+        if (v == null || !v.isFinite()) return if (compact) "—W" else "— W"
+        val signed = when {
+            status == BatteryChargeStatus.CHARGING || (status == BatteryChargeStatus.FULL && powerConnected) -> kotlin.math.abs(v)
+            status == BatteryChargeStatus.DISCHARGING || (status == BatteryChargeStatus.FULL && !powerConnected) -> -kotlin.math.abs(v)
+            else -> v
+        }
+        val value = String.format(Locale.US, "%+.1f", signed)
+        return if (compact) "${value}W" else "${value} W"
+    }
     fun compactTelemetryLine(currentMa: Int?, powerWatt: Float?, temperatureCelsius: Float?): String {
         val a=currentMa?.let { (if(it>=0) "+" else "")+it+"mA" } ?: "—mA"
         val b=powerWatt?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%+.1fW",it) } ?: "—W"
@@ -82,7 +102,9 @@ object WidgetTelemetryFormatter {
         return "$a · $b · $c"
     }
     fun voltage(v: Int?): String = v?.takeIf { it>0 }?.let { String.format(Locale.US,"%.2f V",it/1000f) } ?: "— V"
-    fun temperature(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—°C"
+    fun voltageCompact(v: Int?): String = voltage(v).replace(" ", "")
+    fun temperature(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f °C",it) } ?: "— °C"
+    fun temperatureCompact(v: Float?): String = temperature(v).replace(" ", "")
     fun batteryChargeLabel(s: WidgetTelemetrySnapshot): String =
         if (!s.isChargingStatusAvailable) "Unknown" else when (s.batteryChargeStatus) {
             BatteryChargeStatus.CHARGING -> "Charging"
@@ -98,9 +120,9 @@ object WidgetTelemetryFormatter {
         val level = batteryPercentText(s.batteryPercent)
         return level + " · " + batteryChargeLabel(s)
     }
-    fun metricLabel(metric: WidgetMetric, compact: Boolean): String = when {
-        compact && metric == WidgetMetric.CHARGING_ETA -> "Est. Penuh"
-        compact && metric == WidgetMetric.BATTERY_ETA -> "Est. Pakai"
+    fun metricLabel(metric: WidgetMetric, compact: Boolean): String = when (metric) {
+        WidgetMetric.CHARGING_ETA -> "Estimasi Penuh"
+        WidgetMetric.BATTERY_ETA -> "Estimasi Pakai"
         else -> metric.label
     }
     fun chargingEta(s: WidgetTelemetrySnapshot): String {

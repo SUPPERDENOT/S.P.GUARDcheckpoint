@@ -32,7 +32,7 @@
         <LinearLayout
             android:id="@+id/precision_header_row"
             android:layout_width="match_parent"
-            android:layout_height="28dp"
+            android:layout_height="24dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="8dp"
@@ -66,7 +66,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="2dp"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
             android:clipChildren="false"
@@ -85,7 +85,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-condensed"
                     android:text="--%"
-                    android:textSize="26dp"
+                    android:textSize="21dp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="end"
@@ -95,7 +95,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Discharging"
-                    android:textSize="10dp"
+                    android:textSize="8.5dp"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:includeFontPadding="false" />
@@ -104,7 +104,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="~8j 21m"
-                    android:textSize="9.5dp"
+                    android:textSize="8dp"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:includeFontPadding="false" />
@@ -112,8 +112,8 @@
                     android:id="@+id/metric_line_one"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="35.9°C • SOH 89%"
-                    android:textSize="9dp"
+                    android:text="35.9 °C"
+                    android:textSize="8dp"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:includeFontPadding="false" />
@@ -121,8 +121,9 @@
                     android:id="@+id/metric_line_two"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:visibility="gone"
-                    android:textSize="10.5dp"
+                    android:visibility="visible"
+                    android:text="SOH --%"
+                    android:textSize="8dp"
                     android:maxLines="1"
                     android:ellipsize="end" />
             </LinearLayout>
@@ -131,8 +132,8 @@
                 android:layout_width="32dp"
                 android:layout_height="64dp"
                 android:layout_gravity="center_vertical"
-                android:layout_marginStart="6dp"
-                android:layout_marginEnd="4dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="2dp"
                 android:gravity="center"
                 android:clipChildren="false">
                 <ImageView
@@ -148,7 +149,7 @@
         <TextView
             android:id="@+id/battery_updated_at"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
+            android:layout_height="16dp"
             android:gravity="center"
             android:paddingBottom="6dp"
             android:text="12:45"

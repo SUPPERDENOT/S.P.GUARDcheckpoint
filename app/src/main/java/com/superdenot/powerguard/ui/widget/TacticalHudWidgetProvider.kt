@@ -27,7 +27,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val tankW = if (medium) 11 else 14
         val tankH = if (medium) 20 else 26
         val percentSize = if (small || medium) 15f else 21f
-        val textSize = if (small || medium) 9.5f else 12f
+        val textSize = if (small || medium) 8.5f else 12f
         val status = when (t.batteryChargeStatus) {
             BatteryChargeStatus.CHARGING -> "Charging"
             BatteryChargeStatus.DISCHARGING -> "Discharging"
@@ -35,10 +35,13 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             BatteryChargeStatus.NOT_CHARGING -> "Not Charging"
             BatteryChargeStatus.UNKNOWN -> "Unknown"
         }
-        val current = WidgetTelemetryFormatter.current(t.currentMa)
-        val temp = t.temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(java.util.Locale.US, "%.1f°C", it) }
-        val power = WidgetTelemetryFormatter.power(t.powerWatt)
-        val voltage = WidgetTelemetryFormatter.voltage(t.voltageMv)
+        val compact = small || medium
+        val current = WidgetTelemetryFormatter.currentForStatus(t.currentMa, t.batteryChargeStatus, t.isPowerConnected, compact)
+        val temp = t.temperatureCelsius?.takeIf { it.isFinite() }?.let {
+            if (compact) WidgetTelemetryFormatter.temperatureCompact(it) else WidgetTelemetryFormatter.temperature(it)
+        }
+        val power = WidgetTelemetryFormatter.powerForStatus(t.powerWatt, t.batteryChargeStatus, t.isPowerConnected, compact)
+        val voltage = if (compact) WidgetTelemetryFormatter.voltageCompact(t.voltageMv) else WidgetTelemetryFormatter.voltage(t.voltageMv)
         val line1 = listOfNotNull(status, current, temp).joinToString(" • ")
         val etaRaw = if (status == "Discharging") WidgetTelemetryFormatter.batteryEta(t) else WidgetTelemetryFormatter.chargingEta(t)
         val eta = etaRaw.takeIf { it !in setOf("~...", "Menunggu data", "Belum tersedia", "Nonaktif", "Mengisi daya") }
@@ -62,7 +65,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, if (small || medium) 16f else 20f)
             setViewLayoutWidth(R.id.widget_settings_button, 40f, TypedValue.COMPLEX_UNIT_DIP)
             setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
-            setViewPadding(R.id.hud_content_row, px(8), 0, 0, 0)
+            setViewPadding(R.id.hud_content_row, px(if (compact) 4 else 8), 0, 0, 0)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setViewLayoutMargin(R.id.hud_battery_tank, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 2f; else -> 5f }, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 6f; else -> 12f }, TypedValue.COMPLEX_UNIT_DIP)
