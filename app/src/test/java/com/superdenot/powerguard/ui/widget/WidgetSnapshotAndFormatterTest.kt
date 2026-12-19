@@ -235,44 +235,42 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
-    fun widgetTelemetryFlowPersistsUnplugTransitionOnceAndStopsStandbySampling() = runTest {
+    fun widgetTelemetryFlowPersistsOnlyRealUnplugTransitionAndStopsStandbySampling() = runTest {
         val source = MutableStateFlow(LiveBatteryState(isCharging = false))
         val events = mutableListOf<WidgetTelemetryEvent>()
         val job = backgroundScope.launch {
             source.widgetTelemetryEvents(sampleIntervalMs = 2_500L).collect(events::add)
         }
         runCurrent()
-        assertEquals(1, events.size)
-        assertTrue(!events.last().state.isCharging)
-        assertTrue(events.last().forceImmediate)
+        assertTrue("Initial standby without a prior charging state is not a telemetry sample", events.isEmpty())
         advanceTimeBy(10_000L)
-        assertEquals("Standby must not schedule sample ticks", 1, events.size)
+        assertTrue("Standby must not schedule sample ticks", events.isEmpty())
 
         source.value = LiveBatteryState(isCharging = true, currentMa = 100)
         runCurrent()
-        assertEquals(2, events.size)
+        assertEquals(1, events.size)
         assertTrue(!events.last().forceImmediate)
         assertEquals(100, events.last().state.currentMa)
 
         source.value = LiveBatteryState(isCharging = true, currentMa = 200)
         advanceTimeBy(2_499L)
-        assertEquals(2, events.size)
+        assertEquals(1, events.size)
         advanceTimeBy(1L)
         runCurrent()
-        assertEquals(3, events.size)
+        assertEquals(2, events.size)
         assertTrue(!events.last().forceImmediate)
         assertEquals(200, events.last().state.currentMa)
 
         source.value = LiveBatteryState(isCharging = false)
         runCurrent()
-        assertEquals(4, events.size)
+        assertEquals(3, events.size)
         assertTrue(!events.last().state.isCharging)
         assertTrue(events.last().forceImmediate)
         source.value = LiveBatteryState(isCharging = false, currentMa = 999, voltageMv = 4_200)
         runCurrent()
-        assertEquals("Unplugged sensor changes must not enter the widget sample flow", 4, events.size)
+        assertEquals("Unplugged sensor changes must not enter the widget sample flow", 3, events.size)
         advanceTimeBy(10_000L)
-        assertEquals("Sampling must stop after unplug", 4, events.size)
+        assertEquals("Sampling must stop after unplug", 3, events.size)
         job.cancel()
     }
 
