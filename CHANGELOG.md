@@ -1,3 +1,16 @@
+## 2026-12-19 — Widget CI #2048 Regression Follow-up
+
+### Fixed
+- Tactical HUD now treats the default 250dp footprint as the full-unit tier; the compact/medium tier ends at 249dp. Existing charge-aware sign formatting and full status labels remain unchanged.
+- Precision Telemetry geometry assertions now match the five-line layout: 21dp battery percentage text and a 2dp content-row top margin. The tank remains 32×64dp, and temperature and SOH remain separate metrics.
+- Updated RemoteViews regression expectations for the measured tank-container margins (8dp start, 2dp end) and 2dp content-row top margin. Geometry guardrails and full labels are retained.
+
+### Verification status
+- Corrective source/test diff prepared; focused widget tests, full unit tests, Debug build, and exact-HEAD CI verification are pending.
+- Physical-device QA: NOT RUN.
+
+---
+
 ## 2026-12-19 — Home-Screen Widget Telemetry Layout Corrections
 
 ### Fixed

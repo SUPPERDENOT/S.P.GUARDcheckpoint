@@ -23,7 +23,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val dimensions = WidgetEffectiveDimensions.forWidget(context, appWidgetId, 250, 40)
         val effectiveWidth = dimensions.widthDp
         val small = effectiveWidth < 175
-        val medium = effectiveWidth in 175..259
+        val medium = effectiveWidth in 175..249
         val tankW = if (medium) 11 else 14
         val tankH = if (medium) 20 else 26
         val percentSize = if (small || medium) 15f else 21f
