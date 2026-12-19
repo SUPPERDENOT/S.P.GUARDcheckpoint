@@ -194,7 +194,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(view.findViewById<TextView>(R.id.hud_battery_status).text.toString().contains("mA"))
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("W"))
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("V"))
-        assertEquals(11f, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(14f, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / context.resources.displayMetrics.density, 0.5f)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
         assertFalse(collectTextValues(view).any { it.matches(Regex("\\d{2}:\\d{2}")) })
     }
@@ -231,7 +231,9 @@ class WidgetProviderRemoteViewsTest {
         val cases = listOf(
             Triple(160, View.GONE, 0f),
             Triple(175, View.VISIBLE, 6f),
-            Triple(259, View.VISIBLE, 6f),
+            Triple(249, View.VISIBLE, 6f),
+            Triple(250, View.VISIBLE, 12f),
+            Triple(259, View.VISIBLE, 12f),
             Triple(260, View.VISIBLE, 12f)
         )
         val density = context.resources.displayMetrics.density
@@ -249,9 +251,9 @@ class WidgetProviderRemoteViewsTest {
             val columnParams = textColumn.layoutParams as android.widget.LinearLayout.LayoutParams
             assertEquals(1f, columnParams.weight, 0f)
             assertEquals(4f, columnParams.marginStart / density, 0.5f)
-            assertEquals(if (widthDp < 175) 8f else if (widthDp < 260) 6f else 10f, columnParams.marginEnd / density, 0.5f)
+            assertEquals(if (widthDp < 175) 8f else if (widthDp < 250) 6f else 10f, columnParams.marginEnd / density, 0.5f)
             assertEquals(Gravity.CENTER, textColumn.gravity)
-            assertEquals(if (widthDp < 260) 16f else 20f, view.findViewById<TextView>(R.id.widget_settings_button).textSize / density, 0.5f)
+            assertEquals(if (widthDp < 250) 16f else 20f, view.findViewById<TextView>(R.id.widget_settings_button).textSize / density, 0.5f)
         }
     }
 
