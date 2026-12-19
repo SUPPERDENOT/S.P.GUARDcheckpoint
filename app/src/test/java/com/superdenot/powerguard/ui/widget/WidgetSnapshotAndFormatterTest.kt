@@ -320,7 +320,7 @@ class WidgetSnapshotAndFormatterTest {
             isChargingEtaTracking = true
         )
         assertEquals("~45m penuh", WidgetTelemetryFormatter.chargingEta(charging))
-        assertEquals("~1j 20m", WidgetTelemetryFormatter.chargingEta(charging.copy(chargingEtaMinutes = 80)))
+        assertEquals("~1j 20m penuh", WidgetTelemetryFormatter.chargingEta(charging.copy(chargingEtaMinutes = 80)))
         assertEquals("Mengisi daya", WidgetTelemetryFormatter.batteryEta(charging))
         assertEquals("Menunggu data", WidgetTelemetryFormatter.chargingEta(charging.copy(chargingEtaMinutes = null)))
         val full = charging.copy(
