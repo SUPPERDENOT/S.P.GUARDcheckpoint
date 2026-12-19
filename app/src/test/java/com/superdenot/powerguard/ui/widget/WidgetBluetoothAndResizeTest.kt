@@ -40,6 +40,17 @@ class WidgetBluetoothAndResizeTest {
  val d=context.resources.displayMetrics.density;val tactical=LayoutInflater.from(context).inflate(R.layout.widget_tactical_hud,null);assertEquals((14*d).toInt(),tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.width);assertEquals((26*d).toInt(),tactical.findViewById<ImageView>(R.id.hud_battery_tank).layoutParams.height);assertEquals(21*d,tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize,0.5f);val precision=LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry,null);assertEquals((32*d).toInt(),precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.width);assertEquals((64*d).toInt(),precision.findViewById<ImageView>(R.id.battery_tank).layoutParams.height);assertEquals(21*d,precision.findViewById<TextView>(R.id.battery_percent).textSize,0.5f);assertTrue(precision.findViewById<View>(R.id.precision_header_row).parent === precision.findViewById<View>(R.id.precision_content_stack));assertEquals(android.widget.LinearLayout.HORIZONTAL,(precision.findViewById<View>(R.id.precision_content_row) as android.widget.LinearLayout).orientation)
 }
 
+    @Test fun tacticalHudNarrowTierBoundaryIsStrictlyBelow175Dp() {
+        val narrow = WidgetEffectiveDimensions.from(Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 174)
+        }, 250, 40)
+        val medium = WidgetEffectiveDimensions.from(Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 175)
+        }, 250, 40)
+        assertTrue(narrow.widthDp < 175)
+        assertEquals(175, medium.widthDp)
+    }
+
     @Test fun effectiveDimensionsUseTheLargerLauncherMinimumOrMaximumOnBothAxes() {
         val options = Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 140)

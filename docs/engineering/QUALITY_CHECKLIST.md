@@ -1,3 +1,24 @@
+## 2026-12-20 — Tactical HUD and Widget Telemetry Consistency
+
+- [x] Compared all scoped widget source, layout, test, and documentation files against baseline `e784013edbbf5e45a11bc30d176008204f71113d`; inspected Git blob SHAs matched.
+- [x] Traced `--%` rendering after widget configuration save. No provider render-order defect was established; no competing cache/state or out-of-scope configuration-screen change was introduced.
+- [x] Traced snapshot refresh dispatch: `WidgetSnapshotStore.updateTelemetry()` requests refresh for all four providers, including Bento. Bento footer now reads `StoredWidgetSnapshot.updatedAtMillis`; Bluetooth history time remains unchanged.
+- [x] Applied Tactical HUD tier visibility: 4×1 retains tank/%/Gear/SOH contract; 3×1 hides tank only; 2×1 hides tank/%/Gear. Compact tiers show charging ETA only when a positive ETA exists and never fall back to SOH.
+- [x] Centralized current/power sign normalization in `WidgetTelemetrySnapshot.normalizedForDisplay()` and applied it to Tactical HUD and DIAGNOSTIK. Zero and unavailable values remain unsigned.
+- [x] Fixed hour-based charging ETA suffix `penuh`.
+- [x] Corrected Gear header right padding in both Matrix layouts and balanced footer geometry in Precision, Matrix, and Bento.
+- [x] Updated widget formatter, RemoteViews, Bluetooth/resize, and resize-scale regression tests for the new contracts.
+- [x] Reviewed requested assertion changes: Precision footer geometry changed from 16dp height / 6dp bottom padding to 20dp height / 1dp top + 1dp bottom padding / `includeFontPadding=false`; Matrix Gear header paddingEnd changed from 10dp to 0dp while outer card end margin remains 8dp; Bento footer changed from 24dp left-aligned weighted timestamp row with 10dp bottom padding to 22dp centered FrameLayout footer with 1dp balanced vertical padding. No unrelated guardrail assertions were removed.
+- [x] Verified all 14 changed paths against the baseline diff; zero P0/protected paths changed.
+- [ ] Focused widget tests, full `testDebugUnitTest`, and `assembleDebug`: not run locally because Gradle wrapper, Gradle executable, and Android SDK are unavailable in the supplied workspace.
+- [ ] Exact-HEAD Android CI: pending.
+- [ ] JUnit XML and debug APK provenance/artifact inspection: pending exact-HEAD CI.
+- [ ] Physical itel P55 / itel OS widget visual QA: NOT RUN.
+
+**Verification boundary:** no runtime/build/test pass is claimed. No service, receiver, Room database, worker, sensor sampling, lifecycle, Bluetooth reader/timeout/permission, app identity, dependency, or in-app screen changes are intended.
+
+---
+
 ## 2026-12-19 — Home-Screen Widget Telemetry Layout Corrections
 
 - [x] Confirmed the branch baseline is `b0fe343243c64ebbfda26045efb8cfaf315c42b5`.

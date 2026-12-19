@@ -79,7 +79,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         val accessories = sortBluetoothAccessories(bluetooth.accessories)
         val palette = WidgetStyleResolver.resolve(config.forProvider(javaClass.name), snapshot.palette, null).palette
         val now = System.currentTimeMillis()
-        val stamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(if (bluetooth.updatedAtMillis > 0L) bluetooth.updatedAtMillis else now))
+        val stampAt = snapshot.updatedAtMillis.takeIf { it > 0L } ?: now
+        val stamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(stampAt))
         val pagePrefs = context.getSharedPreferences(PREFS_PAGE, Context.MODE_PRIVATE)
         val page = pagePrefs.getInt("page_$appWidgetId", 0).coerceAtLeast(0)
         val pageCount = if (accessories.size > 3) (accessories.size + 2) / 3 else 1

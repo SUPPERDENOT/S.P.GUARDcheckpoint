@@ -1,3 +1,23 @@
+## 2026-12-20 — Tactical HUD and Widget Telemetry Consistency
+
+### Fixed
+- Tactical HUD now applies three width tiers: 4×1 retains tank, percentage, Gear, spaced telemetry and SOH fallback; 3×1 hides only the tank while retaining percentage/Gear; 2×1 hides tank, percentage and Gear and uses tighter text sizing.
+- The 3×1 and 2×1 ETA slot now appears only for `Charging` with a positive charging ETA. Discharging, Full, Not charging, Unknown and unavailable ETA states omit the slot without a dangling separator or SOH fallback.
+- Centralized current/power polarity in `WidgetTelemetrySnapshot.normalizedForDisplay()` for Tactical HUD and DIAGNOSTIK. Charging is positive, Discharging is negative, zero has no sign, and unavailable values remain unavailable.
+- Charging ETA formatting now retains `penuh` for hour-based durations.
+- DIAGNOSTIK header Gear no longer has stacked right padding; both 3×2 and 4×2 layouts retain their outer card inset and centered timestamp.
+- SPG BATERAI footer now has a 20dp balanced text area with font padding disabled; the 32×64dp tank and five left-column telemetry rows remain unchanged.
+- AKSESORIS footer now centers its timestamp independently of the page control and uses the shared battery snapshot timestamp. Bluetooth accessory history timestamps and Bluetooth read/permission behavior are unchanged.
+
+### Verification status
+- Workspace widget source/layout/test files were compared against baseline `e784013edbbf5e45a11bc30d176008204f71113d`; inspected Git blob SHAs matched.
+- Focused widget tests, full `testDebugUnitTest`, and `assembleDebug` could not run locally because the supplied source archive has no Gradle wrapper, Gradle executable, or configured Android SDK. Kotlin source structure, XML parsing, automated UI audit, and exact baseline diff review completed; Kotlin compilation was not available locally.
+- `--%` flash investigation: no provider render-order defect established; no cache/state or configuration-screen change was made.
+- AKSESORIS refresh path: `WidgetSnapshotStore.updateTelemetry()` dispatches all four widget providers, including Bento; the stale footer source was Bluetooth snapshot time and is now the battery snapshot time. Existing dispatch throttle was not changed.
+- Physical-device QA: NOT RUN. Android CI exact-HEAD verification pending.
+
+---
+
 ## 2026-12-19 — Widget CI #2048 Regression Follow-up
 
 ### Fixed

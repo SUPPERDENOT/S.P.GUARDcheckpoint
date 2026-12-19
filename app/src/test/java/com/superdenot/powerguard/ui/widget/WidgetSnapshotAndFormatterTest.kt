@@ -526,7 +526,7 @@ class WidgetSnapshotAndFormatterTest {
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
             isChargingStatusAvailable = true
         )
-        assertEquals("+0 mA", WidgetTelemetryFormatter.current(zeroRate.currentMa))
+        assertEquals("0 mA", WidgetTelemetryFormatter.current(zeroRate.currentMa))
         assertEquals("~...", WidgetTelemetryFormatter.batteryEta(zeroRate))
         val zeroEtaCharging = zeroRate.copy(
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
@@ -543,6 +543,55 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals(84, store.readSnapshot().telemetry.batteryPercent)
         store.updateBatteryStatus(101, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true)
         assertNull(store.readSnapshot().telemetry.batteryPercent)
+    }
+
+    @Test
+    fun normalizedWidgetSnapshotUsesChargeStateForCurrentAndPowerPolarity() {
+        val charging = WidgetTelemetrySnapshot(
+            currentMa = -427,
+            powerWatt = -1.6f,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isPowerConnected = true
+        ).normalizedForDisplay()
+        assertEquals(427, charging.currentMa)
+        assertEquals(1.6f, charging.powerWatt!!, 0f)
+
+        val discharging = WidgetTelemetrySnapshot(
+            currentMa = 469,
+            powerWatt = 1.8f,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            isPowerConnected = false
+        ).normalizedForDisplay()
+        assertEquals(-469, discharging.currentMa)
+        assertEquals(-1.8f, discharging.powerWatt!!, 0f)
+
+        val zero = WidgetTelemetrySnapshot(
+            currentMa = 0,
+            powerWatt = 0f,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING
+        ).normalizedForDisplay()
+        assertEquals("0 mA", WidgetTelemetryFormatter.current(zero.currentMa))
+        assertEquals("0.0 W", WidgetTelemetryFormatter.power(zero.powerWatt))
+        assertEquals("— mA", WidgetTelemetryFormatter.current(null))
+        assertEquals("— W", WidgetTelemetryFormatter.power(null))
+
+        val inactive = WidgetTelemetrySnapshot(
+            currentMa = -13,
+            powerWatt = -0.4f,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.NOT_CHARGING
+        ).normalizedForDisplay()
+        assertEquals(-13, inactive.currentMa)
+        assertEquals(-0.4f, inactive.powerWatt!!, 0f)
+    }
+
+    @Test
+    fun chargingEtaKeepsFullSuffixForDurationsAtLeastOneHour() {
+        val charging = WidgetTelemetrySnapshot(
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isPowerConnected = true,
+            chargingEtaMinutes = 270L
+        )
+        assertEquals("~4j 30m penuh", WidgetTelemetryFormatter.chargingEta(charging))
     }
 
     @Test

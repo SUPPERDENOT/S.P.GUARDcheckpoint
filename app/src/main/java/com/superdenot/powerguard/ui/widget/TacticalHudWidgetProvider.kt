@@ -18,7 +18,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot, appWidgetId: Int, config: WidgetConfig): RemoteViews {
         val effective = config.forProvider(javaClass.name)
-        val t = snapshot.telemetry
+        val t = snapshot.telemetry.normalizedForDisplay()
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, t.temperatureCelsius).palette
         val dimensions = WidgetEffectiveDimensions.forWidget(context, appWidgetId, 250, 40)
         val effectiveWidth = dimensions.widthDp
@@ -27,26 +27,35 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val tankW = if (medium) 11 else 14
         val tankH = if (medium) 20 else 26
         val percentSize = if (small || medium) 15f else 21f
-        val textSize = if (small || medium) 8.5f else 12f
+        val textSize = if (small) 7.5f else if (medium) 8.5f else 12f
         val status = when (t.batteryChargeStatus) {
             BatteryChargeStatus.CHARGING -> "Charging"
             BatteryChargeStatus.DISCHARGING -> "Discharging"
             BatteryChargeStatus.FULL -> if (t.isPowerConnected) "Charging" else "Discharging"
-            BatteryChargeStatus.NOT_CHARGING -> "Not Charging"
+            BatteryChargeStatus.NOT_CHARGING -> "Not charging"
             BatteryChargeStatus.UNKNOWN -> "Unknown"
         }
         val compact = small || medium
-        val current = WidgetTelemetryFormatter.currentForStatus(t.currentMa, t.batteryChargeStatus, t.isPowerConnected, compact)
+        val current = WidgetTelemetryFormatter.current(t.currentMa).let { if (compact) it.replace(" ", "") else it }
         val temp = t.temperatureCelsius?.takeIf { it.isFinite() }?.let {
             if (compact) WidgetTelemetryFormatter.temperatureCompact(it) else WidgetTelemetryFormatter.temperature(it)
         }
-        val power = WidgetTelemetryFormatter.powerForStatus(t.powerWatt, t.batteryChargeStatus, t.isPowerConnected, compact)
+        val power = WidgetTelemetryFormatter.power(t.powerWatt).let { if (compact) it.replace(" ", "") else it }
         val voltage = if (compact) WidgetTelemetryFormatter.voltageCompact(t.voltageMv) else WidgetTelemetryFormatter.voltage(t.voltageMv)
         val line1 = listOfNotNull(status, current, temp).joinToString(" • ")
-        val etaRaw = if (status == "Discharging") WidgetTelemetryFormatter.batteryEta(t) else WidgetTelemetryFormatter.chargingEta(t)
-        val eta = etaRaw.takeIf { it !in setOf("~...", "Menunggu data", "Belum tersedia", "Nonaktif", "Mengisi daya") }
-            ?: t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
-        val line2 = listOfNotNull(power, voltage, eta).joinToString(" • ")
+        val eta = when {
+            !medium && !small -> {
+                val etaRaw = if (status == "Discharging") WidgetTelemetryFormatter.batteryEta(t) else WidgetTelemetryFormatter.chargingEta(t)
+                etaRaw.takeIf { it !in setOf("~...", "Menunggu data", "Belum tersedia", "Nonaktif", "Mengisi daya") }
+                    ?: t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
+            }
+            t.batteryChargeStatus == BatteryChargeStatus.CHARGING ->
+                t.chargingEtaMinutes?.takeIf { it > 0L }
+                    ?.let { WidgetTelemetryFormatter.chargingEta(t).takeIf { etaText -> etaText.startsWith("~") } }
+            else -> null
+        }
+        val line2Items = if (compact) listOfNotNull(eta, power, voltage) else listOfNotNull(power, voltage, eta)
+        val line2 = line2Items.joinToString(" • ")
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         return baseViews(context, R.layout.widget_tactical_hud, snapshot, 250f / 48f, appWidgetId, effective).apply {
@@ -57,20 +66,21 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setTextViewTextSize(R.id.hud_battery_percent, TypedValue.COMPLEX_UNIT_DIP, percentSize)
             setTextViewTextSize(R.id.hud_battery_status, TypedValue.COMPLEX_UNIT_DIP, textSize); setTextViewTextSize(R.id.hud_metric_line, TypedValue.COMPLEX_UNIT_DIP, textSize)
             setTextColor(R.id.hud_battery_percent, palette.foreground); setTextColor(R.id.hud_battery_status, palette.foreground); setTextColor(R.id.hud_metric_line, palette.foreground)
-            setViewVisibility(R.id.hud_battery_tank, if (small) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.hud_battery_tank, if (small || medium) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.hud_battery_percent, if (small) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.hud_battery_status, View.VISIBLE)
             setViewVisibility(R.id.hud_metric_line, View.VISIBLE)
-            setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
+            setViewVisibility(R.id.widget_settings_button, if (small) View.GONE else View.VISIBLE)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, if (small || medium) 16f else 20f)
             setViewLayoutWidth(R.id.widget_settings_button, 40f, TypedValue.COMPLEX_UNIT_DIP)
             setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
-            setViewPadding(R.id.hud_content_row, px(if (compact) 4 else 8), 0, 0, 0)
+            setViewPadding(R.id.hud_content_row, px(if (compact) 4 else 8), 0, px(if (small) 4 else 40), 0)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setViewLayoutMargin(R.id.hud_battery_tank, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 2f; else -> 5f }, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 6f; else -> 12f }, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, 4f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, when { small -> 8f; medium -> 6f; else -> 10f }, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_START, 0f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, if (small) 0f else 4f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 6f; else -> 10f }, TypedValue.COMPLEX_UNIT_DIP)
             }
         }
     }

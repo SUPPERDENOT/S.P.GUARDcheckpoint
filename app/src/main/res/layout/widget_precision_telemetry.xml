@@ -149,9 +149,11 @@
         <TextView
             android:id="@+id/battery_updated_at"
             android:layout_width="match_parent"
-            android:layout_height="16dp"
+            android:layout_height="20dp"
             android:gravity="center"
-            android:paddingBottom="6dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
+            android:includeFontPadding="false"
             android:text="12:45"
             android:textSize="9.5dp"
             android:maxLines="1"

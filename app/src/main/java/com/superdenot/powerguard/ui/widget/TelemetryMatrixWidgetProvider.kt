@@ -29,7 +29,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
     ): RemoteViews {
         val effective = config.forProvider(javaClass.name)
         val metrics = effective.orderedVisibleMetrics().take(4)
-        val telemetry = snapshot.telemetry
+        val telemetry = snapshot.telemetry.normalizedForDisplay()
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, telemetry.temperatureCelsius).palette
         val dimensions = WidgetEffectiveDimensions.forWidget(context, appWidgetId, 180, 110)
         val compact = dimensions.widthDp < 260

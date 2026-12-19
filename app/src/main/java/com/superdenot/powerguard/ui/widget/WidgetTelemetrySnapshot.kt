@@ -21,6 +21,32 @@ data class WidgetTelemetrySnapshot(
     val dischargingEtaUpdatedAtMillis: Long? = null,
     val isPowerConnected: Boolean = false
 ) {
+    fun normalizedForDisplay(): WidgetTelemetrySnapshot {
+        fun signedCurrent(value: Int?): Int? = value?.let {
+            when {
+                it == 0 -> 0
+                batteryChargeStatus == BatteryChargeStatus.CHARGING ||
+                    (batteryChargeStatus == BatteryChargeStatus.FULL && isPowerConnected) ->
+                    kotlin.math.abs(it.toLong()).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                batteryChargeStatus == BatteryChargeStatus.DISCHARGING ||
+                    (batteryChargeStatus == BatteryChargeStatus.FULL && !isPowerConnected) ->
+                    -kotlin.math.abs(it.toLong()).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                else -> it
+            }
+        }
+        fun signedPower(value: Float?): Float? = value?.takeIf { it.isFinite() }?.let {
+            when {
+                it == 0f -> 0f
+                batteryChargeStatus == BatteryChargeStatus.CHARGING ||
+                    (batteryChargeStatus == BatteryChargeStatus.FULL && isPowerConnected) -> kotlin.math.abs(it)
+                batteryChargeStatus == BatteryChargeStatus.DISCHARGING ||
+                    (batteryChargeStatus == BatteryChargeStatus.FULL && !isPowerConnected) -> -kotlin.math.abs(it)
+                else -> it
+            }
+        }
+        return copy(currentMa = signedCurrent(currentMa), powerWatt = signedPower(powerWatt))
+    }
+
     companion object {
         const val MAX_SPARKLINE_SAMPLES = 24
         private fun resolvedPowerWatt(state: LiveBatteryState): Float? {
@@ -73,31 +99,31 @@ internal fun WidgetTelemetrySnapshot.sanitizedForWidget(): WidgetTelemetrySnapsh
 
 data class WidgetBenchmarkSnapshot(val topChargerName: String? = null, val topSustainedPowerW: Double? = null, val stabilityPercent: Int? = null)
 object WidgetTelemetryFormatter {
-    fun current(v: Int?): String = v?.let { String.format(Locale.US, "%+d mA", it) } ?: "— mA"
+    fun current(v: Int?): String = v?.let { if (it == 0) "0 mA" else String.format(Locale.US, "%+d mA", it) } ?: "— mA"
     fun currentForStatus(v: Int?, status: BatteryChargeStatus, powerConnected: Boolean, compact: Boolean): String {
         if (v == null) return if (compact) "—mA" else "— mA"
-        val signed = when {
-            status == BatteryChargeStatus.CHARGING || (status == BatteryChargeStatus.FULL && powerConnected) -> kotlin.math.abs(v)
-            status == BatteryChargeStatus.DISCHARGING || (status == BatteryChargeStatus.FULL && !powerConnected) -> -kotlin.math.abs(v)
-            else -> v
-        }
-        val value = String.format(Locale.US, "%+d", signed)
+        val normalized = WidgetTelemetrySnapshot(
+            currentMa = v,
+            batteryChargeStatus = status,
+            isPowerConnected = powerConnected
+        ).normalizedForDisplay().currentMa ?: return if (compact) "—mA" else "— mA"
+        val value = if (normalized == 0) "0" else String.format(Locale.US, "%+d", normalized)
         return if (compact) "${value}mA" else "${value} mA"
     }
-    fun power(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%+.1f W", it) } ?: "— W"
+    fun power(v: Float?): String = v?.takeIf { it.isFinite() }?.let { if (it == 0f) "0.0 W" else String.format(Locale.US, "%+.1f W", it) } ?: "— W"
     fun powerForStatus(v: Float?, status: BatteryChargeStatus, powerConnected: Boolean, compact: Boolean): String {
         if (v == null || !v.isFinite()) return if (compact) "—W" else "— W"
-        val signed = when {
-            status == BatteryChargeStatus.CHARGING || (status == BatteryChargeStatus.FULL && powerConnected) -> kotlin.math.abs(v)
-            status == BatteryChargeStatus.DISCHARGING || (status == BatteryChargeStatus.FULL && !powerConnected) -> -kotlin.math.abs(v)
-            else -> v
-        }
-        val value = String.format(Locale.US, "%+.1f", signed)
+        val normalized = WidgetTelemetrySnapshot(
+            powerWatt = v,
+            batteryChargeStatus = status,
+            isPowerConnected = powerConnected
+        ).normalizedForDisplay().powerWatt ?: return if (compact) "—W" else "— W"
+        val value = if (normalized == 0f) "0.0" else String.format(Locale.US, "%+.1f", normalized)
         return if (compact) "${value}W" else "${value} W"
     }
     fun compactTelemetryLine(currentMa: Int?, powerWatt: Float?, temperatureCelsius: Float?): String {
-        val a=currentMa?.let { (if(it>=0) "+" else "")+it+"mA" } ?: "—mA"
-        val b=powerWatt?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%+.1fW",it) } ?: "—W"
+        val a=currentMa?.let { if (it == 0) "0mA" else String.format(Locale.US,"%+dmA",it) } ?: "—mA"
+        val b=powerWatt?.takeIf { it.isFinite() }?.let { if (it == 0f) "0.0W" else String.format(Locale.US,"%+.1fW",it) } ?: "—W"
         val c=temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—°C"
         return "$a · $b · $c"
     }
@@ -110,7 +136,7 @@ object WidgetTelemetryFormatter {
             BatteryChargeStatus.CHARGING -> "Charging"
             BatteryChargeStatus.DISCHARGING -> "Discharging"
             BatteryChargeStatus.FULL -> "Full"
-            BatteryChargeStatus.NOT_CHARGING -> "Not Charging"
+            BatteryChargeStatus.NOT_CHARGING -> "Not charging"
             BatteryChargeStatus.UNKNOWN -> "Unknown"
         }
     fun batteryPercentText(value: Int?): String =
@@ -159,7 +185,13 @@ object WidgetTelemetryFormatter {
         if (minutes <= 0L) return if (charging) "Penuh" else "~0m"
         val hours = minutes / 60L
         val remaining = minutes % 60L
-        return if (hours > 0L) "~${hours}j ${remaining}m" else if (charging) "~${minutes}m penuh" else "~${minutes}m"
+        return if (hours > 0L) {
+            "~${hours}j ${remaining}m" + if (charging) " penuh" else ""
+        } else if (charging) {
+            "~${minutes}m penuh"
+        } else {
+            "~${minutes}m"
+        }
     }
     const val MAX_DISCHARGE_AVERAGE_AGE_MS = 24L * 60L * 60L * 1_000L
     const val MAX_DISCHARGE_ETA_AGE_MS = 5L * 60L * 1_000L
