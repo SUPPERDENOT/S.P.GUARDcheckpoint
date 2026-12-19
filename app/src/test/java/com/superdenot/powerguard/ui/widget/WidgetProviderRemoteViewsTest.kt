@@ -503,7 +503,7 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun eachSnapshotWriteBroadcastsUpdateToAllThreeProvidersWithoutSchedulingWork() {
+    fun eachSnapshotWriteBroadcastsUpdateToAllFourProvidersWithoutSchedulingWork() {
         val app = context.applicationContext as Application
         val store = WidgetSnapshotStore(context)
 
@@ -513,9 +513,9 @@ class WidgetProviderRemoteViewsTest {
         store.updateTheme(WidgetPalette.fallback())
 
         val broadcasts = shadowOf(app).broadcastIntents
-        assertEquals(12, broadcasts.size)
+        assertEquals(16, broadcasts.size)
         assertTrue(broadcasts.all { it.action == android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE })
-        broadcasts.chunked(3).forEach { group ->
+        broadcasts.chunked(4).forEach { group ->
             assertEquals(
                 WidgetRefreshDispatcher.providerClasses.toSet(),
                 group.mapNotNull { it.component?.className?.let { name ->
