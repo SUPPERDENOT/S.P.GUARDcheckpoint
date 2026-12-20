@@ -3,6 +3,7 @@ package com.superdenot.powerguard.ui.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.os.Bundle
+import android.util.SizeF
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
@@ -164,6 +165,69 @@ class WidgetResizeScaleTest {
                 assertEquals(c.resizeMode, parser.getAttributeIntValue(ns, "resizeMode", -1))
             } finally { parser.close() }
         }
+    }
+
+    @Test fun tacticalHudApi31SingleSizeIsUsedDirectly() {
+        val options = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 140)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 320)
+            putParcelableArrayList(
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(SizeF(212f, 48f))
+            )
+        }
+        assertEquals(212, TacticalHudTierResolver.resolveWidthDp(options, isLandscape = false, sdkInt = 31))
+    }
+
+    @Test fun tacticalHudApi31MultipleSizesSelectCurrentOrientationDeterministically() {
+        val options = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 140)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 320)
+            putParcelableArrayList(
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(SizeF(110f, 140f), SizeF(320f, 48f), SizeF(200f, 48f))
+            )
+        }
+        assertEquals(110, TacticalHudTierResolver.resolveWidthDp(options, isLandscape = false, sdkInt = 31))
+        assertEquals(320, TacticalHudTierResolver.resolveWidthDp(options, isLandscape = true, sdkInt = 31))
+    }
+
+    @Test fun tacticalHudApi31EmptyOrNullSizeListFallsBackToOrientationOptions() {
+        val empty = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 188)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 302)
+            putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf())
+        }
+        assertEquals(188, TacticalHudTierResolver.resolveWidthDp(empty, isLandscape = false, sdkInt = 31))
+        assertEquals(302, TacticalHudTierResolver.resolveWidthDp(empty, isLandscape = true, sdkInt = 31))
+        val missing = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 177)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 299)
+        }
+        assertEquals(177, TacticalHudTierResolver.resolveWidthDp(missing, isLandscape = false, sdkInt = 31))
+        assertEquals(299, TacticalHudTierResolver.resolveWidthDp(missing, isLandscape = true, sdkInt = 31))
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun tacticalHudPre31FallbackUsesMinWidthPortraitAndMaxWidthLandscape() {
+        val options = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 199)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 295)
+            putParcelableArrayList(
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(SizeF(999f, 999f))
+            )
+        }
+        assertEquals(199, TacticalHudTierResolver.resolveWidthDp(options, isLandscape = false, sdkInt = 30))
+        assertEquals(295, TacticalHudTierResolver.resolveWidthDp(options, isLandscape = true, sdkInt = 30))
+    }
+
+    @Test fun tacticalHudTierBandsUseCandidate200And295DpBoundaries() {
+        assertEquals(TacticalHudTier.COMPACT_2X1, TacticalHudTierResolver.resolve(199))
+        assertEquals(TacticalHudTier.MEDIUM_3X1, TacticalHudTierResolver.resolve(200))
+        assertEquals(TacticalHudTier.MEDIUM_3X1, TacticalHudTierResolver.resolve(294))
+        assertEquals(TacticalHudTier.FULL_4X1, TacticalHudTierResolver.resolve(295))
     }
 
 }
