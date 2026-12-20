@@ -61,10 +61,11 @@ class WidgetProviderRemoteViewsTest {
 
     private fun setWidgetOptions(
         id: Int, provider: Class<*>, width: Int, height: Int,
-        maxWidth: Int = width, maxHeight: Int = height
+        maxWidth: Int = width, maxHeight: Int = height,
+        widgetContext: Context = context
     ) {
-        val manager = AppWidgetManager.getInstance(context)
-        manager.bindAppWidgetIdIfAllowed(id, ComponentName(context, provider))
+        val manager = AppWidgetManager.getInstance(widgetContext)
+        manager.bindAppWidgetIdIfAllowed(id, ComponentName(widgetContext, provider))
         manager.updateAppWidgetOptions(id, android.os.Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height)
@@ -513,7 +514,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("Charging", tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString())
         assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().startsWith("+2500mA"))
         assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("42.5°C"))
-        assertTrue(tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString().startsWith("+18.5 W • 4.35 V"))
+        assertTrue(tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString().startsWith("+18.5 W · 4.35 V"))
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_battery_status).visibility)
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_metric_line).visibility)
 
@@ -656,7 +657,7 @@ class WidgetProviderRemoteViewsTest {
             @Test fun tacticalHudUsesSpAndBoundsTextAtLargeSystemFontScale() {
         val largeConfiguration = Configuration(context.resources.configuration).apply { fontScale = 2f }
         val scaledContext = context.createConfigurationContext(largeConfiguration)
-        setWidgetOptions(983, TacticalHudWidgetProvider::class.java, 199, 40)
+        setWidgetOptions(983, TacticalHudWidgetProvider::class.java, 199, 40, widgetContext = scaledContext)
         val compact = TacticalHudWidgetProvider()
             .createRemoteViews(scaledContext, snapshot, 983, WidgetConfig())
             .apply(scaledContext, FrameLayout(scaledContext))
@@ -699,9 +700,9 @@ class WidgetProviderRemoteViewsTest {
                 assertTrue(!view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("penuh"))
             } else {
                 assertEquals("Charging", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
-                assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("+1907mA"))
-                assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("+8.1W"))
-                assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("4.24V"))
+                assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("+1907 mA"))
+                assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("+8.1 W"))
+                assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("4.24 V"))
                 assertEquals("~43m penuh",
                     view.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
                 if (tier == TacticalHudTier.MEDIUM_3X1) {
