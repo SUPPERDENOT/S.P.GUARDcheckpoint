@@ -72,14 +72,9 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             "Not Charging" -> "Not Chg."
             else -> status
         }
-        val current = WidgetTelemetryFormatter.currentForStatus(
-            telemetry.currentMa, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compactUnits
-        )
-        val temperature = if (compactUnits) {
-            WidgetTelemetryFormatter.temperatureCompact(telemetry.temperatureCelsius)
-        } else {
-            WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius)
-        }
+        fun compactIfNeeded(value: String): String = if (compactUnits) value.replace(" ", "") else value
+        val current = compactIfNeeded(WidgetTelemetryFormatter.current(telemetry.currentMa))
+        val temperature = compactIfNeeded(WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius))
 
         // Prefer the full status label; abbreviate only when the measured line cannot fit its tier.
         val startInset = if (small) 14 else if (medium) 10 else 8
@@ -105,14 +100,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val statusFits = line1Paint.measureText(fullStatusLine) * line1ScaleX <= availableWidthPx
         val line1 = "${if (statusFits) status else compactStatus} • $current • $temperature"
 
-        val power = WidgetTelemetryFormatter.powerForStatus(
-            telemetry.powerWatt, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compactUnits
-        )
-        val voltage = if (compactUnits) {
-            WidgetTelemetryFormatter.voltageCompact(telemetry.voltageMv)
-        } else {
-            WidgetTelemetryFormatter.voltage(telemetry.voltageMv)
-        }
+        val power = compactIfNeeded(WidgetTelemetryFormatter.power(telemetry.powerWatt))
+        val voltage = compactIfNeeded(WidgetTelemetryFormatter.voltage(telemetry.voltageMv))
         val line2 = "$power • $voltage"
         val activelyCharging = telemetry.isChargingStatusAvailable &&
             telemetry.batteryChargeStatus == BatteryChargeStatus.CHARGING
