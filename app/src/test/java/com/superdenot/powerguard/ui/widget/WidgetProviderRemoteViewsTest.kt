@@ -591,7 +591,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("Full", fullStrip.findViewById<TextView>(R.id.hud_battery_status).text.toString())
         assertEquals("+2500 mA · 42.5 °C", fullStrip.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
         assertEquals("+18.5 W · 4.35 V", fullStrip.findViewById<TextView>(R.id.hud_metric_line).text.toString())
-        assertEquals("SOH 96%", fullStrip.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
+        assertEquals("", fullStrip.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
+        assertFalse(collectTextValues(fullStrip).any { it.contains("SOH") })
         assertEquals(View.VISIBLE, fullStrip.findViewById<View>(R.id.hud_battery_tank).visibility)
         assertEquals(View.VISIBLE, fullStrip.findViewById<View>(R.id.widget_settings_button).visibility)
         val fullMatrix = TelemetryMatrixWidgetProvider()
@@ -795,7 +796,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("91%", view.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
         assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("+802 mA"))
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("+3.3 W"))
-        assertTrue(view.findViewById<TextView>(R.id.hud_metric_detail).text.toString().contains("SOH 92%"))
+        assertEquals("", view.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
+        assertFalse(collectTextValues(view).any { it.contains("SOH") })
     }
 
     @Test fun tacticalHudHidesEtaSlotForDischargingAndInactiveStatesWithoutDanglingSeparator() {
