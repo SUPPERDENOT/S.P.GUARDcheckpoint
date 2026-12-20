@@ -1,3 +1,18 @@
+## 2026-12-20 — Tactical HUD Status Strip tier alignment
+
+### Changed
+- Reworked Tactical HUD 2×1, 3×1, and 4×1 visibility: 2×1 hides tank, percentage, and Gear; 3×1 shows percentage and Gear without the tank; 4×1 retains tank, percentage, and Gear.
+- Removed SOH from every Tactical HUD tier, including the unavailable-ETA fallback and placeholder path.
+- Split line 2 into power/voltage, separator, and ETA views. ETA and its separator are visible only when charging status is available and explicitly reports CHARGING; other states center power/voltage without an empty ETA slot.
+- Centered both telemetry groups and adjusted compact typography and 2×1 horizontal insets. Monitoring lifecycle, sensors, persistence, and non-HUD widgets are unchanged.
+
+### Verification status
+- Source and regression-test changes: implemented on PR #24 branch.
+- Focused widget tests, full unit tests, Android debug build, Anti-Slop UI Audit Gate, and exact-HEAD CI: pending.
+- Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+
+---
+
 ## 2026-12-18 — PR #24 P1-D bounded in-app diagnostics
 
 ### Added
