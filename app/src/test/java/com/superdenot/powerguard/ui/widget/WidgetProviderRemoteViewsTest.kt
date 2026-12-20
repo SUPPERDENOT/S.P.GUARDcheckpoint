@@ -6,6 +6,7 @@ import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.res.Configuration
 import android.content.Intent
 import android.net.Uri
 import android.content.IntentFilter
@@ -18,6 +19,7 @@ import android.os.Looper
 import org.xmlpull.v1.XmlPullParser
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.delay
@@ -644,7 +646,23 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(Gravity.CENTER, bento.findViewById<TextView>(R.id.hub_updated_at).gravity)
     }
 
-        @Test fun tacticalHudUsesExactTwoThreeAndFourColumnVisibilityAndMetricTiers() {
+            @Test fun tacticalHudUsesSpAndBoundsTextAtLargeSystemFontScale() {
+        val largeConfiguration = Configuration(context.resources.configuration).apply { fontScale = 2f }
+        val scaledContext = context.createConfigurationContext(largeConfiguration)
+        setWidgetOptions(983, TacticalHudWidgetProvider::class.java, 199, 40)
+        val compact = TacticalHudWidgetProvider()
+            .createRemoteViews(scaledContext, snapshot, 983, WidgetConfig())
+            .apply(scaledContext, FrameLayout(scaledContext))
+        val compactStatus = compact.findViewById<TextView>(R.id.hud_battery_status)
+        val compactMetric = compact.findViewById<TextView>(R.id.hud_metric_line)
+        assertEquals(1, compactStatus.maxLines)
+        assertEquals(1, compactMetric.maxLines)
+        assertTrue(compactStatus.textSize <= 7.5f * scaledContext.resources.displayMetrics.density + 1f)
+        assertTrue(compactMetric.textSize <= 7.5f * scaledContext.resources.displayMetrics.density + 1f)
+        assertEquals(View.GONE, compact.findViewById<View>(R.id.widget_settings_button).visibility)
+    }
+
+@Test fun tacticalHudUsesExactTwoThreeAndFourColumnVisibilityAndMetricTiers() {
         val data = snapshot.copy(telemetry = snapshot.telemetry.copy(
             batteryPercent = 99, currentMa = 1907, voltageMv = 4240, powerWatt = 8.1f,
             temperatureCelsius = 39.4f,
