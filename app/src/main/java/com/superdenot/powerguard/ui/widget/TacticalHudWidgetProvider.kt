@@ -33,7 +33,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val compactUnits = tier != TacticalHudTier.FULL_4X1
         val medium = tier == TacticalHudTier.MEDIUM_3X1
         val density = context.resources.displayMetrics.density
-        fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
+        fun px(dp: Int) = if (dp == 0) 0 else (dp * density).toInt().coerceAtLeast(1)
 
         // Keep SP typography accessible while reducing its scale only when a large system fontScale
         // would exceed this fixed 48dp instrument capsule.
