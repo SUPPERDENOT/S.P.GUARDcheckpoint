@@ -9,79 +9,130 @@ import android.widget.RemoteViews
 import com.superdenot.powerguard.R
 import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 
-/** Horizontal-only one-row instrument capsule with three calibrated width tiers. */
+/** Horizontal-only instrument capsule with compact, medium, and full-width tiers. */
 class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
     override val configIntentUsesWidgetDataUri = true
     override val resizeBaseWidthDp = 250
     override val resizeBaseHeightDp = 40
+
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot): RemoteViews =
         createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
-    override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot, appWidgetId: Int, config: WidgetConfig): RemoteViews {
+
+    override fun createRemoteViews(
+        context: Context,
+        snapshot: StoredWidgetSnapshot,
+        appWidgetId: Int,
+        config: WidgetConfig
+    ): RemoteViews {
         val effective = config.forProvider(javaClass.name)
-        val t = snapshot.telemetry.normalizedForDisplay()
-        val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, t.temperatureCelsius).palette
-        val dimensions = WidgetEffectiveDimensions.forWidget(context, appWidgetId, 250, 40)
-        val effectiveWidth = dimensions.widthDp
-        val small = effectiveWidth < 175
-        val medium = effectiveWidth in 175..249
-        val tankW = if (medium) 11 else 14
-        val tankH = if (medium) 20 else 26
-        val percentSize = if (small || medium) 15f else 21f
-        val textSize = if (small) 7.5f else if (medium) 8.5f else 12f
-        val status = when (t.batteryChargeStatus) {
-            BatteryChargeStatus.CHARGING -> "Charging"
-            BatteryChargeStatus.DISCHARGING -> "Discharging"
-            BatteryChargeStatus.FULL -> if (t.isPowerConnected) "Charging" else "Discharging"
-            BatteryChargeStatus.NOT_CHARGING -> "Not charging"
-            BatteryChargeStatus.UNKNOWN -> "Unknown"
-        }
-        val compact = small || medium
-        val current = WidgetTelemetryFormatter.current(t.currentMa).let { if (compact) it.replace(" ", "") else it }
-        val temp = t.temperatureCelsius?.takeIf { it.isFinite() }?.let {
-            if (compact) WidgetTelemetryFormatter.temperatureCompact(it) else WidgetTelemetryFormatter.temperature(it)
-        }
-        val power = WidgetTelemetryFormatter.power(t.powerWatt).let { if (compact) it.replace(" ", "") else it }
-        val voltage = if (compact) WidgetTelemetryFormatter.voltageCompact(t.voltageMv) else WidgetTelemetryFormatter.voltage(t.voltageMv)
-        val line1 = listOfNotNull(status, current, temp).joinToString(" • ")
-        val eta = when {
-            !medium && !small -> {
-                val etaRaw = if (status == "Discharging") WidgetTelemetryFormatter.batteryEta(t) else WidgetTelemetryFormatter.chargingEta(t)
-                etaRaw.takeIf { it !in setOf("~...", "Menunggu data", "Belum tersedia", "Nonaktif", "Mengisi daya") }
-                    ?: t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" }
-            }
-            t.batteryChargeStatus == BatteryChargeStatus.CHARGING ->
-                t.chargingEtaMinutes?.takeIf { it > 0L }
-                    ?.let { WidgetTelemetryFormatter.chargingEta(t).takeIf { etaText -> etaText.startsWith("~") } }
-            else -> null
-        }
-        val line2Items = if (compact) listOfNotNull(eta, power, voltage) else listOfNotNull(power, voltage, eta)
-        val line2 = line2Items.joinToString(" • ")
+        val telemetry = snapshot.telemetry.normalizedForDisplay()
+        val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, telemetry.temperatureCelsius).palette
+        val widthDp = TacticalHudTierResolver.resolveWidthDp(context, appWidgetId, resizeBaseWidthDp)
+        val tier = TacticalHudTierResolver.resolve(widthDp)
+        val compact = tier == TacticalHudTier.COMPACT_2X1
+        val medium = tier == TacticalHudTier.MEDIUM_3X1
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
+
+        // Keep SP typography accessible while reducing its scale only when a large system fontScale
+        // would exceed this fixed 48dp instrument capsule.
+        val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
+        val fontFit = (1f / fontScale).coerceIn(0.72f, 1f)
+        val metricSp = when (tier) {
+            TacticalHudTier.COMPACT_2X1 -> 7.5f
+            TacticalHudTier.MEDIUM_3X1 -> 8.5f
+            TacticalHudTier.FULL_4X1 -> 12f
+        } * fontFit
+        val percentSp = (if (medium) 15f else 21f) * fontFit
+
+        val statusLabel = if (compact) {
+            WidgetTelemetryFormatter.tacticalHudCompactStatus(telemetry)
+        } else {
+            WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
+        }
+        val currentAndTemperature = if (compact) {
+            WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(telemetry)
+        } else {
+            listOf(
+                WidgetTelemetryFormatter.currentForStatus(
+                    telemetry.currentMa, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = false
+                ),
+                telemetry.temperatureCelsius?.takeIf { it.isFinite() }?.let(WidgetTelemetryFormatter::temperature)
+                    ?: "— °C"
+            ).joinToString(" · ")
+        }
+        val powerAndVoltage = if (compact) {
+            WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(telemetry)
+        } else {
+            listOf(
+                WidgetTelemetryFormatter.powerForStatus(
+                    telemetry.powerWatt, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = false
+                ),
+                WidgetTelemetryFormatter.voltage(telemetry.voltageMv)
+            ).joinToString(" · ")
+        }
+
+        val compactEta = WidgetTelemetryFormatter.tacticalHudCompactEta(telemetry)
+        val fullEta = when (telemetry.batteryChargeStatus) {
+            BatteryChargeStatus.DISCHARGING -> WidgetTelemetryFormatter.batteryEta(telemetry).takeIf { it.startsWith("~") }
+            else -> WidgetTelemetryFormatter.chargingEta(telemetry).takeIf { it.startsWith("~") }
+        }
+        val etaText = if (compact) compactEta else fullEta
+        val metricFallback = if (tier == TacticalHudTier.FULL_4X1 && etaText == null) {
+            telemetry.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }
+                ?.let { "SOH ${it.toInt()}%" }
+        } else null
+
+        val statusLine = if (compact) {
+            listOf(statusLabel, currentAndTemperature).joinToString(" · ")
+        } else statusLabel
+        val metricLine = if (compact) {
+            listOfNotNull(powerAndVoltage, etaText).joinToString(" · ")
+        } else powerAndVoltage
+        val detailLine = etaText ?: metricFallback.orEmpty()
+
+        val tankWidth = if (medium) 11 else 14
+        val tankHeight = if (medium) 20 else 26
+        val tankBitmap = WidgetTankGaugeRenderer.render(
+            px(tankWidth), px(tankHeight), telemetry.batteryPercent?.toFloat(),
+            resolveWidgetBatteryRingColor(telemetry.temperatureCelsius, telemetry.batteryChargeStatus, palette.accent),
+            palette.instrumentGaugeOutline(), density, cornerRadiusDp = 3f, strokeWidthDp = 1.5f
+        )
+
         return baseViews(context, R.layout.widget_tactical_hud, snapshot, 250f / 48f, appWidgetId, effective).apply {
-            setImageViewBitmap(R.id.hud_battery_tank, WidgetTankGaugeRenderer.render(px(tankW), px(tankH), t.batteryPercent?.toFloat(), resolveWidgetBatteryRingColor(t.temperatureCelsius, t.batteryChargeStatus, palette.accent), palette.instrumentGaugeOutline(), density, cornerRadiusDp=3f, strokeWidthDp=1.5f))
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) { setViewLayoutWidth(R.id.hud_battery_tank, tankW.toFloat(), TypedValue.COMPLEX_UNIT_DIP); setViewLayoutHeight(R.id.hud_battery_tank, tankH.toFloat(), TypedValue.COMPLEX_UNIT_DIP) }
-            setTextViewText(R.id.hud_battery_percent, WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent))
-            setTextViewText(R.id.hud_battery_status, line1); setTextViewText(R.id.hud_metric_line, line2)
-            setTextViewTextSize(R.id.hud_battery_percent, TypedValue.COMPLEX_UNIT_DIP, percentSize)
-            setTextViewTextSize(R.id.hud_battery_status, TypedValue.COMPLEX_UNIT_DIP, textSize); setTextViewTextSize(R.id.hud_metric_line, TypedValue.COMPLEX_UNIT_DIP, textSize)
-            setTextColor(R.id.hud_battery_percent, palette.foreground); setTextColor(R.id.hud_battery_status, palette.foreground); setTextColor(R.id.hud_metric_line, palette.foreground)
-            setViewVisibility(R.id.hud_battery_tank, if (small || medium) View.GONE else View.VISIBLE)
-            setViewVisibility(R.id.hud_battery_percent, if (small) View.GONE else View.VISIBLE)
-            setViewVisibility(R.id.hud_battery_status, View.VISIBLE)
-            setViewVisibility(R.id.hud_metric_line, View.VISIBLE)
-            setViewVisibility(R.id.widget_settings_button, if (small) View.GONE else View.VISIBLE)
-            setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, if (small || medium) 16f else 20f)
-            setViewLayoutWidth(R.id.widget_settings_button, 40f, TypedValue.COMPLEX_UNIT_DIP)
-            setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
-            setViewPadding(R.id.hud_content_row, px(if (compact) 4 else 8), 0, px(if (small) 4 else 40), 0)
+            setImageViewBitmap(R.id.hud_battery_tank, tankBitmap)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setViewLayoutMargin(R.id.hud_battery_tank, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 2f; else -> 5f }, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 6f; else -> 12f }, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_battery_percent, RemoteViews.MARGIN_START, 0f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_START, if (small) 0f else 4f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.hud_text_column, RemoteViews.MARGIN_END, when { small -> 0f; medium -> 6f; else -> 10f }, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutWidth(R.id.hud_battery_tank, tankWidth.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.hud_battery_tank, tankHeight.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             }
+            setTextViewText(R.id.hud_battery_percent, WidgetTelemetryFormatter.batteryPercentText(telemetry.batteryPercent))
+            setTextViewText(R.id.hud_battery_status, statusLine)
+            setTextViewText(R.id.hud_battery_status_detail, currentAndTemperature)
+            setTextViewText(R.id.hud_metric_line, metricLine)
+            setTextViewText(R.id.hud_metric_detail, if (compact) "" else detailLine)
+            setTextViewTextSize(R.id.hud_battery_percent, TypedValue.COMPLEX_UNIT_SP, percentSp)
+            setTextViewTextSize(R.id.hud_battery_status, TypedValue.COMPLEX_UNIT_SP, metricSp)
+            setTextViewTextSize(R.id.hud_battery_status_detail, TypedValue.COMPLEX_UNIT_SP, metricSp)
+            setTextViewTextSize(R.id.hud_metric_line, TypedValue.COMPLEX_UNIT_SP, metricSp)
+            setTextViewTextSize(R.id.hud_metric_detail, TypedValue.COMPLEX_UNIT_SP, metricSp)
+            listOf(
+                R.id.hud_battery_percent, R.id.hud_battery_status, R.id.hud_battery_status_detail,
+                R.id.hud_metric_line, R.id.hud_metric_detail
+            ).forEach { setTextColor(it, palette.foreground) }
+
+            setViewVisibility(R.id.hud_battery_tank, if (tier == TacticalHudTier.FULL_4X1) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.hud_battery_percent, if (compact) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.widget_settings_button, if (compact) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.hud_battery_status_detail, if (compact) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.hud_metric_detail, if (compact) View.GONE else View.VISIBLE)
+            setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_SP, 20f * fontFit)
+
+            // A hidden Gear must not reserve any width in 2×1; the content consumes the full capsule.
+            setViewPadding(
+                R.id.hud_content_row,
+                px(if (compact) 4 else 8), 0,
+                px(if (compact) 0 else 40), 0
+            )
         }
     }
 }
