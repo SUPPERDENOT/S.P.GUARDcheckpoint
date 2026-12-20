@@ -165,7 +165,7 @@ object WidgetTelemetryFormatter {
     /** Compact-only ETA copy; the shared chargingEta() result and suffix contract remain untouched. */
     fun tacticalHudCompactEta(s: WidgetTelemetrySnapshot): String? {
         val raw = if (s.batteryChargeStatus == BatteryChargeStatus.DISCHARGING) batteryEta(s) else chargingEta(s)
-        return raw.takeIf { it.startsWith("~") }
+        return raw.takeIf { it.startsWith("~") && it != "~..." }
             ?.removeSuffix(" penuh")
             ?.replace(" ", "")
     }
