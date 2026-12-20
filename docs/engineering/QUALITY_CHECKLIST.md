@@ -3,7 +3,8 @@
 - [x] Compared all scoped widget source, layout, test, and documentation files against baseline `e784013edbbf5e45a11bc30d176008204f71113d`; inspected Git blob SHAs matched.
 - [x] Traced `--%` rendering after widget configuration save. No provider render-order defect was established; no competing cache/state or out-of-scope configuration-screen change was introduced.
 - [x] Traced snapshot refresh dispatch: `WidgetSnapshotStore.updateTelemetry()` requests refresh for all four providers, including Bento. Bento footer now reads `StoredWidgetSnapshot.updatedAtMillis`; Bluetooth history time remains unchanged.
-- [x] Applied Tactical HUD tier visibility: 4×1 retains tank/%/Gear/SOH contract; 3×1 hides tank only; 2×1 hides tank/%/Gear. Compact tiers show charging ETA only when a positive ETA exists and never fall back to SOH.
+- [x] Applied Tactical HUD Status Strip tier visibility: 4×1 retains tank/%/Gear; 3×1 hides tank only; 2×1 hides tank/%/Gear. SOH is omitted from the Status Strip at every tier; other widget providers and shared SOH telemetry remain unchanged.
+- [x] Tactical HUD Status Strip shows ETA only while Charging with a positive charging ETA; discharge ETA is not rendered. Shared `chargingEta()` output and full `penuh` suffix remain unchanged.
 - [x] Centralized current/power sign normalization in `WidgetTelemetrySnapshot.normalizedForDisplay()` and applied it to Tactical HUD and DIAGNOSTIK. Zero and unavailable values remain unsigned.
 - [x] Fixed hour-based charging ETA suffix `penuh`.
 - [x] Corrected Gear header right padding in both Matrix layouts and balanced footer geometry in Precision, Matrix, and Bento.
