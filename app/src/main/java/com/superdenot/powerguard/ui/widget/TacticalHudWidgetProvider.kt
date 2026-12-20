@@ -30,6 +30,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val widthDp = TacticalHudTierResolver.resolveWidthDp(context, appWidgetId, resizeBaseWidthDp)
         val tier = TacticalHudTierResolver.resolve(widthDp)
         val compact = tier == TacticalHudTier.COMPACT_2X1
+        val compactUnits = tier != TacticalHudTier.FULL_4X1
         val medium = tier == TacticalHudTier.MEDIUM_3X1
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
@@ -37,7 +38,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         // Keep SP typography accessible while reducing its scale only when a large system fontScale
         // would exceed this fixed 48dp instrument capsule.
         val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
-        val fontFit = (1f / fontScale).coerceIn(0.72f, 1f)
+        val fontFit = (1f / fontScale).coerceIn(0.5f, 1f)
         val metricSp = when (tier) {
             TacticalHudTier.COMPACT_2X1 -> 7.5f
             TacticalHudTier.MEDIUM_3X1 -> 8.5f
@@ -55,9 +56,9 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         } else {
             listOf(
                 WidgetTelemetryFormatter.currentForStatus(
-                    telemetry.currentMa, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = false
+                    telemetry.currentMa, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
                 ),
-                telemetry.temperatureCelsius?.takeIf { it.isFinite() }?.let(WidgetTelemetryFormatter::temperature)
+                telemetry.temperatureCelsius?.takeIf { it.isFinite() }?.let { if (compactUnits) WidgetTelemetryFormatter.temperatureCompact(it) else WidgetTelemetryFormatter.temperature(it) }
                     ?: "— °C"
             ).joinToString(" · ")
         }
@@ -66,16 +67,16 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         } else {
             listOf(
                 WidgetTelemetryFormatter.powerForStatus(
-                    telemetry.powerWatt, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = false
+                    telemetry.powerWatt, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
                 ),
-                WidgetTelemetryFormatter.voltage(telemetry.voltageMv)
+                if (compactUnits) WidgetTelemetryFormatter.voltageCompact(telemetry.voltageMv) else WidgetTelemetryFormatter.voltage(telemetry.voltageMv)
             ).joinToString(" · ")
         }
 
         val compactEta = WidgetTelemetryFormatter.tacticalHudCompactEta(telemetry)
         val fullEta = when (telemetry.batteryChargeStatus) {
-            BatteryChargeStatus.DISCHARGING -> WidgetTelemetryFormatter.batteryEta(telemetry).takeIf { it.startsWith("~") }
-            else -> WidgetTelemetryFormatter.chargingEta(telemetry).takeIf { it.startsWith("~") }
+            BatteryChargeStatus.DISCHARGING -> WidgetTelemetryFormatter.batteryEta(telemetry).takeIf { it.startsWith("~") && it != "~..." }
+            else -> WidgetTelemetryFormatter.chargingEta(telemetry).takeIf { it.startsWith("~") && it != "~..." }
         }
         val etaText = if (compact) compactEta else fullEta
         val metricFallback = if (tier == TacticalHudTier.FULL_4X1 && etaText == null) {
