@@ -48,7 +48,7 @@ Home-screen widgets are bounded Industrial Instrument surfaces with four distinc
   - OEM launcher support for the reconfiguration feature flag and configure flow is not guaranteed; verify resize, reconfigure, and exact-widget settings reopening on the physical itel P55 / itel OS launcher.
 
 - **2. Precision Telemetry — Tank Gauge Split Card (2×2 to 2×4; adaptive geometry implementation in Stage 2):**
-  - Contract: `resizeMode="vertical"`, `minResizeWidth="104dp"`, `minResizeHeight="110dp"`, and API 31+ `maxResizeHeight` covering 2×4. Test footprints are 2×2, 2×3, and 2×4. Stage 1 updates this contract only; provider/layout implementation is reserved for Stage 2.
+  - Contract: `resizeMode="vertical"`, `minResizeWidth="104dp"`, `minResizeHeight="110dp"` (2×2 minimum), and `maxResizeHeight="260dp"` (API 31+ option envelope covers 2×4). Test footprints are 2×2, 2×3, and 2×4. Stage 1 updates this contract only; provider/layout implementation is reserved for Stage 2.
   - Preserve the strict two-column composition: the left telemetry stack carries SPG BATERAI, battery percentage, charge status, valid ETA, selected companion metrics, and timestamp; the right column carries an upright battery-level tank, never SOH.
 
 - **3. Telemetry Matrix — Configurable Metric Grid (`2×2` to `4×2`, Locked Two Rows):**
