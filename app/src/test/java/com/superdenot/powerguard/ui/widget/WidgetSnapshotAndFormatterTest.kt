@@ -310,7 +310,39 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("-1.7W", WidgetTelemetryFormatter.powerForStatus(1.7f, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, false, true))
     }
 
+    
     @Test
+    fun tacticalHudCompactFormatterUsesDischTightUnitsAndEtaWithoutFullSuffix() {
+        val now = System.currentTimeMillis()
+        val discharging = WidgetTelemetrySnapshot(
+            batteryPercent = 79,
+            currentMa = 655,
+            voltageMv = 3_700,
+            powerWatt = 2.4f,
+            temperatureCelsius = 36.6f,
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true,
+            isPowerConnected = false,
+            dischargingEtaMinutes = 80L,
+            dischargingEtaUpdatedAtMillis = now
+        ).normalizedForDisplay()
+
+        assertEquals("Disch.", WidgetTelemetryFormatter.tacticalHudCompactStatus(discharging))
+        assertEquals("-655mA · 36.6°C", WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(discharging))
+        assertEquals("-2.4W · 3.70V", WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(discharging))
+        assertEquals("~1j20m", WidgetTelemetryFormatter.tacticalHudCompactEta(discharging))
+
+        val charging = discharging.copy(
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isPowerConnected = true,
+            chargingEtaMinutes = 80L,
+            isChargingEtaTracking = true
+        )
+        assertEquals("~1j 20m penuh", WidgetTelemetryFormatter.chargingEta(charging))
+        assertEquals("~1j20m", WidgetTelemetryFormatter.tacticalHudCompactEta(charging))
+    }
+
+@Test
     fun chargingEtaFormatsCompactlyAndUsesStatusFallbacks() {
         val charging = WidgetTelemetrySnapshot(
             batteryPercent = 55,
