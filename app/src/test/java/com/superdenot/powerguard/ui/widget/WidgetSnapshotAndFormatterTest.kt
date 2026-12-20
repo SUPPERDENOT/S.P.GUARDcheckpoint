@@ -204,7 +204,7 @@ class WidgetSnapshotAndFormatterTest {
             metadataParser.getAttributeResourceValue(namespace, "initialLayout", 0)
         )
         assertEquals(0, metadataParser.getAttributeIntValue(namespace, "updatePeriodMillis", -1))
-        assertEquals("reconfigurable", metadataParser.getAttributeValue(namespace, "widgetFeatures"))
+        assertEquals(1, metadataParser.getAttributeIntValue(namespace, "widgetFeatures", -1))
         assertEquals("com.superdenot.powerguard.ui.widget.WidgetConfigActivity",
             metadataParser.getAttributeValue(namespace, "configure"))
         assertNull("Tactical provider must not reference a themed description",

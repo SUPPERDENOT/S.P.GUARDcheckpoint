@@ -70,6 +70,11 @@ class WidgetProviderRemoteViewsTest {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height)
             putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, maxWidth)
             putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, maxHeight)
+            // API 31+ launchers report the active widget footprint through OPTION_APPWIDGET_SIZES.
+            putParcelableArrayList(
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(android.util.SizeF(width.toFloat(), height.toFloat()))
+            )
         })
     }
 
@@ -505,7 +510,9 @@ class WidgetProviderRemoteViewsTest {
         val etaWorst = worst.copy(telemetry = worst.telemetry.copy(batteryPercent = 99))
         val tactical = TacticalHudWidgetProvider().createRemoteViews(context, etaWorst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals("99%", tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
-        assertEquals("Charging • +2500 mA • 42.5 °C", tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+        assertEquals("Charging", tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+        assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().startsWith("+2500mA"))
+        assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("42.5°C"))
         assertTrue(tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString().startsWith("+18.5 W • 4.35 V"))
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_battery_status).visibility)
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_metric_line).visibility)

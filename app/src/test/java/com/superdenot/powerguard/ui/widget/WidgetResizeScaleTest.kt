@@ -209,7 +209,6 @@ class WidgetResizeScaleTest {
     }
 
     @Test
-    @Config(sdk = [30])
     fun tacticalHudPre31FallbackUsesMinWidthPortraitAndMaxWidthLandscape() {
         val options = Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 199)
