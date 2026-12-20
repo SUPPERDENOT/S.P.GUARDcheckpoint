@@ -57,11 +57,11 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             medium -> 13.5f
             else -> 12.5f
         }
-        val line2TextSize = if (compactUnits) 12.5f else 12f
+        val line2TextSize = when { small -> 12.5f; medium -> 10.5f; else -> 12f }
         val etaTextSize = if (compactUnits) 10.5f else 11f
         val line1ScaleX = when {
-            small -> 0.9f
-            medium -> 0.82f
+            small -> 0.8f
+            medium -> 0.7f
             else -> 0.9f
         }
 
@@ -87,7 +87,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val leadingContent = when {
             small -> 0
             medium -> 38
-            else -> tankWidth + 5 + 42 + 12
+            else -> tankWidth + 5 + 30 + 12
         }
         val textMargins = when {
             small -> 0
@@ -179,9 +179,9 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewPadding(R.id.hud_content_row, px(startInset), 0, px(endInset), 0)
 
             setFloat(R.id.hud_battery_status, "setTextScaleX", line1ScaleX)
-            setFloat(R.id.hud_metric_line, "setTextScaleX", if (compactUnits) 0.9f else 0.95f)
+            setFloat(R.id.hud_metric_line, "setTextScaleX", when { small -> 0.8f; medium -> 0.75f; else -> 0.95f })
             setFloat(R.id.hud_metric_separator, "setTextScaleX", 1f)
-            setFloat(R.id.hud_eta, "setTextScaleX", if (compactUnits) 0.9f else 1f)
+            setFloat(R.id.hud_eta, "setTextScaleX", when { small -> 0.85f; medium -> 0.8f; else -> 1f })
 
             setInt(R.id.hud_battery_status, "setGravity", Gravity.CENTER)
             setInt(R.id.hud_text_column, "setGravity", Gravity.CENTER)
