@@ -514,7 +514,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("Charging", tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString())
         assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().startsWith("+2500mA"))
         assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("42.5°C"))
-        assertTrue(tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString().startsWith("+18.5 W · 4.35 V"))
+        assertTrue(tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString().startsWith("+18.5W · 4.35V"))
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_battery_status).visibility)
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_metric_line).visibility)
 
@@ -700,9 +700,12 @@ class WidgetProviderRemoteViewsTest {
                 assertTrue(!view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("penuh"))
             } else {
                 assertEquals("Charging", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
-                assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("+1907 mA"))
-                assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("+8.1 W"))
-                assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("4.24 V"))
+                val expectedCurrent = if (tier == TacticalHudTier.MEDIUM_3X1) "+1907mA" else "+1907 mA"
+                val expectedPower = if (tier == TacticalHudTier.MEDIUM_3X1) "+8.1W" else "+8.1 W"
+                val expectedVoltage = if (tier == TacticalHudTier.MEDIUM_3X1) "4.24V" else "4.24 V"
+                assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains(expectedCurrent))
+                assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains(expectedPower))
+                assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains(expectedVoltage))
                 assertEquals("~43m penuh",
                     view.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
                 if (tier == TacticalHudTier.MEDIUM_3X1) {
