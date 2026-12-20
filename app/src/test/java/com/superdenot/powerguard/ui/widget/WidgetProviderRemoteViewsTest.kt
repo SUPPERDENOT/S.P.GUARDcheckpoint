@@ -535,10 +535,19 @@ class WidgetProviderRemoteViewsTest {
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL,
             isPowerConnected = true
         ))
+        val fullStripId = 943
+        setWidgetOptions(fullStripId, TacticalHudWidgetProvider::class.java, width = 320, height = 40)
         val fullStrip = TacticalHudWidgetProvider()
-            .createRemoteViews(context, full, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
+            .createRemoteViews(context, full, fullStripId, WidgetConfig())
             .apply(context, FrameLayout(context))
-        assertEquals("Charging • +2500 mA • 42.5 °C", fullStrip.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+        // 320dp resolves to FULL_4X1: status, companion telemetry, and fallback metric
+        // are rendered in their dedicated views with the full-width unit spacing.
+        assertEquals("Full", fullStrip.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+        assertEquals("+2500 mA · 42.5 °C", fullStrip.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
+        assertEquals("+18.5 W · 4.35 V", fullStrip.findViewById<TextView>(R.id.hud_metric_line).text.toString())
+        assertEquals("SOH 96%", fullStrip.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
+        assertEquals(View.VISIBLE, fullStrip.findViewById<View>(R.id.hud_battery_tank).visibility)
+        assertEquals(View.VISIBLE, fullStrip.findViewById<View>(R.id.widget_settings_button).visibility)
         val fullMatrix = TelemetryMatrixWidgetProvider()
             .createRemoteViews(context, full, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
             .apply(context, FrameLayout(context))
