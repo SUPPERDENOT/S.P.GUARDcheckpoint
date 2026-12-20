@@ -142,6 +142,34 @@ object WidgetTelemetryFormatter {
     fun batteryPercentText(value: Int?): String =
         value?.takeIf { it in 0..100 }?.let { "$it%" } ?: "--%"
 
+    fun tacticalHudCompactStatus(s: WidgetTelemetrySnapshot): String =
+        if (!s.isChargingStatusAvailable) "Unknown" else when (s.batteryChargeStatus) {
+            BatteryChargeStatus.CHARGING -> "Charge"
+            BatteryChargeStatus.DISCHARGING -> "Disch."
+            BatteryChargeStatus.FULL -> "Full"
+            BatteryChargeStatus.NOT_CHARGING -> "Not chg."
+            BatteryChargeStatus.UNKNOWN -> "Unknown"
+        }
+
+    fun tacticalHudCompactCurrentAndTemperature(s: WidgetTelemetrySnapshot): String {
+        val current = currentForStatus(s.currentMa, s.batteryChargeStatus, s.isPowerConnected, compact = true)
+        val temperature = s.temperatureCelsius?.takeIf { it.isFinite() }?.let(::temperatureCompact) ?: "—°C"
+        return "$current · $temperature"
+    }
+
+    fun tacticalHudCompactPowerAndVoltage(s: WidgetTelemetrySnapshot): String {
+        val power = powerForStatus(s.powerWatt, s.batteryChargeStatus, s.isPowerConnected, compact = true)
+        return "$power · ${voltageCompact(s.voltageMv)}"
+    }
+
+    /** Compact-only ETA copy; the shared chargingEta() result and suffix contract remain untouched. */
+    fun tacticalHudCompactEta(s: WidgetTelemetrySnapshot): String? {
+        val raw = if (s.batteryChargeStatus == BatteryChargeStatus.DISCHARGING) batteryEta(s) else chargingEta(s)
+        return raw.takeIf { it.startsWith("~") }
+            ?.removeSuffix(" penuh")
+            ?.replace(" ", "")
+    }
+
     fun batteryStatus(s: WidgetTelemetrySnapshot): String {
         val level = batteryPercentText(s.batteryPercent)
         return level + " · " + batteryChargeLabel(s)
