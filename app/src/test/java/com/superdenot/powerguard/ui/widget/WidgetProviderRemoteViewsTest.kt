@@ -676,7 +676,7 @@ class WidgetProviderRemoteViewsTest {
                 assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("+1907mA"))
                 assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("+8.1W"))
                 assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("4.24V"))
-                assertEquals(if (tier == TacticalHudTier.MEDIUM_3X1) "~43m" else "~43m penuh",
+                assertEquals("~43m penuh",
                     view.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
             }
         }
