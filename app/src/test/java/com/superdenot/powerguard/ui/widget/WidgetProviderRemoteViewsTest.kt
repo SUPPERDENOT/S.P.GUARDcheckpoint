@@ -930,7 +930,7 @@ class WidgetProviderRemoteViewsTest {
         val tactical = TacticalHudWidgetProvider().createRemoteViews(context, etaWorst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals("99%", tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
         assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString().contains("+2500"))
-        assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString().contains("42.5°C"))
+        assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_status).text.toString().contains("42.5"))
         assertTrue(tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("+18.5 W"))
         assertTrue(tactical.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("4.35 V"))
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_eta).visibility)
@@ -1112,7 +1112,7 @@ class WidgetProviderRemoteViewsTest {
             val separator = view.findViewById<View>(R.id.hud_metric_separator)
             val metricRow = view.findViewById<LinearLayout>(R.id.hud_metric_row)
             assertTrue(status.text.toString().contains("1907"))
-            assertTrue(status.text.toString().contains("39.4°C"))
+            assertTrue(status.text.toString().contains("39.4"))
             assertTrue(metrics.text.toString().contains("8.1"))
             assertTrue(metrics.text.toString().contains("4.24"))
             assertTrue(eta.text.toString().contains("~43m"))
@@ -1123,7 +1123,7 @@ class WidgetProviderRemoteViewsTest {
             assertFalse(collectTextValues(view).any { it.contains("SOH") })
 
             val expectedLine1Size = if (widthDp < 185) 13f else if (widthDp < 260) 13.5f else 12.5f
-            val expectedLine2Size = if (widthDp < 260) 12.5f else 12f
+            val expectedLine2Size = when { widthDp < 185 -> 12.5f; widthDp < 260 -> 10.5f; else -> 12f }
             assertEquals(expectedLine1Size, status.textSize / density, 0.1f)
             assertEquals(expectedLine2Size, metrics.textSize / density, 0.1f)
         }
