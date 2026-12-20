@@ -162,10 +162,10 @@ object WidgetTelemetryFormatter {
         return "$power · ${voltageCompact(s.voltageMv)}"
     }
 
-    /** Compact-only ETA copy; the shared chargingEta() result and suffix contract remain untouched. */
+    /** Compact Tactical HUD shows an ETA only while charging; shared ETA formatters remain untouched. */
     fun tacticalHudCompactEta(s: WidgetTelemetrySnapshot): String? {
-        val raw = if (s.batteryChargeStatus == BatteryChargeStatus.DISCHARGING) batteryEta(s) else chargingEta(s)
-        return raw.takeIf { it.startsWith("~") && it != "~..." }
+        if (s.batteryChargeStatus != BatteryChargeStatus.CHARGING) return null
+        return chargingEta(s).takeIf { it.startsWith("~") && it != "~..." }
             ?.removeSuffix(" penuh")
             ?.replace(" ", "")
     }
