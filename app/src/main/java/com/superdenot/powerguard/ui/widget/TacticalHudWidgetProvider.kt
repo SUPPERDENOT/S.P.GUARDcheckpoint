@@ -74,15 +74,10 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         }
 
         val compactEta = WidgetTelemetryFormatter.tacticalHudCompactEta(telemetry)
-        val fullEta = when (telemetry.batteryChargeStatus) {
-            BatteryChargeStatus.DISCHARGING -> WidgetTelemetryFormatter.batteryEta(telemetry).takeIf { it.startsWith("~") && it != "~..." }
-            else -> WidgetTelemetryFormatter.chargingEta(telemetry).takeIf { it.startsWith("~") && it != "~..." }
-        }
-        val etaText = if (compact) compactEta else fullEta
-        val metricFallback = if (tier == TacticalHudTier.FULL_4X1 && etaText == null) {
-            telemetry.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }
-                ?.let { "SOH ${it.toInt()}%" }
+        val fullEta = if (telemetry.batteryChargeStatus == BatteryChargeStatus.CHARGING) {
+            WidgetTelemetryFormatter.chargingEta(telemetry).takeIf { it.startsWith("~") && it != "~..." }
         } else null
+        val etaText = if (compact) compactEta else fullEta
 
         val statusLine = if (compact) {
             listOf(statusLabel, currentAndTemperature).joinToString(" · ")
@@ -90,7 +85,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val metricLine = if (compact) {
             listOfNotNull(powerAndVoltage, etaText).joinToString(" · ")
         } else powerAndVoltage
-        val detailLine = etaText ?: metricFallback.orEmpty()
+        val detailLine = etaText.orEmpty()
 
         val tankWidth = if (medium) 11 else 14
         val tankHeight = if (medium) 20 else 26
