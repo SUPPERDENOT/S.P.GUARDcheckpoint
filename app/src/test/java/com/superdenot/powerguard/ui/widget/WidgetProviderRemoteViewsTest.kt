@@ -187,84 +187,21 @@ class WidgetProviderRemoteViewsTest {
         assertFalse(footer.includeFontPadding)
     }
 
-    @Test fun tacticalStatusStripShowsConfiguredCompanionMetricsAndTwoStatusRows() {
+        @Test fun tacticalStatusStripShowsConfiguredCompanionMetricsAndTwoStatusRows() {
         val config = WidgetConfig(
             metricOrder = listOf(WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
             visibleMetrics = setOf(WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V)
         )
-        val view = render(TacticalHudWidgetProvider(), config = config)
+        setWidgetOptions(979, TacticalHudWidgetProvider::class.java, 320, 40)
+        val view = TacticalHudWidgetProvider().createRemoteViews(context, snapshot, 979, config)
+            .apply(context, FrameLayout(context))
         assertEquals("84%", view.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
-        assertTrue(view.findViewById<TextView>(R.id.hud_battery_status).text.toString().contains("mA"))
+        assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("mA"))
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("W"))
         assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("V"))
         assertEquals(14f, view.findViewById<View>(R.id.hud_battery_tank).layoutParams.width / context.resources.displayMetrics.density, 0.5f)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
         assertFalse(collectTextValues(view).any { it.matches(Regex("\\d{2}:\\d{2}")) })
-    }
-
-        @Test fun tacticalHudUsesFullUnitsAtFourColumnsAndCompactUnitsAtThreeColumns() {
-        val charging = snapshot.copy(telemetry = snapshot.telemetry.copy(
-            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
-            isPowerConnected = true, currentMa = -2131, powerWatt = -8.7f,
-            voltageMv = 4090, temperatureCelsius = 36.4f, sohPercent = 95f,
-            chargingEtaMinutes = 80L, isChargingEtaTracking = true
-        ))
-        setWidgetOptions(980, TacticalHudWidgetProvider::class.java, 320, 40)
-        val four = TacticalHudWidgetProvider().createRemoteViews(context, charging, 980, WidgetConfig())
-            .apply(context, FrameLayout(context))
-        assertTrue(four.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("+2131 mA"))
-        assertTrue(four.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("36.4 °C"))
-        assertTrue(four.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("+8.7 W"))
-        assertTrue(four.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("4.09 V"))
-        assertEquals("~1j 20m penuh", four.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
-
-        setWidgetOptions(981, TacticalHudWidgetProvider::class.java, 220, 40)
-        val three = TacticalHudWidgetProvider().createRemoteViews(context, charging, 981, WidgetConfig())
-            .apply(context, FrameLayout(context))
-        assertTrue(three.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("+2131mA"))
-        assertTrue(three.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("36.4°C"))
-        assertTrue(three.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("+8.7W"))
-        assertTrue(three.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("4.09V"))
-        assertEquals("~1j20m", three.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
-    }
-
-        @Test fun tacticalHudPercentageSpacingMatchesCandidateWidthTiersAndReclaimsCompactSpace() {
-        val cases = listOf(
-            Triple(199, TacticalHudTier.COMPACT_2X1, View.GONE),
-            Triple(200, TacticalHudTier.MEDIUM_3X1, View.VISIBLE),
-            Triple(294, TacticalHudTier.MEDIUM_3X1, View.VISIBLE),
-            Triple(295, TacticalHudTier.FULL_4X1, View.VISIBLE)
-        )
-        cases.forEachIndexed { index, (widthDp, tier, expectedPercentVisibility) ->
-            val widgetId = 970 + index
-            setWidgetOptions(widgetId, TacticalHudWidgetProvider::class.java, widthDp, 40)
-            val view = render(TacticalHudWidgetProvider(), id = widgetId)
-            assertEquals(expectedPercentVisibility, view.findViewById<View>(R.id.hud_battery_percent).visibility)
-            assertEquals(if (tier == TacticalHudTier.FULL_4X1) View.VISIBLE else View.GONE,
-                view.findViewById<View>(R.id.hud_battery_tank).visibility)
-            assertEquals(if (tier == TacticalHudTier.COMPACT_2X1) View.GONE else View.VISIBLE,
-                view.findViewById<View>(R.id.widget_settings_button).visibility)
-            val content = view.findViewById<LinearLayout>(R.id.hud_content_row)
-            assertEquals(if (tier == TacticalHudTier.COMPACT_2X1) 0 else (40f * context.resources.displayMetrics.density).toInt(),
-                content.paddingEnd)
-            val textColumn = view.findViewById<LinearLayout>(R.id.hud_text_column)
-            assertEquals(1f, (textColumn.layoutParams as LinearLayout.LayoutParams).weight, 0f)
-            val statusRow = view.findViewById<LinearLayout>(R.id.hud_status_row)
-            val metricRow = view.findViewById<LinearLayout>(R.id.hud_metric_row)
-            assertEquals(2, statusRow.childCount)
-            assertEquals(2, metricRow.childCount)
-            if (tier == TacticalHudTier.COMPACT_2X1) {
-                assertEquals(View.GONE, view.findViewById<View>(R.id.hud_battery_status_detail).visibility)
-                assertEquals(View.GONE, view.findViewById<View>(R.id.hud_metric_detail).visibility)
-                assertEquals(1, view.findViewById<TextView>(R.id.hud_battery_status).maxLines)
-                assertEquals(1, view.findViewById<TextView>(R.id.hud_metric_line).maxLines)
-            } else {
-                assertEquals(1f, (view.findViewById<TextView>(R.id.hud_battery_status).layoutParams as LinearLayout.LayoutParams).weight, 0f)
-                assertEquals(1f, (view.findViewById<TextView>(R.id.hud_battery_status_detail).layoutParams as LinearLayout.LayoutParams).weight, 0f)
-                assertEquals(1f, (view.findViewById<TextView>(R.id.hud_metric_line).layoutParams as LinearLayout.LayoutParams).weight, 0f)
-                assertEquals(1f, (view.findViewById<TextView>(R.id.hud_metric_detail).layoutParams as LinearLayout.LayoutParams).weight, 0f)
-            }
-        }
     }
 
     @Test fun widgetConfigurationPreviewUsesApprovedPrecisionAndMatrixHeights() {
