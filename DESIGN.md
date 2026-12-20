@@ -64,7 +64,7 @@ Home-screen widgets are bounded Industrial Instrument surfaces with four distinc
 - Use Material typography roles consistently for in-app screens.
 - **Runtime `RemoteViews` Anti-Clipping Rules:**
   - Primary numeric readouts (`85%`, `+6.6 W`, `+1623 mA`) use single-line tabular alignment (`android:maxLines="1"`, `android:ellipsize="end"`).
-  - Adaptive labels, status lines, and multi-word descriptions on narrow footprints (`2×2`, `3×2`) allow up to two lines (`android:maxLines="2"`, `android:ellipsize="end"`, `android:lineSpacingMultiplier="0.92"`) with calibrated `COMPLEX_UNIT_DIP` sizing on compact slots so system accessibility `fontScale` does not overflow widget bounds.
+  - Widget text uses `COMPLEX_UNIT_SP` / `sp`; `COMPLEX_UNIT_DIP` / `dp` remains reserved for fixed geometry (container height, padding, tank size, and fixed Gear chrome). Tactical HUD applies bounded SP scaling for the fixed 48dp capsule at large system `fontScale`; all telemetry strings remain single-line with end ellipsis only as a final fallback.
 - Use Indonesian consistently for user-facing copy, retaining standard technical units (`W`, `V`, `mA`, `°C`, `TWS`) where useful.
 
 ## Anti-Slop review gate
@@ -93,9 +93,9 @@ This contract supersedes earlier widget footprint notes for the four providers, 
 
 | Widget | Footprint | Resize | Contract |
 |---|---|---|---|
-| Tactical HUD | 4×1 default; 2×1 min | Horizontal only, 140–360dp; 48dp capsule root | Three width tiers, two telemetric lines, Gear always visible |
+| Tactical HUD | 4×1 default; 2×1 min | Horizontal only, 140–360dp; 48dp capsule root | Candidate width tiers <200 / 200–294 / ≥295dp; 2×1 hides Gear and reclaims space |
 | Telemetry Matrix | 3×2 min; 4×2 max | Horizontal only, two rows fixed | 2–4 selected metrics, separate Est. Penuh / Est. Pakai, HH:mm lower-left |
-| Precision Telemetry | 2×2 min; 2×3 max | Vertical only, width fixed | Left telemetry column, centered right tank, HH:mm lower-left |
+| Precision Telemetry | 2×2 min; 2×4 max | Vertical only, width fixed | Stage 1 contract only; adaptive geometry implementation in Stage 2 |
 | Bento Deck | Fixed 2×3 | Resize disabled | Bluetooth accessories only; 54dp focus ring or three linear capsule rows, HH:mm lower-left |
 
 Bento Deck never renders host-phone battery, SOH or DRAIN data. Bluetooth levels are valid only in 0..100; unknown levels show connected without a percentage. Connected devices are deduplicated and sorted by known battery level ascending, then unknown levels. Permission, adapter-off, previous-accessory and never-connected states remain distinct. Last accessory history uses widget SharedPreferences, not Room.
