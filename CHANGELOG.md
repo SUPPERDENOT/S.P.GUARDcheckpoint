@@ -1,3 +1,17 @@
+## 2026-12-20 — Tactical HUD Status Strip Layout Alignment
+
+### Fixed
+- Rebalanced Tactical HUD Status Strip rows for 2×1, 3×1, and 4×1: centered status/telemetry groups, content-sized metric slots, and a charging-only ETA slot with an independent separator.
+- Removed SOH from all Status Strip widths; SOH remains available in the dedicated SPG BATERAI widget and other contracted surfaces.
+- Increased compact and medium metric typography and restored symmetric safe horizontal insets for the 2×1 capsule.
+
+### Verification status
+- Source and regression-test updates: implemented; exact-HEAD CI and physical-device QA pending.
+- Focused widget tests, full unit tests, and debug APK build: NOT RUN locally.
+- Physical itel P55 / itel OS visual QA: NOT RUN.
+
+---
+
 ## 2026-12-20 — Tactical HUD and Widget Telemetry Consistency
 
 ### Fixed

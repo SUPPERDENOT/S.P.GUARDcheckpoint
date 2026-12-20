@@ -40,8 +40,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
         val fontFit = (1f / fontScale).coerceIn(0.5f, 1f)
         val metricSp = when (tier) {
-            TacticalHudTier.COMPACT_2X1 -> 7.5f
-            TacticalHudTier.MEDIUM_3X1 -> 8.5f
+            TacticalHudTier.COMPACT_2X1 -> 9.5f
+            TacticalHudTier.MEDIUM_3X1 -> 10.5f
             TacticalHudTier.FULL_4X1 -> 12f
         } * fontFit
         val percentSp = (if (medium) 15f else 21f) * fontFit
@@ -79,12 +79,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         } else null
         val etaText = if (compact) compactEta else fullEta
 
-        val statusLine = if (compact) {
-            listOf(statusLabel, currentAndTemperature).joinToString(" · ")
-        } else statusLabel
-        val metricLine = if (compact) {
-            listOfNotNull(powerAndVoltage, etaText).joinToString(" · ")
-        } else powerAndVoltage
+        val statusLine = statusLabel
+        val metricLine = powerAndVoltage
         val detailLine = etaText.orEmpty()
 
         val tankWidth = if (medium) 11 else 14
@@ -105,7 +101,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.hud_battery_status, statusLine)
             setTextViewText(R.id.hud_battery_status_detail, currentAndTemperature)
             setTextViewText(R.id.hud_metric_line, metricLine)
-            setTextViewText(R.id.hud_metric_detail, if (compact) "" else detailLine)
+            setTextViewText(R.id.hud_metric_detail, detailLine)
+            setTextViewText(R.id.hud_metric_separator, "·")
             setTextViewTextSize(R.id.hud_battery_percent, TypedValue.COMPLEX_UNIT_SP, percentSp)
             setTextViewTextSize(R.id.hud_battery_status, TypedValue.COMPLEX_UNIT_SP, metricSp)
             setTextViewTextSize(R.id.hud_battery_status_detail, TypedValue.COMPLEX_UNIT_SP, metricSp)
@@ -119,15 +116,17 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hud_battery_tank, if (tier == TacticalHudTier.FULL_4X1) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.hud_battery_percent, if (compact) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.widget_settings_button, if (compact) View.GONE else View.VISIBLE)
-            setViewVisibility(R.id.hud_battery_status_detail, if (compact) View.GONE else View.VISIBLE)
-            setViewVisibility(R.id.hud_metric_detail, if (compact) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.hud_battery_status_detail, View.VISIBLE)
+            val showEta = fullEta != null || (compact && compactEta != null)
+            setViewVisibility(R.id.hud_metric_detail, if (showEta) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.hud_metric_separator, if (showEta) View.VISIBLE else View.GONE)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_SP, 20f * fontFit)
 
             // A hidden Gear must not reserve any width in 2×1; the content consumes the full capsule.
             setViewPadding(
                 R.id.hud_content_row,
-                px(if (compact) 4 else 8), 0,
-                px(if (compact) 0 else 40), 0
+                px(if (compact) 12 else 8), 0,
+                px(if (compact) 12 else 40), 0
             )
         }
     }
