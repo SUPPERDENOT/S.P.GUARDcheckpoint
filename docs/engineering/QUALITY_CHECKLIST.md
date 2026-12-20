@@ -1,3 +1,17 @@
+## 2026-12-20 — Tactical HUD Status Strip tier alignment
+
+- [x] Confirmed PR #24 is OPEN / UNMERGED and inspected its current branch HEAD before editing.
+- [x] Read project instructions, development standards, quality checklist, DESIGN, Anti-Slop policy, Android Engineering Guide/Skills Index, ChatGPT workflow, and task-relevant Android/Anti-Slop source skills.
+- [x] Removed Tactical HUD SOH output and fallback across 2×1, 3×1, and 4×1.
+- [x] Updated tier visibility: 2×1 hides tank/percentage/Gear; 3×1 hides tank but shows percentage/Gear; 4×1 shows all three.
+- [x] Split line 2 into independent power/voltage, separator, and charging-only ETA views; centered both telemetry groups.
+- [x] Updated DESIGN, regression tests, and CHANGELOG for the approved tier contract.
+- [ ] Focused widget tests, full unit tests, Android debug build, Changelog Validation, Anti-Slop UI Audit Gate, and exact-HEAD JUnit/provenance inspection: pending CI.
+- [ ] Physical QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+- [x] Monitoring/service, sensor sampling, Room, RECOVERY_HOLD, app identity, dependency, SDK, and version paths remain out of scope.
+
+---
+
 ## 2026-12-18 — PR #24 P1-D bounded in-app diagnostics
 
 - [x] Separate synchronized in-memory action/lifecycle ring (128) and telemetry/battery-broadcast ring (32); no disk writes, WorkManager, wake lock, polling, or service lifecycle changes.
