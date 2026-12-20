@@ -721,8 +721,8 @@ class WidgetProviderRemoteViewsTest {
         val compactMetric = compact.findViewById<TextView>(R.id.hud_metric_line)
         assertEquals(1, compactStatus.maxLines)
         assertEquals(1, compactMetric.maxLines)
-        assertTrue(compactStatus.textSize <= 7.5f * scaledContext.resources.displayMetrics.density + 1f)
-        assertTrue(compactMetric.textSize <= 7.5f * scaledContext.resources.displayMetrics.density + 1f)
+        assertTrue(compactStatus.textSize <= 9.5f * scaledContext.resources.displayMetrics.density + 1f)
+        assertTrue(compactMetric.textSize <= 9.5f * scaledContext.resources.displayMetrics.density + 1f)
         assertEquals(View.GONE, compact.findViewById<View>(R.id.widget_settings_button).visibility)
     }
 
@@ -750,10 +750,25 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(if (tier == TacticalHudTier.COMPACT_2X1) View.GONE else View.VISIBLE,
                 view.findViewById<View>(R.id.widget_settings_button).visibility)
             if (tier == TacticalHudTier.COMPACT_2X1) {
-                assertTrue(view.findViewById<TextView>(R.id.hud_battery_status).text.toString().startsWith("Charge · +1907mA"))
-                assertEquals(0, view.findViewById<LinearLayout>(R.id.hud_content_row).paddingEnd)
-                assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("~43m"))
-                assertTrue(!view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("penuh"))
+                val status = view.findViewById<TextView>(R.id.hud_battery_status)
+                val statusDetail = view.findViewById<TextView>(R.id.hud_battery_status_detail)
+                val metric = view.findViewById<TextView>(R.id.hud_metric_line)
+                val separator = view.findViewById<TextView>(R.id.hud_metric_separator)
+                val eta = view.findViewById<TextView>(R.id.hud_metric_detail)
+                val content = view.findViewById<LinearLayout>(R.id.hud_content_row)
+                val density = context.resources.displayMetrics.density
+
+                assertEquals("Charging", status.text.toString())
+                assertTrue(statusDetail.text.toString().contains("+1907mA"))
+                assertTrue(statusDetail.text.toString().contains("39.4°C"))
+                assertTrue(metric.text.toString().contains("+8.1W"))
+                assertTrue(metric.text.toString().contains("4.24V"))
+                assertEquals(View.VISIBLE, separator.visibility)
+                assertEquals("·", separator.text.toString())
+                assertEquals(View.VISIBLE, eta.visibility)
+                assertEquals("~43m", eta.text.toString())
+                assertEquals((14f * density).toInt(), content.paddingStart)
+                assertEquals((14f * density).toInt(), content.paddingEnd)
             } else {
                 assertEquals("Charging", view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
                 val expectedCurrent = if (tier == TacticalHudTier.MEDIUM_3X1) "+1907mA" else "+1907 mA"

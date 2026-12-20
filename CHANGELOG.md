@@ -1,3 +1,17 @@
+## 2026-12-20 — Tactical HUD Status Strip Regression Correction
+
+### Fixed
+- Added end ellipsis to the Tactical HUD metric separator so every runtime widget TextView satisfies the existing bounded-line and ellipsis guard.
+- Updated the compact 2×1 large-font upper bound to the provider's existing 9.5sp baseline; medium 10.5sp and full 12sp size checks remain unchanged.
+- Aligned compact-tier RemoteViews assertions with the full status label, separate current/temperature and power/voltage lines, independent charging ETA separator/detail, and 14dp horizontal insets.
+
+### Verification status
+- Source and regression-test corrections: implemented; provider typography and all unrelated runtime paths unchanged.
+- Local `./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug`: NOT RUN; this connected workspace has no target-branch checkout, Gradle wrapper, or configured Android SDK. Exact-HEAD GitHub Actions verification pending.
+- Physical itel P55 / itel OS widget QA: NOT RUN.
+
+---
+
 ## 2026-12-20 — Tactical HUD Status Strip Layout Alignment
 
 ### Fixed

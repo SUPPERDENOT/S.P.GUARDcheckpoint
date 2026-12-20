@@ -1,3 +1,17 @@
+## 2026-12-20 — Tactical HUD Status Strip Regression Correction
+
+- [x] Added `android:ellipsize="end"` to `hud_metric_separator`; the global TextView guard remains unchanged with no whitelist or exception.
+- [x] Updated compact 2×1 large-font bounds to 9.5sp; retained the existing medium 10.5sp and full 12sp tier checks.
+- [x] Aligned compact 2×1 RemoteViews assertions with full status label, current/temperature, power/voltage, visible ETA separator/detail, and density-scaled 14dp horizontal padding.
+- [x] Preserved `TacticalHudWidgetProvider.kt` typography and behavior; no provider source edit.
+- [ ] Focused Tactical HUD regression tests, full `testDebugUnitTest`, and `assembleDebug`: pending exact-HEAD CI.
+- [ ] Changelog Validation, Anti-Slop UI Audit Gate, Build / Unit Tests / APK Provenance: pending exact-HEAD CI.
+- [ ] Physical itel P55 / itel OS widget QA: NOT RUN.
+
+**Scope boundary:** no service, receiver, Room, `RECOVERY_HOLD`, Card Tap Action, refresh/theme flow, other widget, or charging ETA calculation changes.
+
+---
+
 ## 2026-12-20 — Tactical HUD and Widget Telemetry Consistency
 
 - [x] Compared all scoped widget source, layout, test, and documentation files against baseline `e784013edbbf5e45a11bc30d176008204f71113d`; inspected Git blob SHAs matched.
