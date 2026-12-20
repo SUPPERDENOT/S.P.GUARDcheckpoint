@@ -118,9 +118,9 @@ object TacticalHudTierResolver {
                     }
                     val candidates = orientationMatches.ifEmpty { sizes }
                     candidates.maxWithOrNull(
-                        compareBy<SizeF> {
-                            if (isLandscape) it.width / it.height else it.height / it.width
-                        }.thenBy { it.width * it.height }.thenBy { it.width }
+                        compareBy<SizeF> { it.width * it.height }
+                            .thenBy { it.width }
+                            .thenBy { it.height }
                     )
                 }
                 else -> null
