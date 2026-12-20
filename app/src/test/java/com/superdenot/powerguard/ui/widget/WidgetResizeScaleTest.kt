@@ -185,10 +185,10 @@ class WidgetResizeScaleTest {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 320)
             putParcelableArrayList(
                 AppWidgetManager.OPTION_APPWIDGET_SIZES,
-                arrayListOf(SizeF(110f, 140f), SizeF(320f, 48f), SizeF(200f, 48f))
+                arrayListOf(SizeF(110f, 140f), SizeF(150f, 180f), SizeF(320f, 48f), SizeF(200f, 48f))
             )
         }
-        assertEquals(110, TacticalHudTierResolver.resolveWidthDp(options, isLandscape = false, sdkInt = 31))
+        assertEquals(150, TacticalHudTierResolver.resolveWidthDp(options, isLandscape = false, sdkInt = 31))
         assertEquals(320, TacticalHudTierResolver.resolveWidthDp(options, isLandscape = true, sdkInt = 31))
     }
 
@@ -196,7 +196,7 @@ class WidgetResizeScaleTest {
         val empty = Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 188)
             putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 302)
-            putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf())
+            putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf<SizeF>())
         }
         assertEquals(188, TacticalHudTierResolver.resolveWidthDp(empty, isLandscape = false, sdkInt = 31))
         assertEquals(302, TacticalHudTierResolver.resolveWidthDp(empty, isLandscape = true, sdkInt = 31))
