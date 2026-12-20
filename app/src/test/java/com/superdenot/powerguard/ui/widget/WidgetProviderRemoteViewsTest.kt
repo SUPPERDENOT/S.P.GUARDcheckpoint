@@ -26,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import com.superdenot.powerguard.PowerGuardTestApplication
 import com.superdenot.powerguard.R
+import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
