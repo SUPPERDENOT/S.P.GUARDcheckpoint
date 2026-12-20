@@ -855,7 +855,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(expected, bento.findViewById<TextView>(R.id.hub_updated_at).text.toString())
     }
 
-    @Test fun widgetPrimaryTextPolarityAndDipTypographyRemainExplicit() {
+    @Test fun widgetPrimaryTextPolarityAndTypographyRemainExplicit() {
         val dark = render(PrecisionTelemetryWidgetProvider(), config = WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK))
         val light = render(PrecisionTelemetryWidgetProvider(), config = WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT))
         assertEquals(0xFFF8FAFC.toInt(), dark.findViewById<TextView>(R.id.battery_percent).currentTextColor)
