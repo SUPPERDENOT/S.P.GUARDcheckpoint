@@ -1,8 +1,8 @@
 ## 2026-12-20 — Tactical HUD and Widget Telemetry Consistency
 
 ### Fixed
-- Tactical HUD now applies three width tiers: 4×1 retains tank, percentage, Gear, spaced telemetry and SOH fallback; 3×1 hides only the tank while retaining percentage/Gear; 2×1 hides tank, percentage and Gear and uses tighter text sizing.
-- The 3×1 and 2×1 ETA slot now appears only for `Charging` with a positive charging ETA. Discharging, Full, Not charging, Unknown and unavailable ETA states omit the slot without a dangling separator or SOH fallback.
+- Tactical HUD Status Strip applies three width tiers: 4×1 retains tank, percentage and Gear; 3×1 hides only the tank while retaining percentage/Gear; 2×1 hides tank, percentage and Gear and uses tighter text sizing. SOH is not rendered in the Status Strip at any tier; other widget providers and SOH telemetry remain unchanged.
+- Tactical HUD Status Strip ETA appears only while `Charging` with a positive charging ETA. Discharging, Full, Not charging, Unknown and unavailable ETA states omit the ETA slot without a dangling separator. Shared `chargingEta()` formatting, including the `penuh` suffix, remains unchanged.
 - Centralized current/power polarity in `WidgetTelemetrySnapshot.normalizedForDisplay()` for Tactical HUD and DIAGNOSTIK. Charging is positive, Discharging is negative, zero has no sign, and unavailable values remain unavailable.
 - Charging ETA formatting now retains `penuh` for hour-based durations.
 - DIAGNOSTIK header Gear no longer has stacked right padding; both 3×2 and 4×2 layouts retain their outer card inset and centered timestamp.
