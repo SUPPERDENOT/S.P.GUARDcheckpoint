@@ -1,3 +1,16 @@
+## 2026-12-20 — Tactical HUD canonical status wording
+
+### Fixed
+- Removed abbreviated status aliases from Tactical HUD rendering. All width tiers now retain the full canonical battery status wording; the existing bounded single-line end-ellipsis behavior handles genuine overflow.
+- Updated the 2×1 regression assertion to require the full `Discharging` label. No widget geometry, typography sizes, spacing, telemetry grouping, ETA visibility, or service behavior changed.
+
+### Verification status
+- Source, regression test, and wording-policy updates: implemented on PR #24 branch.
+- Focused widget tests, full unit tests, Android debug build, Anti-Slop UI Audit Gate, and exact-HEAD CI: PENDING.
+- Physical-device QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+
+---
+
 ## 2026-12-20 — Tactical HUD Status Strip tier alignment
 
 ### Changed

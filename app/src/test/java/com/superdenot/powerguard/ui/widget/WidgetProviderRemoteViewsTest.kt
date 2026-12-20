@@ -291,7 +291,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.GONE, gear.visibility)
         assertEquals(14f, contentRow.paddingStart / density, 0.5f)
         assertEquals(14f, contentRow.paddingEnd / density, 0.5f)
-        assertTrue(status.text.toString().startsWith("Disch."))
+        assertTrue(status.text.toString().startsWith("Discharging"))
         assertTrue(status.text.toString().contains("-555mA"))
         assertTrue(status.text.toString().contains("39.6°C"))
         assertTrue(metrics.text.toString().contains("-2.2W"))

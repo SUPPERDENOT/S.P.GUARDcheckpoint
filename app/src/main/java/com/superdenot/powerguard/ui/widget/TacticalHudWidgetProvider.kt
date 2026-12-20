@@ -2,8 +2,6 @@ package com.superdenot.powerguard.ui.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.graphics.Paint
-import android.graphics.Typeface
 import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
@@ -66,39 +64,14 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         }
 
         val status = WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
-        val compactStatus = when (status) {
-            "Charging" -> "Chg."
-            "Discharging" -> "Disch."
-            "Not Charging" -> "Not Chg."
-            else -> status
-        }
         fun compactIfNeeded(value: String): String = if (compactUnits) value.replace(" ", "") else value
         val current = compactIfNeeded(WidgetTelemetryFormatter.current(telemetry.currentMa))
         val temperature = compactIfNeeded(WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius))
 
-        // Prefer the full status label; abbreviate only when the measured line cannot fit its tier.
         val startInset = if (small) 14 else if (medium) 10 else 8
         val endInset = if (small) 14 else 48
-        val leadingContent = when {
-            small -> 0
-            medium -> 38
-            else -> tankWidth + 5 + 30 + 12
-        }
-        val textMargins = when {
-            small -> 0
-            medium -> 4
-            else -> 14
-        }
-        val availableWidthPx = px(
-            (resolvedWidth - startInset - endInset - leadingContent - textMargins).coerceAtLeast(1)
-        )
-        val line1Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = line1TextSize * density
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-        }
-        val fullStatusLine = "$status • $current • $temperature"
-        val statusFits = line1Paint.measureText(fullStatusLine) * line1ScaleX <= availableWidthPx
-        val line1 = "${if (statusFits) status else compactStatus} • $current • $temperature"
+        // Keep canonical status wording at every width; the bounded TextView handles genuine overflow.
+        val line1 = "$status • $current • $temperature"
 
         val power = compactIfNeeded(WidgetTelemetryFormatter.power(telemetry.powerWatt))
         val voltage = compactIfNeeded(WidgetTelemetryFormatter.voltage(telemetry.voltageMv))

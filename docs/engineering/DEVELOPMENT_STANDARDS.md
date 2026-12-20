@@ -19,6 +19,7 @@ Upstream references inform decisions; they do not automatically override project
 ## 2. Product and engineering principles
 
 - **Diagnostic integrity:** measured facts, estimates, unavailable readings, and interpretations must be clearly distinguished.
+- **Canonical UI wording:** never use shortened aliases for user-facing statuses, labels, or estimates. Keep the full canonical wording at every supported width; solve space constraints through layout and typography, using end ellipsis only for genuine overflow. Standard technical units and established technical acronyms are not abbreviated aliases.
 - **Evidence before claims:** do not assert charging protocol, fast-charge technology, hardware failure, or anomaly cause without sufficient evidence.
 - **Minimalist Appearance, Advanced Diagnostics:** retain the approved Industrial Instrument identity in `DESIGN.md`.
 - **One source of truth:** avoid duplicated state, controls, calculations, and data pipelines.

@@ -1,3 +1,15 @@
+## 2026-12-20 — Tactical HUD canonical status wording
+
+- [x] Confirmed PR #24 remains OPEN / UNMERGED and branch HEAD is `bee817422932fcdf9f1d3349fbafa99ff848c562`.
+- [x] Confirmed CL2221 failure is isolated to the 2×1 regression assertion expecting the abbreviated `Disch.` label.
+- [x] Removed status alias selection from Tactical HUD; full canonical status text is now used at every width tier.
+- [x] Updated the regression assertion to require `Discharging` and aligned `DESIGN.md` plus `DEVELOPMENT_STANDARDS.md` with the no-alias rule.
+- [x] Preserved widget dimensions, typography sizes, padding, telemetry grouping, ETA behavior, and all protected monitoring/data paths.
+- [ ] Focused widget tests, full unit tests, Android debug build, Changelog Validation, Anti-Slop UI Audit Gate, and exact-HEAD JUnit/provenance inspection: PENDING.
+- [ ] Physical QA on itel P55 / Peluncur OS itel 13.0.0.113: NOT RUN.
+
+---
+
 ## 2026-12-20 — Tactical HUD Status Strip tier alignment
 
 - [x] Confirmed PR #24 is OPEN / UNMERGED and inspected its current branch HEAD before editing.
