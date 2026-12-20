@@ -46,11 +46,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         } * fontFit
         val percentSp = (if (medium) 15f else 21f) * fontFit
 
-        val statusLabel = if (compact) {
-            WidgetTelemetryFormatter.tacticalHudCompactStatus(telemetry)
-        } else {
-            WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
-        }
+        val statusLabel = WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
+            .replace("Not charging", "Not Charging")
         val currentAndTemperature = if (compact) {
             WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(telemetry)
         } else {
@@ -117,7 +114,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hud_battery_percent, if (compact) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.widget_settings_button, if (compact) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.hud_battery_status_detail, View.VISIBLE)
-            val showEta = fullEta != null || (compact && compactEta != null)
+            val showEta = detailLine.isNotBlank() &&
+                telemetry.batteryChargeStatus == BatteryChargeStatus.CHARGING
             setViewVisibility(R.id.hud_metric_detail, if (showEta) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.hud_metric_separator, if (showEta) View.VISIBLE else View.GONE)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_SP, 20f * fontFit)
@@ -125,8 +123,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             // A hidden Gear must not reserve any width in 2×1; the content consumes the full capsule.
             setViewPadding(
                 R.id.hud_content_row,
-                px(if (compact) 12 else 8), 0,
-                px(if (compact) 12 else 40), 0
+                px(if (compact) 14 else 8), 0,
+                px(if (compact) 14 else 40), 0
             )
         }
     }

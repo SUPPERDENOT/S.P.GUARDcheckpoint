@@ -1197,4 +1197,138 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(gradient.hasAlpha())
     }
 
+
+
+    @Test fun tacticalStatusStripUsesFullStatusLabelsAndSeparatesEtaVisibility() {
+        val widths = listOf(180 to 991, 240 to 992, 320 to 993)
+        val cases = listOf(
+            BatteryChargeStatus.DISCHARGING to "Discharging",
+            BatteryChargeStatus.CHARGING to "Charging",
+            BatteryChargeStatus.NOT_CHARGING to "Not Charging"
+        )
+        widths.forEach { (width, id) ->
+            setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
+            cases.forEach { (status, label) ->
+                val state = snapshot.copy(telemetry = snapshot.telemetry.copy(
+                    batteryChargeStatus = status,
+                    isChargingStatusAvailable = true,
+                    isPowerConnected = status == BatteryChargeStatus.CHARGING,
+                    chargingEtaMinutes = if (status == BatteryChargeStatus.CHARGING) 80L else null,
+                    isChargingEtaTracking = status == BatteryChargeStatus.CHARGING
+                ))
+                val view = TacticalHudWidgetProvider().createRemoteViews(context, state, id, WidgetConfig())
+                    .apply(context, FrameLayout(context))
+                assertEquals(label, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+                assertFalse(collectTextValues(view).any { it == "Disch." || it == "Chg." || it == "Not Chg." })
+                val expectedEta = status == BatteryChargeStatus.CHARGING
+                assertEquals(if (expectedEta) View.VISIBLE else View.GONE,
+                    view.findViewById<View>(R.id.hud_metric_detail).visibility)
+                assertEquals(if (expectedEta) View.VISIBLE else View.GONE,
+                    view.findViewById<View>(R.id.hud_metric_separator).visibility)
+                if (expectedEta) assertEquals("·", view.findViewById<TextView>(R.id.hud_metric_separator).text.toString())
+            }
+        }
+    }
+
+    @Test fun tacticalStatusStripHidesEtaAndSeparatorWhenChargingEtaIsUnavailable() {
+        val noEta = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true,
+            isPowerConnected = true,
+            chargingEtaMinutes = null,
+            isChargingEtaTracking = false
+        ))
+        listOf(180 to 994, 240 to 995, 320 to 996).forEach { (width, id) ->
+            setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
+            val view = TacticalHudWidgetProvider().createRemoteViews(context, noEta, id, WidgetConfig())
+                .apply(context, FrameLayout(context))
+            assertEquals(View.GONE, view.findViewById<View>(R.id.hud_metric_detail).visibility)
+            assertEquals(View.GONE, view.findViewById<View>(R.id.hud_metric_separator).visibility)
+            assertTrue(view.findViewById<TextView>(R.id.hud_metric_detail).text.isNullOrEmpty())
+        }
+    }
+
+    @Test fun tacticalStatusStripTierVisibilityCenteringAndCompactInsetsAreStable() {
+        val density = context.resources.displayMetrics.density
+        listOf(180 to 997, 240 to 998, 320 to 999).forEach { (width, id) ->
+            setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
+            val view = TacticalHudWidgetProvider().createRemoteViews(context, snapshot, id, WidgetConfig())
+                .apply(context, FrameLayout(context))
+            val compact = width == 180
+            val medium = width == 240
+            assertEquals(if (width == 320) View.VISIBLE else View.GONE,
+                view.findViewById<View>(R.id.hud_battery_tank).visibility)
+            assertEquals(if (compact) View.GONE else View.VISIBLE,
+                view.findViewById<View>(R.id.hud_battery_percent).visibility)
+            assertEquals(if (compact) View.GONE else View.VISIBLE,
+                view.findViewById<View>(R.id.widget_settings_button).visibility)
+            val content = view.findViewById<LinearLayout>(R.id.hud_content_row)
+            assertEquals(if (compact) 14f else 8f, content.paddingStart / density, 0.5f)
+            assertEquals(if (compact) 14f else 40f, content.paddingEnd / density, 0.5f)
+            assertEquals(Gravity.CENTER, view.findViewById<LinearLayout>(R.id.hud_status_row).gravity)
+            assertEquals(Gravity.CENTER, view.findViewById<LinearLayout>(R.id.hud_metric_row).gravity)
+            assertEquals(LinearLayout.HORIZONTAL, view.findViewById<LinearLayout>(R.id.hud_metric_row).orientation)
+            assertEquals(if (compact) 9.5f else if (medium) 10.5f else 12f,
+                view.findViewById<TextView>(R.id.hud_metric_line).textSize / density, 0.5f)
+        }
+    }
+
+    @Test fun tacticalStatusStripKeepsSohInDedicatedWidgetAndHandlesFourDigitCurrentText() {
+        val density = context.resources.displayMetrics.density
+        val longTelemetry = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true,
+            isPowerConnected = false,
+            currentMa = 1450,
+            powerWatt = 3.0f,
+            voltageMv = 3910,
+            temperatureCelsius = 38.8f,
+            sohPercent = 96f
+        ))
+        listOf(180 to 1001, 240 to 1002).forEach { (width, id) ->
+            setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
+            val view = TacticalHudWidgetProvider().createRemoteViews(context, longTelemetry, id, WidgetConfig())
+                .apply(context, FrameLayout(context))
+            assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("-1450mA"))
+            assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("-3.0W"))
+            assertFalse(collectTextValues(view).any { it.contains("SOH") })
+            val widthPx = (width * density).toInt()
+            val heightPx = (48 * density).toInt()
+            view.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY))
+            view.layout(0, 0, widthPx, heightPx)
+            listOf(R.id.hud_battery_status, R.id.hud_battery_status_detail, R.id.hud_metric_line).forEach { textId ->
+                val textView = view.findViewById<TextView>(textId)
+                assertEquals("No ellipsis at ${width}dp for ${textView.text}", 0,
+                    textView.layout?.getEllipsisCount(0) ?: 0)
+            }
+        }
+        val chargingLong = longTelemetry.copy(telemetry = longTelemetry.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.CHARGING,
+            isPowerConnected = true,
+            currentMa = 2350,
+            chargingEtaMinutes = 80L,
+            isChargingEtaTracking = true
+        ))
+        listOf(180 to 1003, 240 to 1004).forEach { (width, id) ->
+            setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
+            val view = TacticalHudWidgetProvider().createRemoteViews(context, chargingLong, id, WidgetConfig())
+                .apply(context, FrameLayout(context))
+            assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("+2350mA"))
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hud_metric_separator).visibility)
+            val widthPx = (width * density).toInt()
+            val heightPx = (48 * density).toInt()
+            view.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY))
+            view.layout(0, 0, widthPx, heightPx)
+            listOf(R.id.hud_battery_status, R.id.hud_battery_status_detail, R.id.hud_metric_line, R.id.hud_metric_detail).forEach { textId ->
+                val textView = view.findViewById<TextView>(textId)
+                assertEquals("No ellipsis at ${width}dp for ${textView.text}", 0,
+                    textView.layout?.getEllipsisCount(0) ?: 0)
+            }
+        }
+        val precision = render(PrecisionTelemetryWidgetProvider())
+        assertEquals("SOH 96%", precision.findViewById<TextView>(R.id.metric_line_two).text.toString())
+    }
+
 }
