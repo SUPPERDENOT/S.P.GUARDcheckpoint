@@ -195,6 +195,51 @@ class WidgetProviderRemoteViewsTest {
         assertFalse(footer.includeFontPadding)
     }
 
+    @Test fun tacticalStatusStripOmitsSohAndDischargingEtaAcrossAllWidthTiers() {
+        val discharging = snapshot.copy(
+            telemetry = snapshot.telemetry.copy(
+                batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
+                isChargingStatusAvailable = true,
+                isPowerConnected = false,
+                dischargingEtaMinutes = 80L,
+                dischargingEtaUpdatedAtMillis = System.currentTimeMillis(),
+                sohPercent = 96f
+            )
+        )
+        val compactId = 981
+        setWidgetOptions(compactId, TacticalHudWidgetProvider::class.java, 180, 40)
+        val compact = TacticalHudWidgetProvider().createRemoteViews(context, discharging, compactId, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        assertFalse(collectTextValues(compact).any { it.contains("SOH") || it.contains("~1j20m") })
+
+        val mediumId = 982
+        setWidgetOptions(mediumId, TacticalHudWidgetProvider::class.java, 240, 40)
+        val medium = TacticalHudWidgetProvider().createRemoteViews(context, discharging, mediumId, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        assertEquals("", medium.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
+        assertFalse(collectTextValues(medium).any { it.contains("SOH") || it.contains("~1j 20m") })
+
+        val fullId = 983
+        setWidgetOptions(fullId, TacticalHudWidgetProvider::class.java, 320, 40)
+        val full = TacticalHudWidgetProvider().createRemoteViews(context, discharging, fullId, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        assertEquals("", full.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
+        assertFalse(collectTextValues(full).any { it.contains("SOH") || it.contains("~1j 20m") })
+
+        val charging = discharging.copy(
+            telemetry = discharging.telemetry.copy(
+                batteryChargeStatus = BatteryChargeStatus.CHARGING,
+                isPowerConnected = true,
+                chargingEtaMinutes = 80L,
+                isChargingEtaTracking = true
+            )
+        )
+        val chargingFull = TacticalHudWidgetProvider().createRemoteViews(context, charging, fullId, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        assertEquals("~1j 20m penuh", chargingFull.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
+        assertFalse(collectTextValues(chargingFull).any { it.contains("SOH") })
+    }
+
         @Test fun tacticalStatusStripShowsConfiguredCompanionMetricsAndTwoStatusRows() {
         val config = WidgetConfig(
             metricOrder = listOf(WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
