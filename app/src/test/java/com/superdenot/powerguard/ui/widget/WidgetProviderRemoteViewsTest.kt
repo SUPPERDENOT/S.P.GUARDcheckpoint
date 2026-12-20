@@ -779,13 +779,15 @@ class WidgetProviderRemoteViewsTest {
                 assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains(expectedVoltage))
                 assertEquals("~43m penuh",
                     view.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
+                val statusRow = view.findViewById<LinearLayout>(R.id.hud_status_row)
+                val metricRow = view.findViewById<LinearLayout>(R.id.hud_metric_row)
+                listOf(statusRow.getChildAt(0), statusRow.getChildAt(1),
+                    metricRow.getChildAt(0), metricRow.getChildAt(1)).forEach { child ->
+                    val params = child.layoutParams as LinearLayout.LayoutParams
+                    assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, params.width)
+                    assertEquals(0f, params.weight, 0f)
+                }
                 if (tier == TacticalHudTier.MEDIUM_3X1) {
-                    val statusRow = view.findViewById<LinearLayout>(R.id.hud_status_row)
-                    val metricRow = view.findViewById<LinearLayout>(R.id.hud_metric_row)
-                    listOf(statusRow.getChildAt(0), statusRow.getChildAt(1),
-                        metricRow.getChildAt(0), metricRow.getChildAt(1)).forEach { child ->
-                        assertEquals(1f, (child.layoutParams as LinearLayout.LayoutParams).weight, 0f)
-                    }
                     val textColumn = view.findViewById<LinearLayout>(R.id.hud_text_column)
                     assertEquals(0, (textColumn.layoutParams as LinearLayout.LayoutParams).marginEnd)
                     assertEquals((40f * context.resources.displayMetrics.density).toInt(),
