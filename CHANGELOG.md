@@ -1,3 +1,15 @@
+## 2026-12-21 — Widget Accent Pixel Diagnostics (Corrective Iteration 7)
+
+- [x] Added explicit CI stdout diagnostics for the rendered accent frame: bitmap width/height and density, device density, stroke width, outer inset, sample coordinate, actual/expected ARGB, and vertical/horizontal pixel samples.
+- [x] Preserved strict expected RGB checks for both ELECTRIC_COBALT and SPG_CYAN; no bitmap-inequality fallback or relaxed palette comparison.
+- [x] Kept WidgetFrameRenderer production code unchanged because current evidence does not yet establish a renderer defect.
+- [ ] Exact-HEAD unit tests, three required CI jobs, JUnit XML, APK/provenance artifacts and SHA-256: pending next exact-HEAD run.
+- [ ] Physical itel P55 in-place upgrade from CL2248 without deleting existing widgets: NOT RUN.
+
+**Prior CI evidence:** CL2254 Run ID 50848690884 attempt 1 was cancelled after the build/test step remained active for about 30 minutes; attempt 2 completed the test task in 1m51s with 781 tests and one remaining failure in `widgetRemoteViewsKeepDistinctAccentPaletteTintsAcrossWidgetInstances`. No JUnit XML or APK/provenance artifacts were uploaded because the test task failed. The failure's detailed pixel values were not emitted in the Gradle summary; this iteration adds explicit stdout diagnostics.
+
+---
+
 ## 2026-12-21 — Widget Regression Test Alignment (Corrective Iteration 6)
 
 ### Corrected

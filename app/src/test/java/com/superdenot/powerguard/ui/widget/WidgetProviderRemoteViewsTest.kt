@@ -193,6 +193,19 @@ class WidgetProviderRemoteViewsTest {
             val samples = candidates.joinToString { (sampleY, color) ->
                 "$sampleY:${String.format(java.util.Locale.US, "#%08X", color)}"
             }
+            val horizontalSamples = (-2..2).joinToString { offset ->
+                val sampleX = (x + offset).coerceIn(0, frame.width - 1)
+                val row = candidates.joinToString { (sampleY, _) ->
+                    "${String.format(java.util.Locale.US, "#%08X", frame.getPixel(sampleX, sampleY))}"
+                }
+                "x=$sampleX[$row]"
+            }
+            println(
+                "SPG_FRAME_PIXEL_DIAGNOSTIC palette=$paletteName bitmap=${frame.width}x${frame.height} " +
+                    "bitmapDensity=${frame.density} deviceDensity=$density strokeWidthPx=${geometry.strokeWidthPx} " +
+                    "outerInsetPx=${geometry.outerInsetPx} sample=($x,$y) actualARGB=$actualHex " +
+                    "expectedARGB=$expectedHex verticalSamples=[$samples] horizontalSamples=[$horizontalSamples]"
+            )
             assertTrue(
                 "$paletteName outer-rim RGB mismatch; sample=($x,$y), bitmap=${frame.width}×${frame.height}, " +
                     "density=$density, strokeWidthPx=${geometry.strokeWidthPx}, outerInsetPx=${geometry.outerInsetPx}, " +

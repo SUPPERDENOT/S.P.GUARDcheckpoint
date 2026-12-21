@@ -1,3 +1,15 @@
+## 2026-12-21 — Widget Accent Pixel Diagnostics (Corrective Iteration 7)
+
+- [x] Added stdout diagnostics for bitmap dimensions/density, device density, stroke width, outer inset, coordinates, actual/expected ARGB, and vertical/horizontal pixel samples.
+- [x] Kept strict expected RGB assertions for ELECTRIC_COBALT and SPG_CYAN; no inequality-only fallback and no production renderer change without evidence.
+- [x] CL2254 attempt 1 timed out/cancelled at the build/test step; same-HEAD attempt 2 ran 781 tests with one remaining accent-frame pixel failure.
+- [ ] Inspect diagnostic CI output and establish the exact pixel/root cause.
+- [ ] Exact-HEAD full unit tests/build and all three required CI jobs: pending.
+- [ ] JUnit XML and APK/provenance artifacts/checksum: pending.
+- [ ] Physical itel P55 in-place upgrade from CL2248 without deleting existing widgets: NOT RUN.
+
+---
+
 ## 2026-12-21 — Widget Regression Test Alignment (Corrective Iteration 6)
 
 - [x] Updated unavailable charging ETA assertions to require both `hud_metric_detail` and `hud_metric_separator` to be `GONE`.
