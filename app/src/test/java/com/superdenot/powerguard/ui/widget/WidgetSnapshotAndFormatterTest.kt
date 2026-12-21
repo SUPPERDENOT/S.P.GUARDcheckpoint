@@ -686,12 +686,13 @@ class WidgetSnapshotAndFormatterTest {
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
             chargingEtaMinutes = 0L
         )
-        assertEquals("Menghitung…", WidgetTelemetryFormatter.chargingEta(zeroEtaCharging))
+        assertEquals(WidgetTelemetryFormatter.PLACEHOLDER_DASH, WidgetTelemetryFormatter.chargingEta(zeroEtaCharging))
+        assertEquals("Menghitung…", WidgetTelemetryFormatter.chargingEta(zeroEtaCharging.copy(isChargingEtaTracking = true)))
         val zeroEtaDischarging = zeroRate.copy(
             dischargingEtaMinutes = 0L,
             dischargingEtaUpdatedAtMillis = System.currentTimeMillis()
         )
-        assertEquals("—", WidgetTelemetryFormatter.batteryEta(zeroEtaDischarging))
+        assertEquals(WidgetTelemetryFormatter.PLACEHOLDER_DASH, WidgetTelemetryFormatter.batteryEta(zeroEtaDischarging))
         val store = WidgetSnapshotStore(context)
         store.updateBatteryStatus(84, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true)
         assertEquals(84, store.readSnapshot().telemetry.batteryPercent)

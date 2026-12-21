@@ -72,7 +72,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
 
         val compactEta = WidgetTelemetryFormatter.tacticalHudCompactEta(telemetry)
         val fullEta = if (telemetry.batteryChargeStatus == BatteryChargeStatus.CHARGING) {
-            WidgetTelemetryFormatter.chargingEta(telemetry).takeIf { it !in setOf("Penuh", "Nonaktif", "—") }
+            WidgetTelemetryFormatter.chargingEta(telemetry).takeIf { it !in setOf("Penuh", "Nonaktif", WidgetTelemetryFormatter.PLACEHOLDER_DASH) }
         } else null
         val etaText = if (compact) compactEta else fullEta
 

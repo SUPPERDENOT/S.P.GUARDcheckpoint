@@ -99,6 +99,8 @@ internal fun WidgetTelemetrySnapshot.sanitizedForWidget(): WidgetTelemetrySnapsh
 
 data class WidgetBenchmarkSnapshot(val topChargerName: String? = null, val topSustainedPowerW: Double? = null, val stabilityPercent: Int? = null)
 object WidgetTelemetryFormatter {
+    const val PLACEHOLDER_DASH = "—"
+
     fun current(v: Int?): String = v?.let { if (it == 0) "0 mA" else String.format(Locale.US, "%+d mA", it) } ?: "—"
     fun currentForStatus(v: Int?, status: BatteryChargeStatus, powerConnected: Boolean, compact: Boolean): String {
         if (v == null) return "—"
@@ -167,7 +169,7 @@ object WidgetTelemetryFormatter {
         val eta = chargingEta(s)
         return when {
             eta.startsWith("~") -> eta.removeSuffix(" penuh").replace(" ", "")
-            eta == "Penuh" || eta == "Nonaktif" -> null
+            eta == "Penuh" || eta == "Nonaktif" || eta == PLACEHOLDER_DASH -> null
             else -> eta
         }
     }
@@ -188,7 +190,7 @@ object WidgetTelemetryFormatter {
         if (s.isPowerConnected && s.batteryPercent == 100) return "Penuh"
         return when (s.batteryChargeStatus) {
             BatteryChargeStatus.DISCHARGING, BatteryChargeStatus.NOT_CHARGING -> "Nonaktif"
-            BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.takeIf { it > 0L }?.let { formatCompactEta(it, charging = true) } ?: if (s.isChargingEtaTracking) "Menghitung…" else "—"
+            BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.takeIf { it > 0L }?.let { formatCompactEta(it, charging = true) } ?: if (s.isChargingEtaTracking) "Menghitung…" else PLACEHOLDER_DASH
             BatteryChargeStatus.FULL -> "Nonaktif"
             BatteryChargeStatus.UNKNOWN -> "Belum tersedia"
         }
@@ -201,13 +203,13 @@ object WidgetTelemetryFormatter {
             val age = s.dischargingEtaUpdatedAtMillis?.let { nowMillis - it }
             return if (s.dischargingEtaMinutes?.let { it > 0L } == true && age != null && age in 0L..MAX_DISCHARGE_ETA_AGE_MS) {
                 formatCompactEta(s.dischargingEtaMinutes, charging = false)
-            } else if (s.batteryPercent != null && s.designCapacityMah != null) "Menghitung…" else "—"
+            } else if (s.batteryPercent != null && s.designCapacityMah != null) "Menghitung…" else PLACEHOLDER_DASH
         }
         return when (s.batteryChargeStatus) {
             BatteryChargeStatus.FULL -> "Penuh"
             BatteryChargeStatus.CHARGING -> "Mengisi daya"
-            BatteryChargeStatus.DISCHARGING -> if (s.batteryPercent != null && s.designCapacityMah != null) "Menghitung…" else "—"
-            BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN -> "—"
+            BatteryChargeStatus.DISCHARGING -> if (s.batteryPercent != null && s.designCapacityMah != null) "Menghitung…" else PLACEHOLDER_DASH
+            BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN -> PLACEHOLDER_DASH
         }
     }
 

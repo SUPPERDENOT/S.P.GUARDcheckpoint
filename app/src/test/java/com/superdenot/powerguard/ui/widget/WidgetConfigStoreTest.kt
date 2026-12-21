@@ -20,7 +20,7 @@ class WidgetConfigStoreTest {
     @get:Rule val temporaryFolder = TemporaryFolder()
 
     @Test
-    fun migratesLegacySystemDynamicAccentToElectricCobaltWithoutResettingOtherSettings() = runBlocking {
+    fun preservesLegacySystemDynamicAccentAndOtherUserSettingsDuringSchemaMigration() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         try {
             val dataStore = PreferenceDataStoreFactory.create(
@@ -36,17 +36,51 @@ class WidgetConfigStoreTest {
             val store = WidgetConfigStore(dataStore, Unit)
             val migrated = store.read(404)
 
-            assertEquals(WidgetAccentPalette.ELECTRIC_COBALT, migrated.accentPalette)
+            assertEquals(WidgetAccentPalette.SYSTEM_DYNAMIC, migrated.accentPalette)
             assertEquals(WidgetBrightnessMode.LIGHT, migrated.brightnessMode)
             assertEquals(15, migrated.backgroundOpacityPercent)
             assertEquals(WidgetFrameStyle.DOUBLE_RIM, migrated.frameStyle)
 
             val persisted = dataStore.data.first()
             assertEquals(1, persisted[intPreferencesKey("widget_404_schema_version")])
-            assertEquals(WidgetAccentPalette.ELECTRIC_COBALT.name, persisted[stringPreferencesKey("widget_404_accent")])
+            assertEquals(WidgetAccentPalette.SYSTEM_DYNAMIC.name, persisted[stringPreferencesKey("widget_404_accent")])
         } finally {
             scope.cancel()
         }
+    }
+
+    @Test
+    fun savingElectricCobaltAfterLegacySystemDynamicMigrationAppliesImmediately() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val dataStore = PreferenceDataStoreFactory.create(
+                scope = scope,
+                produceFile = { temporaryFolder.newFile("accent_save.preferences_pb") }
+            )
+            dataStore.edit { preferences ->
+                preferences[stringPreferencesKey("widget_505_accent")] = WidgetAccentPalette.SYSTEM_DYNAMIC.name
+            }
+            val store = WidgetConfigStore(dataStore, Unit)
+            assertEquals(WidgetAccentPalette.SYSTEM_DYNAMIC, store.read(505).accentPalette)
+            store.save(505, store.read(505).copy(accentPalette = WidgetAccentPalette.ELECTRIC_COBALT))
+            assertEquals(WidgetAccentPalette.ELECTRIC_COBALT, store.read(505).accentPalette)
+        } finally { scope.cancel() }
+    }
+
+    @Test
+    fun unknownLegacyAccentFallsBackToSystemDynamic() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val dataStore = PreferenceDataStoreFactory.create(
+                scope = scope,
+                produceFile = { temporaryFolder.newFile("unknown_accent.preferences_pb") }
+            )
+            dataStore.edit { preferences ->
+                preferences[stringPreferencesKey("widget_606_accent")] = "UNRECOGNIZED_PALETTE"
+            }
+            val store = WidgetConfigStore(dataStore, Unit)
+            assertEquals(WidgetAccentPalette.SYSTEM_DYNAMIC, store.read(606).accentPalette)
+        } finally { scope.cancel() }
     }
 
     @Test

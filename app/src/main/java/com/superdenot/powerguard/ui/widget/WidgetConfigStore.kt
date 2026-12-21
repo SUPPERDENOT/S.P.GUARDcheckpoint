@@ -56,13 +56,9 @@ class WidgetConfigStore private constructor(private val dataStore: DataStore<Pre
     }
     private fun decode(p: Preferences, id: Int): WidgetConfig {
         fun string(suffix: String) = p[stringPreferencesKey(key(id, suffix))]
-        val schemaVersion = p[intPreferencesKey(key(id, "schema_version"))] ?: 0
-        val storedAccent = string("accent")
-        val accent = if (
-            schemaVersion < CURRENT_SCHEMA_VERSION &&
-            storedAccent == WidgetAccentPalette.SYSTEM_DYNAMIC.name
-        ) WidgetAccentPalette.ELECTRIC_COBALT
-        else enumValueOrDefault(storedAccent, WidgetAccentPalette.SYSTEM_DYNAMIC)
+        // Preserve every recognized user preference, including SYSTEM_DYNAMIC.
+        // Only null/unknown values fall back to the documented default.
+        val accent = enumValueOrDefault(string("accent"), WidgetAccentPalette.SYSTEM_DYNAMIC)
         return WidgetConfig(
             brightnessMode = enumValueOrDefault(string("brightness"), WidgetBrightnessMode.FOLLOW_APP),
             accentPalette = accent,

@@ -1,3 +1,19 @@
+## 2026-12-21 — Widget Regression Corrections (Atomic Corrective Commit 5)
+
+- [x] Removed the schema migration override that changed a recognized `SYSTEM_DYNAMIC` user preference; added migration-preservation, invalid-key fallback, and immediate save-to-`ELECTRIC_COBALT` regression coverage.
+- [x] Centralized the unavailable ETA marker as `WidgetTelemetryFormatter.PLACEHOLDER_DASH`; Telemetry Matrix subtitle visibility now checks the same marker used by formatters.
+- [x] Tactical HUD inline ETA and separator are hidden consistently for unavailable charging ETA across 2×1, 3×1, and 4×1 tiers; dedicated ETA slots retain the em-dash fallback.
+- [x] Bento Deck connected/unknown-battery state keeps `Terhubung` separate from the `—` battery percentage.
+- [x] Accent frame regression samples a defined pixel on the straight outer stroke and reports coordinates, dimensions, actual ARGB, and expected ARGB; it asserts each expected palette color rather than bitmap inequality.
+- [x] Zero ETA test distinguishes tracking OFF (`—`) from tracking ON (`Menghitung…`).
+- [ ] Exact-HEAD `testDebugUnitTest`, `assembleDebug`, and all three `android-ci.yml` jobs: pending.
+- [ ] JUnit XML suites/tests/failures/errors/skipped, Debug APK/provenance artifact IDs, and SHA-256: pending exact-HEAD CI.
+- [ ] Physical itel P55 / HiOS in-place upgrade from CL2248 without removing existing widgets: NOT RUN.
+
+**Protected scope:** source edits are limited to widget config/formatting/providers and their regression tests. Guardrail P0 behavior and Gradle application identity are not intentionally changed; verify the final Git diff before delivery.
+
+---
+
 ## 2026-12-21 — Widget Telemetry, Accent Migration, and Status Strip Polish (Patch 2)
 
 - [x] Patch 2A captures SystemClock.elapsedRealtime() immediately before the one-shot battery sensor/property read and passes it through updateTelemetry; BatteryMonitorService and PowerConnectionReceiver remain unchanged.

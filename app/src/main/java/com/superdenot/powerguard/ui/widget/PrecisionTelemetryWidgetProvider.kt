@@ -27,13 +27,13 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val etaSelection = effective.orderedVisibleMetrics().firstOrNull { it == WidgetMetric.CHARGING_ETA || it == WidgetMetric.BATTERY_ETA }
         val etaCharging = etaSelection == WidgetMetric.CHARGING_ETA || (etaSelection == null && charging)
         val etaCompatible = if (etaCharging) charging else !charging
-        val etaRaw = when { !etaCompatible -> "--"; etaCharging -> WidgetTelemetryFormatter.chargingEta(t); else -> WidgetTelemetryFormatter.batteryEta(t) }
+        val etaRaw = when { !etaCompatible -> WidgetTelemetryFormatter.PLACEHOLDER_DASH; etaCharging -> WidgetTelemetryFormatter.chargingEta(t); else -> WidgetTelemetryFormatter.batteryEta(t) }
         val etaValue = when {
-            etaRaw == "—" || etaRaw == "Penuh" -> "—"
+            etaRaw == WidgetTelemetryFormatter.PLACEHOLDER_DASH || etaRaw == "Penuh" -> WidgetTelemetryFormatter.PLACEHOLDER_DASH
             etaRaw == "Menghitung…" -> if ((etaCharging && t.isChargingEtaTracking) || (!etaCharging && t.batteryPercent != null && t.designCapacityMah != null)) "Menghitung…" else "—"
             etaRaw in setOf("Nonaktif", "Mengisi daya") -> "—"
             etaRaw.startsWith("~") -> etaRaw.removeSuffix(" penuh") + if (etaCharging) " penuh" else " tersisa"
-            else -> "—"
+            else -> WidgetTelemetryFormatter.PLACEHOLDER_DASH
         }
         val tankW = 32
         val tankH = 64

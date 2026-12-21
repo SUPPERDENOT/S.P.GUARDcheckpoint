@@ -145,7 +145,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hub_accessory_single_bluetooth_icon, if (singleBatteryUnknown) View.VISIBLE else View.GONE)
             setTextColor(R.id.hub_accessory_single_percent, palette.foreground)
             setTextViewText(R.id.hub_accessory_single_name, single?.name ?: last?.name.orEmpty())
-            setTextViewText(R.id.hub_accessory_single_detail, when { historyMode -> "Terakhir • ${historyTime}"; single?.batteryPercent != null -> "Baterai ${single.batteryPercent}%"; single != null -> "Baterai —"; else -> "" })
+            setTextViewText(R.id.hub_accessory_single_detail, when { historyMode -> "Terakhir • ${historyTime}"; single?.batteryPercent != null -> "Baterai ${single.batteryPercent}%"; single != null -> "Terhubung"; else -> "" })
             setTextViewText(R.id.hub_accessory_single_badge, "")
             setInt(R.id.hub_accessory_single_bluetooth_icon, "setColorFilter", 0xFF38BDF8.toInt())
             setTextColor(R.id.hub_accessory_single_name, palette.foreground)

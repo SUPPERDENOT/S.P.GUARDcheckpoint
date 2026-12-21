@@ -84,7 +84,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 val etaActive = (chargingEta && charging) || (batteryEta && discharging)
                 val raw = when {
                     !isEta -> WidgetTelemetryFormatter.metricValue(metric, telemetry)
-                    !etaActive -> "—"
+                    !etaActive -> WidgetTelemetryFormatter.PLACEHOLDER_DASH
                     chargingEta -> WidgetTelemetryFormatter.chargingEta(telemetry)
                     else -> WidgetTelemetryFormatter.batteryEta(telemetry)
                 }
@@ -93,13 +93,13 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     (batteryEta && discharging && telemetry.batteryPercent != null && telemetry.designCapacityMah != null)
                 val valueText = when {
                     !isEta -> WidgetTelemetryFormatter.metricValue(metric, telemetry)
-                    raw == "—" || raw in setOf("Penuh", "Nonaktif", "Mengisi daya") -> "—"
-                    calibrating -> if (canCalculate) "Menghitung…" else "—"
+                    raw == WidgetTelemetryFormatter.PLACEHOLDER_DASH || raw in setOf("Penuh", "Nonaktif", "Mengisi daya") -> WidgetTelemetryFormatter.PLACEHOLDER_DASH
+                    calibrating -> if (canCalculate) "Menghitung…" else WidgetTelemetryFormatter.PLACEHOLDER_DASH
                     raw.startsWith("~") -> raw.removeSuffix(" penuh")
-                    else -> "—"
+                    else -> WidgetTelemetryFormatter.PLACEHOLDER_DASH
                 }
                 val subtitle = when {
-                    !isEta || valueText == "--" -> ""
+                    !isEta || valueText == WidgetTelemetryFormatter.PLACEHOLDER_DASH -> ""
                     chargingEta -> "menuju penuh"
                     else -> "tersisa"
                 }

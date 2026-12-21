@@ -1,3 +1,18 @@
+## 2026-12-21 — Widget Regression Corrections (Atomic Corrective Commit 5)
+
+### Corrected
+- Preserve the valid per-widget `SYSTEM_DYNAMIC` accent preference during schema-version initialization. Only null or unrecognized accent keys fall back to `SYSTEM_DYNAMIC`; saving `ELECTRIC_COBALT` persists and immediately renders the newly selected palette.
+- Unify unavailable ETA handling with `WidgetTelemetryFormatter.PLACEHOLDER_DASH` (`—`). Telemetry Matrix now hides ETA subtitles for the unavailable placeholder, and Tactical HUD hides the ETA segment and separator at 2×1, 3×1, and 4×1 when charging ETA is unavailable.
+- Keep the connected Bluetooth accessory state explicit as `Terhubung` when its battery percentage is unavailable; the percentage remains `—`. Multi-accessory rows likewise retain `—` in the percentage field.
+- Replace broad frame-edge pixel searching with a deterministic sample at the center of the straight outer stroke. Assertion diagnostics include sample coordinates, bitmap dimensions, actual ARGB, and expected ARGB.
+- Align zero-ETA fixture expectations with `isChargingEtaTracking`: tracking OFF yields `—`; tracking ON yields `Menghitung…`.
+
+### Verification status
+- Source and regression-test corrections are committed atomically; exact-HEAD Android CI, complete JUnit XML inspection, Debug APK/provenance artifacts, and SHA-256 remain pending.
+- Physical itel P55 / HiOS in-place upgrade from CL2248 without removing existing widgets: NOT RUN.
+
+---
+
 ## 2026-12-21 — Widget Telemetry, Accent Migration, and Status Strip Polish (Patch 2)
 
 ### Fixed

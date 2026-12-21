@@ -173,19 +173,24 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(WidgetStyleResolver.ELECTRIC_COBALT, cobaltStyle.rimColor)
         assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, cyanStyle.rimColor)
 
-        fun frameContainsAccent(frame: Bitmap, accent: Int): Boolean {
-            val pixels = IntArray(frame.width * frame.height)
-            frame.getPixels(pixels, 0, frame.width, 0, 0, frame.width, frame.height)
-            return pixels.withIndex().any { (index, color) ->
-                val x = index % frame.width
-                val y = index / frame.width
-                (x < 6 || x >= frame.width - 6 || y < 6 || y >= frame.height - 6) && color == accent
-            }
+        fun assertOuterStrokePixel(frame: Bitmap, accent: Int, paletteName: String) {
+            val geometry = requireNotNull(
+                WidgetFrameRenderer.geometry(frame.width, frame.height, context.resources.displayMetrics.density, WidgetFrameStyle.DOUBLE_RIM)
+            )
+            // Center of the straight top stroke, away from rounded corners and AA boundaries.
+            val x = frame.width / 2
+            val y = geometry.outerInsetPx.toInt().coerceIn(0, frame.height - 1)
+            val actual = frame.getPixel(x, y)
+            val expectedHex = String.format(java.util.Locale.US, "#%08X", accent)
+            val actualHex = String.format(java.util.Locale.US, "#%08X", actual)
+            assertEquals(
+                "$paletteName outer-rim pixel at ($x,$y), bitmap=${frame.width}x${frame.height}: actual=$actualHex expected=$expectedHex",
+                accent,
+                actual
+            )
         }
-        assertTrue("ELECTRIC COBALT must be painted into the actual frame edge",
-            frameContainsAccent(cobaltFrame, WidgetStyleResolver.ELECTRIC_COBALT))
-        assertTrue("SPG CYAN must be painted into the actual frame edge",
-            frameContainsAccent(cyanFrame, WidgetStyleResolver.ELECTRIC_CYAN))
+        assertOuterStrokePixel(cobaltFrame, WidgetStyleResolver.ELECTRIC_COBALT, "ELECTRIC_COBALT")
+        assertOuterStrokePixel(cyanFrame, WidgetStyleResolver.ELECTRIC_CYAN, "SPG_CYAN")
         assertEquals(WidgetStyleResolver.ELECTRIC_COBALT,
             cobalt.findViewById<TextView>(R.id.widget_settings_button).currentTextColor)
         assertEquals(WidgetStyleResolver.ELECTRIC_CYAN,
@@ -678,7 +683,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("42.5 °C", precision.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", precision.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals(View.VISIBLE, precision.findViewById<View>(R.id.metric_line_two).visibility)
-        assertEquals("--", precision.findViewById<TextView>(R.id.battery_eta_line).text.toString())
+        assertEquals(WidgetTelemetryFormatter.PLACEHOLDER_DASH, precision.findViewById<TextView>(R.id.battery_eta_line).text.toString())
         listOf(tactical, matrix, precision).flatMap(::collectTextValues).forEach { value ->
             assertFalse("Unexpected clipping marker in: $value",
                 value.contains("...") || (value.contains("…") && value != "Menghitung…"))
@@ -901,7 +906,7 @@ class WidgetProviderRemoteViewsTest {
             base.copy(batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.UNKNOWN),
             base.copy(batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = null)
         )
-        listOf(140, 220).forEachIndexed { index, width ->
+        listOf(140, 220, 320).forEachIndexed { index, width ->
             val id = 750 + index
             setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
             states.forEach { telemetry ->
@@ -912,6 +917,8 @@ class WidgetProviderRemoteViewsTest {
                 assertFalse(line.contains("SOH"))
                 assertFalse(line.endsWith("•"))
                 assertFalse(line.contains("penuh"))
+                assertEquals(View.GONE, rendered.findViewById<View>(R.id.hud_metric_detail).visibility)
+                assertEquals(View.GONE, rendered.findViewById<View>(R.id.hud_metric_separator).visibility)
             }
         }
     }
@@ -957,6 +964,27 @@ class WidgetProviderRemoteViewsTest {
  assertEquals("Menghitung…",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
  assertEquals("tersisa",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
 }
+
+    @Test
+    fun telemetryMatrixHidesChargingEtaSubtitleWhenEtaIsUnavailable() {
+        val unavailable = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true,
+            isPowerConnected = true,
+            chargingEtaMinutes = null,
+            isChargingEtaTracking = false
+        ))
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CHARGING_ETA),
+            visibleMetrics = setOf(WidgetMetric.CHARGING_ETA)
+        )
+        val view = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, unavailable, AppWidgetManager.INVALID_APPWIDGET_ID, config)
+            .apply(context, FrameLayout(context))
+        assertEquals(WidgetTelemetryFormatter.PLACEHOLDER_DASH,
+            view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals(View.GONE, view.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility)
+    }
 
     @Test fun bentoTimestampUsesBatterySnapshotWhenBluetoothSnapshotIsStale() {
         val staleBluetoothTime = 1_700_000_000_000L
@@ -1136,7 +1164,8 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         assertEquals("18%", three.findViewById<TextView>(R.id.hub_accessory_1_percent).text.toString())
         assertEquals("82%", three.findViewById<TextView>(R.id.hub_accessory_2_percent).text.toString())
-        assertEquals("Terhubung", three.findViewById<TextView>(R.id.hub_accessory_3_percent).text.toString())
+        assertEquals("Aksesori", three.findViewById<TextView>(R.id.hub_accessory_3_name).text.toString())
+        assertEquals(WidgetTelemetryFormatter.PLACEHOLDER_DASH, three.findViewById<TextView>(R.id.hub_accessory_3_percent).text.toString())
         assertEquals(View.VISIBLE, three.findViewById<View>(R.id.hub_accessory_3_bluetooth_icon).visibility)
         assertEquals(before.accessories, store.read().accessories)
         assertFalse(store.read().permissionGranted)
