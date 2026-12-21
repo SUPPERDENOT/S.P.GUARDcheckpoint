@@ -1,3 +1,20 @@
+## 2026-12-21 — Widget Telemetry Transition Recovery Correction (Patch 1.1)
+
+### Fixed
+- Evaluate reboot/future-sample and existing transition-marker freshness guards before detecting a new charging-state transition.
+- Accept a fresh sample that itself establishes the new charging state, persist its marker at the sample's monotonic timestamp, and trigger one immediate recovery refresh without clearing sparkline history.
+- Reject stale in-flight samples before they can overwrite charging state or consume the pending recovery flag.
+- Preserve one-shot recovery when the battery broadcast arrives first; a later broadcast matching a telemetry-first state does not create a second transition.
+- Preserve valid zero current/power at Android FULL status and keep percent-only battery broadcasts from invalidating electrical telemetry.
+
+### Verification status
+- Patch 1.1 source and regression tests are included in this commit; exact-HEAD Android CI, JUnit XML, Debug APK, and provenance verification are pending this commit's workflow run.
+- WidgetTelemetryObserver.kt is unchanged. WidgetRefreshDispatcher.kt exposes its existing throttle decision through an internal deterministic clock seam; the 2,500 ms policy is unchanged.
+- WidgetProviderRemoteViewsTest.kt is unchanged; base Tactical HUD RemoteViews assertions, including WRAP_CONTENT and weight 0, remain intact.
+- Physical-device widget QA: NOT RUN.
+
+---
+
 ## 2026-12-21 — Widget Telemetry Transition Freshness (Patch 1)
 
 ### Fixed

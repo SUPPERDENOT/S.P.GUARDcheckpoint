@@ -27,6 +27,20 @@ class WidgetSnapshotStore(context: Context) {
         nowElapsedRealtime: Long = SystemClock.elapsedRealtime()
     ) = synchronized(SHARED_LOCK) {
         val incoming = snapshot.sanitizedForWidget()
+        val hasTransitionMarker = preferences.contains(KEY_LAST_TRANSITION_ELAPSED_REALTIME)
+        val storedTransition = preferences.getLong(KEY_LAST_TRANSITION_ELAPSED_REALTIME, 0L)
+        var markerValid = hasTransitionMarker && nowElapsedRealtime >= storedTransition
+        val rebootDetected = hasTransitionMarker && !markerValid
+
+        // Reject future samples before creating an editor so a bad timestamp cannot mutate
+        // telemetry or consume a still-valid recovery marker.
+        if (sampleElapsedRealtime != null && sampleElapsedRealtime > nowElapsedRealtime) {
+            return@synchronized Unit
+        }
+        if (markerValid && sampleElapsedRealtime != null && sampleElapsedRealtime <= storedTransition) {
+            return@synchronized Unit
+        }
+
         val hadStatus = preferences.contains(KEY_BATTERY_STATUS)
         val hadConnection = preferences.contains(KEY_POWER_CONNECTED)
         val hadChargingState = preferences.contains(KEY_IS_CHARGING)
@@ -37,34 +51,40 @@ class WidgetSnapshotStore(context: Context) {
             (hadConnection && previousConnection != incoming.isPowerConnected) ||
             (hadChargingState && previousCharging != incoming.isCharging)
         val editor = preferences.edit()
-        if (transitionDetected) {
-            editor.putLong(KEY_LAST_TRANSITION_ELAPSED_REALTIME, nowElapsedRealtime)
-                .putBoolean(KEY_RECOVERY_REFRESH_PENDING, true)
-                .putNullableInt(KEY_CURRENT_MA, null)
-                .putNullableFloat(KEY_POWER_WATT, null)
-        }
-        val hasTransitionMarker = preferences.contains(KEY_LAST_TRANSITION_ELAPSED_REALTIME) || transitionDetected
-        val lastTransition = if (transitionDetected) nowElapsedRealtime
-            else preferences.getLong(KEY_LAST_TRANSITION_ELAPSED_REALTIME, 0L)
-        var markerValid = hasTransitionMarker
-        var sampleFresh = sampleElapsedRealtime == null && !hasTransitionMarker
-        var recoveryRefresh = false
-        if (hasTransitionMarker && nowElapsedRealtime < lastTransition) {
-            // elapsedRealtime resets at reboot; it is never compared with wall-clock time.
+        if (rebootDetected) {
+            // elapsedRealtime resets after reboot; never compare it with wall-clock time.
             editor.remove(KEY_LAST_TRANSITION_ELAPSED_REALTIME)
                 .putBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
             markerValid = false
         }
-        if (sampleElapsedRealtime != null && sampleElapsedRealtime > 0L &&
-            sampleElapsedRealtime <= nowElapsedRealtime &&
-            (!markerValid || sampleElapsedRealtime > lastTransition)
-        ) {
-            sampleFresh = true
-            recoveryRefresh = preferences.getBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
-            editor.remove(KEY_LAST_TRANSITION_ELAPSED_REALTIME)
-                .putBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
-        } else if (markerValid) {
-            sampleFresh = false
+
+        var sampleFresh = sampleElapsedRealtime == null && !markerValid
+        var recoveryRefresh = false
+        val hasUsableSampleTime = sampleElapsedRealtime != null && sampleElapsedRealtime > 0L &&
+            sampleElapsedRealtime <= nowElapsedRealtime
+
+        when {
+            transitionDetected && hasUsableSampleTime -> {
+                sampleFresh = true
+                recoveryRefresh = true
+                editor.putLong(KEY_LAST_TRANSITION_ELAPSED_REALTIME, sampleElapsedRealtime!!)
+                    .putBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
+            }
+            transitionDetected -> {
+                sampleFresh = false
+                editor.putLong(KEY_LAST_TRANSITION_ELAPSED_REALTIME, nowElapsedRealtime)
+                    .putBoolean(KEY_RECOVERY_REFRESH_PENDING, true)
+                    .putNullableInt(KEY_CURRENT_MA, null)
+                    .putNullableFloat(KEY_POWER_WATT, null)
+            }
+            hasUsableSampleTime && markerValid -> {
+                sampleFresh = true
+                recoveryRefresh = preferences.getBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
+                editor.remove(KEY_LAST_TRANSITION_ELAPSED_REALTIME)
+                    .putBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
+            }
+            hasUsableSampleTime -> sampleFresh = true
+            markerValid -> sampleFresh = false
         }
         val safeSnapshot = incoming.copy(
             currentMa = incoming.currentMa.takeIf { sampleFresh },

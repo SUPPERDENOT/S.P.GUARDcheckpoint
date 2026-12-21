@@ -45,8 +45,11 @@ internal object WidgetRefreshDispatcher {
         requestRefresh(app, isCharging, forceImmediate = true)
     }
 
+    internal fun shouldDispatchAt(nowElapsedRealtime: Long, isCharging: Boolean, forceImmediate: Boolean = false): Boolean =
+        throttle.shouldDispatch(nowElapsedRealtime, isCharging, forceImmediate)
+
     fun requestRefresh(context: Context, isCharging: Boolean, forceImmediate: Boolean = false) {
-        if (!throttle.shouldDispatch(SystemClock.elapsedRealtime(), isCharging, forceImmediate)) return
+        if (!shouldDispatchAt(SystemClock.elapsedRealtime(), isCharging, forceImmediate)) return
         val app = context.applicationContext
         val manager = AppWidgetManager.getInstance(app)
         providerClasses.forEach { provider ->

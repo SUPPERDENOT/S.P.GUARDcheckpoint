@@ -1,3 +1,17 @@
+## 2026-12-21 — Widget Telemetry Transition Recovery Correction (Patch 1.1)
+
+- [x] Reordered monotonic reboot/future-sample and existing-marker stale guards before charging-state transition detection.
+- [x] Accepted a fresh transition-triggering sample and persisted its transition marker at sampleElapsedRealtime; preserved sparkline history.
+- [x] Added regressions for self-transition acceptance, stale in-flight sample after broadcast, one-shot recovery/throttle return, CHARGING ↔ NOT_CHARGING, FULL with valid zero, percent-only preservation, startup UNKNOWN, and legacy SharedPreferences without transition keys.
+- [x] Verified the broadcast-after-telemetry ordering in a regression: matching status/connection does not create a second marker or pending recovery.
+- [x] Kept WidgetTelemetryObserver.kt unchanged; added an internal deterministic clock seam in WidgetRefreshDispatcher.kt without changing its 2,500 ms policy; WidgetProviderRemoteViewsTest.kt unchanged with all baseline assertions preserved.
+- [ ] Exact-HEAD Android CI / JUnit XML / APK provenance: pending workflow run for this commit.
+- [ ] Physical itel P55 / launcher widget QA: NOT RUN.
+
+**Protected scope:** no BatteryCurrentNormalizer.kt, normalizedForDisplay(), BatteryMonitorService.kt, PowerConnectionReceiver.kt, DashboardScreen.kt / DashboardLiveStateSelector.kt, Room DB v3, RECOVERY_HOLD, DailyRollupWorker, BLE timeout, thermal colors, 3×1 padding, or Matrix menuju penuh changes.
+
+---
+
 ## 2026-12-21 — Widget Telemetry Transition Freshness (Patch 1)
 
 - [x] Confirmed exact base 6838a2f453c17a5683bb771421d76a9c3e6fc132 and created isolated branch fix/widget-telemetry-transition-cl2235.
