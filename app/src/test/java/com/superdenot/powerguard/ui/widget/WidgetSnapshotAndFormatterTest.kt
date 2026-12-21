@@ -329,6 +329,12 @@ class WidgetSnapshotAndFormatterTest {
             sampleElapsedRealtime = 12_000L, nowElapsedRealtime = 11_500L)
         assertNull(store.readSnapshot().telemetry.currentMa)
         assertNull(store.readSnapshot().telemetry.powerWatt)
+        assertTrue(prefs.contains("last_transition_elapsed_realtime"))
+        store.updateTelemetry(WidgetTelemetrySnapshot(currentMa = 0, powerWatt = 0f, isCharging = true,
+            batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true),
+            sampleElapsedRealtime = 11_001L, nowElapsedRealtime = 11_500L)
+        assertEquals(0, store.readSnapshot().telemetry.currentMa)
+        assertEquals(0f, store.readSnapshot().telemetry.powerWatt!!, 0f)
         assertTrue(!prefs.contains("last_transition_elapsed_realtime"))
     }
 

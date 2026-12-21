@@ -49,8 +49,7 @@ class WidgetSnapshotStore(context: Context) {
         var markerValid = hasTransitionMarker
         var sampleFresh = sampleElapsedRealtime == null && !hasTransitionMarker
         var recoveryRefresh = false
-        if (hasTransitionMarker && (nowElapsedRealtime < lastTransition ||
-                (sampleElapsedRealtime != null && sampleElapsedRealtime > nowElapsedRealtime))) {
+        if (hasTransitionMarker && nowElapsedRealtime < lastTransition) {
             // elapsedRealtime resets at reboot; it is never compared with wall-clock time.
             editor.remove(KEY_LAST_TRANSITION_ELAPSED_REALTIME)
                 .putBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
