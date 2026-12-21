@@ -12,7 +12,12 @@ internal class WidgetRefreshThrottle(private val minimumChargingIntervalMs: Long
     @Synchronized fun shouldDispatch(nowElapsedRealtime: Long, isCharging: Boolean, forceImmediate: Boolean = false): Boolean {
         if (!isCharging) { lastChargingRefreshElapsedRealtime = null; return true }
         if (forceImmediate) { lastChargingRefreshElapsedRealtime = nowElapsedRealtime; return true }
-        val previous = lastChargingRefreshElapsedRealtime
+        var previous = lastChargingRefreshElapsedRealtime
+        if (previous != null && nowElapsedRealtime < previous) {
+            // SystemClock.elapsedRealtime() resets after reboot.
+            lastChargingRefreshElapsedRealtime = null
+            previous = null
+        }
         if (previous == null || nowElapsedRealtime - previous >= minimumChargingIntervalMs) {
             lastChargingRefreshElapsedRealtime = nowElapsedRealtime
             return true

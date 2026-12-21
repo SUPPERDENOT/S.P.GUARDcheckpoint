@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 
-internal data class WidgetTelemetryEvent(val state: LiveBatteryState, val forceImmediate: Boolean)
+internal data class WidgetTelemetryEvent(val state: LiveBatteryState, val forceImmediate: Boolean, val sampleElapsedRealtime: Long = 0L)
 
 internal object WidgetStandbyEtaReader {
     @Volatile private var repository: BatteryRepository? = null
@@ -56,18 +56,23 @@ internal object WidgetStandbyEtaReader {
 
 /** Samples the existing StateFlow while charging and emits one terminal snapshot on disconnect. */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-internal fun Flow<LiveBatteryState>.widgetTelemetryEvents(sampleIntervalMs: Long = 2_500L): Flow<WidgetTelemetryEvent> {
+internal fun Flow<Pair<LiveBatteryState, Long>>.widgetTelemetryEvents(sampleIntervalMs: Long = 2_500L): Flow<WidgetTelemetryEvent> {
     require(sampleIntervalMs > 0L)
     val source = this
-    return distinctUntilChangedBy { it.isCharging }.flatMapLatest { transition ->
-        if (!transition.isCharging) flowOf(WidgetTelemetryEvent(transition, forceImmediate = false))
-        else merge(
-            flowOf(WidgetTelemetryEvent(transition, forceImmediate = false)),
-            source.filter { it.isCharging }.sample(sampleIntervalMs)
-                .map { WidgetTelemetryEvent(it, forceImmediate = false) }
+    return distinctUntilChangedBy { it.first.isCharging }.flatMapLatest { transition ->
+        if (!transition.first.isCharging) {
+            flowOf(WidgetTelemetryEvent(transition.first, false, transition.second))
+        } else merge(
+            flowOf(WidgetTelemetryEvent(transition.first, false, transition.second)),
+            source.filter { it.first.isCharging }.sample(sampleIntervalMs)
+                .map { (state, sampleAt) -> WidgetTelemetryEvent(state, false, sampleAt) }
         )
     }
 }
+
+@JvmName("widgetTelemetryEventsFromState")
+internal fun Flow<LiveBatteryState>.widgetTelemetryEvents(sampleIntervalMs: Long = 2_500L): Flow<WidgetTelemetryEvent> =
+    map { it to 0L }.widgetTelemetryEvents(sampleIntervalMs)
 
 /** Reads only Android's sticky battery broadcast when the monitoring service is not sampling. */
 private fun LiveBatteryState.withCurrentBatteryStatus(context: Context): LiveBatteryState {
@@ -128,7 +133,8 @@ internal object WidgetTelemetryObserver {
                     BatteryMonitorService.isRunningFlow,
                     BatteryMonitorService.lastSensorUpdateElapsedRealtime
                 ) { state, running, lastSampleAt ->
-                    if (running && lastSampleAt > 0L) state else state.withCurrentBatteryStatus(app)
+                    (if (running) state else state.withCurrentBatteryStatus(app)) to
+                        if (running) lastSampleAt else 0L
                 }.widgetTelemetryEvents(SAMPLE_INTERVAL_MS).collect { event ->
                     if (!WidgetRefreshDispatcher.hasPinnedWidgets(app)) {
                         stopIfNoWidgets(app)
@@ -139,7 +145,8 @@ internal object WidgetTelemetryObserver {
                         if (event.state.batteryChargeStatus == BatteryChargeStatus.DISCHARGING) WidgetStandbyEtaReader.read(app) else (null to null)
                     store.updateTelemetry(
                         WidgetTelemetrySnapshot.from(event.state, soh, averageDischargeCurrentMa, averageDischargeCurrentUpdatedAtMillis),
-                        forceImmediate = event.forceImmediate
+                        forceImmediate = event.forceImmediate,
+                        sampleElapsedRealtime = event.sampleElapsedRealtime
                     )
                 }
             }

@@ -49,7 +49,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val statusLabel = WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
             .replace("Not charging", "Not Charging")
         val currentAndTemperature = if (compact) {
-            WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(telemetry)
+            WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(telemetry).replace("—mA", "—")
         } else {
             listOf(
                 WidgetTelemetryFormatter.currentForStatus(
@@ -60,14 +60,14 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             ).joinToString(" · ")
         }
         val powerAndVoltage = if (compact) {
-            WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(telemetry)
+            WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(telemetry).replace("—W", "—")
         } else {
             listOf(
                 WidgetTelemetryFormatter.powerForStatus(
                     telemetry.powerWatt, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
                 ),
                 if (compactUnits) WidgetTelemetryFormatter.voltageCompact(telemetry.voltageMv) else WidgetTelemetryFormatter.voltage(telemetry.voltageMv)
-            ).joinToString(" · ")
+            ).joinToString(" · ").replace("—mA", "—").replace("—W", "—")
         }
 
         val compactEta = WidgetTelemetryFormatter.tacticalHudCompactEta(telemetry)

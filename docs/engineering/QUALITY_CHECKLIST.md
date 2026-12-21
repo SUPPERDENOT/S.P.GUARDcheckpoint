@@ -1,3 +1,23 @@
+## 2026-12-21 — Widget Telemetry Transition Freshness (Patch 1)
+
+- [x] Confirmed exact base 6838a2f453c17a5683bb771421d76a9c3e6fc132 and created isolated branch fix/widget-telemetry-transition-cl2235.
+- [x] Preserved namespace com.superdenot.powerguard and applicationId com.superdenot.superdguard.
+- [x] Added transition invalidation for current/power while retaining sparkline history.
+- [x] Passed service monotonic sample timestamp into the widget store; added stale, future, and reboot guards without mixing clock domains.
+- [x] Added process-wide SharedPreferences read/compare/write locking across store instances.
+- [x] Added one-shot recovery refresh consumption; steady-state charging refresh remains 2,500 ms.
+- [x] Corrected Tactical HUD compact missing-current/power labels without changing Gear visibility or 3×1 padding.
+- [ ] Focused widget tests, full :app:testDebugUnitTest, and :app:assembleDebug: pending exact-HEAD CI.
+- [ ] JUnit XML inspection: pending exact-HEAD CI.
+- [ ] Changelog Validation, Anti-Slop UI Audit Gate, Build / Unit Tests / APK Provenance: pending.
+- [ ] Physical itel P55 / launcher QA: NOT RUN.
+
+**Protected scope:** no normalizer, normalizedForDisplay(), service, receiver, Dashboard / LiveBatteryState selector, Room v3, RECOVERY_HOLD, worker, BLE timeout, thermal color, 3×1 padding, or Matrix menuju penuh copy changes.
+- [ ] Final diff audit and zero-protected-file confirmation: pending.
+- [ ] Final branch HEAD / CI run / artifact IDs: pending.
+
+---
+
 ## 2026-12-20 — Tactical HUD Status Strip Regression Correction
 
 - [x] Added `android:ellipsize="end"` to `hud_metric_separator`; the global TextView guard remains unchanged with no whitelist or exception.

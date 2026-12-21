@@ -1,3 +1,21 @@
+## 2026-12-21 — Widget Telemetry Transition Freshness (Patch 1)
+
+### Fixed
+- Invalidate cached current and power values on a battery status / power-connection transition while preserving sparkline history.
+- Carry the service monotonic lastSensorUpdateElapsedRealtime through the widget snapshot gate; reject samples older than the transition.
+- Guard elapsed-realtime reboot and future-sample cases without comparing monotonic time to wall-clock time.
+- Serialize SharedPreferences read/compare/write operations with one process-wide lock across WidgetSnapshotStore instances.
+- Consume the pending recovery refresh on the first valid post-transition sample only; steady-state charging refresh remains 2,500 ms.
+- Render missing Tactical HUD compact current/power as a single em dash without a dangling unit; Gear visibility and 3×1 padding remain unchanged.
+
+### Verification status
+- Source and regression-test updates: implemented on fix/widget-telemetry-transition-cl2235.
+- Exact-HEAD GitHub Actions, JUnit XML, debug APK, and provenance index: pending.
+- Physical-device widget QA: NOT RUN.
+- Current sign normalization remains unchanged in WidgetTelemetrySnapshot.normalizedForDisplay(); Dashboard LiveBatteryState path is untouched.
+
+---
+
 ## 2026-12-20 — Tactical HUD Status Strip Regression Correction
 
 ### Fixed

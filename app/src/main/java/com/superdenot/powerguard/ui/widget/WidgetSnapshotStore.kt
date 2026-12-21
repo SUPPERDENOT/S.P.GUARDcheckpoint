@@ -2,6 +2,7 @@ package com.superdenot.powerguard.ui.widget
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.SystemClock
 import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
@@ -19,10 +20,55 @@ class WidgetSnapshotStore(context: Context) {
         Context.MODE_PRIVATE
     )
 
-    @Synchronized
-    fun updateTelemetry(snapshot: WidgetTelemetrySnapshot, forceImmediate: Boolean = false) {
-        val safeSnapshot = snapshot.sanitizedForWidget()
+    fun updateTelemetry(
+        snapshot: WidgetTelemetrySnapshot,
+        forceImmediate: Boolean = false,
+        sampleElapsedRealtime: Long? = null,
+        nowElapsedRealtime: Long = SystemClock.elapsedRealtime()
+    ) = synchronized(SHARED_LOCK) {
+        val incoming = snapshot.sanitizedForWidget()
+        val hadStatus = preferences.contains(KEY_BATTERY_STATUS)
+        val hadConnection = preferences.contains(KEY_POWER_CONNECTED)
+        val previousStatus = preferences.getString(KEY_BATTERY_STATUS, null)
+        val previousConnection = preferences.getBoolean(KEY_POWER_CONNECTED, false)
+        val transitionDetected = (hadStatus && previousStatus != incoming.batteryChargeStatus.name) ||
+            (hadConnection && previousConnection != incoming.isPowerConnected)
         val editor = preferences.edit()
+        if (transitionDetected) {
+            editor.putLong(KEY_LAST_TRANSITION_ELAPSED_REALTIME, nowElapsedRealtime)
+                .putBoolean(KEY_RECOVERY_REFRESH_PENDING, true)
+                .putNullableInt(KEY_CURRENT_MA, null)
+                .putNullableFloat(KEY_POWER_WATT, null)
+        }
+        val hasTransitionMarker = preferences.contains(KEY_LAST_TRANSITION_ELAPSED_REALTIME) || transitionDetected
+        val lastTransition = if (transitionDetected) nowElapsedRealtime
+            else preferences.getLong(KEY_LAST_TRANSITION_ELAPSED_REALTIME, 0L)
+        var markerValid = hasTransitionMarker
+        var sampleFresh = sampleElapsedRealtime == null && !hasTransitionMarker
+        var recoveryRefresh = false
+        if (hasTransitionMarker && (nowElapsedRealtime < lastTransition ||
+                (sampleElapsedRealtime != null && sampleElapsedRealtime > nowElapsedRealtime))) {
+            // elapsedRealtime resets at reboot; it is never compared with wall-clock time.
+            editor.remove(KEY_LAST_TRANSITION_ELAPSED_REALTIME)
+                .putBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
+            markerValid = false
+        }
+        if (sampleElapsedRealtime != null && sampleElapsedRealtime > 0L &&
+            sampleElapsedRealtime <= nowElapsedRealtime &&
+            (!markerValid || sampleElapsedRealtime > lastTransition)
+        ) {
+            sampleFresh = true
+            recoveryRefresh = preferences.getBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
+            editor.remove(KEY_LAST_TRANSITION_ELAPSED_REALTIME)
+                .putBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
+        } else if (markerValid) {
+            sampleFresh = false
+        }
+        val safeSnapshot = incoming.copy(
+            currentMa = incoming.currentMa.takeIf { sampleFresh },
+            powerWatt = incoming.powerWatt.takeIf { sampleFresh }
+        )
+        editor
             .putNullableInt(KEY_BATTERY_PERCENT, safeSnapshot.batteryPercent)
             .putNullableInt(KEY_CURRENT_MA, safeSnapshot.currentMa)
             .putNullableInt(KEY_VOLTAGE_MV, safeSnapshot.voltageMv)
@@ -42,17 +88,16 @@ class WidgetSnapshotStore(context: Context) {
                 ?: editor.remove(KEY_AVERAGE_DISCHARGE_CURRENT_MA)
             editor.putLong(KEY_AVERAGE_DISCHARGE_CURRENT_AT, safeSnapshot.averageDischargeCurrentUpdatedAtMillis)
         }
-        editor.putString(KEY_SPARKLINE, appendSparkline(KEY_SPARKLINE, safeSnapshot.currentMa?.toFloat()).joinToString(","))
-        editor.putString(KEY_POWER_SPARKLINE, appendSparkline(KEY_POWER_SPARKLINE, safeSnapshot.powerWatt).joinToString(","))
+        if (sampleFresh) editor.putString(KEY_SPARKLINE, appendSparkline(KEY_SPARKLINE, safeSnapshot.currentMa?.toFloat()).joinToString(","))
+        if (sampleFresh) editor.putString(KEY_POWER_SPARKLINE, appendSparkline(KEY_POWER_SPARKLINE, safeSnapshot.powerWatt).joinToString(","))
         editor.putString(KEY_TEMPERATURE_SPARKLINE, appendSparkline(KEY_TEMPERATURE_SPARKLINE, safeSnapshot.temperatureCelsius).joinToString(","))
         editor.putString(KEY_VOLTAGE_SPARKLINE, appendSparkline(KEY_VOLTAGE_SPARKLINE, safeSnapshot.voltageMv?.let { it / 1000f }).joinToString(","))
         editor.apply()
-        WidgetRefreshDispatcher.requestRefresh(appContext, safeSnapshot.isCharging, forceImmediate)
+        WidgetRefreshDispatcher.requestRefresh(appContext, safeSnapshot.isCharging, forceImmediate || recoveryRefresh)
     }
 
     /** Persists the latest stable ETA calculated from the existing foreground sensor stream. */
-    @Synchronized
-    fun updateDischargingEta(minutes: Long?) {
+    fun updateDischargingEta(minutes: Long?) = synchronized(SHARED_LOCK) {
         preferences.edit()
             .putNullableLong(KEY_DISCHARGING_ETA_MINUTES, minutes?.takeIf { it > 0L })
             .putNullableLong(KEY_DISCHARGING_ETA_UPDATED_AT, minutes?.takeIf { it > 0L }?.let { System.currentTimeMillis() })
@@ -64,9 +109,26 @@ class WidgetSnapshotStore(context: Context) {
     }
 
     /** Refreshes only Android's sticky battery level/status; sensor metrics remain untouched. */
-    @Synchronized
-    fun updateBatteryStatus(levelPercent: Int?, status: BatteryChargeStatus, statusAvailable: Boolean, isPowerConnected: Boolean? = null) {
+    fun updateBatteryStatus(
+        levelPercent: Int?,
+        status: BatteryChargeStatus,
+        statusAvailable: Boolean,
+        isPowerConnected: Boolean? = null,
+        nowElapsedRealtime: Long = SystemClock.elapsedRealtime()
+    ) = synchronized(SHARED_LOCK) {
+        val hadStatus = preferences.contains(KEY_BATTERY_STATUS)
+        val hadConnection = preferences.contains(KEY_POWER_CONNECTED)
+        val statusChanged = hadStatus && preferences.getString(KEY_BATTERY_STATUS, null) != status.name
+        val connectionChanged = hadConnection && isPowerConnected != null &&
+            preferences.getBoolean(KEY_POWER_CONNECTED, false) != isPowerConnected
+        val transitionDetected = statusChanged || connectionChanged
         val editor = preferences.edit()
+        if (transitionDetected) {
+            editor.putLong(KEY_LAST_TRANSITION_ELAPSED_REALTIME, nowElapsedRealtime)
+                .putBoolean(KEY_RECOVERY_REFRESH_PENDING, true)
+                .putNullableInt(KEY_CURRENT_MA, null)
+                .putNullableFloat(KEY_POWER_WATT, null)
+        }
             .putString(KEY_BATTERY_STATUS, status.name)
             .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, statusAvailable)
             .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
@@ -78,13 +140,11 @@ class WidgetSnapshotStore(context: Context) {
         }
     }
 
-    @Synchronized
-    fun touchSnapshotTimestamp(nowMillis: Long = System.currentTimeMillis()) {
+    fun touchSnapshotTimestamp(nowMillis: Long = System.currentTimeMillis()) = synchronized(SHARED_LOCK) {
         preferences.edit().putLong(KEY_UPDATED_AT, nowMillis).apply()
     }
 
-    @Synchronized
-    fun updateBenchmark(snapshot: WidgetBenchmarkSnapshot) {
+    fun updateBenchmark(snapshot: WidgetBenchmarkSnapshot) = synchronized(SHARED_LOCK) {
         preferences.edit()
             .putString(KEY_TOP_CHARGER_NAME, snapshot.topChargerName.orEmpty())
             .putNullableDouble(KEY_TOP_CHARGER_POWER_W, snapshot.topSustainedPowerW)
@@ -93,15 +153,13 @@ class WidgetSnapshotStore(context: Context) {
         WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging)
     }
 
-    @Synchronized
-    fun updateStandbyAudit(sleepPercent: Double?) {
+    fun updateStandbyAudit(sleepPercent: Double?) = synchronized(SHARED_LOCK) {
         val safe = sleepPercent?.takeIf { it.isFinite() && it in 0.0..100.0 }?.toFloat()
         preferences.edit().putNullableFloat(KEY_SLEEP_PERCENT, safe).apply()
         WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging)
     }
 
-    @Synchronized
-    fun updateTheme(palette: WidgetPalette) {
+    fun updateTheme(palette: WidgetPalette) = synchronized(SHARED_LOCK) {
         preferences.edit()
             .putInt(KEY_PALETTE_BACKGROUND, palette.background)
             .putInt(KEY_PALETTE_SURFACE, palette.surface)
@@ -118,8 +176,7 @@ class WidgetSnapshotStore(context: Context) {
         WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging)
     }
 
-    @Synchronized
-    fun readSnapshot(): StoredWidgetSnapshot {
+    fun readSnapshot(): StoredWidgetSnapshot = synchronized(SHARED_LOCK) {
         val fallback = WidgetPalette.fallback()
         return StoredWidgetSnapshot(
             telemetry = WidgetTelemetrySnapshot(
@@ -246,6 +303,9 @@ class WidgetSnapshotStore(context: Context) {
         private const val KEY_TOP_CHARGER_POWER_W = "top_charger_power_w"
         private const val KEY_TOP_CHARGER_STABILITY = "top_charger_stability"
         private const val KEY_UPDATED_AT = "snapshot_updated_at"
+        private const val KEY_LAST_TRANSITION_ELAPSED_REALTIME = "last_transition_elapsed_realtime"
+        private const val KEY_RECOVERY_REFRESH_PENDING = "recovery_refresh_pending"
+        private val SHARED_LOCK = Any()
         private const val KEY_PALETTE_BACKGROUND = "palette_background"
         private const val KEY_PALETTE_SURFACE = "palette_surface"
         private const val KEY_PALETTE_FOREGROUND = "palette_foreground"

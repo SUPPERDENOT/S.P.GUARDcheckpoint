@@ -1348,4 +1348,27 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("SOH 96%", precision.findViewById<TextView>(R.id.metric_line_two).text.toString())
     }
 
+
+    @Test
+    fun tacticalHudCompactNullCurrentAndPowerDoNotRenderDanglingUnits() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val snapshot = StoredWidgetSnapshot(
+            telemetry = WidgetTelemetrySnapshot(
+                batteryPercent = 70, currentMa = null, powerWatt = null, voltageMv = null,
+                temperatureCelsius = null, batteryChargeStatus = BatteryChargeStatus.CHARGING,
+                isChargingStatusAvailable = true, isPowerConnected = true
+            ),
+            benchmark = WidgetBenchmarkSnapshot(),
+            palette = WidgetPalette.fallback()
+        )
+        val view = TacticalHudWidgetProvider().createRemoteViews(
+            context, snapshot, 981, WidgetConfig()
+        ).apply(context, FrameLayout(context))
+        val currentLine = view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString()
+        val powerLine = view.findViewById<TextView>(R.id.hud_metric_line).text.toString()
+        assertTrue(currentLine.startsWith("— ·"))
+        assertTrue(powerLine.startsWith("— ·"))
+        assertTrue(!currentLine.contains("—mA"))
+        assertTrue(!powerLine.contains("—W"))
+    }
 }
