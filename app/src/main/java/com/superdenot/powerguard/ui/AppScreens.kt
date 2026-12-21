@@ -1919,7 +1919,9 @@ private fun BuildProvenanceDialog(
                     BuildProvenanceInfoLine("Sumber Metadata", info.metadataSource)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Text("Pembaruan Terakhir di Build Ini", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    BuildProvenanceInfoLine("Commit terakhir", info.lastCommitSubject)
+                    if (info.lastCommitSubject.isNotBlank()) {
+                        BuildProvenanceInfoLine("Commit terakhir", info.lastCommitSubject)
+                    }
                     BuildProvenanceInfoLine("Ringkasan changelog", info.changelogHighlight.ifBlank { "Tidak tersedia" })
                     Text("5 Commit Terbaru", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (info.recentCommits.isEmpty()) Text("Tidak ada riwayat commit yang tertanam.", style = MaterialTheme.typography.bodySmall)

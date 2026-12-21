@@ -1,4 +1,25 @@
-## 2026-12-21 — Widget Telemetry Transition Recovery Correction (Patch 1.1)
+## 2026-12-21 — Widget Telemetry, Accent Migration, and Status Strip Polish (Patch 2)
+
+- [x] Patch 2A captures SystemClock.elapsedRealtime() immediately before the one-shot battery sensor/property read and passes it through updateTelemetry; BatteryMonitorService and PowerConnectionReceiver remain unchanged.
+- [x] Added a regression for ACTION_POWER_DISCONNECTED marker → stale negative sample rejected → fresh negative discharging current/power accepted, with sparkline retained and a subsequent CHARGING transition recovered.
+- [x] Patch 2B adds per-appWidgetId schema_version, migrates persisted legacy SYSTEM_DYNAMIC accent to ELECTRIC COBALT, preserves the remaining configuration, and clears schema metadata in onDeleted.
+- [x] Audited accent runtime paths: explicit palette selection is consumed by WidgetStyleResolver; PendingIntent identities are per-widget; bitmap caches key output-affecting palette/metric/size values (widget ID is not an output dependency); preview and runtime share WidgetStyleResolver; Save dispatches ACTION_APPWIDGET_UPDATE and providers call updateAppWidget.
+- [x] Added regression coverage for legacy accent migration and distinct resolved accent frame tints across two RemoteViews instances.
+- [x] Patch 2C updates Tactical HUD picker label and static previews; preserves provider class/component identities, updates DESIGN.md for the approved 2×1 compact behavior, and preserves the 2dp SPG BATERAI content-row gap.
+- [x] Tactical HUD 2×1 keeps readable battery percentage and Settings access; Gear target is 48dp; 3×1/4×1 keep 8dp start inset and 48dp Gear reservation.
+- [x] Missing electrical telemetry renders “—” without dangling units; ETA fallbacks use “Menghitung…” / “—”; charging estimate suffix and matrix “menuju penuh” subtitle remain consistent.
+- [x] AKSESORIS permission/empty states include actionable guidance; SPG BATERAI shows a concise unavailable-data state; unknown Bluetooth battery values render “—”, not 0%.
+- [x] “Commit terakhir” now comes only from the actual Git commit subject and is omitted when unavailable; the placeholder “Local build” is no longer fabricated.
+- [ ] Exact-HEAD Android CI: Changelog Validation, Anti-Slop UI Audit Gate, and Build, Unit Tests & APK Provenance — pending.
+- [ ] JUnit XML suite/test/failure/error/skipped totals and new regression cases: pending final CI.
+- [ ] Debug APK, embedded provenance, build-set artifact ID, provenance-index artifact ID, and SHA-256: pending final CI.
+- [ ] Physical itel P55 / HiOS in-place upgrade from CL2248 without removing existing widgets: NOT RUN.
+
+**Protected scope:** no BatteryMonitorService.kt, PowerConnectionReceiver.kt, BatteryCurrentNormalizer.kt, normalizedForDisplay(), DashboardScreen.kt / DashboardLiveStateSelector.kt, Room DB v3, RECOVERY_HOLD, DailyRollupWorker, BLE timeout, or Gradle identity changes.
+
+---
+
+
 
 - [x] Reordered monotonic reboot/future-sample and existing-marker stale guards before charging-state transition detection.
 - [x] Accepted a fresh transition-triggering sample and persisted its transition marker at sampleElapsedRealtime; preserved sparkline history.

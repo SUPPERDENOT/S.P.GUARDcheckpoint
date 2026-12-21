@@ -84,19 +84,19 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 val etaActive = (chargingEta && charging) || (batteryEta && discharging)
                 val raw = when {
                     !isEta -> WidgetTelemetryFormatter.metricValue(metric, telemetry)
-                    !etaActive -> "--"
+                    !etaActive -> "—"
                     chargingEta -> WidgetTelemetryFormatter.chargingEta(telemetry)
                     else -> WidgetTelemetryFormatter.batteryEta(telemetry)
                 }
-                val calibrating = raw in setOf("Menunggu data", "Belum tersedia", "~...")
+                val calibrating = raw == "Menghitung…"
                 val canCalculate = (chargingEta && telemetry.isChargingEtaTracking) ||
                     (batteryEta && discharging && telemetry.batteryPercent != null && telemetry.designCapacityMah != null)
                 val valueText = when {
                     !isEta -> WidgetTelemetryFormatter.metricValue(metric, telemetry)
-                    raw == "--" || raw in setOf("Penuh", "Nonaktif", "Mengisi daya") -> "--"
-                    calibrating -> if (canCalculate) "Menghitung" else "--"
+                    raw == "—" || raw in setOf("Penuh", "Nonaktif", "Mengisi daya") -> "—"
+                    calibrating -> if (canCalculate) "Menghitung…" else "—"
                     raw.startsWith("~") -> raw.removeSuffix(" penuh")
-                    else -> "--"
+                    else -> "—"
                 }
                 val subtitle = when {
                     !isEta || valueText == "--" -> ""

@@ -99,37 +99,37 @@ internal fun WidgetTelemetrySnapshot.sanitizedForWidget(): WidgetTelemetrySnapsh
 
 data class WidgetBenchmarkSnapshot(val topChargerName: String? = null, val topSustainedPowerW: Double? = null, val stabilityPercent: Int? = null)
 object WidgetTelemetryFormatter {
-    fun current(v: Int?): String = v?.let { if (it == 0) "0 mA" else String.format(Locale.US, "%+d mA", it) } ?: "— mA"
+    fun current(v: Int?): String = v?.let { if (it == 0) "0 mA" else String.format(Locale.US, "%+d mA", it) } ?: "—"
     fun currentForStatus(v: Int?, status: BatteryChargeStatus, powerConnected: Boolean, compact: Boolean): String {
-        if (v == null) return if (compact) "—mA" else "— mA"
+        if (v == null) return "—"
         val normalized = WidgetTelemetrySnapshot(
             currentMa = v,
             batteryChargeStatus = status,
             isPowerConnected = powerConnected
-        ).normalizedForDisplay().currentMa ?: return if (compact) "—mA" else "— mA"
+        ).normalizedForDisplay().currentMa ?: return "—"
         val value = if (normalized == 0) "0" else String.format(Locale.US, "%+d", normalized)
         return if (compact) "${value}mA" else "${value} mA"
     }
-    fun power(v: Float?): String = v?.takeIf { it.isFinite() }?.let { if (it == 0f) "0.0 W" else String.format(Locale.US, "%+.1f W", it) } ?: "— W"
+    fun power(v: Float?): String = v?.takeIf { it.isFinite() }?.let { if (it == 0f) "0.0 W" else String.format(Locale.US, "%+.1f W", it) } ?: "—"
     fun powerForStatus(v: Float?, status: BatteryChargeStatus, powerConnected: Boolean, compact: Boolean): String {
-        if (v == null || !v.isFinite()) return if (compact) "—W" else "— W"
+        if (v == null || !v.isFinite()) return "—"
         val normalized = WidgetTelemetrySnapshot(
             powerWatt = v,
             batteryChargeStatus = status,
             isPowerConnected = powerConnected
-        ).normalizedForDisplay().powerWatt ?: return if (compact) "—W" else "— W"
+        ).normalizedForDisplay().powerWatt ?: return "—"
         val value = if (normalized == 0f) "0.0" else String.format(Locale.US, "%+.1f", normalized)
         return if (compact) "${value}W" else "${value} W"
     }
     fun compactTelemetryLine(currentMa: Int?, powerWatt: Float?, temperatureCelsius: Float?): String {
-        val a=currentMa?.let { if (it == 0) "0mA" else String.format(Locale.US,"%+dmA",it) } ?: "—mA"
-        val b=powerWatt?.takeIf { it.isFinite() }?.let { if (it == 0f) "0.0W" else String.format(Locale.US,"%+.1fW",it) } ?: "—W"
-        val c=temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—°C"
+        val a=currentMa?.let { if (it == 0) "0mA" else String.format(Locale.US,"%+dmA",it) } ?: "—"
+        val b=powerWatt?.takeIf { it.isFinite() }?.let { if (it == 0f) "0.0W" else String.format(Locale.US,"%+.1fW",it) } ?: "—"
+        val c=temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—"
         return "$a · $b · $c"
     }
-    fun voltage(v: Int?): String = v?.takeIf { it>0 }?.let { String.format(Locale.US,"%.2f V",it/1000f) } ?: "— V"
+    fun voltage(v: Int?): String = v?.takeIf { it>0 }?.let { String.format(Locale.US,"%.2f V",it/1000f) } ?: "—"
     fun voltageCompact(v: Int?): String = voltage(v).replace(" ", "")
-    fun temperature(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f °C",it) } ?: "— °C"
+    fun temperature(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f °C",it) } ?: "—"
     fun temperatureCompact(v: Float?): String = temperature(v).replace(" ", "")
     fun batteryChargeLabel(s: WidgetTelemetrySnapshot): String =
         if (!s.isChargingStatusAvailable) "Unknown" else when (s.batteryChargeStatus) {
@@ -152,9 +152,8 @@ object WidgetTelemetryFormatter {
         }
 
     fun tacticalHudCompactCurrentAndTemperature(s: WidgetTelemetrySnapshot): String {
-        val current = currentForStatus(s.currentMa, s.batteryChargeStatus, s.isPowerConnected, compact = true)
-        val temperature = s.temperatureCelsius?.takeIf { it.isFinite() }?.let(::temperatureCompact) ?: "—°C"
-        return "$current · $temperature"
+        val temperature = s.temperatureCelsius?.takeIf { it.isFinite() }?.let(::temperatureCompact) ?: "—"
+        return "• $temperature"
     }
 
     fun tacticalHudCompactPowerAndVoltage(s: WidgetTelemetrySnapshot): String {
@@ -165,9 +164,12 @@ object WidgetTelemetryFormatter {
     /** Compact Tactical HUD shows an ETA only while charging; shared ETA formatters remain untouched. */
     fun tacticalHudCompactEta(s: WidgetTelemetrySnapshot): String? {
         if (s.batteryChargeStatus != BatteryChargeStatus.CHARGING) return null
-        return chargingEta(s).takeIf { it.startsWith("~") && it != "~..." }
-            ?.removeSuffix(" penuh")
-            ?.replace(" ", "")
+        val eta = chargingEta(s)
+        return when {
+            eta.startsWith("~") -> eta.removeSuffix(" penuh").replace(" ", "")
+            eta == "Penuh" || eta == "Nonaktif" -> null
+            else -> eta
+        }
     }
 
     fun batteryStatus(s: WidgetTelemetrySnapshot): String {
@@ -186,7 +188,7 @@ object WidgetTelemetryFormatter {
         if (s.isPowerConnected && s.batteryPercent == 100) return "Penuh"
         return when (s.batteryChargeStatus) {
             BatteryChargeStatus.DISCHARGING, BatteryChargeStatus.NOT_CHARGING -> "Nonaktif"
-            BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.takeIf { it > 0L }?.let { formatCompactEta(it, charging = true) } ?: "Menunggu data"
+            BatteryChargeStatus.CHARGING -> s.chargingEtaMinutes?.takeIf { it > 0L }?.let { formatCompactEta(it, charging = true) } ?: if (s.isChargingEtaTracking) "Menghitung…" else "—"
             BatteryChargeStatus.FULL -> "Nonaktif"
             BatteryChargeStatus.UNKNOWN -> "Belum tersedia"
         }
@@ -199,13 +201,13 @@ object WidgetTelemetryFormatter {
             val age = s.dischargingEtaUpdatedAtMillis?.let { nowMillis - it }
             return if (s.dischargingEtaMinutes?.let { it > 0L } == true && age != null && age in 0L..MAX_DISCHARGE_ETA_AGE_MS) {
                 formatCompactEta(s.dischargingEtaMinutes, charging = false)
-            } else "~..."
+            } else if (s.batteryPercent != null && s.designCapacityMah != null) "Menghitung…" else "—"
         }
         return when (s.batteryChargeStatus) {
             BatteryChargeStatus.FULL -> "Penuh"
             BatteryChargeStatus.CHARGING -> "Mengisi daya"
-            BatteryChargeStatus.DISCHARGING -> "~..."
-            BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN -> "Belum tersedia"
+            BatteryChargeStatus.DISCHARGING -> if (s.batteryPercent != null && s.designCapacityMah != null) "Menghitung…" else "—"
+            BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN -> "—"
         }
     }
 

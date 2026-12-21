@@ -21,7 +21,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig())
     override fun createRemoteViews(context: Context, snapshot: StoredWidgetSnapshot, appWidgetId: Int, config: WidgetConfig): RemoteViews {
         val effective = config.forProvider(javaClass.name)
-        val t = snapshot.telemetry
+        val t = snapshot.telemetry.normalizedForDisplay()
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, t.temperatureCelsius).palette
         val charging = t.batteryChargeStatus == BatteryChargeStatus.CHARGING || (t.batteryChargeStatus == BatteryChargeStatus.FULL && t.isPowerConnected)
         val etaSelection = effective.orderedVisibleMetrics().firstOrNull { it == WidgetMetric.CHARGING_ETA || it == WidgetMetric.BATTERY_ETA }
@@ -29,12 +29,11 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val etaCompatible = if (etaCharging) charging else !charging
         val etaRaw = when { !etaCompatible -> "--"; etaCharging -> WidgetTelemetryFormatter.chargingEta(t); else -> WidgetTelemetryFormatter.batteryEta(t) }
         val etaValue = when {
-            etaRaw == "--" || etaRaw == "Penuh" -> "--"
-            etaRaw in setOf("Menunggu data", "Belum tersedia", "~...") &&
-                ((etaCharging && t.isChargingEtaTracking) || (!etaCharging && t.batteryPercent != null && t.designCapacityMah != null)) -> "Menghitung"
-            etaRaw in setOf("Menunggu data", "Belum tersedia", "~...", "Nonaktif", "Mengisi daya") -> "--"
+            etaRaw == "—" || etaRaw == "Penuh" -> "—"
+            etaRaw == "Menghitung…" -> if ((etaCharging && t.isChargingEtaTracking) || (!etaCharging && t.batteryPercent != null && t.designCapacityMah != null)) "Menghitung…" else "—"
+            etaRaw in setOf("Nonaktif", "Mengisi daya") -> "—"
             etaRaw.startsWith("~") -> etaRaw.removeSuffix(" penuh") + if (etaCharging) " penuh" else " tersisa"
-            else -> etaRaw
+            else -> "—"
         }
         val tankW = 32
         val tankH = 64
@@ -46,8 +45,15 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val time = if (snapshot.updatedAtMillis <= 0L) "--:--" else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis))
+        val hasBatteryData = t.batteryPercent?.takeIf { it in 0..100 } != null || t.currentMa != null ||
+            t.voltageMv?.takeIf { it > 0 } != null || t.powerWatt?.isFinite() == true ||
+            t.temperatureCelsius?.isFinite() == true || t.sohPercent?.isFinite() == true
         return baseViews(context, R.layout.widget_precision_telemetry, snapshot, 104f / 110f, appWidgetId, effective).apply {
             setTextViewText(R.id.precision_header, "SPG BATERAI")
+            setTextViewText(R.id.battery_empty_state, "Data baterai belum tersedia.\nBuka aplikasi untuk menyegarkan.")
+            setTextColor(R.id.battery_empty_state, palette.secondary)
+            setViewVisibility(R.id.battery_empty_state, if (hasBatteryData) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.precision_content_row, if (hasBatteryData) View.VISIBLE else View.GONE)
             setTextViewText(R.id.battery_percent, WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent))
             setTextViewText(R.id.battery_status_line, WidgetTelemetryFormatter.batteryChargeLabel(t))
             setTextViewText(R.id.battery_eta_line, etaValue)

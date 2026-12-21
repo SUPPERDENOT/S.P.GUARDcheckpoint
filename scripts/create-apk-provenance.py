@@ -75,7 +75,7 @@ def build_record(*, embedded: bool, digest: str = "", size_bytes: int = 0,
     run_number = cl[2:] if cl.startswith("CL") and cl[2:].isdigit() else ""
     build_time = os.environ.get("BUILD_TIME_WIB") or datetime.now(ZoneInfo("Asia/Jakarta")).strftime("%d %b %Y, %H:%M WIB")
     short_sha = os.environ.get("GIT_SHA_SHORT") or (source_sha[:7] if source_sha else "dev")
-    last_subject = git("log", "-1", "--pretty=%s", fallback="Local build") or "Local build"
+    last_subject = git("log", "-1", "--pretty=%s", fallback="") or ""
     recent_raw = git("log", "-n", "5", "--pretty=format:%h %s", fallback="")
     recent_commits = recent_raw.splitlines() if recent_raw else []
     changelog_heading, changelog_highlight = changelog_metadata()

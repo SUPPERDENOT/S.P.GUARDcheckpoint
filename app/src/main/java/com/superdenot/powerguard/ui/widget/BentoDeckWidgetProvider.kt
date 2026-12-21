@@ -90,11 +90,11 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val last = if (useStoredHistory) store.readLastAccessory() else null
         val emptyState = when {
-            permissionMissing -> "Izin Bluetooth diperlukan"
-            bluetooth.adapterEnabled == false -> "Bluetooth sedang mati"
-            bluetooth.adapterEnabled == null -> "Status Bluetooth tidak tersedia"
-            last != null -> "Riwayat aksesori tersedia"
-            else -> "Belum ada aksesori terhubung"
+            permissionMissing -> "Izin Perangkat di sekitar diperlukan.\nSetelan Android → Aplikasi → Superd Guard → Izin."
+            bluetooth.adapterEnabled == false -> "Bluetooth sedang mati.\nAktifkan Bluetooth untuk melihat aksesori."
+            bluetooth.adapterEnabled == null -> "Status Bluetooth tidak tersedia.\nPeriksa Bluetooth dan izin perangkat di sekitar."
+            last != null -> "Riwayat aksesori tersedia.\nHubungkan kembali perangkat untuk data langsung."
+            else -> "Belum ada aksesori terhubung.\nHubungkan Bluetooth untuk melihat baterainya."
         }
         val layout = baseViews(context, R.layout.widget_bento_deck, snapshot, 144f / 204f, appWidgetId, config.forProvider(javaClass.name)).apply {
             setTextViewText(R.id.hub_header, "AKSESORIS")
@@ -140,12 +140,12 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 setViewLayoutHeight(R.id.hub_accessory_single_ring, singleRingSizeDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             }
             val singleBatteryUnknown = single != null && displayedPercent == null
-            setTextViewText(R.id.hub_accessory_single_percent, displayedPercent?.let { "$it%" }.orEmpty())
-            setViewVisibility(R.id.hub_accessory_single_percent, if (singleBatteryUnknown) View.GONE else View.VISIBLE)
+            setTextViewText(R.id.hub_accessory_single_percent, displayedPercent?.let { "$it%" } ?: "—")
+            setViewVisibility(R.id.hub_accessory_single_percent, if (single != null || historyMode) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.hub_accessory_single_bluetooth_icon, if (singleBatteryUnknown) View.VISIBLE else View.GONE)
             setTextColor(R.id.hub_accessory_single_percent, palette.foreground)
             setTextViewText(R.id.hub_accessory_single_name, single?.name ?: last?.name.orEmpty())
-            setTextViewText(R.id.hub_accessory_single_detail, when { historyMode -> "Terakhir • ${historyTime}"; single?.batteryPercent != null -> "Baterai ${single.batteryPercent}%"; single != null -> "Terhubung"; else -> "" })
+            setTextViewText(R.id.hub_accessory_single_detail, when { historyMode -> "Terakhir • ${historyTime}"; single?.batteryPercent != null -> "Baterai ${single.batteryPercent}%"; single != null -> "Baterai —"; else -> "" })
             setTextViewText(R.id.hub_accessory_single_badge, "")
             setInt(R.id.hub_accessory_single_bluetooth_icon, "setColorFilter", 0xFF38BDF8.toInt())
             setTextColor(R.id.hub_accessory_single_name, palette.foreground)
@@ -163,7 +163,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 val unknownBattery = accessory != null && accessory.batteryPercent == null
                 setViewVisibility(container, if (connected && accessories.size >= 2 && accessory != null) View.VISIBLE else View.GONE)
                 setTextViewText(nameId, accessory?.name.orEmpty())
-                setTextViewText(pctId, accessory?.batteryPercent?.let { "$it%" } ?: "Terhubung")
+                setTextViewText(pctId, accessory?.batteryPercent?.let { "$it%" } ?: "—")
                 setViewVisibility(bluetoothIconId, if (unknownBattery) View.VISIBLE else View.GONE)
                 setInt(bluetoothIconId, "setColorFilter", 0xFF38BDF8.toInt())
                 setTextColor(nameId, palette.foreground)

@@ -198,7 +198,7 @@ class WidgetSnapshotAndFormatterTest {
         while (metadataParser.eventType != XmlPullParser.START_TAG) metadataParser.next()
         val namespace = "http://schemas.android.com/apk/res/android"
         val previewImageId = metadataParser.getAttributeResourceValue(namespace, "previewImage", 0)
-        assertEquals("Legacy previewImage is intentionally unused when previewLayout is provided", 0, previewImageId)
+        assertEquals(R.drawable.widget_preview_tactical_hud, previewImageId)
         assertEquals(
             R.layout.widget_tactical_hud_preview,
             metadataParser.getAttributeResourceValue(namespace, "previewLayout", 0)
@@ -422,8 +422,8 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("SOH 88.5%", WidgetTelemetryFormatter.soh(88.5f))
         assertEquals("Sleep 72%", WidgetTelemetryFormatter.sleep(72.4f))
         assertEquals("Sleep --", WidgetTelemetryFormatter.sleep(null))
-        assertEquals("— mA", WidgetTelemetryFormatter.current(null))
-        assertEquals("— V", WidgetTelemetryFormatter.voltage(null))
+        assertEquals("—", WidgetTelemetryFormatter.current(null))
+        assertEquals("—", WidgetTelemetryFormatter.voltage(null))
         assertEquals("-381 mA", WidgetTelemetryFormatter.currentForStatus(381, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, false, false))
         assertEquals("+2131 mA", WidgetTelemetryFormatter.currentForStatus(-2131, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true, false))
         assertEquals("-381mA", WidgetTelemetryFormatter.currentForStatus(381, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, false, true))
@@ -449,7 +449,7 @@ class WidgetSnapshotAndFormatterTest {
         ).normalizedForDisplay()
 
         assertEquals("Disch.", WidgetTelemetryFormatter.tacticalHudCompactStatus(discharging))
-        assertEquals("-655mA · 36.6°C", WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(discharging))
+        assertEquals("• 36.6°C", WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(discharging))
         assertEquals("-2.4W · 3.70V", WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(discharging))
         assertNull(WidgetTelemetryFormatter.tacticalHudCompactEta(discharging))
 
@@ -475,7 +475,7 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("~45m penuh", WidgetTelemetryFormatter.chargingEta(charging))
         assertEquals("~1j 20m penuh", WidgetTelemetryFormatter.chargingEta(charging.copy(chargingEtaMinutes = 80)))
         assertEquals("Mengisi daya", WidgetTelemetryFormatter.batteryEta(charging))
-        assertEquals("Menunggu data", WidgetTelemetryFormatter.chargingEta(charging.copy(chargingEtaMinutes = null)))
+        assertEquals("Menghitung…", WidgetTelemetryFormatter.chargingEta(charging.copy(chargingEtaMinutes = null)))
         val full = charging.copy(
             batteryPercent = 100,
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL,
@@ -489,7 +489,7 @@ class WidgetSnapshotAndFormatterTest {
             chargingEtaMinutes = null
         )
         assertEquals("Nonaktif", WidgetTelemetryFormatter.chargingEta(discharging))
-        assertEquals("~...", WidgetTelemetryFormatter.batteryEta(discharging))
+        assertEquals("—", WidgetTelemetryFormatter.batteryEta(discharging))
     }
 
     @Test
@@ -500,11 +500,12 @@ class WidgetSnapshotAndFormatterTest {
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
             isChargingStatusAvailable = true,
             dischargingEtaMinutes = 513L,
-            dischargingEtaUpdatedAtMillis = now
+            dischargingEtaUpdatedAtMillis = now,
+            designCapacityMah = 5_000
         )
         assertEquals("~8j 33m", WidgetTelemetryFormatter.batteryEta(discharging, now))
         assertEquals(
-            "~...",
+            "Menghitung…",
             WidgetTelemetryFormatter.batteryEta(discharging, now + WidgetTelemetryFormatter.MAX_DISCHARGE_ETA_AGE_MS + 1L)
         )
     }
@@ -522,7 +523,7 @@ class WidgetSnapshotAndFormatterTest {
             dischargingEtaUpdatedAtMillis = now
         )
         assertEquals("~15j 15m", WidgetTelemetryFormatter.batteryEta(unpluggedFull, now))
-        assertEquals("~...", WidgetTelemetryFormatter.batteryEta(unpluggedFull.copy(dischargingEtaMinutes = null), now))
+        assertEquals("—", WidgetTelemetryFormatter.batteryEta(unpluggedFull.copy(dischargingEtaMinutes = null), now))
         assertEquals(
             "Penuh",
             WidgetTelemetryFormatter.batteryEta(unpluggedFull.copy(isPowerConnected = true), now)
@@ -670,8 +671,8 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("--%", WidgetTelemetryFormatter.batteryPercentText(telemetry.batteryPercent))
         assertEquals("--% · Unknown", WidgetTelemetryFormatter.batteryStatus(telemetry))
         assertEquals("— V", WidgetTelemetryFormatter.voltage(telemetry.voltageMv))
-        assertEquals("— W", WidgetTelemetryFormatter.power(telemetry.powerWatt))
-        assertEquals("— °C", WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius))
+        assertEquals("—", WidgetTelemetryFormatter.power(telemetry.powerWatt))
+        assertEquals("—", WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius))
         assertEquals("SOH --%", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.SOH_PERCENT, telemetry))
         assertEquals("Sleep --", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.DEEP_SLEEP_PERCENT, telemetry))
         val zeroRate = WidgetTelemetrySnapshot(
@@ -680,17 +681,17 @@ class WidgetSnapshotAndFormatterTest {
             isChargingStatusAvailable = true
         )
         assertEquals("0 mA", WidgetTelemetryFormatter.current(zeroRate.currentMa))
-        assertEquals("~...", WidgetTelemetryFormatter.batteryEta(zeroRate))
+        assertEquals("—", WidgetTelemetryFormatter.batteryEta(zeroRate))
         val zeroEtaCharging = zeroRate.copy(
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
             chargingEtaMinutes = 0L
         )
-        assertEquals("Menunggu data", WidgetTelemetryFormatter.chargingEta(zeroEtaCharging))
+        assertEquals("Menghitung…", WidgetTelemetryFormatter.chargingEta(zeroEtaCharging))
         val zeroEtaDischarging = zeroRate.copy(
             dischargingEtaMinutes = 0L,
             dischargingEtaUpdatedAtMillis = System.currentTimeMillis()
         )
-        assertEquals("~...", WidgetTelemetryFormatter.batteryEta(zeroEtaDischarging))
+        assertEquals("—", WidgetTelemetryFormatter.batteryEta(zeroEtaDischarging))
         val store = WidgetSnapshotStore(context)
         store.updateBatteryStatus(84, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true)
         assertEquals(84, store.readSnapshot().telemetry.batteryPercent)
@@ -725,8 +726,8 @@ class WidgetSnapshotAndFormatterTest {
         ).normalizedForDisplay()
         assertEquals("0 mA", WidgetTelemetryFormatter.current(zero.currentMa))
         assertEquals("0.0 W", WidgetTelemetryFormatter.power(zero.powerWatt))
-        assertEquals("— mA", WidgetTelemetryFormatter.current(null))
-        assertEquals("— W", WidgetTelemetryFormatter.power(null))
+        assertEquals("—", WidgetTelemetryFormatter.current(null))
+        assertEquals("—", WidgetTelemetryFormatter.power(null))
 
         val inactive = WidgetTelemetrySnapshot(
             currentMa = -13,

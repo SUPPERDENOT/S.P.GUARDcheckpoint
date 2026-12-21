@@ -58,7 +58,7 @@ internal object BuildProvenanceReader {
             gitBranch = source.optString("branch").takeIf { it.isNotBlank() } ?: "local",
             buildTimeWib = details.optString("build_time_wib").takeIf { it.isNotBlank() } ?: "N/A",
             metadataSource = "Embedded APK Asset",
-            lastCommitSubject = details.optString("last_commit_subject").takeIf { it.isNotBlank() } ?: "Local build",
+            lastCommitSubject = details.optString("last_commit_subject").takeIf { it.isNotBlank() } ?: "",
             changelogHighlight = details.optString("changelog_highlight"),
             recentCommits = recent
         )
@@ -76,7 +76,7 @@ internal object BuildProvenanceReader {
         gitBranch = BuildConfig.GIT_BRANCH,
         buildTimeWib = BuildConfig.BUILD_TIME_WIB,
         metadataSource = "BuildConfig Fallback",
-        lastCommitSubject = "Local build",
+        lastCommitSubject = "",
         changelogHighlight = "",
         recentCommits = emptyList()
     )
@@ -90,7 +90,7 @@ internal object BuildProvenanceReader {
         appendLine("Branch: ${info.gitBranch}")
         appendLine("Waktu Build: ${info.buildTimeWib}")
         appendLine("Sumber Metadata: ${info.metadataSource}")
-        appendLine("Commit terakhir: ${info.lastCommitSubject}")
+        if (info.lastCommitSubject.isNotBlank()) appendLine("Commit terakhir: ${info.lastCommitSubject}")
         appendLine("Ringkasan changelog: ${info.changelogHighlight}")
         appendLine("5 Commit Terbaru:")
         info.recentCommits.forEach { appendLine("• $it") }

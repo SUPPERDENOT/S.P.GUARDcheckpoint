@@ -61,6 +61,21 @@
                 android:ellipsize="end" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/battery_empty_state"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="Data baterai belum tersedia.&#10;Buka aplikasi untuk menyegarkan."
+            android:textSize="10dp"
+            android:visibility="gone"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <LinearLayout
             android:id="@+id/precision_content_row"
             android:layout_width="match_parent"

@@ -109,6 +109,7 @@ class WidgetConfigActivity : ComponentActivity() {
     private val widgetStore by lazy { WidgetConfigStore(this) }
     private val snapshotStore by lazy { WidgetSnapshotStore(this) }
     private var activeAppWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var saveToast: Toast? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -119,6 +120,12 @@ class WidgetConfigActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         renderConfiguration(intent)
+    }
+
+    override fun onStop() {
+        saveToast?.cancel()
+        saveToast = null
+        super.onStop()
     }
 
     private fun renderConfiguration(sourceIntent: Intent) {
@@ -173,7 +180,9 @@ class WidgetConfigActivity : ComponentActivity() {
                             sendBroadcast(update)
                             val resultIntent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                             setResult(Activity.RESULT_OK, resultIntent)
-                            Toast.makeText(this@WidgetConfigActivity, "Tersimpan", Toast.LENGTH_SHORT).show()
+                            saveToast?.cancel()
+                            saveToast = Toast.makeText(this@WidgetConfigActivity, "Tersimpan", Toast.LENGTH_SHORT)
+                            saveToast?.show()
                             finishAndRemoveTask()
                         }
                     }

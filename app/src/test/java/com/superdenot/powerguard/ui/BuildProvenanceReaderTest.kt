@@ -70,6 +70,21 @@ class BuildProvenanceReaderTest {
     }
 
     @Test
+    fun missingCommitSubjectIsEmptyAndOmittedFromClipboardSummary() {
+        val json = """
+            {
+              "application": {"label":"Superd Guard","application_id":"com.superdenot.superdguard","version_name":"1.0.0","version_code":1},
+              "ci": {"cl":"CL1","run_id":1},
+              "source": {"branch":"test","build_commit_sha":"abcdef0123456789"},
+              "build_details": {"last_commit_subject":"", "recent_commits":[]}
+            }
+        """.trimIndent()
+        val info = requireNotNull(BuildProvenanceReader.parseJson(json))
+        assertEquals("", info.lastCommitSubject)
+        assertTrue(!BuildProvenanceReader.formatClipboardSummary(info).contains("Commit terakhir:"))
+    }
+
+    @Test
     fun clipboardSummaryContainsBuildIdentityAndRecentCommits() {
         val info = BuildProvenanceReader.fallbackFromBuildConfig().copy(
             ciCl = "CL1878",

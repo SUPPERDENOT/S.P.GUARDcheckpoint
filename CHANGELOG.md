@@ -1,4 +1,21 @@
-## 2026-12-21 — Widget Telemetry Transition Recovery Correction (Patch 1.1)
+## 2026-12-21 — Widget Telemetry, Accent Migration, and Status Strip Polish (Patch 2)
+
+### Fixed
+- Pass a monotonic sample timestamp captured immediately before the one-shot Android battery sensor/property read into the widget freshness gate; fresh negative discharging current/power are accepted only when newer than the transition marker.
+- Add a per-appWidgetId widget configuration schema version and migrate saved legacy SYSTEM_DYNAMIC accent choices to ELECTRIC COBALT while preserving brightness, opacity, metric selections, and frame style.
+- Keep the 2×1 Status Strip battery percentage and Settings access visible, reserve a 48dp Gear target, and retain at least 8dp content inset at all width tiers.
+- Normalize unavailable current, power, voltage, and temperature values to a single em dash without dangling units; use explicit ETA fallback text and preserve the charging “penuh” / “menuju penuh” distinction.
+- Add static picker preview images for all four providers, improve AKSESORIS and SPG BATERAI empty-state guidance, and render unknown Bluetooth battery levels as “—”.
+- Apply a dark window background only to WidgetConfigActivity, manage the save Toast lifecycle, and omit the “Commit terakhir” row when provenance has no commit subject.
+
+### Verification status
+- Patch 2A, 2B, and 2C source/test changes are included in three atomic commits on `fix/widget-telemetry-transition-cl2235`.
+- Exact-HEAD Android CI, JUnit XML inspection, Debug APK provenance, artifact IDs, and SHA-256: pending final Patch 2C workflow.
+- Physical itel P55 / HiOS in-place upgrade QA over CL2248 without removing existing widgets: NOT RUN.
+
+---
+
+
 
 ### Fixed
 - Evaluate reboot/future-sample and existing transition-marker freshness guards before detecting a new charging-state transition.
