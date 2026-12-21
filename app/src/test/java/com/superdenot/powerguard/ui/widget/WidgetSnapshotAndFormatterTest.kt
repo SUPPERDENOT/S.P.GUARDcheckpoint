@@ -931,12 +931,20 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals(11_000L, prefs.getLong("last_transition_elapsed_realtime", -1L))
         assertTrue(!prefs.getBoolean("recovery_refresh_pending", true))
         store.updateTelemetry(
+            WidgetTelemetrySnapshot(currentMa = 540, powerWatt = 2.2f, isCharging = true,
+                isPowerConnected = true, batteryChargeStatus = BatteryChargeStatus.CHARGING),
+            sampleElapsedRealtime = 11_100L, nowElapsedRealtime = 11_200L
+        )
+        assertEquals(540, store.readSnapshot().telemetry.currentMa)
+        assertEquals(2.2f, store.readSnapshot().telemetry.powerWatt!!, 0f)
+        assertEquals(11_000L, prefs.getLong("last_transition_elapsed_realtime", -1L))
+        store.updateTelemetry(
             WidgetTelemetrySnapshot(currentMa = 99, powerWatt = 0.4f, isCharging = false,
                 isPowerConnected = false, batteryChargeStatus = BatteryChargeStatus.NOT_CHARGING),
-            sampleElapsedRealtime = 11_000L, nowElapsedRealtime = 11_200L
+            sampleElapsedRealtime = 10_999L, nowElapsedRealtime = 11_300L
         )
-        assertEquals(520, store.readSnapshot().telemetry.currentMa)
-        assertEquals(2.1f, store.readSnapshot().telemetry.powerWatt!!, 0f)
+        assertEquals(540, store.readSnapshot().telemetry.currentMa)
+        assertEquals(2.2f, store.readSnapshot().telemetry.powerWatt!!, 0f)
         assertTrue(store.readSnapshot().telemetry.isCharging)
         assertEquals(11_000L, prefs.getLong("last_transition_elapsed_realtime", -1L))
     }

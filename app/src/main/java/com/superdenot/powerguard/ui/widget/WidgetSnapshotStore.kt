@@ -80,8 +80,10 @@ class WidgetSnapshotStore(context: Context) {
             hasUsableSampleTime && markerValid -> {
                 sampleFresh = true
                 recoveryRefresh = preferences.getBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
-                editor.remove(KEY_LAST_TRANSITION_ELAPSED_REALTIME)
-                    .putBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
+                if (recoveryRefresh) {
+                    editor.remove(KEY_LAST_TRANSITION_ELAPSED_REALTIME)
+                        .putBoolean(KEY_RECOVERY_REFRESH_PENDING, false)
+                }
             }
             hasUsableSampleTime -> sampleFresh = true
             markerValid -> sampleFresh = false
