@@ -1001,6 +1001,7 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals(2_000L, prefs.getLong("last_transition_elapsed_realtime", -1L))
         val dispatcherClock = android.os.SystemClock.elapsedRealtime()
         WidgetRefreshDispatcher.shouldDispatchAt(dispatcherClock, isCharging = false)
+        prefs.edit().clear().commit()
         store.updateTelemetry(
             WidgetTelemetrySnapshot(isCharging = false, isPowerConnected = false,
                 batteryChargeStatus = BatteryChargeStatus.NOT_CHARGING),
