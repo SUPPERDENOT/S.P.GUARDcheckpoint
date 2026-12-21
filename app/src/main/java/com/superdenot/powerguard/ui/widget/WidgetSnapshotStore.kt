@@ -29,10 +29,13 @@ class WidgetSnapshotStore(context: Context) {
         val incoming = snapshot.sanitizedForWidget()
         val hadStatus = preferences.contains(KEY_BATTERY_STATUS)
         val hadConnection = preferences.contains(KEY_POWER_CONNECTED)
+        val hadChargingState = preferences.contains(KEY_IS_CHARGING)
         val previousStatus = preferences.getString(KEY_BATTERY_STATUS, null)
         val previousConnection = preferences.getBoolean(KEY_POWER_CONNECTED, false)
+        val previousCharging = preferences.getBoolean(KEY_IS_CHARGING, false)
         val transitionDetected = (hadStatus && previousStatus != incoming.batteryChargeStatus.name) ||
-            (hadConnection && previousConnection != incoming.isPowerConnected)
+            (hadConnection && previousConnection != incoming.isPowerConnected) ||
+            (hadChargingState && previousCharging != incoming.isCharging)
         val editor = preferences.edit()
         if (transitionDetected) {
             editor.putLong(KEY_LAST_TRANSITION_ELAPSED_REALTIME, nowElapsedRealtime)

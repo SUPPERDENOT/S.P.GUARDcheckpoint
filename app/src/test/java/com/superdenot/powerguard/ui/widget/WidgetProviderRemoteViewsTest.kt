@@ -1350,7 +1350,7 @@ class WidgetProviderRemoteViewsTest {
 
 
     @Test
-    fun tacticalHudCompactNullCurrentAndPowerDoNotRenderDanglingUnits() {
+    fun nullElectricalTelemetryAppliesAcrossThreeInstrumentProvidersAndHudUsesSingleDash() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val snapshot = StoredWidgetSnapshot(
             telemetry = WidgetTelemetrySnapshot(
@@ -1361,14 +1361,28 @@ class WidgetProviderRemoteViewsTest {
             benchmark = WidgetBenchmarkSnapshot(),
             palette = WidgetPalette.fallback()
         )
-        val view = TacticalHudWidgetProvider().createRemoteViews(
-            context, snapshot, 981, WidgetConfig()
-        ).apply(context, FrameLayout(context))
-        val currentLine = view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString()
-        val powerLine = view.findViewById<TextView>(R.id.hud_metric_line).text.toString()
+        val compactId = 981
+        setWidgetOptions(compactId, TacticalHudWidgetProvider::class.java, 180, 40)
+        val hud = TacticalHudWidgetProvider().createRemoteViews(context, snapshot, compactId, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        val currentLine = hud.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString()
+        val powerLine = hud.findViewById<TextView>(R.id.hud_metric_line).text.toString()
         assertTrue(currentLine.startsWith("— ·"))
         assertTrue(powerLine.startsWith("— ·"))
-        assertTrue(!currentLine.contains("—mA"))
-        assertTrue(!powerLine.contains("—W"))
+        assertFalse(currentLine.contains("—mA"))
+        assertFalse(powerLine.contains("—W"))
+
+        val precision = PrecisionTelemetryWidgetProvider().createRemoteViews(
+            context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()
+        ).apply(context, FrameLayout(context))
+        assertNotNull(precision.findViewById<TextView>(R.id.metric_line_one).text)
+        assertNotNull(precision.findViewById<TextView>(R.id.metric_line_two).text)
+
+        val matrixConfig = WidgetConfig(visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W))
+        val matrix = TelemetryMatrixWidgetProvider().createRemoteViews(
+            context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, matrixConfig
+        ).apply(context, FrameLayout(context))
+        assertEquals("— mA", matrix.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("— W", matrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
     }
 }

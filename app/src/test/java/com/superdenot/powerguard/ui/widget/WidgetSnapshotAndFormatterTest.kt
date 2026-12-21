@@ -38,6 +38,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.xmlpull.v1.XmlPullParser
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
@@ -864,6 +867,38 @@ class WidgetSnapshotAndFormatterTest {
         runCurrent()
         assertEquals("No charging samples should continue after disconnect", 2, received.size)
         job.cancel()
+    }
+
+    @Test
+    fun widgetSnapshotStoreSerializesReadModifyWriteAcrossInstances() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences(WidgetSnapshotStore.PREFERENCES_NAME, Context.MODE_PRIVATE)
+            .edit().clear().commit()
+        val stores = listOf(WidgetSnapshotStore(context), WidgetSnapshotStore(context))
+        val executor = Executors.newFixedThreadPool(4)
+        val ready = CountDownLatch(4)
+        val start = CountDownLatch(1)
+        repeat(4) { worker ->
+            executor.execute {
+                ready.countDown()
+                start.await()
+                repeat(20) { index ->
+                    val value = worker * 100 + index
+                    stores[worker % stores.size].updateTelemetry(
+                        WidgetTelemetrySnapshot(currentMa = value, powerWatt = value / 100f)
+                    )
+                }
+            }
+        }
+        assertTrue(ready.await(5, TimeUnit.SECONDS))
+        start.countDown()
+        executor.shutdown()
+        assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS))
+        val snapshot = stores.first().readSnapshot().telemetry
+        assertEquals(WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES,
+            snapshot.sparklineSamples[WidgetMetric.CURRENT_MA.name]?.size)
+        assertEquals(WidgetTelemetrySnapshot.MAX_SPARKLINE_SAMPLES,
+            snapshot.sparklineSamples[WidgetMetric.POWER_W.name]?.size)
     }
 
 }
