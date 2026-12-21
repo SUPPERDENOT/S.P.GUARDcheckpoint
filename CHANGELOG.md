@@ -1,3 +1,13 @@
+## 2026-12-21 — JUnit Failure Diagnostics (Corrective Iteration 8)
+
+- [x] Added an `if: always()` upload step for Gradle JUnit XML and HTML test reports immediately after the build/test task, so failure details remain inspectable when `testDebugUnitTest` fails before APK provenance stages.
+- [x] Diagnostic artifact is separate from the traceable APK/provenance build set and does not change APK identity or release artifact generation.
+- [ ] Exact-HEAD CI and inspection of the remaining frame-pixel failure XML: pending.
+- [ ] Final green CI, Debug APK/provenance artifact IDs and SHA-256: pending.
+- [ ] Physical itel P55 in-place upgrade from CL2248 without deleting existing widgets: NOT RUN.
+
+---
+
 ## 2026-12-21 — Widget Accent Pixel Diagnostics (Corrective Iteration 7)
 
 - [x] Added explicit CI stdout diagnostics for the rendered accent frame: bitmap width/height and density, device density, stroke width, outer inset, sample coordinate, actual/expected ARGB, and vertical/horizontal pixel samples.

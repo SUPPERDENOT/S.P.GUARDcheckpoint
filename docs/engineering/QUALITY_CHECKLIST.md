@@ -1,3 +1,13 @@
+## 2026-12-21 — JUnit Failure Diagnostics (Corrective Iteration 8)
+
+- [x] CI now uploads JUnit XML and HTML test reports with `if: always()`, including when the Gradle unit-test task fails.
+- [x] Diagnostic report artifact is separate from the APK/provenance artifact set.
+- [ ] Inspect exact assertion message and pixel ARGB diagnostics from the uploaded JUnit XML.
+- [ ] All three CI jobs, APK/provenance and checksum: pending.
+- [ ] Physical itel P55 in-place upgrade from CL2248 without deleting existing widgets: NOT RUN.
+
+---
+
 ## 2026-12-21 — Widget Accent Pixel Diagnostics (Corrective Iteration 7)
 
 - [x] Added stdout diagnostics for bitmap dimensions/density, device density, stroke width, outer inset, coordinates, actual/expected ARGB, and vertical/horizontal pixel samples.
