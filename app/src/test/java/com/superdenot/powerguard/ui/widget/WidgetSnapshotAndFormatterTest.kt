@@ -273,6 +273,54 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
+    fun widgetSnapshotStoreAcceptsFreshNegativeDischargeAfterDisconnectAndRejectsOlderSample() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences(WidgetSnapshotStore.PREFERENCES_NAME, Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val store = WidgetSnapshotStore(context)
+
+        store.updateTelemetry(
+            WidgetTelemetrySnapshot(currentMa = 520, powerWatt = 2.0f, isCharging = true,
+                isPowerConnected = true, batteryChargeStatus = BatteryChargeStatus.CHARGING),
+            sampleElapsedRealtime = 10_000L, nowElapsedRealtime = 10_050L
+        )
+        store.updateBatteryStatus(71, BatteryChargeStatus.DISCHARGING, true, false, nowElapsedRealtime = 20_000L)
+
+        store.updateTelemetry(
+            WidgetTelemetrySnapshot(currentMa = -450, powerWatt = -1.7f, isCharging = false,
+                isPowerConnected = false, batteryChargeStatus = BatteryChargeStatus.DISCHARGING),
+            sampleElapsedRealtime = 19_999L, nowElapsedRealtime = 20_050L
+        )
+        assertNull(store.readSnapshot().telemetry.currentMa)
+        assertNull(store.readSnapshot().telemetry.powerWatt)
+        assertTrue(prefs.getBoolean("recovery_refresh_pending", false))
+
+        store.updateTelemetry(
+            WidgetTelemetrySnapshot(currentMa = -450, powerWatt = -1.7f, isCharging = false,
+                isPowerConnected = false, batteryChargeStatus = BatteryChargeStatus.DISCHARGING),
+            sampleElapsedRealtime = 20_001L, nowElapsedRealtime = 20_100L
+        )
+        val discharged = store.readSnapshot().telemetry
+        assertEquals(-450, discharged.currentMa)
+        assertEquals(-1.7f, discharged.powerWatt!!, 0f)
+        assertEquals(listOf(520f, -450f), discharged.sparklineSamples[WidgetMetric.CURRENT_MA.name])
+        assertTrue(!prefs.contains("last_transition_elapsed_realtime"))
+        assertTrue(!prefs.getBoolean("recovery_refresh_pending", true))
+
+        store.updateBatteryStatus(72, BatteryChargeStatus.CHARGING, true, true, nowElapsedRealtime = 21_000L)
+        store.updateTelemetry(
+            WidgetTelemetrySnapshot(currentMa = 610, powerWatt = 2.3f, isCharging = true,
+                isPowerConnected = true, batteryChargeStatus = BatteryChargeStatus.CHARGING),
+            sampleElapsedRealtime = 21_001L, nowElapsedRealtime = 21_100L
+        )
+        val recharged = store.readSnapshot().telemetry
+        assertEquals(610, recharged.currentMa)
+        assertEquals(2.3f, recharged.powerWatt!!, 0f)
+        assertTrue(recharged.isCharging)
+        assertTrue(!prefs.contains("last_transition_elapsed_realtime"))
+    }
+
+    @Test
     fun widgetSnapshotStoreRejectsStaleSamplesThenAcceptsZeroAndPreservesSparkline() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences(WidgetSnapshotStore.PREFERENCES_NAME, Context.MODE_PRIVATE)
