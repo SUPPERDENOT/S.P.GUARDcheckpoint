@@ -2,6 +2,7 @@ package com.superdenot.powerguard.ui.widget
 
 import android.Manifest
 import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -148,6 +149,34 @@ class WidgetProviderRemoteViewsTest {
  assertEquals("--%",precision.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals("--%",tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString());assertEquals("SOH --%",precision.findViewById<TextView>(R.id.metric_line_two).text.toString());assertFalse(collectTextValues(bento).any{it.contains("SOH")||it.contains("DRAIN")||it=="84%"})
  listOf(precision,tactical,bento,matrix).flatMap(::collectTextValues).forEach{assertFalse(it.contains("NaN"));assertFalse(it.contains("Infinity"));assertFalse(it.contains("-1%"));assertFalse(it.contains("101%"))}
 }
+
+    @Test
+    fun widgetRemoteViewsKeepDistinctAccentPaletteTintsAcrossWidgetInstances() {
+        val cobaltConfig = WidgetConfig(
+            accentPalette = WidgetAccentPalette.ELECTRIC_COBALT,
+            frameStyle = WidgetFrameStyle.DOUBLE_RIM
+        )
+        val cyanConfig = WidgetConfig(
+            accentPalette = WidgetAccentPalette.SPG_CYAN,
+            frameStyle = WidgetFrameStyle.DOUBLE_RIM
+        )
+        val provider = TacticalHudWidgetProvider()
+        val cobalt = provider.createRemoteViews(context, snapshot, 984, cobaltConfig)
+            .apply(context, FrameLayout(context))
+        val cyan = provider.createRemoteViews(context, snapshot, 985, cyanConfig)
+            .apply(context, FrameLayout(context))
+
+        val cobaltFrame = (cobalt.findViewById<ImageView>(R.id.widget_rim).drawable as BitmapDrawable).bitmap
+        val cyanFrame = (cyan.findViewById<ImageView>(R.id.widget_rim).drawable as BitmapDrawable).bitmap
+        val cobaltTint = cobaltFrame.getPixel(cobaltFrame.width / 2, 1)
+        val cyanTint = cyanFrame.getPixel(cyanFrame.width / 2, 1)
+
+        assertEquals(WidgetStyleResolver.ELECTRIC_COBALT,
+            WidgetStyleResolver.resolve(cobaltConfig, snapshot.palette, snapshot.telemetry.temperatureCelsius).rimColor)
+        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN,
+            WidgetStyleResolver.resolve(cyanConfig, snapshot.palette, snapshot.telemetry.temperatureCelsius).rimColor)
+        assertTrue("Separate widget configurations must resolve separate frame tints", cobaltTint != cyanTint)
+    }
 
     @Test fun allFourProvidersRenderWithVisibleGearAtSupportedFootprints() {
  listOf(PrecisionTelemetryWidgetProvider(),TacticalHudWidgetProvider(),BentoDeckWidgetProvider(),TelemetryMatrixWidgetProvider()).forEach{val v=render(it);assertNotNull(v.findViewById<View>(R.id.widget_settings_button));assertEquals(View.VISIBLE,v.findViewById<View>(R.id.widget_settings_button).visibility)}

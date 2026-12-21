@@ -1,6 +1,10 @@
 package com.superdenot.powerguard.ui.widget
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -14,6 +18,36 @@ import org.junit.rules.TemporaryFolder
 
 class WidgetConfigStoreTest {
     @get:Rule val temporaryFolder = TemporaryFolder()
+
+    @Test
+    fun migratesLegacySystemDynamicAccentToElectricCobaltWithoutResettingOtherSettings() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val dataStore = PreferenceDataStoreFactory.create(
+                scope = scope,
+                produceFile = { temporaryFolder.newFile("legacy_widget_configs.preferences_pb") }
+            )
+            dataStore.edit { preferences ->
+                preferences[stringPreferencesKey("widget_404_brightness")] = WidgetBrightnessMode.LIGHT.name
+                preferences[stringPreferencesKey("widget_404_accent")] = WidgetAccentPalette.SYSTEM_DYNAMIC.name
+                preferences[intPreferencesKey("widget_404_opacity")] = 15
+                preferences[stringPreferencesKey("widget_404_frame_style")] = WidgetFrameStyle.DOUBLE_RIM.name
+            }
+            val store = WidgetConfigStore(dataStore, Unit)
+            val migrated = store.read(404)
+
+            assertEquals(WidgetAccentPalette.ELECTRIC_COBALT, migrated.accentPalette)
+            assertEquals(WidgetBrightnessMode.LIGHT, migrated.brightnessMode)
+            assertEquals(15, migrated.backgroundOpacityPercent)
+            assertEquals(WidgetFrameStyle.DOUBLE_RIM, migrated.frameStyle)
+
+            val persisted = dataStore.data.first()
+            assertEquals(1, persisted[intPreferencesKey("widget_404_schema_version")])
+            assertEquals(WidgetAccentPalette.ELECTRIC_COBALT.name, persisted[stringPreferencesKey("widget_404_accent")])
+        } finally {
+            scope.cancel()
+        }
+    }
 
     @Test
     fun persistsAndDeletesOnlyTheRequestedWidgetConfiguration() = runBlocking {
