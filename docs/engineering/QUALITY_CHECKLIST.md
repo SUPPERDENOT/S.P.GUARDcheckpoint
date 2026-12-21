@@ -1,3 +1,13 @@
+## 2026-12-21 — Native Pixel Rendering Verification (Corrective Iteration 9)
+
+- [x] Inspected CL2256 JUnit XML: all sampled frame pixels were transparent `#00000000` (280×53 bitmap, density 1.0, stroke 1.5px, inset 0.75px), while the resolved accent was opaque `#FF2563EB`.
+- [x] Identified Robolectric legacy Canvas rasterization as the test-environment cause; production `WidgetFrameRenderer` was not modified.
+- [x] Enabled Robolectric native graphics mode only for the accent pixel test; retained exact RGB and alpha verification for each palette.
+- [ ] Exact-HEAD pixel test, all three required CI jobs, APK/provenance and checksum: pending.
+- [ ] Physical itel P55 in-place upgrade from CL2248 without deleting existing widgets: NOT RUN.
+
+---
+
 ## 2026-12-21 — JUnit Failure Diagnostics (Corrective Iteration 8)
 
 - [x] CI now uploads JUnit XML and HTML test reports with `if: always()`, including when the Gradle unit-test task fails.

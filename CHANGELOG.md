@@ -1,3 +1,17 @@
+## 2026-12-21 — Native Pixel Rendering Verification (Corrective Iteration 9)
+
+### Root cause confirmed
+- The JUnit XML from CL2256 records the sampled outer-rim pixels as fully transparent `#00000000` at bitmap size `280×53`, density `1.0`, stroke width `1.5px`, and outer inset `0.75px`, despite the resolver producing the expected opaque `#FF2563EB`.
+- The frame is rendered with Android `Canvas.drawRoundRect`; the pixel test was running under Robolectric's default legacy graphics mode, which does not rasterize the Canvas drawing into bitmap pixels. This is a test-environment rendering limitation, not evidence that production tint is absent.
+- Applied Robolectric native graphics mode to the specific pixel-verification test. The assertion still requires exact accent RGB and meaningful alpha for both ELECTRIC_COBALT and SPG_CYAN; it was not weakened.
+
+### Verification status
+- Exact-HEAD CI and pixel test result: pending.
+- JUnit XML diagnostic artifact remains uploaded on failure by the preceding workflow change.
+- Physical itel P55 in-place upgrade from CL2248 without deleting existing widgets: NOT RUN.
+
+---
+
 ## 2026-12-21 — JUnit Failure Diagnostics (Corrective Iteration 8)
 
 - [x] Added an `if: always()` upload step for Gradle JUnit XML and HTML test reports immediately after the build/test task, so failure details remain inspectable when `testDebugUnitTest` fails before APK provenance stages.

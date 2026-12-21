@@ -38,6 +38,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = PowerGuardTestApplication::class, manifest = Config.NONE)
@@ -150,6 +151,7 @@ class WidgetProviderRemoteViewsTest {
  listOf(precision,tactical,bento,matrix).flatMap(::collectTextValues).forEach{assertFalse(it.contains("NaN"));assertFalse(it.contains("Infinity"));assertFalse(it.contains("-1%"));assertFalse(it.contains("101%"))}
 }
 
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Test
     fun widgetRemoteViewsKeepDistinctAccentPaletteTintsAcrossWidgetInstances() {
         val cobaltConfig = WidgetConfig(
