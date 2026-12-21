@@ -109,6 +109,7 @@ class WidgetSnapshotStore(context: Context) {
         if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
             WidgetRefreshDispatcher.requestRefresh(appContext, readSnapshot().telemetry.isCharging)
         }
+        Unit
     }
 
     /** Refreshes only Android's sticky battery level/status; sensor metrics remain untouched. */
@@ -141,6 +142,7 @@ class WidgetSnapshotStore(context: Context) {
         if (WidgetRefreshDispatcher.hasPinnedWidgets(appContext)) {
             WidgetRefreshDispatcher.requestRefresh(appContext, status == BatteryChargeStatus.CHARGING)
         }
+        Unit
     }
 
     fun touchSnapshotTimestamp(nowMillis: Long = System.currentTimeMillis()) = synchronized(SHARED_LOCK) {
