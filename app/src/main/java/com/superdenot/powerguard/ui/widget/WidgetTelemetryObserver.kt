@@ -71,6 +71,7 @@ internal fun Flow<Pair<LiveBatteryState, Long>>.widgetTelemetryEvents(sampleInte
 }
 
 @JvmName("widgetTelemetryEventsFromState")
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 internal fun Flow<LiveBatteryState>.widgetTelemetryEvents(sampleIntervalMs: Long = 2_500L): Flow<WidgetTelemetryEvent> =
     map { it to 0L }.widgetTelemetryEvents(sampleIntervalMs)
 

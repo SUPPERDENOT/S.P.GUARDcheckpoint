@@ -132,7 +132,7 @@ class WidgetSnapshotStore(context: Context) {
                 .putNullableInt(KEY_CURRENT_MA, null)
                 .putNullableFloat(KEY_POWER_WATT, null)
         }
-            .putString(KEY_BATTERY_STATUS, status.name)
+        editor.putString(KEY_BATTERY_STATUS, status.name)
             .putBoolean(KEY_CHARGING_STATUS_AVAILABLE, statusAvailable)
             .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
         isPowerConnected?.let { editor.putBoolean(KEY_POWER_CONNECTED, it) }
@@ -181,7 +181,7 @@ class WidgetSnapshotStore(context: Context) {
 
     fun readSnapshot(): StoredWidgetSnapshot = synchronized(SHARED_LOCK) {
         val fallback = WidgetPalette.fallback()
-        return StoredWidgetSnapshot(
+        StoredWidgetSnapshot(
             telemetry = WidgetTelemetrySnapshot(
                 batteryPercent = preferences.getIntOrNull(KEY_BATTERY_PERCENT),
                 currentMa = preferences.getIntOrNull(KEY_CURRENT_MA),
