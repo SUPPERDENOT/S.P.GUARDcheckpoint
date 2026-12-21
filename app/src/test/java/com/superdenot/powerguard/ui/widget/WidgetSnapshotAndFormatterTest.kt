@@ -291,7 +291,7 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals(oldHistory, store.readSnapshot().telemetry.sparklineSamples[WidgetMetric.CURRENT_MA.name])
         store.updateTelemetry(WidgetTelemetrySnapshot(currentMa = 0, powerWatt = 0f, isCharging = true,
             batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true),
-            sampleElapsedRealtime = 21_001L, nowElapsedRealtime = 22_001L)
+            sampleElapsedRealtime = 22_001L, nowElapsedRealtime = 22_002L)
         assertEquals(0, store.readSnapshot().telemetry.currentMa)
         assertEquals(0f, store.readSnapshot().telemetry.powerWatt!!, 0f)
         assertEquals(listOf(321f, 0f), store.readSnapshot().telemetry.sparklineSamples[WidgetMetric.CURRENT_MA.name])
