@@ -1,3 +1,14 @@
+## 2026-12-21 — Widget Regression Test Alignment (Corrective Iteration 6)
+
+- [x] Updated unavailable charging ETA assertions to require both `hud_metric_detail` and `hud_metric_separator` to be `GONE`.
+- [x] Pixel regression samples the outer stroke band using actual renderer geometry (1.5dp stroke; centerline inset at half stroke width), checks exact accent RGB and a minimum alpha, and reports ARGB/coordinates/dimensions/density/stroke/inset plus candidate samples.
+- [x] Kept production `WidgetFrameRenderer` unchanged pending diagnostic CI evidence; no tint, alpha, shader, blend-mode, or inset behavior was altered speculatively.
+- [ ] Exact-HEAD `testDebugUnitTest`, `assembleDebug`, and all three `android-ci.yml` jobs: pending.
+- [ ] JUnit XML suites/tests/failures/errors/skipped and APK/provenance artifacts: pending.
+- [ ] Physical itel P55 / HiOS in-place upgrade from CL2248 without removing existing widgets: NOT RUN.
+
+---
+
 ## 2026-12-21 — Widget Regression Corrections (Atomic Corrective Commit 5)
 
 - [x] Removed the schema migration override that changed a recognized `SYSTEM_DYNAMIC` user preference; added migration-preservation, invalid-key fallback, and immediate save-to-`ELECTRIC_COBALT` regression coverage.

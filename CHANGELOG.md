@@ -1,3 +1,17 @@
+## 2026-12-21 — Widget Regression Test Alignment (Corrective Iteration 6)
+
+### Corrected
+- Updated the unavailable-charging-ETA regression to assert that both the ETA detail and separator are `GONE`, matching the Tactical HUD provider contract across supported size tiers.
+- Improved the frame-accent pixel regression to sample the center column across the actual outer stroke band. It checks exact RGB against the resolved `ELECTRIC_COBALT` / `SPG_CYAN` accent and requires meaningful alpha while allowing edge antialias coverage.
+- Failure diagnostics now include actual and expected ARGB, sample coordinates, bitmap dimensions, density, stroke width, outer inset, and sampled row values. The renderer is unchanged in this iteration; CI will determine whether the observed mismatch is test raster sampling or a production rendering defect.
+
+### Verification status
+- Exact-HEAD CI and JUnit XML inspection: pending.
+- Debug APK / provenance artifacts / SHA-256: pending exact-HEAD CI.
+- Physical itel P55 in-place upgrade from CL2248 without deleting existing widgets: NOT RUN.
+
+---
+
 ## 2026-12-21 — Widget Regression Corrections (Atomic Corrective Commit 5)
 
 ### Corrected

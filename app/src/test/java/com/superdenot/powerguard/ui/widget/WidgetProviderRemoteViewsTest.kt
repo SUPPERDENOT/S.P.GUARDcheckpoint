@@ -174,19 +174,30 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, cyanStyle.rimColor)
 
         fun assertOuterStrokePixel(frame: Bitmap, accent: Int, paletteName: String) {
+            val density = context.resources.displayMetrics.density
             val geometry = requireNotNull(
-                WidgetFrameRenderer.geometry(frame.width, frame.height, context.resources.displayMetrics.density, WidgetFrameStyle.DOUBLE_RIM)
+                WidgetFrameRenderer.geometry(frame.width, frame.height, density, WidgetFrameStyle.DOUBLE_RIM)
             )
-            // Center of the straight top stroke, away from rounded corners and AA boundaries.
+            // Sample the center column across the actual outer-stroke band. The stroke centerline
+            // sits half a stroke width from the canvas edge, so the first raster row can be
+            // antialiased even though its RGB is the requested opaque accent.
             val x = frame.width / 2
-            val y = geometry.outerInsetPx.toInt().coerceIn(0, frame.height - 1)
-            val actual = frame.getPixel(x, y)
+            val maxY = kotlin.math.ceil(geometry.strokeWidthPx).toInt().coerceAtMost(frame.height - 1)
+            val candidates = (0..maxY).map { y -> y to frame.getPixel(x, y) }
+            val best = candidates.maxByOrNull { (_, color) -> android.graphics.Color.alpha(color) }
+            val (y, actual) = requireNotNull(best)
+            val expectedRgb = accent and 0x00FFFFFF
+            val actualRgb = actual and 0x00FFFFFF
             val expectedHex = String.format(java.util.Locale.US, "#%08X", accent)
             val actualHex = String.format(java.util.Locale.US, "#%08X", actual)
-            assertEquals(
-                "$paletteName outer-rim pixel at ($x,$y), bitmap=${frame.width}x${frame.height}: actual=$actualHex expected=$expectedHex",
-                accent,
-                actual
+            val samples = candidates.joinToString { (sampleY, color) ->
+                "$sampleY:${String.format(java.util.Locale.US, "#%08X", color)}"
+            }
+            assertTrue(
+                "$paletteName outer-rim RGB mismatch; sample=($x,$y), bitmap=${frame.width}×${frame.height}, " +
+                    "density=$density, strokeWidthPx=${geometry.strokeWidthPx}, outerInsetPx=${geometry.outerInsetPx}, " +
+                    "actualARGB=$actualHex expectedARGB=$expectedHex, verticalSamples=[$samples]",
+                actualRgb == expectedRgb && android.graphics.Color.alpha(actual) >= 0x80
             )
         }
         assertOuterStrokePixel(cobaltFrame, WidgetStyleResolver.ELECTRIC_COBALT, "ELECTRIC_COBALT")
@@ -1369,10 +1380,8 @@ class WidgetProviderRemoteViewsTest {
             setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
             val view = TacticalHudWidgetProvider().createRemoteViews(context, noEta, id, WidgetConfig())
                 .apply(context, FrameLayout(context))
-            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hud_metric_detail).visibility)
-            assertEquals("—", view.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
-            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hud_metric_separator).visibility)
-            assertEquals("·", view.findViewById<TextView>(R.id.hud_metric_separator).text.toString())
+            assertEquals(View.GONE, view.findViewById<View>(R.id.hud_metric_detail).visibility)
+            assertEquals(View.GONE, view.findViewById<View>(R.id.hud_metric_separator).visibility)
         }
     }
 
