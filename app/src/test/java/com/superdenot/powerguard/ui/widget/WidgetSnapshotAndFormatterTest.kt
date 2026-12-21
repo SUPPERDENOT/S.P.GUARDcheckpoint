@@ -296,7 +296,7 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals(0f, store.readSnapshot().telemetry.powerWatt!!, 0f)
         assertEquals(listOf(321f, 0f), store.readSnapshot().telemetry.sparklineSamples[WidgetMetric.CURRENT_MA.name])
         assertTrue(!prefs.getBoolean("recovery_refresh_pending", true))
-        assertTrue(!prefs.contains("last_transition_elapsed_realtime"))
+        assertEquals(22_001L, prefs.getLong("last_transition_elapsed_realtime", -1L))
     }
 
     @Test
