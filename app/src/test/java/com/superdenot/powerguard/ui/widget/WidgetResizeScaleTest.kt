@@ -66,7 +66,7 @@ class WidgetResizeScaleTest {
         assertEquals(5, (tactical as android.view.ViewGroup).childCount)
         val content = tactical.findViewById<LinearLayout>(R.id.hud_content_row)
         assertEquals((8f * density).toInt(), content.paddingStart)
-        assertEquals((40f * density).toInt(), content.paddingEnd)
+        assertEquals((48f * density).toInt(), content.paddingEnd)
         assertEquals(48f * density, content.layoutParams.height.toFloat(), 0.5f)
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.widget_settings_button).visibility)
         assertEquals(0, tactical.minimumHeight)

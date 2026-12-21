@@ -5,12 +5,15 @@
 - [x] Patch 2B adds per-appWidgetId schema_version, migrates persisted legacy SYSTEM_DYNAMIC accent to ELECTRIC COBALT, preserves the remaining configuration, and clears schema metadata in onDeleted.
 - [x] Audited accent runtime paths: explicit palette selection is consumed by WidgetStyleResolver; PendingIntent identities are per-widget; bitmap caches key output-affecting palette/metric/size values (widget ID is not an output dependency); preview and runtime share WidgetStyleResolver; Save dispatches ACTION_APPWIDGET_UPDATE and providers call updateAppWidget.
 - [x] Added regression coverage for legacy accent migration and distinct resolved accent frame tints across two RemoteViews instances.
+- [x] Corrective validation distinguishes compact 2×1 status labels, visible em-dash/ETA fallbacks, 48dp Gear, and two-line Bluetooth empty guidance; the 38.8°C assertion matches its test fixture.
+- [x] Accent Palette regression checks ELECTRIC COBALT and SPG CYAN pixels in the rendered frame edge and the actual Gear text tint, not merely bitmap inequality.
+- [x] Fresh discharging/recharging samples retain their monotonic transition watermark while clearing only the single-shot recovery-pending flag.
 - [x] Patch 2C updates Tactical HUD picker label and static previews; preserves provider class/component identities, updates DESIGN.md for the approved 2×1 compact behavior, and preserves the 2dp SPG BATERAI content-row gap.
 - [x] Tactical HUD 2×1 keeps readable battery percentage and Settings access; Gear target is 48dp; 3×1/4×1 keep 8dp start inset and 48dp Gear reservation.
 - [x] Missing electrical telemetry renders “—” without dangling units; ETA fallbacks use “Menghitung…” / “—”; charging estimate suffix and matrix “menuju penuh” subtitle remain consistent.
 - [x] AKSESORIS permission/empty states include actionable guidance; SPG BATERAI shows a concise unavailable-data state; unknown Bluetooth battery values render “—”, not 0%.
 - [x] “Commit terakhir” now comes only from the actual Git commit subject and is omitted when unavailable; the placeholder “Local build” is no longer fabricated.
-- [ ] Exact-HEAD Android CI: Changelog Validation, Anti-Slop UI Audit Gate, and Build, Unit Tests & APK Provenance — pending.
+- [ ] Exact-HEAD Android CI after the fourth atomic corrective commit: Changelog Validation, Anti-Slop UI Audit Gate, and Build, Unit Tests & APK Provenance — pending.
 - [ ] JUnit XML suite/test/failure/error/skipped totals and new regression cases: pending final CI.
 - [ ] Debug APK, embedded provenance, build-set artifact ID, provenance-index artifact ID, and SHA-256: pending final CI.
 - [ ] Physical itel P55 / HiOS in-place upgrade from CL2248 without removing existing widgets: NOT RUN.

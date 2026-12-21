@@ -304,7 +304,7 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals(-450, discharged.currentMa)
         assertEquals(-1.7f, discharged.powerWatt!!, 0f)
         assertEquals(listOf(520f, -450f), discharged.sparklineSamples[WidgetMetric.CURRENT_MA.name])
-        assertTrue(!prefs.contains("last_transition_elapsed_realtime"))
+        assertEquals(20_001L, prefs.getLong("last_transition_elapsed_realtime", -1L))
         assertTrue(!prefs.getBoolean("recovery_refresh_pending", true))
 
         store.updateBatteryStatus(72, BatteryChargeStatus.CHARGING, true, true, nowElapsedRealtime = 21_000L)
@@ -317,7 +317,7 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals(610, recharged.currentMa)
         assertEquals(2.3f, recharged.powerWatt!!, 0f)
         assertTrue(recharged.isCharging)
-        assertTrue(!prefs.contains("last_transition_elapsed_realtime"))
+        assertEquals(21_001L, prefs.getLong("last_transition_elapsed_realtime", -1L))
     }
 
     @Test
@@ -670,7 +670,7 @@ class WidgetSnapshotAndFormatterTest {
         assertNull(telemetry.dischargingEtaMinutes)
         assertEquals("--%", WidgetTelemetryFormatter.batteryPercentText(telemetry.batteryPercent))
         assertEquals("--% · Unknown", WidgetTelemetryFormatter.batteryStatus(telemetry))
-        assertEquals("— V", WidgetTelemetryFormatter.voltage(telemetry.voltageMv))
+        assertEquals("—", WidgetTelemetryFormatter.voltage(telemetry.voltageMv))
         assertEquals("—", WidgetTelemetryFormatter.power(telemetry.powerWatt))
         assertEquals("—", WidgetTelemetryFormatter.temperature(telemetry.temperatureCelsius))
         assertEquals("SOH --%", WidgetTelemetryFormatter.companionMetricValue(WidgetMetric.SOH_PERCENT, telemetry))

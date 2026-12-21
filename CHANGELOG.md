@@ -9,8 +9,9 @@
 - Apply a dark window background only to WidgetConfigActivity, manage the save Toast lifecycle, and omit the “Commit terakhir” row when provenance has no commit subject.
 
 ### Verification status
-- Patch 2A, 2B, and 2C source/test changes are included in three atomic commits on `fix/widget-telemetry-transition-cl2235`.
-- Exact-HEAD Android CI, JUnit XML inspection, Debug APK provenance, artifact IDs, and SHA-256: pending final Patch 2C workflow.
+- Patch 2A, 2B, 2C, and one corrective validation update are included as four atomic commits on `fix/widget-telemetry-transition-cl2235`.
+- Corrected stale UI/formatter expectations, retained the monotonic transition watermark assertions, and strengthened Accent Palette verification against actual frame-edge and Gear text colors.
+- Exact-HEAD Android CI, JUnit XML inspection, Debug APK provenance, artifact IDs, and SHA-256: pending final corrective-commit workflow.
 - Physical itel P55 / HiOS in-place upgrade QA over CL2248 without removing existing widgets: NOT RUN.
 
 ---

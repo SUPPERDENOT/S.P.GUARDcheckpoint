@@ -120,7 +120,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hud_metric_separator, if (showEta) View.VISIBLE else View.GONE)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_SP, 20f * fontFit)
 
-            // A hidden Gear must not reserve any width in 2×1; the content consumes the full capsule.
+            // Keep an 8dp leading inset and reserve the 48dp Gear target at every width tier.
             setViewPadding(
                 R.id.hud_content_row,
                 px(8), 0,

@@ -126,7 +126,7 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun bentoDeckDistinguishesDisabledBluetoothFromNoAccessoryHistory() {
  shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT);BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted=true,adapterEnabled=false))
- val v=render(BentoDeckWidgetProvider());assertEquals("Bluetooth sedang mati",v.findViewById<TextView>(R.id.hub_empty_state).text.toString());assertEquals("Aktifkan ›",v.findViewById<TextView>(R.id.hub_action_button).text.toString());assertEquals(View.GONE,v.findViewById<View>(R.id.hub_accessory_list).visibility)
+ val v=render(BentoDeckWidgetProvider());assertTrue(v.findViewById<TextView>(R.id.hub_empty_state).text.toString().startsWith("Bluetooth sedang mati."));assertTrue(v.findViewById<TextView>(R.id.hub_empty_state).text.toString().contains("Aktifkan Bluetooth"));assertEquals("Aktifkan ›",v.findViewById<TextView>(R.id.hub_action_button).text.toString());assertEquals(View.GONE,v.findViewById<View>(R.id.hub_accessory_list).visibility)
 }
 
     @Test fun bentoDeckActionIsOutsideBluetoothStatusFrameAndStatesAreExclusive() {
@@ -168,14 +168,28 @@ class WidgetProviderRemoteViewsTest {
 
         val cobaltFrame = (cobalt.findViewById<ImageView>(R.id.widget_rim).drawable as BitmapDrawable).bitmap
         val cyanFrame = (cyan.findViewById<ImageView>(R.id.widget_rim).drawable as BitmapDrawable).bitmap
-        val cobaltTint = cobaltFrame.getPixel(cobaltFrame.width / 2, 1)
-        val cyanTint = cyanFrame.getPixel(cyanFrame.width / 2, 1)
+        val cobaltStyle = WidgetStyleResolver.resolve(cobaltConfig, snapshot.palette, snapshot.telemetry.temperatureCelsius)
+        val cyanStyle = WidgetStyleResolver.resolve(cyanConfig, snapshot.palette, snapshot.telemetry.temperatureCelsius)
+        assertEquals(WidgetStyleResolver.ELECTRIC_COBALT, cobaltStyle.rimColor)
+        assertEquals(WidgetStyleResolver.ELECTRIC_CYAN, cyanStyle.rimColor)
 
+        fun frameContainsAccent(frame: Bitmap, accent: Int): Boolean {
+            val pixels = IntArray(frame.width * frame.height)
+            frame.getPixels(pixels, 0, frame.width, 0, 0, frame.width, frame.height)
+            return pixels.withIndex().any { (index, color) ->
+                val x = index % frame.width
+                val y = index / frame.width
+                (x < 6 || x >= frame.width - 6 || y < 6 || y >= frame.height - 6) && color == accent
+            }
+        }
+        assertTrue("ELECTRIC COBALT must be painted into the actual frame edge",
+            frameContainsAccent(cobaltFrame, WidgetStyleResolver.ELECTRIC_COBALT))
+        assertTrue("SPG CYAN must be painted into the actual frame edge",
+            frameContainsAccent(cyanFrame, WidgetStyleResolver.ELECTRIC_CYAN))
         assertEquals(WidgetStyleResolver.ELECTRIC_COBALT,
-            WidgetStyleResolver.resolve(cobaltConfig, snapshot.palette, snapshot.telemetry.temperatureCelsius).rimColor)
+            cobalt.findViewById<TextView>(R.id.widget_settings_button).currentTextColor)
         assertEquals(WidgetStyleResolver.ELECTRIC_CYAN,
-            WidgetStyleResolver.resolve(cyanConfig, snapshot.palette, snapshot.telemetry.temperatureCelsius).rimColor)
-        assertTrue("Separate widget configurations must resolve separate frame tints", cobaltTint != cyanTint)
+            cyan.findViewById<TextView>(R.id.widget_settings_button).currentTextColor)
     }
 
     @Test
@@ -202,7 +216,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("34.2 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
-        assertEquals("--", view.findViewById<TextView>(R.id.battery_eta_line).text.toString())
+        assertEquals("—", view.findViewById<TextView>(R.id.battery_eta_line).text.toString())
         val tank = view.findViewById<View>(R.id.battery_tank)
         assertEquals(32f, tank.layoutParams.width / density, 0.5f)
         assertEquals(64f, tank.layoutParams.height / density, 0.5f)
@@ -666,7 +680,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.VISIBLE, precision.findViewById<View>(R.id.metric_line_two).visibility)
         assertEquals("--", precision.findViewById<TextView>(R.id.battery_eta_line).text.toString())
         listOf(tactical, matrix, precision).flatMap(::collectTextValues).forEach { value ->
-            assertFalse("Unexpected clipping marker in: $value", value.contains("...") || value.contains("…"))
+            assertFalse("Unexpected clipping marker in: $value",
+                value.contains("...") || (value.contains("…") && value != "Menghitung…"))
         }
     }
 
@@ -930,9 +945,9 @@ class WidgetProviderRemoteViewsTest {
     @Test fun telemetryMatrixPreservesSelectedEtaMetricAndUsesChargeStateLabels() {
  val cfg=WidgetConfig(metricOrder=listOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W),visibleMetrics=setOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W))
  val charging=snapshot.copy(telemetry=snapshot.telemetry.copy(batteryChargeStatus=com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,isChargingStatusAvailable=true,isPowerConnected=true,chargingEtaMinutes=36L,isChargingEtaTracking=true))
- val cv=TelemetryMatrixWidgetProvider().createRemoteViews(context,charging,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("~36m",cv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("menuju penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,cv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",cv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("--",cv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals(View.GONE,cv.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
+ val cv=TelemetryMatrixWidgetProvider().createRemoteViews(context,charging,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("~36m",cv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("menuju penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,cv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",cv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("—",cv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals(View.GONE,cv.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
  val dis=charging.copy(telemetry=charging.telemetry.copy(batteryChargeStatus=com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,isPowerConnected=false,dischargingEtaMinutes=90L,dischargingEtaUpdatedAtMillis=System.currentTimeMillis()))
- val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("--",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals(View.GONE,dv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("tersisa",dv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
+ val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("—",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals(View.GONE,dv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("tersisa",dv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
  val chargingCalibrating=charging.copy(telemetry=charging.telemetry.copy(chargingEtaMinutes=null,isChargingEtaTracking=true))
  val chargingCalibratingView=TelemetryMatrixWidgetProvider().createRemoteViews(context,chargingCalibrating,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context))
  assertEquals("Menghitung…",chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
@@ -960,7 +975,11 @@ class WidgetProviderRemoteViewsTest {
     @Test fun gearVisibilityFollowsTacticalHudWidthTierAndOtherWidgetContracts() {
         val narrowId = 779
         setWidgetOptions(narrowId, TacticalHudWidgetProvider::class.java, 140, 40)
-        assertEquals(View.GONE, render(TacticalHudWidgetProvider(), id = narrowId).findViewById<View>(R.id.widget_settings_button).visibility)
+        val narrow = render(TacticalHudWidgetProvider(), id = narrowId).findViewById<View>(R.id.widget_settings_button)
+        assertEquals(View.VISIBLE, narrow.visibility)
+        val density = context.resources.displayMetrics.density
+        assertEquals(48f * density, narrow.layoutParams.width.toFloat(), 0.5f)
+        assertEquals(48f * density, narrow.layoutParams.height.toFloat(), 0.5f)
         val mediumId = 780
         setWidgetOptions(mediumId, TacticalHudWidgetProvider::class.java, 220, 40)
         assertEquals(View.VISIBLE, render(TacticalHudWidgetProvider(), id = mediumId).findViewById<View>(R.id.widget_settings_button).visibility)
@@ -1050,7 +1069,7 @@ class WidgetProviderRemoteViewsTest {
         val eta = view.findViewById<TextView>(R.id.battery_eta_line).text.toString()
         assertFalse(eta.contains("Nonaktif"))
         assertFalse(eta.contains("~..."))
-        assertEquals("--", eta.substringAfter(" · ", eta))
+        assertEquals("—", eta.substringAfter(" · ", eta))
         assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}")))
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
     }
@@ -1064,7 +1083,8 @@ class WidgetProviderRemoteViewsTest {
         ))
         val view = render(BentoDeckWidgetProvider())
         assertEquals("Terhubung", view.findViewById<TextView>(R.id.hub_accessory_single_detail).text.toString())
-        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_single_percent).visibility)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_single_percent).visibility)
+        assertEquals("—", view.findViewById<TextView>(R.id.hub_accessory_single_percent).text.toString())
         val icon = view.findViewById<ImageView>(R.id.hub_accessory_single_bluetooth_icon)
         assertEquals(View.VISIBLE, icon.visibility)
         assertNotNull(icon.drawable)
@@ -1089,7 +1109,7 @@ class WidgetProviderRemoteViewsTest {
         val emptyPreview = provider.createPreviewRemoteViews(
             context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig(), BentoDeckPreviewMode.EMPTY
         ).apply(context, FrameLayout(context))
-        assertEquals("Belum ada aksesori terhubung", emptyPreview.findViewById<TextView>(R.id.hub_empty_state).text.toString())
+        assertTrue(emptyPreview.findViewById<TextView>(R.id.hub_empty_state).text.toString().startsWith("Belum ada aksesori terhubung."));assertTrue(emptyPreview.findViewById<TextView>(R.id.hub_empty_state).text.toString().contains("Hubungkan Bluetooth"))
         assertEquals(View.GONE, emptyPreview.findViewById<View>(R.id.hub_accessory_single).visibility)
     }
 
@@ -1105,7 +1125,7 @@ class WidgetProviderRemoteViewsTest {
 
         val empty = provider.createPreviewRemoteViews(context, snapshot, 91, WidgetConfig(), BentoDeckPreviewMode.EMPTY)
             .apply(context, FrameLayout(context))
-        assertEquals("Belum ada aksesori terhubung", empty.findViewById<TextView>(R.id.hub_empty_state).text.toString())
+        assertTrue(empty.findViewById<TextView>(R.id.hub_empty_state).text.toString().startsWith("Belum ada aksesori terhubung."));assertTrue(empty.findViewById<TextView>(R.id.hub_empty_state).text.toString().contains("Hubungkan Bluetooth"))
 
         val one = provider.createPreviewRemoteViews(context, snapshot, 91, WidgetConfig(), BentoDeckPreviewMode.ONE_TWS)
             .apply(context, FrameLayout(context))
@@ -1291,8 +1311,13 @@ class WidgetProviderRemoteViewsTest {
                 ))
                 val view = TacticalHudWidgetProvider().createRemoteViews(context, state, id, WidgetConfig())
                     .apply(context, FrameLayout(context))
-                assertEquals(label, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
-                assertFalse(collectTextValues(view).any { it == "Disch." || it == "Chg." || it == "Not Chg." })
+                val expectedLabel = if (width == 180) when (status) {
+                    BatteryChargeStatus.DISCHARGING -> "Disch."
+                    BatteryChargeStatus.CHARGING -> "Charge"
+                    BatteryChargeStatus.NOT_CHARGING -> "Not chg."
+                    else -> label
+                } else label
+                assertEquals(expectedLabel, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
                 val expectedEta = status == BatteryChargeStatus.CHARGING
                 assertEquals(if (expectedEta) View.VISIBLE else View.GONE,
                     view.findViewById<View>(R.id.hud_metric_detail).visibility)
@@ -1315,9 +1340,10 @@ class WidgetProviderRemoteViewsTest {
             setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
             val view = TacticalHudWidgetProvider().createRemoteViews(context, noEta, id, WidgetConfig())
                 .apply(context, FrameLayout(context))
-            assertEquals(View.GONE, view.findViewById<View>(R.id.hud_metric_detail).visibility)
-            assertEquals(View.GONE, view.findViewById<View>(R.id.hud_metric_separator).visibility)
-            assertTrue(view.findViewById<TextView>(R.id.hud_metric_detail).text.isNullOrEmpty())
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hud_metric_detail).visibility)
+            assertEquals("—", view.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hud_metric_separator).visibility)
+            assertEquals("·", view.findViewById<TextView>(R.id.hud_metric_separator).text.toString())
         }
     }
 
@@ -1388,7 +1414,7 @@ class WidgetProviderRemoteViewsTest {
             setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
             val view = TacticalHudWidgetProvider().createRemoteViews(context, chargingLong, id, WidgetConfig())
                 .apply(context, FrameLayout(context))
-            if (width == 180) assertEquals("• 36.6°C", view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
+            if (width == 180) assertEquals("• 38.8°C", view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
             else assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("+2350mA"))
             assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hud_metric_separator).visibility)
             val widthPx = (width * density).toInt()
