@@ -10,7 +10,9 @@
 
 ### Verification status
 - Source and regression-test updates: implemented on fix/widget-telemetry-transition-cl2235.
-- Exact-HEAD GitHub Actions, JUnit XML, debug APK, and provenance index: pending.
+- Exact source-commit CI CL2243 (run ID 50739741290, commit 5a039603426822270169c72b7a735b1402454127): PASS — Changelog Validation, Anti-Slop UI Audit Gate, and Build, Unit Tests & APK Provenance.
+- JUnit XML: 95 suites, 764 tests, 0 failures, 0 errors, 0 skipped. Patch regressions cover stale transition samples, valid zero, sparkline preservation, elapsedRealtime reboot/future-sample guards, cross-instance SharedPreferences race, and RemoteViews.apply() for Tactical HUD, Precision Telemetry, and Telemetry Matrix.
+- Debug APK and provenance verification: PASS. Debug build-set artifact ID 17412240736; provenance-index artifact ID 17411343107; APK SHA-256 91210167411e4c06ce41900450242b1b12f65e9b8ce8298e80e9d4507c5bed44.
 - Physical-device widget QA: NOT RUN.
 - Current sign normalization remains unchanged in WidgetTelemetrySnapshot.normalizedForDisplay(); Dashboard LiveBatteryState path is untouched.
 

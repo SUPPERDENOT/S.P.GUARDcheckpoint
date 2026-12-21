@@ -7,14 +7,15 @@
 - [x] Added process-wide SharedPreferences read/compare/write locking across store instances.
 - [x] Added one-shot recovery refresh consumption; steady-state charging refresh remains 2,500 ms.
 - [x] Corrected Tactical HUD compact missing-current/power labels without changing Gear visibility or 3×1 padding.
-- [ ] Focused widget tests, full :app:testDebugUnitTest, and :app:assembleDebug: pending exact-HEAD CI.
-- [ ] JUnit XML inspection: pending exact-HEAD CI.
-- [ ] Changelog Validation, Anti-Slop UI Audit Gate, Build / Unit Tests / APK Provenance: pending.
+- [x] Focused widget regressions, full :app:testDebugUnitTest, and :app:assembleDebug: PASS on implementation commit 5a039603426822270169c72b7a735b1402454127 (CL2243 / run ID 50739741290).
+- [x] JUnit XML inspected: 95 suites, 764 tests, 0 failures, 0 errors, 0 skipped.
+- [x] Changelog Validation, Anti-Slop UI Audit Gate, Build / Unit Tests / APK Provenance: all PASS on CL2243.
+- [x] Debug APK and provenance index verified: artifact IDs 17412240736 and 17411343107; APK SHA-256 91210167411e4c06ce41900450242b1b12f65e9b8ce8298e80e9d4507c5bed44.
 - [ ] Physical itel P55 / launcher QA: NOT RUN.
 
 **Protected scope:** no normalizer, normalizedForDisplay(), service, receiver, Dashboard / LiveBatteryState selector, Room v3, RECOVERY_HOLD, worker, BLE timeout, thermal color, 3×1 padding, or Matrix menuju penuh copy changes.
-- [ ] Final diff audit and zero-protected-file confirmation: pending.
-- [ ] Final branch HEAD / CI run / artifact IDs: pending.
+- [x] Final implementation diff reviewed: exactly eight whitelisted paths changed; zero Guardrail P0/protected files changed. WidgetProviderRemoteViewsTest preserves all base assertions, including WRAP_CONTENT and weight 0.
+- [x] Implementation branch HEAD: 5a039603426822270169c72b7a735b1402454127; source CI run and artifact IDs recorded above.
 
 ---
 
