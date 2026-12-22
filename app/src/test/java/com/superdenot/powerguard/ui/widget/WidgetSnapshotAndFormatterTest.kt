@@ -620,11 +620,11 @@ class WidgetSnapshotAndFormatterTest {
     @Test
     fun compactTelemetryLineFitsSingleLineWithSignedCurrentAndPower() {
         assertEquals(
-            "-846mA · -1.8W · 37.0°C",
+            "-846 mA · -1.8 W · 37.0 °C",
             WidgetTelemetryFormatter.compactTelemetryLine(-846, -1.8f, 37.0f)
         )
         assertEquals(
-            "+1850mA · +7.4W · 34.2°C",
+            "+1850 mA · +7.4 W · 34.2 °C",
             WidgetTelemetryFormatter.compactTelemetryLine(1850, 7.4f, 34.2f)
         )
     }

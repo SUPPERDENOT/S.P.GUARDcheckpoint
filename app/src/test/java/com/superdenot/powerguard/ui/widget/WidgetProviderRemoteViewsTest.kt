@@ -1062,13 +1062,14 @@ class WidgetProviderRemoteViewsTest {
         val narrowId = 779
         setWidgetOptions(narrowId, TacticalHudWidgetProvider::class.java, 140, 40)
         val narrow = render(TacticalHudWidgetProvider(), id = narrowId).findViewById<View>(R.id.widget_settings_button)
-        assertEquals(View.VISIBLE, narrow.visibility)
-        val density = context.resources.displayMetrics.density
-        assertEquals(48f * density, narrow.layoutParams.width.toFloat(), 0.5f)
-        assertEquals(48f * density, narrow.layoutParams.height.toFloat(), 0.5f)
+        assertEquals(View.GONE, narrow.visibility)
         val mediumId = 780
         setWidgetOptions(mediumId, TacticalHudWidgetProvider::class.java, 220, 40)
-        assertEquals(View.VISIBLE, render(TacticalHudWidgetProvider(), id = mediumId).findViewById<View>(R.id.widget_settings_button).visibility)
+        val density = context.resources.displayMetrics.density
+        val medium = render(TacticalHudWidgetProvider(), id = mediumId).findViewById<View>(R.id.widget_settings_button)
+        assertEquals(View.VISIBLE, medium.visibility)
+        assertEquals(48f * density, medium.layoutParams.width.toFloat(), 0.5f)
+        assertEquals(48f * density, medium.layoutParams.height.toFloat(), 0.5f)
         assertEquals(View.VISIBLE, render(PrecisionTelemetryWidgetProvider()).findViewById<View>(R.id.widget_settings_button).visibility)
         assertEquals(View.VISIBLE, render(TelemetryMatrixWidgetProvider()).findViewById<View>(R.id.widget_settings_button).visibility)
         assertEquals(View.VISIBLE, render(BentoDeckWidgetProvider()).findViewById<View>(R.id.widget_settings_button).visibility)
