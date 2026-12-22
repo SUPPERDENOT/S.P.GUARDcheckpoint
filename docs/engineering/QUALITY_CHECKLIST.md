@@ -1,12 +1,12 @@
-## 2026-12-22 — CL2257 Tactical Widget Regression Patch
+## 2026-12-22 — CL2260 Tactical Widget Regression Patch & CI Verification
 
-- [x] Confirmed branch `fix/widget-telemetry-transition-cl2235` at HEAD `e90e0fd` and inspected CL2256 failure plus green CL2257 baseline.
+- [x] Confirmed baseline CL2257 (`e90e0fd`) on branch `fix/widget-telemetry-transition-cl2235`; traced the prior CL2256 test failure and verified the green CL2257 baseline.
 - [x] Traced P1-03 to the observer's charging-only StateFlow sample filter; preserved transition freshness, elapsed-realtime validation, and stale-sample rejection in the store.
 - [x] Enforced the 2×1 tank/percentage/Gear visibility contract and canonical full status labels across Tactical HUD tiers.
 - [x] Added Robolectric regression coverage for discharging values on Tactical HUD 4×1 and Matrix 2×2 / 4×2, canonical status labels, compact layout/ETA, and configuration titles.
 - [x] Restored the Bento never-connected empty-state copy without changing its layout or visual treatment.
 - [x] Updated `DESIGN.md` and `CHANGELOG.md` to match the current runtime contract.
-- [ ] Exact-patch GitHub Actions build, Robolectric suite, Anti-Slop UI Audit Gate, Changelog Validation, and APK provenance: pending post-push CI.
+- [x] Exact-patch verification passed on HEAD `43ddc0f` in [GitHub Actions Run #2260](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/51091097838): build, 782 unit/Robolectric tests, Anti-Slop UI Audit Gate, Changelog Validation, embedded provenance, and final APK checksum.
 - [ ] Physical itel P55 widget resize/preview and discharging telemetry QA: NOT RUN.
 
 ---
