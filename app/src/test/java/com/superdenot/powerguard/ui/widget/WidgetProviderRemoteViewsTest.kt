@@ -1195,7 +1195,7 @@ class WidgetProviderRemoteViewsTest {
         val emptyPreview = provider.createPreviewRemoteViews(
             context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig(), BentoDeckPreviewMode.EMPTY
         ).apply(context, FrameLayout(context))
-        assertTrue(emptyPreview.findViewById<TextView>(R.id.hub_empty_state).text.toString().startsWith("Belum ada aksesori terhubung."));assertTrue(emptyPreview.findViewById<TextView>(R.id.hub_empty_state).text.toString().contains("Hubungkan Bluetooth"))
+        assertEquals("Belum ada aksesori terhubung", emptyPreview.findViewById<TextView>(R.id.hub_empty_state).text.toString())
         assertEquals(View.GONE, emptyPreview.findViewById<View>(R.id.hub_accessory_single).visibility)
     }
 
@@ -1211,7 +1211,7 @@ class WidgetProviderRemoteViewsTest {
 
         val empty = provider.createPreviewRemoteViews(context, snapshot, 91, WidgetConfig(), BentoDeckPreviewMode.EMPTY)
             .apply(context, FrameLayout(context))
-        assertTrue(empty.findViewById<TextView>(R.id.hub_empty_state).text.toString().startsWith("Belum ada aksesori terhubung."));assertTrue(empty.findViewById<TextView>(R.id.hub_empty_state).text.toString().contains("Hubungkan Bluetooth"))
+        assertEquals("Belum ada aksesori terhubung", empty.findViewById<TextView>(R.id.hub_empty_state).text.toString())
 
         val one = provider.createPreviewRemoteViews(context, snapshot, 91, WidgetConfig(), BentoDeckPreviewMode.ONE_TWS)
             .apply(context, FrameLayout(context))
