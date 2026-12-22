@@ -102,6 +102,7 @@ object WidgetTelemetryFormatter {
     const val PLACEHOLDER_DASH = "—"
 
     fun current(v: Int?): String = v?.let { if (it == 0) "0 mA" else String.format(Locale.US, "%+d mA", it) } ?: "—"
+    @Suppress("UNUSED_PARAMETER")
     fun currentForStatus(v: Int?, status: BatteryChargeStatus, powerConnected: Boolean, compact: Boolean): String {
         if (v == null) return "—"
         val normalized = WidgetTelemetrySnapshot(
@@ -110,9 +111,10 @@ object WidgetTelemetryFormatter {
             isPowerConnected = powerConnected
         ).normalizedForDisplay().currentMa ?: return "—"
         val value = if (normalized == 0) "0" else String.format(Locale.US, "%+d", normalized)
-        return if (compact) "${value}mA" else "${value} mA"
+        return "${value} mA"
     }
     fun power(v: Float?): String = v?.takeIf { it.isFinite() }?.let { if (it == 0f) "0.0 W" else String.format(Locale.US, "%+.1f W", it) } ?: "—"
+    @Suppress("UNUSED_PARAMETER")
     fun powerForStatus(v: Float?, status: BatteryChargeStatus, powerConnected: Boolean, compact: Boolean): String {
         if (v == null || !v.isFinite()) return "—"
         val normalized = WidgetTelemetrySnapshot(
@@ -121,46 +123,36 @@ object WidgetTelemetryFormatter {
             isPowerConnected = powerConnected
         ).normalizedForDisplay().powerWatt ?: return "—"
         val value = if (normalized == 0f) "0.0" else String.format(Locale.US, "%+.1f", normalized)
-        return if (compact) "${value}W" else "${value} W"
+        return "${value} W"
     }
-    fun compactTelemetryLine(currentMa: Int?, powerWatt: Float?, temperatureCelsius: Float?): String {
-        val a=currentMa?.let { if (it == 0) "0mA" else String.format(Locale.US,"%+dmA",it) } ?: "—"
-        val b=powerWatt?.takeIf { it.isFinite() }?.let { if (it == 0f) "0.0W" else String.format(Locale.US,"%+.1fW",it) } ?: "—"
-        val c=temperatureCelsius?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f°C",it) } ?: "—"
-        return "$a · $b · $c"
-    }
-    fun voltage(v: Int?): String = v?.takeIf { it>0 }?.let { String.format(Locale.US,"%.2f V",it/1000f) } ?: "—"
-    fun voltageCompact(v: Int?): String = voltage(v).replace(" ", "")
-    fun temperature(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US,"%.1f °C",it) } ?: "—"
-    fun temperatureCompact(v: Float?): String = temperature(v).replace(" ", "")
+    fun compactTelemetryLine(currentMa: Int?, powerWatt: Float?, temperatureCelsius: Float?): String =
+        listOf(current(currentMa), power(powerWatt), temperature(temperatureCelsius)).joinToString(" · ")
+
+    fun voltage(v: Int?): String = v?.takeIf { it > 0 }?.let { String.format(Locale.US, "%.2f V", it / 1000f) } ?: "—"
+    fun voltageCompact(v: Int?): String = voltage(v)
+    fun temperature(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.1f °C", it) } ?: "—"
+    fun temperatureCompact(v: Float?): String = temperature(v)
     fun batteryChargeLabel(s: WidgetTelemetrySnapshot): String =
         if (!s.isChargingStatusAvailable) "Unknown" else when (s.batteryChargeStatus) {
             BatteryChargeStatus.CHARGING -> "Charging"
             BatteryChargeStatus.DISCHARGING -> "Discharging"
             BatteryChargeStatus.FULL -> "Full"
-            BatteryChargeStatus.NOT_CHARGING -> "Not charging"
+            BatteryChargeStatus.NOT_CHARGING -> "Not Charging"
             BatteryChargeStatus.UNKNOWN -> "Unknown"
         }
     fun batteryPercentText(value: Int?): String =
         value?.takeIf { it in 0..100 }?.let { "$it%" } ?: "--%"
 
-    fun tacticalHudCompactStatus(s: WidgetTelemetrySnapshot): String =
-        if (!s.isChargingStatusAvailable) "Unknown" else when (s.batteryChargeStatus) {
-            BatteryChargeStatus.CHARGING -> "Charge"
-            BatteryChargeStatus.DISCHARGING -> "Disch."
-            BatteryChargeStatus.FULL -> "Full"
-            BatteryChargeStatus.NOT_CHARGING -> "Not chg."
-            BatteryChargeStatus.UNKNOWN -> "Unknown"
-        }
+    fun tacticalHudCompactStatus(s: WidgetTelemetrySnapshot): String = batteryChargeLabel(s)
 
     fun tacticalHudCompactCurrentAndTemperature(s: WidgetTelemetrySnapshot): String {
-        val temperature = s.temperatureCelsius?.takeIf { it.isFinite() }?.let(::temperatureCompact) ?: "—"
+        val temperature = s.temperatureCelsius?.takeIf { it.isFinite() }?.let(::temperature) ?: "—"
         return "• $temperature"
     }
 
     fun tacticalHudCompactPowerAndVoltage(s: WidgetTelemetrySnapshot): String {
         val power = powerForStatus(s.powerWatt, s.batteryChargeStatus, s.isPowerConnected, compact = true)
-        return "$power · ${voltageCompact(s.voltageMv)}"
+        return "$power · ${voltage(s.voltageMv)}"
     }
 
     /** Compact Tactical HUD shows an ETA only while charging; shared ETA formatters remain untouched. */

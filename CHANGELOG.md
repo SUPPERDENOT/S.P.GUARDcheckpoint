@@ -1,3 +1,19 @@
+## 2026-12-22 — Tactical Status Strip & Discharging Telemetry Regression Fix
+
+### Corrected
+- Enforced the Tactical HUD 2×1 compact contract: tank, battery percentage, and Gear are all hidden; the reclaimed Gear reservation is returned to telemetry.
+- Unified Tactical HUD status labels through the canonical formatter and removed compact aliases.
+- Restored sampled discharging StateFlow updates while retaining strict elapsed-realtime freshness and transition guards in WidgetSnapshotStore.
+- Standardized current, power, voltage, and temperature spacing. Compact ETA remains a complete value, and the configuration title reflects the effective widget tier.
+- Shortened only the Bento Deck never-connected empty state; its layout, icons, and colors are unchanged.
+
+### Regression coverage
+- Added discharging-flow sampling assertions and rendered negative current/power checks for Tactical HUD 4×1 and Telemetry Matrix 2×2 / 4×2.
+- Locked compact visibility, five canonical charge-state labels across three width tiers, configuration titles, compact ETA clipping, and complete Bento empty-state copy.
+- Physical device verification remains separate from automated CI and must be performed after installation.
+
+---
+
 ## 2026-12-21 — Native Pixel Rendering Verification (Corrective Iteration 9)
 
 ### Root cause confirmed

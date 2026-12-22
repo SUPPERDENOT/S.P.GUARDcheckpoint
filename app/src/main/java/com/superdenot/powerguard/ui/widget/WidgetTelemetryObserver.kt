@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -54,17 +54,15 @@ internal object WidgetStandbyEtaReader {
     }
 }
 
-/** Samples the existing StateFlow while charging and emits one terminal snapshot on disconnect. */
+/** Samples fresh StateFlow updates in charging and discharging phases; state transitions emit immediately. */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 internal fun Flow<Pair<LiveBatteryState, Long>>.widgetTelemetryEvents(sampleIntervalMs: Long = 2_500L): Flow<WidgetTelemetryEvent> {
     require(sampleIntervalMs > 0L)
     val source = this
     return distinctUntilChangedBy { it.first.isCharging }.flatMapLatest { transition ->
-        if (!transition.first.isCharging) {
-            flowOf(WidgetTelemetryEvent(transition.first, false, transition.second))
-        } else merge(
+        merge(
             flowOf(WidgetTelemetryEvent(transition.first, false, transition.second)),
-            source.filter { it.first.isCharging }.sample(sampleIntervalMs)
+            source.drop(1).sample(sampleIntervalMs)
                 .map { (state, sampleAt) -> WidgetTelemetryEvent(state, false, sampleAt) }
         )
     }

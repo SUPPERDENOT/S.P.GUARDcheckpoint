@@ -47,7 +47,6 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val percentSp = (if (compact) 14f else if (medium) 15f else 21f) * fontFit
 
         val statusLabel = WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
-            .replace("Not charging", "Not Charging")
         val currentAndTemperature = if (compact) {
             WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(telemetry)
         } else {
@@ -60,14 +59,14 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             ).joinToString(" · ")
         }
         val powerAndVoltage = if (compact) {
-            WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(telemetry).replace("—W", "—")
+            WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(telemetry).replace("— W", "—")
         } else {
             listOf(
                 WidgetTelemetryFormatter.powerForStatus(
                     telemetry.powerWatt, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
                 ),
                 if (compactUnits) WidgetTelemetryFormatter.voltageCompact(telemetry.voltageMv) else WidgetTelemetryFormatter.voltage(telemetry.voltageMv)
-            ).joinToString(" · ").replace("—mA", "—").replace("—W", "—")
+            ).joinToString(" · ").replace("— mA", "—").replace("— W", "—")
         }
 
         val compactEta = WidgetTelemetryFormatter.tacticalHudCompactEta(telemetry)
@@ -76,7 +75,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         } else null
         val etaText = if (compact) compactEta else fullEta
 
-        val statusLine = if (compact) WidgetTelemetryFormatter.tacticalHudCompactStatus(telemetry) else statusLabel
+        val statusLine = statusLabel
         val metricLine = powerAndVoltage
         val detailLine = etaText.orEmpty()
 
@@ -111,8 +110,9 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             ).forEach { setTextColor(it, palette.foreground) }
 
             setViewVisibility(R.id.hud_battery_tank, if (tier == TacticalHudTier.FULL_4X1) View.VISIBLE else View.GONE)
-            setViewVisibility(R.id.hud_battery_percent, View.VISIBLE)
-            setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
+            // Compact 2×1 intentionally removes all three nonessential chrome elements.
+            setViewVisibility(R.id.hud_battery_percent, if (compact) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.widget_settings_button, if (compact) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.hud_battery_status_detail, View.VISIBLE)
             val showEta = detailLine.isNotBlank() &&
                 telemetry.batteryChargeStatus == BatteryChargeStatus.CHARGING
@@ -120,11 +120,11 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hud_metric_separator, if (showEta) View.VISIBLE else View.GONE)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_SP, 20f * fontFit)
 
-            // Keep an 8dp leading inset and reserve the 48dp Gear target at every width tier.
+            // With Gear hidden in 2×1, return the former 48dp reservation to telemetry.
             setViewPadding(
                 R.id.hud_content_row,
                 px(8), 0,
-                px(48), 0
+                px(if (compact) 8 else 48), 0
             )
         }
     }

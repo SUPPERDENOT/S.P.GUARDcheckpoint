@@ -79,6 +79,12 @@ internal fun widgetPreviewHeightDp(providerClassName: String): Int = when (provi
     else -> 148
 }
 
+internal fun tacticalHudConfigTitle(widthDp: Int): String = when (TacticalHudTierResolver.resolve(widthDp)) {
+    TacticalHudTier.COMPACT_2X1 -> "Setelan Widget · 2×1 Status Strip"
+    TacticalHudTier.MEDIUM_3X1 -> "Setelan Widget · 3×1 Status Strip"
+    TacticalHudTier.FULL_4X1 -> "Setelan Widget · 4×1 Status Strip"
+}
+
 internal data class WidgetConfigTarget(val appWidgetId: Int, val provider: ComponentName)
 
 internal fun resolveWidgetConfigTarget(
@@ -140,7 +146,9 @@ class WidgetConfigActivity : ComponentActivity() {
         val provider = target.provider
         val widgetTitle = when (provider.className) {
             PrecisionTelemetryWidgetProvider::class.java.name -> "Setelan Widget • 2×2 Precision Telemetry"
-            TacticalHudWidgetProvider::class.java.name -> "Setelan Widget · 4×1 Status Strip"
+            TacticalHudWidgetProvider::class.java.name -> tacticalHudConfigTitle(
+                TacticalHudTierResolver.resolveWidthDp(this, widgetId, 250)
+            )
             TelemetryMatrixWidgetProvider::class.java.name -> "Setelan Widget • 3×2 Telemetry Matrix"
             else -> "Setelan Widget · 2×3 Bento Deck Aksesori"
         }

@@ -36,15 +36,15 @@ Home-screen widgets are bounded Industrial Instrument surfaces with four distinc
   - Use one `20dp` outer surface with an `8dp` content inset; do not stack an independently filled inner tile. The optional `List Tema` is a crisp `1.5dp` vector rim tinted from the selected accent palette; `Tanpa List` removes it. No raster corner brackets, top handle, shadow blobs, or decorative glyph-shadow layer. At `0%` opacity the fill alpha is exactly zero; only the explicitly selected vector rim may remain.
   - Use deterministic widget text polarity: primary `#F8FAFC` and secondary `#CBD5E1` on dark surfaces (including dark `Follow App`); primary `#0F172A` and secondary `#334155` on light surfaces (including light `Follow App`). Below `45%` opacity (`1–44%`), apply a deterministic background scrim and high-contrast accent variant without adding black glyph shadows to text.
 - **Interaction & Refresh Lifecycle:**
-  - Telemetry labels and values are passive. The widget root has one configured Card Tap Action, including `Nonaktif`; when Off is selected the root has no click `PendingIntent`. Tactical HUD Gear remains visible at every supported width with a minimum `48×48dp` target and a dedicated right-side reservation. Bento Refresh and Gear retain compact `24×36dp` targets within its fixed 2×3 header. The Gear reopens settings for the exact `appWidgetId`.
+  - Telemetry labels and values are passive. The widget root has one configured Card Tap Action, including `Nonaktif`; when Off is selected the root has no click `PendingIntent`. Tactical HUD Gear is hidden at compact 2×1; at 3×1 and 4×1 it retains its `48×48dp` target and dedicated right-side reservation. Bento Refresh and Gear retain compact `24×36dp` targets within its fixed 2×3 header. The Gear reopens settings for the exact `appWidgetId`.
   - Keep `updatePeriodMillis=0`. Refresh only from observed snapshot changes, explicit Bluetooth connection/battery events, app resume, widget configuration open, or the Hub's explicit Refresh action. Clean up per-widget state in `onDeleted`.
 
 - **1. Tactical HUD — Capsule Status Strip (2×1 to 4×1, adaptive two-row metrics):**
   - Metadata remains `resizeMode="horizontal"`, `widgetFeatures="reconfigurable"` (API 28+), and `configure="com.superdenot.powerguard.ui.widget.WidgetConfigActivity"`. Default remains 4×1 with a 48dp capsule root.
   - Width tier candidates: 2×1 below 200dp, 3×1 from 200–294dp, and 4×1 at 295dp or wider. These thresholds are initial candidates and explicitly await physical launcher calibration on itel P55.
   - API 31+ resolves the current orientation from `OPTION_APPWIDGET_SIZES`; a single valid size is used directly, multiple entries select the best orientation match deterministically, and null/empty lists fall back safely. Before API 31, use `MIN_WIDTH` in portrait and `MAX_WIDTH` in landscape.
-  - At 2×1, the tank is `View.GONE`; battery percentage remains visible at compact readable type size and Gear remains available with its `48dp` target. Keep an `8dp` leading content inset and reserve `48dp` at the trailing edge for Gear. Compact copy uses `Charge` / `Disch.`, a temperature detail separated by `•`, single-dash unavailable values, and a compact ETA path without the ` penuh` suffix; the shared charging ETA calculation remains unchanged.
-  - At 3×1, both metric rows use weighted left/right slots; the Gear is the fixed right boundary and no trailing text-column margin competes with its reservation. At 4×1, tank and percentage remain visible.
+  - At 2×1, the tank, battery percentage, and Gear are all `View.GONE` in both runtime `RemoteViews` and configuration preview. Reclaim the Gear reservation and retain only an `8dp` trailing inset alongside the `8dp` leading inset. Use full canonical status labels (`Charging`, `Discharging`, `Full`, `Not Charging`, `Unknown`) at every tier; never shorten a status label. Keep ETA as a complete compact value (`~1j20m`) without clipping; shared ETA calculation remains unchanged.
+  - At 3×1, tank remains hidden while percentage and Gear remain visible; both metric rows use weighted slots and Gear is the fixed right boundary. At 4×1, tank, percentage, and Gear remain visible. Electrical unit labels use one spaced convention (`mA`, `W`, `V`, `°C`).
   - OEM launcher support for the reconfiguration feature flag and configure flow is not guaranteed; verify resize, reconfigure, and exact-widget settings reopening on the physical itel P55 / itel OS launcher.
 
 - **2. Precision Telemetry — Tank Gauge Split Card (2×2 to 2×4; adaptive geometry implementation in Stage 2):**
@@ -98,11 +98,11 @@ This contract supersedes earlier widget footprint notes for the four providers, 
 
 | Widget | Footprint | Resize | Contract |
 |---|---|---|---|
-| Tactical HUD | 4×1 default; 2×1 min | Horizontal only, 140–360dp; 48dp capsule root | Candidate width tiers <200 / 200–294 / ≥295dp; 2×1 hides Gear and reclaims space |
+| Tactical HUD | 4×1 default; 2×1 min | Horizontal only, 140–360dp; 48dp capsule root | Candidate width tiers <200 / 200–294 / ≥295dp; 2×1 hides tank, percentage, and Gear; 4×1 retains all three |
 | Telemetry Matrix | 3×2 min; 4×2 max | Horizontal only, two rows fixed | 2–4 selected metrics, separate Est. Penuh / Est. Pakai, HH:mm lower-left |
 | Precision Telemetry | 2×2 min; 2×4 max | Vertical only, width fixed | Stage 1 contract only; adaptive geometry implementation in Stage 2 |
 | Bento Deck | Fixed 2×3 | Resize disabled | Bluetooth accessories only; 54dp focus ring or three linear capsule rows, HH:mm lower-left |
 
 Bento Deck never renders host-phone battery, SOH or DRAIN data. Bluetooth levels are valid only in 0..100; unknown levels show connected without a percentage. Connected devices are deduplicated and sorted by known battery level ascending, then unknown levels. Permission, adapter-off, previous-accessory and never-connected states remain distinct. Last accessory history uses widget SharedPreferences, not Room.
 
-All runtime text remains bounded with end ellipsis. Gear controls remain visible at supported sizes. Widget timestamps use the persisted snapshot update time; saving widget settings refreshes the timestamp without fabricating sensor data.
+All runtime text remains bounded with end ellipsis. Gear controls remain visible at supported sizes except Tactical HUD 2×1, where Gear is intentionally hidden. Widget timestamps use the persisted snapshot update time; saving widget settings refreshes the timestamp without fabricating sensor data.

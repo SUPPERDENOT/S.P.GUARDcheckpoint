@@ -1,3 +1,16 @@
+## 2026-12-22 — CL2257 Tactical Widget Regression Patch
+
+- [x] Confirmed branch `fix/widget-telemetry-transition-cl2235` at HEAD `e90e0fd` and inspected CL2256 failure plus green CL2257 baseline.
+- [x] Traced P1-03 to the observer's charging-only StateFlow sample filter; preserved transition freshness, elapsed-realtime validation, and stale-sample rejection in the store.
+- [x] Enforced the 2×1 tank/percentage/Gear visibility contract and canonical full status labels across Tactical HUD tiers.
+- [x] Added Robolectric regression coverage for discharging values on Tactical HUD 4×1 and Matrix 2×2 / 4×2, canonical status labels, compact layout/ETA, and configuration titles.
+- [x] Restored the Bento never-connected empty-state copy without changing its layout or visual treatment.
+- [x] Updated `DESIGN.md` and `CHANGELOG.md` to match the current runtime contract.
+- [ ] Exact-patch GitHub Actions build, Robolectric suite, Anti-Slop UI Audit Gate, Changelog Validation, and APK provenance: pending post-push CI.
+- [ ] Physical itel P55 widget resize/preview and discharging telemetry QA: NOT RUN.
+
+---
+
 ## 2026-12-21 — Native Pixel Rendering Verification (Corrective Iteration 9)
 
 - [x] Inspected CL2256 JUnit XML: all sampled frame pixels were transparent `#00000000` (280×53 bitmap, density 1.0, stroke 1.5px, inset 0.75px), while the resolved accent was opaque `#FF2563EB`.

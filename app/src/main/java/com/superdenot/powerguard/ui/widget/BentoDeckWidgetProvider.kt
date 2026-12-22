@@ -94,7 +94,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             bluetooth.adapterEnabled == false -> "Bluetooth sedang mati.\nAktifkan Bluetooth untuk melihat aksesori."
             bluetooth.adapterEnabled == null -> "Status Bluetooth tidak tersedia.\nPeriksa Bluetooth dan izin perangkat di sekitar."
             last != null -> "Riwayat aksesori tersedia.\nHubungkan kembali perangkat untuk data langsung."
-            else -> "Belum ada aksesori terhubung.\nHubungkan Bluetooth untuk melihat baterainya."
+            else -> "Belum ada aksesori terhubung"
         }
         val layout = baseViews(context, R.layout.widget_bento_deck, snapshot, 144f / 204f, appWidgetId, config.forProvider(javaClass.name)).apply {
             setTextViewText(R.id.hub_header, "AKSESORIS")

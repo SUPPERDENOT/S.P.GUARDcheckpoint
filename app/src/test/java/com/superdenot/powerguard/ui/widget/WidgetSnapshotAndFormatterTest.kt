@@ -235,7 +235,7 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
-    fun widgetTelemetryFlowSamplesOnlyWhileChargingAndStopsWithoutPollingWhenUnplugged() = runTest {
+    fun widgetTelemetryFlowSamplesFreshDischargingUpdatesWithoutInventingIdleTicks() = runTest {
         val source = MutableStateFlow(LiveBatteryState(isCharging = false))
         val events = mutableListOf<WidgetTelemetryEvent>()
         val job = backgroundScope.launch {
@@ -245,7 +245,7 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("Initial idle state emits one status snapshot", 1, events.size)
         assertTrue(!events.last().state.isCharging)
         advanceTimeBy(10_000L)
-        assertEquals("Idle state must not schedule sample ticks", 1, events.size)
+        assertEquals("Idle state without new source values emits no sample ticks", 1, events.size)
 
         source.value = LiveBatteryState(isCharging = true, currentMa = 100)
         runCurrent()
@@ -254,21 +254,31 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals(100, events.last().state.currentMa)
 
         source.value = LiveBatteryState(isCharging = true, currentMa = 200)
-        advanceTimeBy(2_499L)
-        assertEquals(2, events.size)
-        advanceTimeBy(1L)
+        advanceTimeBy(2_500L)
         runCurrent()
         assertEquals(3, events.size)
-        assertTrue(!events.last().forceImmediate)
         assertEquals(200, events.last().state.currentMa)
 
         source.value = LiveBatteryState(isCharging = false)
         runCurrent()
-        source.value = LiveBatteryState(isCharging = false, currentMa = 999, voltageMv = 4_200)
+        assertEquals("Disconnect emits an immediate status transition", 4, events.size)
+
+        source.value = LiveBatteryState(isCharging = false, currentMa = -958, powerWatt = -3.51f)
+        advanceTimeBy(2_500L)
         runCurrent()
-        assertEquals("Disconnect emits one final battery-status snapshot", 4, events.size)
+        assertEquals("Fresh discharging telemetry must continue to be sampled", 5, events.size)
+        assertEquals(-958, events.last().state.currentMa)
+        assertEquals(-3.51f, events.last().state.powerWatt, 0.001f)
+
+        source.value = LiveBatteryState(isCharging = false, currentMa = -622, powerWatt = -2.28f)
+        advanceTimeBy(2_500L)
+        runCurrent()
+        assertEquals(6, events.size)
+        assertEquals(-622, events.last().state.currentMa)
+        assertEquals(-2.28f, events.last().state.powerWatt, 0.001f)
+
         advanceTimeBy(10_000L)
-        assertEquals("Sampling must stop after unplug", 4, events.size)
+        assertEquals("Sampling does not invent reads when the source is unchanged", 6, events.size)
         job.cancel()
     }
 
@@ -426,9 +436,9 @@ class WidgetSnapshotAndFormatterTest {
         assertEquals("—", WidgetTelemetryFormatter.voltage(null))
         assertEquals("-381 mA", WidgetTelemetryFormatter.currentForStatus(381, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, false, false))
         assertEquals("+2131 mA", WidgetTelemetryFormatter.currentForStatus(-2131, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true, false))
-        assertEquals("-381mA", WidgetTelemetryFormatter.currentForStatus(381, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, false, true))
+        assertEquals("-381 mA", WidgetTelemetryFormatter.currentForStatus(381, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, false, true))
         assertEquals("+8.7 W", WidgetTelemetryFormatter.powerForStatus(-8.7f, com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, true, false))
-        assertEquals("-1.7W", WidgetTelemetryFormatter.powerForStatus(1.7f, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, false, true))
+        assertEquals("-1.7 W", WidgetTelemetryFormatter.powerForStatus(1.7f, com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING, false, true))
     }
 
     
@@ -448,9 +458,9 @@ class WidgetSnapshotAndFormatterTest {
             dischargingEtaUpdatedAtMillis = now
         ).normalizedForDisplay()
 
-        assertEquals("Disch.", WidgetTelemetryFormatter.tacticalHudCompactStatus(discharging))
-        assertEquals("• 36.6°C", WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(discharging))
-        assertEquals("-2.4W · 3.70V", WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(discharging))
+        assertEquals("Discharging", WidgetTelemetryFormatter.tacticalHudCompactStatus(discharging))
+        assertEquals("• 36.6 °C", WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(discharging))
+        assertEquals("-2.4 W · 3.70 V", WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(discharging))
         assertNull(WidgetTelemetryFormatter.tacticalHudCompactEta(discharging))
 
         val charging = discharging.copy(
@@ -899,7 +909,7 @@ class WidgetSnapshotAndFormatterTest {
     }
 
     @Test
-    fun widgetTelemetryEventsEmitsDischargingTransitionAndStopsChargingSamples() = runTest {
+    fun widgetTelemetryEventsKeepsDischargingIdleQuietAndResumesOnFreshSamples() = runTest {
         val source = MutableStateFlow(
             LiveBatteryState(
                 isCharging = true,
@@ -921,7 +931,14 @@ class WidgetSnapshotAndFormatterTest {
 
         advanceTimeBy(500L)
         runCurrent()
-        assertEquals("No charging samples should continue after disconnect", 2, received.size)
+        assertEquals("Transition replay is not a fresh sample", 2, received.size)
+
+        source.value = source.value.copy(currentMa = -958, powerWatt = -3.51f)
+        advanceTimeBy(100L)
+        runCurrent()
+        assertEquals("A fresh discharging sensor update must be emitted", 3, received.size)
+        assertEquals(-958, received.last().state.currentMa)
+        assertEquals(-3.51f, received.last().state.powerWatt, 0.001f)
         job.cancel()
     }
 
