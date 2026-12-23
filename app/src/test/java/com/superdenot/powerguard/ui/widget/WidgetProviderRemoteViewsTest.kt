@@ -920,7 +920,7 @@ class WidgetProviderRemoteViewsTest {
         val states = listOf(
             Triple(BatteryChargeStatus.CHARGING, true, "Charging"),
             Triple(BatteryChargeStatus.DISCHARGING, false, "Discharging"),
-            Triple(BatteryChargeStatus.UNKNOWN, false, "—")
+            Triple(BatteryChargeStatus.UNKNOWN, false, "Unknown")
         )
         listOf(180 to 1121, 240 to 1122, 320 to 1123).forEach { (width, id) ->
             setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
