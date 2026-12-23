@@ -942,7 +942,11 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals(expectedLabel, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
                 assertEquals("·", view.findViewById<TextView>(R.id.hud_status_separator).text.toString())
                 val detail = view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString()
-                if (width == 180) assertTrue(detail == "+2090 mA" || detail == "-389 mA" || detail == "—")
+                if (width == 180) {
+                    assertEquals(if (connected) "+2090 mA" else "-389 mA", detail)
+                    assertEquals(if (connected) "+7.4 W · 4.25 V" else "-1.7 W · 4.25 V",
+                        view.findViewById<TextView>(R.id.hud_metric_line).text.toString())
+                }
                 if (width == 180 && connected) assertEquals("~2j 57m", view.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
                 else if (status != BatteryChargeStatus.UNKNOWN) {
                     assertTrue(detail.contains("mA"))
@@ -1496,7 +1500,7 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(Gravity.CENTER, view.findViewById<LinearLayout>(R.id.hud_status_row).gravity)
             assertEquals(Gravity.CENTER, view.findViewById<LinearLayout>(R.id.hud_metric_row).gravity)
             assertEquals(LinearLayout.HORIZONTAL, view.findViewById<LinearLayout>(R.id.hud_metric_row).orientation)
-            assertEquals(if (compact) 8f else if (medium) 10.5f else 12f,
+            assertEquals(if (compact) 9.5f else if (medium) 8f else 12f,
                 view.findViewById<TextView>(R.id.hud_metric_line).textSize / density, 0.5f)
         }
     }

@@ -1,6 +1,7 @@
-## 2026-12-23 — Status Strip CI regression-test alignment
-- Align compact-tier assertions with the current 2×1 contract: signed current in row 1, 8sp metric text, and spaced compact charging ETA.
-- Preserve production widget behavior; this change corrects stale test expectations only.
+## 2026-12-23 — Status Strip CI typography regression correction
+- Correct tier typography assertions to match the renderer: 2×1 = 9.5sp, 3×1 = 8sp, 4×1 = 12sp.
+- Add exact compact current and power/voltage payload assertions; retain measured no-ellipsis coverage.
+- No production typography change: 2×1 remains 9.5sp because the requested compact payload passes the layout measurement test.
 
 ## 2026-12-23 — Tactical HUD Status Strip Alignment
 

@@ -1,3 +1,11 @@
+## 2026-12-23 — Status Strip CI typography correction
+
+- [x] Confirmed Run #2265 had one failed test out of 783; failure was stale tier-font expectations (compact expected 8sp vs actual 9.5sp).
+- [x] Correct tier assertions: 2×1 9.5sp, 3×1 8sp, 4×1 12sp; assert compact signed current and power/voltage payloads.
+- [ ] Re-run 783 unit tests and all required CI gates on the new branch HEAD.
+- [ ] Verify debug APK provenance and SHA-256 artifact checksum.
+- [ ] Physical launcher QA: pending.
+
 ## 2026-12-23 — Tactical HUD Status Strip Alignment
 
 - [x] Root cause confirmed at baseline 65d3065: weighted row-1 detail caused visual bias; compact formatter omitted current; ETA formatter removed spaces.
