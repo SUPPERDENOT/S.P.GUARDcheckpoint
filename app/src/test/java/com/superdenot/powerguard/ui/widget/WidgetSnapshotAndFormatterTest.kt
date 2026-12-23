@@ -459,7 +459,7 @@ class WidgetSnapshotAndFormatterTest {
         ).normalizedForDisplay()
 
         assertEquals("Discharging", WidgetTelemetryFormatter.tacticalHudCompactStatus(discharging))
-        assertEquals("• 36.6 °C", WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(discharging))
+        assertEquals("-655 mA", WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(discharging))
         assertEquals("-2.4 W · 3.70 V", WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(discharging))
         assertNull(WidgetTelemetryFormatter.tacticalHudCompactEta(discharging))
 
@@ -470,7 +470,7 @@ class WidgetSnapshotAndFormatterTest {
             isChargingEtaTracking = true
         )
         assertEquals("~1j 20m penuh", WidgetTelemetryFormatter.chargingEta(charging))
-        assertEquals("~1j20m", WidgetTelemetryFormatter.tacticalHudCompactEta(charging))
+        assertEquals("~1j 20m", WidgetTelemetryFormatter.tacticalHudCompactEta(charging))
     }
 
 @Test

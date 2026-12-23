@@ -1,3 +1,7 @@
+## 2026-12-23 — Status Strip CI regression-test alignment
+- Align compact-tier assertions with the current 2×1 contract: signed current in row 1, 8sp metric text, and spaced compact charging ETA.
+- Preserve production widget behavior; this change corrects stale test expectations only.
+
 ## 2026-12-23 — Tactical HUD Status Strip Alignment
 
 - Centered both telemetry rows and removed weighted status-detail sizing.
