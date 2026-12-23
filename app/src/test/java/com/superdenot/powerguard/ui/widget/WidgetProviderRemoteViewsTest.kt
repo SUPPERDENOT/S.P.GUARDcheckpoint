@@ -866,7 +866,7 @@ class WidgetProviderRemoteViewsTest {
                 val content = view.findViewById<LinearLayout>(R.id.hud_content_row)
                 val density = context.resources.displayMetrics.density
                 assertEquals("Charging", status.text.toString())
-                assertEquals("+1907 mA", detail.text.toString())
+                assertEquals("+1907 mA · 39.4 °C", detail.text.toString())
                 assertTrue(metric.text.toString().contains("+8.1 W"))
                 assertTrue(metric.text.toString().contains("4.24 V"))
                 assertEquals(View.VISIBLE, separator.visibility)
@@ -879,7 +879,7 @@ class WidgetProviderRemoteViewsTest {
                 val h = (48f * density).toInt()
                 view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
                 view.layout(0, 0, w, h)
-                listOf(status, eta).forEach { tv ->
+                listOf(status, detail, metric, eta).forEach { tv ->
                     assertEquals("Compact text clipped: ${tv.text}", 0, tv.layout?.getEllipsisCount(0) ?: 0)
                 }
             } else {
@@ -937,13 +937,15 @@ class WidgetProviderRemoteViewsTest {
                 val metricRow = view.findViewById<LinearLayout>(R.id.hud_metric_row)
                 assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, statusRow.layoutParams.width)
                 assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, metricRow.layoutParams.width)
-                assertEquals(Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL, statusRow.gravity)
-                assertEquals(Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL, metricRow.gravity)
+                val expectedGravity = if (width == 180) Gravity.START or Gravity.CENTER_VERTICAL
+                    else Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
+                assertEquals(expectedGravity, statusRow.gravity)
+                assertEquals(expectedGravity, metricRow.gravity)
                 assertEquals(expectedLabel, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
                 assertEquals("·", view.findViewById<TextView>(R.id.hud_status_separator).text.toString())
                 val detail = view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString()
                 if (width == 180) {
-                    assertEquals(if (connected) "+2090 mA" else "-389 mA", detail)
+                    assertEquals(if (connected) "+2090 mA · 38.3 °C" else "-389 mA · 38.3 °C", detail)
                     assertEquals(if (connected) "+7.4 W · 4.25 V" else "-1.7 W · 4.25 V",
                         view.findViewById<TextView>(R.id.hud_metric_line).text.toString())
                 }
@@ -1528,7 +1530,7 @@ class WidgetProviderRemoteViewsTest {
             val view = TacticalHudWidgetProvider().createRemoteViews(context, longTelemetry, id, WidgetConfig())
                 .apply(context, FrameLayout(context))
             if (width == 180) {
-                assertEquals("-1450 mA · 38.8°C", view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
+                assertEquals("-1450 mA · 38.8 °C", view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
                 assertEquals(Gravity.START or Gravity.CENTER_VERTICAL,
                     view.findViewById<LinearLayout>(R.id.hud_status_row).gravity)
             } else assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("-1450 mA"))
@@ -1556,7 +1558,7 @@ class WidgetProviderRemoteViewsTest {
             setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
             val view = TacticalHudWidgetProvider().createRemoteViews(context, chargingLong, id, WidgetConfig())
                 .apply(context, FrameLayout(context))
-            if (width == 180) assertEquals("+2350 mA · 38.8°C", view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
+            if (width == 180) assertEquals("+2350 mA · 38.8 °C", view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
             else assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("+2350 mA"))
             assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hud_metric_separator).visibility)
             val widthPx = (width * density).toInt()
