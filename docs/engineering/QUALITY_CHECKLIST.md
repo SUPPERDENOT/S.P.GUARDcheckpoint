@@ -1,3 +1,13 @@
+## 2026-12-24 — CL2268 Status Strip Regression Follow-up
+
+- [x] Inspected exact-HEAD CL2268 logs and all 95 JUnit XML suites: 783 tests, 779 passed, 4 failed, 0 errors, 0 skipped.
+- [x] Confirmed Kotlin compilation and debug APK assembly completed; failure was in four WidgetProviderRemoteViewsTest assertions.
+- [x] Corrected compact unavailable telemetry to show one em dash when both current and temperature are unavailable.
+- [x] Updated tier-aware expectations without changing 3×1/4×1 rendering behavior.
+- [x] Expanded 2×1 measured no-ellipsis assertions to cover status, current + temperature, power/voltage, and ETA.
+- [ ] Exact-HEAD unit tests, build, all CI jobs, and JUnit XML inspection: pending.
+- [ ] Physical launcher QA for 2×1 resize, charging/discharging, long current values, and no clipping: NOT RUN.
+
 ## 2026-12-24 — Tactical HUD 2×1 Compact Telemetry Density Correction
 
 - [x] Added compact temperature beside signed current on Status Strip 2×1; canonical status remains unchanged.
