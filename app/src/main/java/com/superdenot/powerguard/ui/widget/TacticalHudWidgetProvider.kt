@@ -41,14 +41,14 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val fontFit = (1f / fontScale).coerceIn(0.5f, 1f)
         val metricSp = when (tier) {
             TacticalHudTier.COMPACT_2X1 -> 9.5f
-            TacticalHudTier.MEDIUM_3X1 -> 10.5f
+            TacticalHudTier.MEDIUM_3X1 -> 8f
             TacticalHudTier.FULL_4X1 -> 12f
         } * fontFit
         val percentSp = (if (compact) 14f else if (medium) 15f else 21f) * fontFit
 
         val statusLabel = WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
         val currentAndTemperature = if (compact) {
-            WidgetTelemetryFormatter.tacticalHudCompactCurrentAndTemperature(telemetry)
+            WidgetTelemetryFormatter.currentForStatus(telemetry.currentMa, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = true)
         } else {
             listOf(
                 WidgetTelemetryFormatter.currentForStatus(
@@ -95,18 +95,20 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             }
             setTextViewText(R.id.hud_battery_percent, WidgetTelemetryFormatter.batteryPercentText(telemetry.batteryPercent))
             setTextViewText(R.id.hud_battery_status, statusLine)
+            setTextViewText(R.id.hud_status_separator, "·")
             setTextViewText(R.id.hud_battery_status_detail, currentAndTemperature)
             setTextViewText(R.id.hud_metric_line, metricLine)
             setTextViewText(R.id.hud_metric_detail, detailLine)
             setTextViewText(R.id.hud_metric_separator, "·")
             setTextViewTextSize(R.id.hud_battery_percent, TypedValue.COMPLEX_UNIT_SP, percentSp)
             setTextViewTextSize(R.id.hud_battery_status, TypedValue.COMPLEX_UNIT_SP, metricSp)
+            setTextViewTextSize(R.id.hud_status_separator, TypedValue.COMPLEX_UNIT_SP, metricSp)
             setTextViewTextSize(R.id.hud_battery_status_detail, TypedValue.COMPLEX_UNIT_SP, metricSp)
             setTextViewTextSize(R.id.hud_metric_line, TypedValue.COMPLEX_UNIT_SP, metricSp)
             setTextViewTextSize(R.id.hud_metric_detail, TypedValue.COMPLEX_UNIT_SP, metricSp)
             listOf(
-                R.id.hud_battery_percent, R.id.hud_battery_status, R.id.hud_battery_status_detail,
-                R.id.hud_metric_line, R.id.hud_metric_detail
+                R.id.hud_battery_percent, R.id.hud_battery_status, R.id.hud_status_separator,
+                R.id.hud_battery_status_detail, R.id.hud_metric_line, R.id.hud_metric_separator, R.id.hud_metric_detail
             ).forEach { setTextColor(it, palette.foreground) }
 
             setViewVisibility(R.id.hud_battery_tank, if (tier == TacticalHudTier.FULL_4X1) View.VISIBLE else View.GONE)
@@ -124,8 +126,10 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewPadding(
                 R.id.hud_content_row,
                 px(8), 0,
-                px(if (compact) 8 else 48), 0
+                px(if (compact) 8 else if (tier == TacticalHudTier.FULL_4X1) 56 else 48), 0
             )
+            // Tank is hidden in 3×1; inset the percentage from the capsule's curved edge.
+            setViewPadding(R.id.hud_battery_percent, px(if (medium) 6 else 0), 0, 0, 0)
         }
     }
 }

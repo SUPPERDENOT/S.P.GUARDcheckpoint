@@ -147,7 +147,7 @@ object WidgetTelemetryFormatter {
 
     fun tacticalHudCompactCurrentAndTemperature(s: WidgetTelemetrySnapshot): String {
         val temperature = s.temperatureCelsius?.takeIf { it.isFinite() }?.let(::temperature) ?: "—"
-        return "• $temperature"
+        return currentForStatus(s.currentMa, s.batteryChargeStatus, s.isPowerConnected, compact = true)
     }
 
     fun tacticalHudCompactPowerAndVoltage(s: WidgetTelemetrySnapshot): String {
@@ -160,7 +160,7 @@ object WidgetTelemetryFormatter {
         if (s.batteryChargeStatus != BatteryChargeStatus.CHARGING) return null
         val eta = chargingEta(s)
         return when {
-            eta.startsWith("~") -> eta.removeSuffix(" penuh").replace(" ", "")
+            eta.startsWith("~") -> eta.removeSuffix(" penuh")
             eta == "Penuh" || eta == "Nonaktif" || eta == PLACEHOLDER_DASH -> null
             else -> eta
         }
