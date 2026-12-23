@@ -1,3 +1,12 @@
+## 2026-12-24 — Tactical HUD 2×1 Compact Telemetry Density Correction
+
+- [x] Added compact temperature beside signed current on Status Strip 2×1; canonical status remains unchanged.
+- [x] Increased compact telemetry font from 9.5sp to 10.5sp and aligned both 2×1 rows to the start of the available text column.
+- [x] Preserved 2×1 hidden tank/percentage/Gear; no 3×1 or 4×1 runtime layout changes intended.
+- [x] Added compact RemoteViews assertions for full current/temperature payload, charging/discharging states, alignment, and font size.
+- [ ] Exact-HEAD unit tests, build, all CI jobs, and JUnit XML inspection: pending.
+- [ ] Physical launcher QA for 2×1 resize, charging/discharging, long current values, and no clipping: NOT RUN.
+
 ## 2026-12-24 — Run #2266 Failure Root-Cause Correction
 
 - [x] Inspected all 95 JUnit XML suite files: 783 total, 782 passed, 1 failed, 0 errors, 0 skipped.

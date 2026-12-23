@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.os.Build
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import com.superdenot.powerguard.R
@@ -40,24 +41,21 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
         val fontFit = (1f / fontScale).coerceIn(0.5f, 1f)
         val metricSp = when (tier) {
-            TacticalHudTier.COMPACT_2X1 -> 9.5f
+            TacticalHudTier.COMPACT_2X1 -> 10.5f
             TacticalHudTier.MEDIUM_3X1 -> 8f
             TacticalHudTier.FULL_4X1 -> 12f
         } * fontFit
         val percentSp = (if (compact) 14f else if (medium) 15f else 21f) * fontFit
 
         val statusLabel = WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
-        val currentAndTemperature = if (compact) {
-            WidgetTelemetryFormatter.currentForStatus(telemetry.currentMa, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = true)
-        } else {
-            listOf(
-                WidgetTelemetryFormatter.currentForStatus(
-                    telemetry.currentMa, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
-                ),
-                telemetry.temperatureCelsius?.takeIf { it.isFinite() }?.let { if (compactUnits) WidgetTelemetryFormatter.temperatureCompact(it) else WidgetTelemetryFormatter.temperature(it) }
-                    ?: "—"
-            ).joinToString(" · ")
-        }
+        val currentAndTemperature = listOf(
+            WidgetTelemetryFormatter.currentForStatus(
+                telemetry.currentMa, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
+            ),
+            telemetry.temperatureCelsius?.takeIf { it.isFinite() }?.let {
+                if (compactUnits) WidgetTelemetryFormatter.temperatureCompact(it) else WidgetTelemetryFormatter.temperature(it)
+            } ?: "—"
+        ).joinToString(" · ")
         val powerAndVoltage = if (compact) {
             WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(telemetry).replace("— W", "—")
         } else {
@@ -128,6 +126,15 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
                 px(8), 0,
                 px(if (compact) 8 else if (tier == TacticalHudTier.FULL_4X1) 56 else 48), 0
             )
+            if (compact) {
+                // Use the reclaimed compact width from the left edge and keep both telemetry rows aligned.
+                setInt(R.id.hud_status_row, "setGravity", Gravity.START or Gravity.CENTER_VERTICAL)
+                setInt(R.id.hud_metric_row, "setGravity", Gravity.START or Gravity.CENTER_VERTICAL)
+                listOf(
+                    R.id.hud_battery_status, R.id.hud_status_separator,
+                    R.id.hud_battery_status_detail, R.id.hud_metric_line
+                ).forEach { setInt(it, "setGravity", Gravity.START or Gravity.CENTER_VERTICAL) }
+            }
             // Tank is hidden in 3×1; inset the percentage from the capsule's curved edge.
             setViewPadding(R.id.hud_battery_percent, px(if (medium) 6 else 0), 0, 0, 0)
         }

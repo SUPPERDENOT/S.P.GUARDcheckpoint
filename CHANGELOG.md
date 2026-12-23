@@ -1,3 +1,11 @@
+## 2026-12-24 — Tactical HUD 2×1 Compact Telemetry Density Correction
+
+- Restored temperature alongside signed battery current in the 2×1 Status Strip first row; the compact row now shows status, current, and temperature instead of dropping temperature.
+- Increased compact telemetry typography from 9.5sp to 10.5sp and left-aligned both 2×1 telemetry rows to use the available text width consistently.
+- Preserved the 2×1 hidden tank, battery percentage, and Gear contract; 3×1/4×1 alignment, font sizes, visibility, and trailing insets remain unchanged.
+- Added RemoteViews regressions for compact current + temperature payload, charging/discharging values, left alignment, and the 10.5sp size. Automated no-ellipsis measurement remains required.
+- Exact-HEAD Android CI/build/JUnit verification: pending. Physical launcher QA: not run.
+
 ## 2026-12-24 — Run #2266 Status Strip Test Assertion Correction
 
 - Inspected the complete JUnit XML artifact and failed-job log for Run #2266: 783 tests, 782 passed, 1 failed, 0 errors, and 0 skipped; no Kotlin compilation error was reported.

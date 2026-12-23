@@ -1,4 +1,4 @@
-Tactical HUD Status Strip contract: both telemetry rows span the available text column and center horizontally on 2×1, 3×1, and 4×1. Row 1 is canonical status, middle dot, and signed current; 3×1/4×1 also include temperature. The 2×1 second row carries signed power, voltage, and charging ETA with preserved spacing. 3×1 percent has a left inset while Tank is hidden; 4×1 reserves a small extra right inset to balance the wider Tank/percent group against the 48dp Gear target.
+Tactical HUD Status Strip contract: both telemetry rows span the available text column on 2×1, 3×1, and 4×1. Row 1 carries canonical status, signed current, and temperature on every tier; 2×1 left-aligns both rows and uses the reclaimed width for readable compact telemetry, while 3×1/4×1 remain horizontally centered. The second row carries signed power, voltage, and charging ETA when available, with preserved spacing. 3×1 percent has a left inset while Tank is hidden; 4×1 reserves a small extra right inset to balance the wider Tank/percent group against the 48dp Gear target.
 
 # SUPERD POWER GUARD — UI Design System
 
