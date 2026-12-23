@@ -48,14 +48,20 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val percentSp = (if (compact) 14f else if (medium) 15f else 21f) * fontFit
 
         val statusLabel = WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
-        val currentAndTemperature = listOf(
-            WidgetTelemetryFormatter.currentForStatus(
-                telemetry.currentMa, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
-            ),
-            telemetry.temperatureCelsius?.takeIf { it.isFinite() }?.let {
-                if (compactUnits) WidgetTelemetryFormatter.temperatureCompact(it) else WidgetTelemetryFormatter.temperature(it)
-            } ?: "—"
-        ).joinToString(" · ")
+        val currentText = WidgetTelemetryFormatter.currentForStatus(
+            telemetry.currentMa, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
+        )
+        val temperatureText = telemetry.temperatureCelsius?.takeIf { it.isFinite() }?.let {
+            if (compactUnits) WidgetTelemetryFormatter.temperatureCompact(it) else WidgetTelemetryFormatter.temperature(it)
+        } ?: WidgetTelemetryFormatter.PLACEHOLDER_DASH
+        val currentAndTemperature = if (compact) {
+            listOf(currentText, temperatureText)
+                .filterNot { it == WidgetTelemetryFormatter.PLACEHOLDER_DASH }
+                .joinToString(" · ")
+                .ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH }
+        } else {
+            listOf(currentText, temperatureText).joinToString(" · ")
+        }
         val powerAndVoltage = if (compact) {
             WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(telemetry).replace("— W", "—")
         } else {
