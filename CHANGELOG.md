@@ -1,3 +1,12 @@
+## 2026-12-23 — Tactical HUD Status Strip Alignment
+
+- Centered both telemetry rows and removed weighted status-detail sizing.
+- Added the status/current middle-dot separator across tiers.
+- 2×1 now uses signed current on row 1 and signed power/voltage/ETA on row 2; compact ETA keeps hour/minute spacing.
+- Added 3×1 percentage inset and 4×1 optical-balance reservation; Gear remains 48dp.
+- Added all-tier regression coverage for row alignment, status separator, current formatting, and clipping.
+- Physical launcher QA: pending.
+
 ## 2026-12-22 — Tactical Status Strip & Discharging Telemetry Regression Fix
 
 ### Corrected

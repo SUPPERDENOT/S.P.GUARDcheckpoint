@@ -1,3 +1,11 @@
+## 2026-12-23 — Tactical HUD Status Strip Alignment
+
+- [x] Root cause confirmed at baseline 65d3065: weighted row-1 detail caused visual bias; compact formatter omitted current; ETA formatter removed spaces.
+- [x] Production renderer/layout/formatter updated for all three tiers.
+- [x] Added regression coverage for tier alignment and status separator; updated compact-current and layout assertions.
+- [ ] Unit tests and CI: pending.
+- [ ] Physical launcher QA: pending.
+
 ## 2026-12-22 — CL2260 Tactical Widget Regression Patch & CI Verification
 
 - [x] Confirmed baseline CL2257 (`e90e0fd`) on branch `fix/widget-telemetry-transition-cl2235`; traced the prior CL2256 test failure and verified the green CL2257 baseline.
