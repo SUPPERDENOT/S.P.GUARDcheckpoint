@@ -1,3 +1,15 @@
+## 2026-12-24 — Run #2266 Failure Root-Cause Correction
+
+- [x] Inspected all 95 JUnit XML suite files: 783 total, 782 passed, 1 failed, 0 errors, 0 skipped.
+- [x] Read the failed job log and exact assertion: `WidgetProviderRemoteViewsTest.kt:1499`, expected 48.0dp but actual 56.0dp.
+- [x] Confirmed the failure is the test's trailing-inset expectation for 4×1; production intentionally uses 56dp for 4×1 and 48dp for 3×1.
+- [x] Verified the 2×1 exact current and power/voltage payload assertions passed in Run #2266; no production telemetry behavior was implicated.
+- [x] Verified the 3×1 8sp font originated in commit `8a9eeaa` (baseline was 10.5sp); kept production typography unchanged in this test-only correction.
+- [x] Preserved no-ellipsis assertions and P1-01/P1-02 widget contracts.
+- [ ] Run exact-HEAD Android CI and inspect its terminal status and JUnit artifact.
+- [ ] Verify debug APK provenance and SHA-256 if all CI gates pass.
+- [ ] Physical launcher QA: pending.
+
 ## 2026-12-23 — Status Strip CI typography correction
 
 - [x] Confirmed Run #2265 had one failed test out of 783; failure was stale tier-font expectations (compact expected 8sp vs actual 9.5sp).

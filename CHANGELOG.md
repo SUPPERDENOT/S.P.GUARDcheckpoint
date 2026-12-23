@@ -1,3 +1,12 @@
+## 2026-12-24 — Run #2266 Status Strip Test Assertion Correction
+
+- Inspected the complete JUnit XML artifact and failed-job log for Run #2266: 783 tests, 782 passed, 1 failed, 0 errors, and 0 skipped; no Kotlin compilation error was reported.
+- Root cause: the tier-layout test expected a 48dp trailing inset for every non-compact tier, but the production renderer intentionally reserves 56dp at 4×1 and 48dp at 3×1. The assertion now checks 2×1 = 8dp, 3×1 = 48dp, and 4×1 = 56dp, with the tier width in its failure message.
+- Confirmed the 4×1 56dp reservation is present in the production renderer and is required by the current 4×1 optical-balance contract. No production layout or telemetry code changed.
+- Confirmed the 3×1 metric font changed from 10.5sp at baseline 65d3065 to 8sp in commit 8a9eeaa. The 3×1 text column carries status/current/temperature while the percentage and 48dp Gear remain visible; 8sp is retained for this narrowly scoped test correction. The original commit does not record its rationale, so no stronger claim about author intent is made.
+- The new exact 2×1 payload assertions are not the Run #2266 failure; no ellipsis, P1-01 visibility, or P1-02 canonical-label assertion was weakened.
+- Exact-HEAD CI, JUnit recheck, debug APK provenance/SHA-256: pending. Physical launcher QA: not run.
+
 ## 2026-12-23 — Status Strip CI typography regression correction
 - Correct tier typography assertions to match the renderer: 2×1 = 9.5sp, 3×1 = 8sp, 4×1 = 12sp.
 - Add exact compact current and power/voltage payload assertions; retain measured no-ellipsis coverage.

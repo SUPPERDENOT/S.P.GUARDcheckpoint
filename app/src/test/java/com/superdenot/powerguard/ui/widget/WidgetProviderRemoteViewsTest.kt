@@ -1496,7 +1496,12 @@ class WidgetProviderRemoteViewsTest {
                 view.findViewById<View>(R.id.widget_settings_button).visibility)
             val content = view.findViewById<LinearLayout>(R.id.hud_content_row)
             assertEquals(8f, content.paddingStart / density, 0.5f)
-            assertEquals(if (compact) 8f else 48f, content.paddingEnd / density, 0.5f)
+            val expectedEndInset = when {
+                compact -> 8f
+                medium -> 48f
+                else -> 56f
+            }
+            assertEquals("Trailing inset for ${width}dp tier", expectedEndInset, content.paddingEnd / density, 0.5f)
             assertEquals(Gravity.CENTER, view.findViewById<LinearLayout>(R.id.hud_status_row).gravity)
             assertEquals(Gravity.CENTER, view.findViewById<LinearLayout>(R.id.hud_metric_row).gravity)
             assertEquals(LinearLayout.HORIZONTAL, view.findViewById<LinearLayout>(R.id.hud_metric_row).orientation)
