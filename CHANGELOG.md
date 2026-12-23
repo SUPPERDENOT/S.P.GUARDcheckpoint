@@ -1,3 +1,11 @@
+## 2026-12-24 — CL2268 Status Strip Regression Follow-up
+
+- Inspected all 95 JUnit XML suite files and the failed Gradle job log: 783 tests, 779 passed, 4 failed, 0 errors, 0 skipped. Kotlin compilation and debug APK assembly completed; the Gradle task failed at unit-test assertions.
+- Root causes were stale compact-tier expectations for the newly requested temperature and left alignment, plus duplicated unavailable markers (— · —) when both compact current and temperature were missing.
+- Corrected the compact unavailable-value fallback to render one em dash; 3×1 and 4×1 formatting remains unchanged.
+- Updated tier-aware regression expectations and expanded the 2×1 no-ellipsis check to cover status, current + temperature, power/voltage, and ETA.
+- Exact-HEAD CI and JUnit verification for this follow-up: pending. Physical launcher QA: not run.
+
 ## 2026-12-24 — Tactical HUD 2×1 Compact Telemetry Density Correction
 
 - Restored temperature alongside signed battery current in the 2×1 Status Strip first row; the compact row now shows status, current, and temperature instead of dropping temperature.
