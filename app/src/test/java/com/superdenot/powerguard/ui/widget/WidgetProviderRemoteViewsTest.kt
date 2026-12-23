@@ -943,6 +943,7 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals("·", view.findViewById<TextView>(R.id.hud_status_separator).text.toString())
                 val detail = view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString()
                 if (width == 180) assertTrue(detail == "+2090 mA" || detail == "-389 mA" || detail == "—")
+                if (width == 180 && connected) assertEquals("~2j 57m", view.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
                 else if (status != BatteryChargeStatus.UNKNOWN) assertTrue(detail.contains("mA") && detail.contains("38.3"))
                 val density = context.resources.displayMetrics.density
                 val w = (width * density).toInt()
