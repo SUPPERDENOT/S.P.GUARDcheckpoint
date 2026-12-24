@@ -1003,7 +1003,7 @@ class WidgetProviderRemoteViewsTest {
             assertTrue("$label right bound", right <= row.width)
             assertEquals("$label centered group", row.width / 2f, (left + right) / 2f, 1f)
             visible.filterIsInstance<TextView>().forEach { tv ->
-                assertEquals("$label text alignment", View.TEXT_ALIGNMENT_CENTER, tv.textAlignment)
+                assertEquals("$label TextView gravity", Gravity.CENTER, tv.gravity)
                 assertEquals("$label ellipsis: ${tv.text}", 0, tv.layout?.getEllipsisCount(0) ?: 0)
             }
             assertEquals(Gravity.CENTER, row.gravity)
