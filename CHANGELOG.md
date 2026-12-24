@@ -1,7 +1,7 @@
 ## 2026-12-24 — DIAGNOSTIK Telemetry Matrix Frame, Divider & Responsive Hero
 
 - Dedicated the DIAGNOSTIK frame path so the three other widget renderers and shared style/frame resolver behavior remain unchanged.
-- Added one DIAGNOSTIK outer-radius resource for surface fill and border bounds; frame rendering uses the resolved widget footprint, preserves aspect ratio, and caps bitmap payload at 512 KiB.
+- Added one DIAGNOSTIK outer-radius resource for surface fill and border bounds; frame rendering uses the resolved widget footprint, preserves aspect ratio, and caps bitmap payload at 512 KiB. Its generated R resource ID is stored as a runtime val, not a compile-time const.
 - Standardized List Tipis / List Gradasi to a 1.5dp opaque outer stroke; List Ganda uses a 1.5dp outer stroke, 2.75dp gap, and 1dp inner stroke at 60% alpha. Tanpa List removes the border without changing the surface radius.
 - Added a theme-token solid hairline divider with LIGHT contrast adjustment, opacity-independent border/divider colors, INVISIBLE RemoteViews slots, and a zero-alpha Compose preview overlay for Tanpa List.
 - Enabled two-metric Hero topology at all widths: stacked for 2×2 and side-by-side for 3×2 / 4×2. Three metrics use the upper vertical + lower horizontal pattern; four metrics use a cross.

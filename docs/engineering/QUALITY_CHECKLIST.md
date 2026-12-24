@@ -6,6 +6,7 @@
 - [x] Added a DIAGNOSTIK-only renderer, color resolver, footprint resolver, timestamp helper, and TextPaint sizing helper; shared renderer/resolver and the three other widget providers remain read-only.
 - [x] Added DIAGNOSTIK-specific RemoteViews geometry, 48dp Gear target, center-bottom clock, divider topology, Compose preview overlay, ETA fallback slots, and dynamic settings title.
 - [x] Added targeted geometry, contrast, opacity, bitmap-budget, font-size, ETA-state, preview, header, and persistence regression tests.
+- [x] CI attempt #1 compile finding corrected: generated R.dimen ID cannot initialize const val; changed only the DIAGNOSTIK helper declaration to val.
 - [ ] Review exact diff and verify no source/resource changes to Status Strip, AKSESORIS, or SPG BATERAI.
 - [ ] Run Anti-Slop UI Audit Gate and inspect exact-HEAD terminal status.
 - [ ] Run all JUnit suites; inspect every JUnit XML file and any failed-job logs.

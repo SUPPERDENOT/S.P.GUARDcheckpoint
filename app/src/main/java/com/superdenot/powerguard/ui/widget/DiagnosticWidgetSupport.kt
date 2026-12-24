@@ -182,7 +182,7 @@ internal data class DiagnosticFrameGeometry(
 internal object DiagnosticWidgetFrameRenderer {
     private const val MAX_BITMAP_BYTES = 512 * 1024
     private const val MAX_BITMAP_DIMENSION = 1024
-    const val OUTER_RADIUS_DIMEN = R.dimen.widget_diagnostic_outer_radius
+    val OUTER_RADIUS_DIMEN = R.dimen.widget_diagnostic_outer_radius
 
     fun geometry(density: Float, outerRadiusPx: Float, frameStyle: WidgetFrameStyle): DiagnosticFrameGeometry? {
         if (frameStyle == WidgetFrameStyle.NONE || density <= 0f || outerRadiusPx <= 0f) return null
