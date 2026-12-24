@@ -1130,7 +1130,7 @@ class WidgetProviderRemoteViewsTest {
             base.copy(batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.FULL, isPowerConnected = true),
             base.copy(batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.NOT_CHARGING),
             base.copy(batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.UNKNOWN),
-            base.copy(batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = null)
+            base.copy(batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = null, isChargingEtaTracking = true)
         )
         listOf(140, 220, 320).forEachIndexed { index, width ->
             val id = 750 + index
