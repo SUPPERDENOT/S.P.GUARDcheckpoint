@@ -55,18 +55,25 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val temperatureText = telemetry.temperatureCelsius?.takeIf { it.isFinite() }?.let {
             if (compactUnits) WidgetTelemetryFormatter.temperatureCompact(it) else WidgetTelemetryFormatter.temperature(it)
         } ?: WidgetTelemetryFormatter.PLACEHOLDER_DASH
-        val currentAndTemperature = listOf(currentText, temperatureText)
-            .filterNot { it == WidgetTelemetryFormatter.PLACEHOLDER_DASH }
-            .joinToString(" · ")
-            .ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH }
-        val powerAndVoltage = listOf(
-            WidgetTelemetryFormatter.powerForStatus(
-                telemetry.powerWatt, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
-            ),
-            if (compactUnits) WidgetTelemetryFormatter.voltageCompact(telemetry.voltageMv) else WidgetTelemetryFormatter.voltage(telemetry.voltageMv)
-        ).filterNot { it == WidgetTelemetryFormatter.PLACEHOLDER_DASH }
-            .joinToString(" · ")
-            .ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH }
+        val dash = WidgetTelemetryFormatter.PLACEHOLDER_DASH
+        val currentAndTemperature = if (currentText == dash && temperatureText == dash) {
+            dash
+        } else {
+            listOf(currentText, temperatureText).joinToString(" · ")
+        }
+        val powerText = WidgetTelemetryFormatter.powerForStatus(
+            telemetry.powerWatt, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
+        )
+        val voltageText = if (compactUnits) {
+            WidgetTelemetryFormatter.voltageCompact(telemetry.voltageMv)
+        } else {
+            WidgetTelemetryFormatter.voltage(telemetry.voltageMv)
+        }
+        val powerAndVoltage = if (powerText == dash && voltageText == dash) {
+            dash
+        } else {
+            listOf(powerText, voltageText).joinToString(" · ")
+        }
 
         // Render an ETA only when a numeric estimate exists; "Menghitung…" is not an ETA value.
         val compactEta = WidgetTelemetryFormatter.tacticalHudCompactEta(telemetry)
