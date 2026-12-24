@@ -147,8 +147,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
                 R.id.hud_battery_status, R.id.hud_status_separator, R.id.hud_battery_status_detail,
                 R.id.hud_metric_line, R.id.hud_metric_separator, R.id.hud_metric_detail
             ).forEach {
+                // TextView textAlignment is declared in XML; RemoteViews does not support setTextAlignment reflection.
                 setInt(it, "setGravity", Gravity.CENTER)
-                setInt(it, "setTextAlignment", View.TEXT_ALIGNMENT_CENTER)
             }
             // Tank is hidden in 3×1; inset the percentage from the capsule's curved edge.
             setViewPadding(R.id.hud_battery_percent, px(if (medium) 6 else 0), 0, 0, 0)
