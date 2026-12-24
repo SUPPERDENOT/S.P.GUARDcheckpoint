@@ -937,8 +937,7 @@ class WidgetProviderRemoteViewsTest {
                 val metricRow = view.findViewById<LinearLayout>(R.id.hud_metric_row)
                 assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, statusRow.layoutParams.width)
                 assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, metricRow.layoutParams.width)
-                val expectedGravity = if (width == 180) Gravity.START or Gravity.CENTER_VERTICAL
-                    else Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
+                val expectedGravity = Gravity.CENTER
                 assertEquals(expectedGravity, statusRow.gravity)
                 assertEquals(expectedGravity, metricRow.gravity)
                 assertEquals(expectedLabel, view.findViewById<TextView>(R.id.hud_battery_status).text.toString())
@@ -966,6 +965,140 @@ class WidgetProviderRemoteViewsTest {
             }
         }
     }
+
+    @Test
+    fun tacticalHudCentersFullWidthRowsUsesMonotonicTypographyAndAvoidsLongPayloadClipping() {
+        data class TierCase(
+            val widthDp: Int, val idBase: Int, val metricSp: Float,
+            val percentSp: Float, val endInsetDp: Float, val expectedEta: String
+        )
+        val tiers = listOf(
+            TierCase(180, 1600, 9.5f, 14f, 8f, "~1j 36m"),
+            TierCase(270, 1610, 10.5f, 15f, 48f, "~1j 36m penuh"),
+            TierCase(360, 1620, 13f, 21f, 48f, "~1j 36m penuh")
+        )
+        val density = context.resources.displayMetrics.density
+
+        fun render(telemetry: WidgetTelemetrySnapshot, tier: TierCase, suffix: Int): View {
+            val id = tier.idBase + suffix
+            setWidgetOptions(id, TacticalHudWidgetProvider::class.java, tier.widthDp, 40)
+            return TacticalHudWidgetProvider().createRemoteViews(
+                context, snapshot.copy(telemetry = telemetry), id, WidgetConfig()
+            ).apply(context, FrameLayout(context))
+        }
+        fun measureAndLayout(view: View, widthDp: Int) {
+            val widthPx = (widthDp * density).toInt()
+            val heightPx = (48f * density).toInt()
+            view.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY))
+            view.layout(0, 0, widthPx, heightPx)
+        }
+        fun assertCenteredAndUnclipped(row: LinearLayout, label: String) {
+            assertEquals("$label row width", ViewGroup.LayoutParams.MATCH_PARENT, row.layoutParams.width)
+            val visible = (0 until row.childCount).map(row::getChildAt).filter { it.visibility == View.VISIBLE }
+            assertTrue("$label visible content", visible.isNotEmpty())
+            val left = visible.first().left
+            val right = visible.last().right
+            assertTrue("$label left bound", left >= 0)
+            assertTrue("$label right bound", right <= row.width)
+            assertEquals("$label centered group", row.width / 2f, (left + right) / 2f, 1f)
+            visible.filterIsInstance<TextView>().forEach { tv ->
+                assertEquals("$label text alignment", View.TEXT_ALIGNMENT_CENTER, tv.textAlignment)
+                assertEquals("$label ellipsis: ${tv.text}", 0, tv.layout?.getEllipsisCount(0) ?: 0)
+            }
+            assertEquals(Gravity.CENTER, row.gravity)
+        }
+        fun assertTierGeometry(view: View, tier: TierCase) {
+            val content = view.findViewById<LinearLayout>(R.id.hud_content_row)
+            val column = view.findViewById<LinearLayout>(R.id.hud_text_column)
+            assertEquals(8f, content.paddingStart / density, 0.5f)
+            assertEquals(tier.endInsetDp, content.paddingEnd / density, 0.5f)
+            assertEquals(0, (column.layoutParams as LinearLayout.LayoutParams).width)
+            assertEquals(1f, (column.layoutParams as LinearLayout.LayoutParams).weight, 0f)
+            assertEquals(1f, column.paddingTop / density, 0.5f)
+            assertEquals(1f, column.paddingBottom / density, 0.5f)
+            val columnIndex = content.indexOfChild(column)
+            val before = (0 until columnIndex).sumOf { index ->
+                val child = content.getChildAt(index)
+                if (child.visibility != View.VISIBLE) 0 else {
+                    val margins = child.layoutParams as ViewGroup.MarginLayoutParams
+                    child.width + margins.leftMargin + margins.rightMargin
+                }
+            }
+            assertEquals("Full remaining telemetry width",
+                content.width - content.paddingLeft - content.paddingRight - before, column.width)
+            assertEquals(tier.metricSp, view.findViewById<TextView>(R.id.hud_battery_status).textSize / density, 0.5f)
+            assertEquals(tier.metricSp, view.findViewById<TextView>(R.id.hud_battery_status_detail).textSize / density, 0.5f)
+            assertEquals(tier.metricSp, view.findViewById<TextView>(R.id.hud_metric_line).textSize / density, 0.5f)
+            assertEquals(tier.metricSp, view.findViewById<TextView>(R.id.hud_metric_detail).textSize / density, 0.5f)
+            assertEquals(tier.percentSp, view.findViewById<TextView>(R.id.hud_battery_percent).textSize / density, 0.5f)
+            val gear = view.findViewById<View>(R.id.widget_settings_button)
+            if (tier.widthDp == 180) assertEquals(View.GONE, gear.visibility) else {
+                assertEquals(View.VISIBLE, gear.visibility)
+                assertEquals(48f, gear.layoutParams.width / density, 0.5f)
+                assertEquals(48f, gear.layoutParams.height / density, 0.5f)
+            }
+            assertEquals(if (tier.widthDp == 360) View.VISIBLE else View.GONE,
+                view.findViewById<View>(R.id.hud_battery_tank).visibility)
+            assertEquals(if (tier.widthDp == 180) View.GONE else View.VISIBLE,
+                view.findViewById<View>(R.id.hud_battery_percent).visibility)
+            if (tier.widthDp == 270) assertEquals(6f,
+                view.findViewById<TextView>(R.id.hud_battery_percent).paddingStart / density, 0.5f)
+            val statusMargins = view.findViewById<TextView>(R.id.hud_status_separator).layoutParams as ViewGroup.MarginLayoutParams
+            assertEquals(2f, statusMargins.marginStart / density, 0.5f)
+            assertEquals(2f, statusMargins.marginEnd / density, 0.5f)
+            val etaMargins = view.findViewById<TextView>(R.id.hud_metric_separator).layoutParams as ViewGroup.MarginLayoutParams
+            assertEquals(2f, etaMargins.marginStart / density, 0.5f)
+            assertEquals(2f, etaMargins.marginEnd / density, 0.5f)
+        }
+        val discharging = snapshot.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING, isChargingStatusAvailable = true,
+            isPowerConnected = false, currentMa = 2090, powerWatt = 8.5f, voltageMv = 4170,
+            temperatureCelsius = 39.9f, chargingEtaMinutes = 96L, isChargingEtaTracking = true
+        )
+        val charging = discharging.copy(
+            batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, currentMa = 2049
+        )
+        val placeholder = discharging.copy(
+            currentMa = null, powerWatt = null, voltageMv = null, temperatureCelsius = null
+        )
+        tiers.forEach { tier ->
+            val dischargingView = render(discharging, tier, 1)
+            measureAndLayout(dischargingView, tier.widthDp)
+            assertTierGeometry(dischargingView, tier)
+            assertEquals("Discharging", dischargingView.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+            assertEquals("-2090 mA · 39.9 °C", dischargingView.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
+            assertEquals(View.GONE, dischargingView.findViewById<View>(R.id.hud_metric_detail).visibility)
+            assertEquals(View.GONE, dischargingView.findViewById<View>(R.id.hud_metric_separator).visibility)
+            assertCenteredAndUnclipped(dischargingView.findViewById(R.id.hud_status_row), "Discharging Line 1 ${tier.widthDp}dp")
+            assertCenteredAndUnclipped(dischargingView.findViewById(R.id.hud_metric_row), "Discharging Line 2 ${tier.widthDp}dp")
+
+            val chargingView = render(charging, tier, 2)
+            measureAndLayout(chargingView, tier.widthDp)
+            assertTierGeometry(chargingView, tier)
+            assertEquals("Charging", chargingView.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+            assertEquals("+2049 mA · 39.9 °C", chargingView.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
+            assertEquals("+8.5 W · 4.17 V", chargingView.findViewById<TextView>(R.id.hud_metric_line).text.toString())
+            assertEquals(View.VISIBLE, chargingView.findViewById<View>(R.id.hud_metric_separator).visibility)
+            assertEquals(View.VISIBLE, chargingView.findViewById<View>(R.id.hud_metric_detail).visibility)
+            assertEquals(tier.expectedEta, chargingView.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
+            assertCenteredAndUnclipped(chargingView.findViewById(R.id.hud_status_row), "Charging Line 1 ${tier.widthDp}dp")
+            assertCenteredAndUnclipped(chargingView.findViewById(R.id.hud_metric_row), "Charging Line 2 ${tier.widthDp}dp")
+
+            val placeholderView = render(placeholder, tier, 3)
+            measureAndLayout(placeholderView, tier.widthDp)
+            assertTierGeometry(placeholderView, tier)
+            assertEquals("—", placeholderView.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
+            assertEquals("—", placeholderView.findViewById<TextView>(R.id.hud_metric_line).text.toString())
+            assertEquals(View.GONE, placeholderView.findViewById<View>(R.id.hud_metric_detail).visibility)
+            assertEquals(View.GONE, placeholderView.findViewById<View>(R.id.hud_metric_separator).visibility)
+            assertCenteredAndUnclipped(placeholderView.findViewById(R.id.hud_status_row), "Placeholder Line 1 ${tier.widthDp}dp")
+            assertCenteredAndUnclipped(placeholderView.findViewById(R.id.hud_metric_row), "Placeholder Line 2 ${tier.widthDp}dp")
+        }
+        assertTrue(tiers[0].metricSp <= tiers[1].metricSp)
+        assertTrue(tiers[1].metricSp <= tiers[2].metricSp)
+    }
+
     @Test fun tacticalHudFullTierRetainsTankPercentGearSpacedMetricsAndSohFallback() {
         val data = snapshot.copy(telemetry = snapshot.telemetry.copy(
             batteryPercent = 91, currentMa = -802, voltageMv = 4160, powerWatt = -3.3f,
@@ -1498,17 +1631,13 @@ class WidgetProviderRemoteViewsTest {
                 view.findViewById<View>(R.id.widget_settings_button).visibility)
             val content = view.findViewById<LinearLayout>(R.id.hud_content_row)
             assertEquals(8f, content.paddingStart / density, 0.5f)
-            val expectedEndInset = when {
-                compact -> 8f
-                medium -> 48f
-                else -> 56f
-            }
+            val expectedEndInset = if (compact) 8f else 48f
             assertEquals("Trailing inset for ${width}dp tier", expectedEndInset, content.paddingEnd / density, 0.5f)
-            val expectedRowGravity = if (compact) Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER
+            val expectedRowGravity = Gravity.CENTER
             assertEquals(expectedRowGravity, view.findViewById<LinearLayout>(R.id.hud_status_row).gravity)
             assertEquals(expectedRowGravity, view.findViewById<LinearLayout>(R.id.hud_metric_row).gravity)
             assertEquals(LinearLayout.HORIZONTAL, view.findViewById<LinearLayout>(R.id.hud_metric_row).orientation)
-            assertEquals(if (compact) 10.5f else if (medium) 8f else 12f,
+            assertEquals(if (compact) 9.5f else if (medium) 10.5f else 13f,
                 view.findViewById<TextView>(R.id.hud_metric_line).textSize / density, 0.5f)
         }
     }
@@ -1525,13 +1654,13 @@ class WidgetProviderRemoteViewsTest {
             temperatureCelsius = 38.8f,
             sohPercent = 96f
         ))
-        listOf(180 to 1001, 240 to 1002).forEach { (width, id) ->
+        listOf(180 to 1001, 270 to 1002).forEach { (width, id) ->
             setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
             val view = TacticalHudWidgetProvider().createRemoteViews(context, longTelemetry, id, WidgetConfig())
                 .apply(context, FrameLayout(context))
             if (width == 180) {
                 assertEquals("-1450 mA · 38.8 °C", view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
-                assertEquals(Gravity.START or Gravity.CENTER_VERTICAL,
+                assertEquals(Gravity.CENTER,
                     view.findViewById<LinearLayout>(R.id.hud_status_row).gravity)
             } else assertTrue(view.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString().contains("-1450 mA"))
             assertTrue(view.findViewById<TextView>(R.id.hud_metric_line).text.toString().contains("-3.0 W"))
@@ -1554,7 +1683,7 @@ class WidgetProviderRemoteViewsTest {
             chargingEtaMinutes = 80L,
             isChargingEtaTracking = true
         ))
-        listOf(180 to 1003, 240 to 1004).forEach { (width, id) ->
+        listOf(180 to 1003, 270 to 1004).forEach { (width, id) ->
             setWidgetOptions(id, TacticalHudWidgetProvider::class.java, width, 40)
             val view = TacticalHudWidgetProvider().createRemoteViews(context, chargingLong, id, WidgetConfig())
                 .apply(context, FrameLayout(context))
@@ -1596,7 +1725,7 @@ class WidgetProviderRemoteViewsTest {
         val currentLine = hud.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString()
         val powerLine = hud.findViewById<TextView>(R.id.hud_metric_line).text.toString()
         assertEquals("—", currentLine)
-        assertTrue(powerLine.startsWith("— ·"))
+        assertEquals("—", powerLine)
         assertTrue(currentLine == "—")
         assertFalse(powerLine.contains("W"))
 
