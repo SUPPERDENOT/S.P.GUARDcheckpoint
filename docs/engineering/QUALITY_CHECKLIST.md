@@ -8,7 +8,8 @@
 - [x] Added all-tier measurement tests for discharging, charging with ETA, placeholders, full-width geometry, centered group bounds, font hierarchy, 48dp Gear, 3×1 percent inset, and longest-payload clipping.
 - [x] Kept text alignment declarative in XML; runtime RemoteViews uses supported setGravity calls and tests verify TextView gravity.
 - [x] Preserved individual unavailable-value dashes when the paired metric is present; only fully unavailable pairs collapse to one dash.
-- [ ] Exact-HEAD unit tests, debug APK, provenance/SHA-256, all three CI jobs, and JUnit XML inspection: pending.
+- [x] Implementation commit 87ce9e56b669aa9f22462d8c6ab1f517e3743593 verified by CI CL2292: all three jobs SUCCESS; 95 JUnit suites, 784 passed, 0 failed/errors/skipped; debug APK and provenance generated; SHA-256 11a8bc341cfe3295e40f9e446931e19249ce50380665f9b96076c348e5bf4924 independently matched the APK, sidecar, and run-level index.
+- [x] The subsequent quality-checklist-only follow-up changes no source or widget behavior; exact-HEAD CI will be rerun for that documentation commit.
 - [ ] Physical launcher re-test after this patch on 2×1, 3×1, and 4×1: pending. Prior combined QA identified the alignment and typography defects; this patch has not yet been installed on the device.
 - [ ] User-observed ~1-second cross-widget synchronization and resize-snap delays: recorded as follow-up observations only; no refactor in this patch.
 
