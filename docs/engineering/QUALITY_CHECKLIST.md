@@ -1,3 +1,15 @@
+## 2026-12-24 — Status Strip All-Tier Centering, Typography & Clipping Correction
+
+- [x] Confirmed exact baseline branch HEAD 09dc920e9d1af1a9730cb8d07b0a41fde6147644 and reviewed AGENTS.md, Development Standards, Anti-Slop Policy, Design, Android Engineering Guide, task-matched Android Skills, existing tests, and CI artifacts.
+- [x] Root cause: compact 2×1 renderer forced START gravity; 3×1 telemetry was 8sp while 2×1 was 10.5sp; 4×1 retained an unnecessary additional 8dp right inset.
+- [x] Centered both rows and their text on all tiers; kept the telemetry slot weighted/full-width and preserved the 48dp Gear target.
+- [x] Set telemetry typography to 9.5sp / 10.5sp / 13sp, retained percent typography at 14sp / 15sp / 21sp, reduced separator margins to 2dp, and applied 1dp top/bottom inner padding.
+- [x] Collapsed missing current/temperature and power/voltage pairs to one em dash; retained ETA and separator as GONE unless a valid charging ETA is rendered.
+- [x] Added all-tier measurement tests for discharging, charging with ETA, placeholders, full-width geometry, centered group bounds, font hierarchy, 48dp Gear, 3×1 percent inset, and longest-payload clipping.
+- [ ] Exact-HEAD unit tests, debug APK, provenance/SHA-256, all three CI jobs, and JUnit XML inspection: pending.
+- [ ] Physical launcher re-test after this patch on 2×1, 3×1, and 4×1: pending. Prior combined QA identified the alignment and typography defects; this patch has not yet been installed on the device.
+- [ ] User-observed ~1-second cross-widget synchronization and resize-snap delays: recorded as follow-up observations only; no refactor in this patch.
+
 ## 2026-12-24 — CL2268 Status Strip Regression Follow-up
 
 - [x] Inspected exact-HEAD CL2268 logs and all 95 JUnit XML suites: 783 tests, 779 passed, 4 failed, 0 errors, 0 skipped.
