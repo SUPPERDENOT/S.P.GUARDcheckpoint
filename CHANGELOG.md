@@ -1,3 +1,13 @@
+## 2026-12-24 — Status Strip All-Tier Centering, Typography & Clipping Correction
+
+- Based on the user's combined physical launcher QA for discharging and charging/discharging states, confirmed that compact 2×1 was explicitly forced to START gravity and that the 3×1/4×1 typography hierarchy was inverted (8sp below the 2×1 10.5sp).
+- Centered both telemetry rows and their text on all three tiers within the full measured telemetry slot; retained the weighted slot between the left battery group and the 48dp Gear target.
+- Standardized telemetry typography to 9.5sp / 10.5sp / 13sp for 2×1 / 3×1 / 4×1, and removed the extra 8dp 4×1 trailing inset while preserving the Gear target.
+- Reduced only the inter-item separator margins to 2dp, added a 1dp vertical inset inside the 48dp capsule, and made unavailable current/temperature and power/voltage pairs collapse to a single em dash.
+- Kept ETA text and separator GONE outside a valid charging ETA; retained canonical status labels, signed values, P1-01 visibility, P1-03 normalization/snapshot paths, FOLLOW APP, and all non-Status-Strip widgets.
+- Added measured RemoteViews regressions for all three tiers, including longest signed current, full/compact ETA, placeholder, centered group bounds, full slot width, font hierarchy, and no ellipsis.
+- Physical QA observations and the approximately 1-second cross-widget/resize synchronization delays remain documented separately; no service, resolver, or unrelated widget refactor.
+
 ## 2026-12-24 — CL2268 Status Strip Regression Follow-up
 
 - Inspected all 95 JUnit XML suite files and the failed Gradle job log: 783 tests, 779 passed, 4 failed, 0 errors, 0 skipped. Kotlin compilation and debug APK assembly completed; the Gradle task failed at unit-test assertions.
