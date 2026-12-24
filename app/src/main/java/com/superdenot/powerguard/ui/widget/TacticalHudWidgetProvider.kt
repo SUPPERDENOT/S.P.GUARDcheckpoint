@@ -67,9 +67,11 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             .joinToString(" · ")
             .ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH }
 
+        // Render an ETA only when a numeric estimate exists; "Menghitung…" is not an ETA value.
         val compactEta = WidgetTelemetryFormatter.tacticalHudCompactEta(telemetry)
+            ?.takeIf { it.startsWith("~") }
         val fullEta = if (telemetry.batteryChargeStatus == BatteryChargeStatus.CHARGING) {
-            WidgetTelemetryFormatter.chargingEta(telemetry).takeIf { it !in setOf("Penuh", "Nonaktif", WidgetTelemetryFormatter.PLACEHOLDER_DASH) }
+            WidgetTelemetryFormatter.chargingEta(telemetry).takeIf { it.startsWith("~") }
         } else null
         val etaText = if (compact) compactEta else fullEta
 
