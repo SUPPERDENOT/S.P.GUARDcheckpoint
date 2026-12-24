@@ -6,7 +6,8 @@
 - [x] Set telemetry typography to 9.5sp / 10.5sp / 13sp, retained percent typography at 14sp / 15sp / 21sp, reduced separator margins to 2dp, and applied 1dp top/bottom inner padding.
 - [x] Collapsed missing current/temperature and power/voltage pairs to one em dash; ETA text and separator remain GONE unless a numeric charging estimate exists, including when Android reports the intermediate "Menghitung…" state.
 - [x] Added all-tier measurement tests for discharging, charging with ETA, placeholders, full-width geometry, centered group bounds, font hierarchy, 48dp Gear, 3×1 percent inset, and longest-payload clipping.
-- [x] Kept textAlignment in XML; runtime RemoteViews uses only supported setGravity calls (setTextAlignment reflection is rejected by RemoteViews).
+- [x] Kept text alignment declarative in XML; runtime RemoteViews uses supported setGravity calls and tests verify TextView gravity.
+- [x] Preserved individual unavailable-value dashes when the paired metric is present; only fully unavailable pairs collapse to one dash.
 - [ ] Exact-HEAD unit tests, debug APK, provenance/SHA-256, all three CI jobs, and JUnit XML inspection: pending.
 - [ ] Physical launcher re-test after this patch on 2×1, 3×1, and 4×1: pending. Prior combined QA identified the alignment and typography defects; this patch has not yet been installed on the device.
 - [ ] User-observed ~1-second cross-widget synchronization and resize-snap delays: recorded as follow-up observations only; no refactor in this patch.
