@@ -41,9 +41,9 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
         val fontFit = (1f / fontScale).coerceIn(0.5f, 1f)
         val metricSp = when (tier) {
-            TacticalHudTier.COMPACT_2X1 -> 10.5f
-            TacticalHudTier.MEDIUM_3X1 -> 8f
-            TacticalHudTier.FULL_4X1 -> 12f
+            TacticalHudTier.COMPACT_2X1 -> 9.5f
+            TacticalHudTier.MEDIUM_3X1 -> 10.5f
+            TacticalHudTier.FULL_4X1 -> 13f
         } * fontFit
         val percentSp = (if (compact) 14f else if (medium) 15f else 21f) * fontFit
 
@@ -54,24 +54,18 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val temperatureText = telemetry.temperatureCelsius?.takeIf { it.isFinite() }?.let {
             if (compactUnits) WidgetTelemetryFormatter.temperatureCompact(it) else WidgetTelemetryFormatter.temperature(it)
         } ?: WidgetTelemetryFormatter.PLACEHOLDER_DASH
-        val currentAndTemperature = if (compact) {
-            listOf(currentText, temperatureText)
-                .filterNot { it == WidgetTelemetryFormatter.PLACEHOLDER_DASH }
-                .joinToString(" · ")
-                .ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH }
-        } else {
-            listOf(currentText, temperatureText).joinToString(" · ")
-        }
-        val powerAndVoltage = if (compact) {
-            WidgetTelemetryFormatter.tacticalHudCompactPowerAndVoltage(telemetry).replace("— W", "—")
-        } else {
-            listOf(
-                WidgetTelemetryFormatter.powerForStatus(
-                    telemetry.powerWatt, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
-                ),
-                if (compactUnits) WidgetTelemetryFormatter.voltageCompact(telemetry.voltageMv) else WidgetTelemetryFormatter.voltage(telemetry.voltageMv)
-            ).joinToString(" · ").replace("— mA", "—").replace("— W", "—")
-        }
+        val currentAndTemperature = listOf(currentText, temperatureText)
+            .filterNot { it == WidgetTelemetryFormatter.PLACEHOLDER_DASH }
+            .joinToString(" · ")
+            .ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH }
+        val powerAndVoltage = listOf(
+            WidgetTelemetryFormatter.powerForStatus(
+                telemetry.powerWatt, telemetry.batteryChargeStatus, telemetry.isPowerConnected, compact = compactUnits
+            ),
+            if (compactUnits) WidgetTelemetryFormatter.voltageCompact(telemetry.voltageMv) else WidgetTelemetryFormatter.voltage(telemetry.voltageMv)
+        ).filterNot { it == WidgetTelemetryFormatter.PLACEHOLDER_DASH }
+            .joinToString(" · ")
+            .ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH }
 
         val compactEta = WidgetTelemetryFormatter.tacticalHudCompactEta(telemetry)
         val fullEta = if (telemetry.batteryChargeStatus == BatteryChargeStatus.CHARGING) {
@@ -130,16 +124,19 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewPadding(
                 R.id.hud_content_row,
                 px(8), 0,
-                px(if (compact) 8 else if (tier == TacticalHudTier.FULL_4X1) 56 else 48), 0
+                px(if (compact) 8 else 48), 0
             )
-            if (compact) {
-                // Use the reclaimed compact width from the left edge and keep both telemetry rows aligned.
-                setInt(R.id.hud_status_row, "setGravity", Gravity.START or Gravity.CENTER_VERTICAL)
-                setInt(R.id.hud_metric_row, "setGravity", Gravity.START or Gravity.CENTER_VERTICAL)
-                listOf(
-                    R.id.hud_battery_status, R.id.hud_status_separator,
-                    R.id.hud_battery_status_detail, R.id.hud_metric_line
-                ).forEach { setInt(it, "setGravity", Gravity.START or Gravity.CENTER_VERTICAL) }
+            // Center the complete content group inside the full-width telemetry slot on every tier.
+            setInt(R.id.hud_text_column, "setGravity", Gravity.CENTER)
+            listOf(R.id.hud_status_row, R.id.hud_metric_row).forEach {
+                setInt(it, "setGravity", Gravity.CENTER)
+            }
+            listOf(
+                R.id.hud_battery_status, R.id.hud_status_separator, R.id.hud_battery_status_detail,
+                R.id.hud_metric_line, R.id.hud_metric_separator, R.id.hud_metric_detail
+            ).forEach {
+                setInt(it, "setGravity", Gravity.CENTER)
+                setInt(it, "setTextAlignment", View.TEXT_ALIGNMENT_CENTER)
             }
             // Tank is hidden in 3×1; inset the percentage from the capsule's curved edge.
             setViewPadding(R.id.hud_battery_percent, px(if (medium) 6 else 0), 0, 0, 0)
