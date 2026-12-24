@@ -6,6 +6,7 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.RemoteViews
 import com.superdenot.powerguard.R
 import com.superdenot.powerguard.domain.model.BatteryChargeStatus
@@ -128,6 +129,15 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
                 px(8), 0,
                 px(if (compact) 8 else 48), 0
             )
+            // Compact has no visible leading/trailing controls: make its text column explicitly full-width.
+            // Keep the weighted fallback for API levels before RemoteViews.setViewLayoutWidth (API 31).
+            if (compact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                setViewLayoutWidth(
+                    R.id.hud_text_column,
+                    ViewGroup.LayoutParams.MATCH_PARENT.toFloat(),
+                    TypedValue.COMPLEX_UNIT_PX
+                )
+            }
             // Center the complete content group inside the full-width telemetry slot on every tier.
             setInt(R.id.hud_text_column, "setGravity", Gravity.CENTER)
             listOf(R.id.hud_status_row, R.id.hud_metric_row).forEach {
