@@ -1,3 +1,17 @@
+## 2026-12-24 — DIAGNOSTIK Telemetry Matrix Frame, Divider & Responsive Hero
+
+- Dedicated the DIAGNOSTIK frame path so the three other widget renderers and shared style/frame resolver behavior remain unchanged.
+- Added one DIAGNOSTIK outer-radius resource for surface fill and border bounds; frame rendering uses the resolved widget footprint, preserves aspect ratio, and caps bitmap payload at 512 KiB.
+- Standardized List Tipis / List Gradasi to a 1.5dp opaque outer stroke; List Ganda uses a 1.5dp outer stroke, 2.75dp gap, and 1dp inner stroke at 60% alpha. Tanpa List removes the border without changing the surface radius.
+- Added a theme-token solid hairline divider with LIGHT contrast adjustment, opacity-independent border/divider colors, INVISIBLE RemoteViews slots, and a zero-alpha Compose preview overlay for Tanpa List.
+- Enabled two-metric Hero topology at all widths: stacked for 2×2 and side-by-side for 3×2 / 4×2. Three metrics use the upper vertical + lower horizontal pattern; four metrics use a cross.
+- Added TextPaint-based SP sizing using resolved footprint, available column width, and fontScale; paired Hero font difference is limited to 2sp.
+- Kept the two ETA slots ordered and explicit across Charging, Discharging, Full, Not Charging, and Unknown; inactive estimates retain — with saat diisi / saat dipakai.
+- Cleaned DIAGNOSTIK labels (Tegangan, Suhu, SOH, Daya), centered the snapshot HH:mm footer, and made the settings title follow the actual 2×2 / 3×2 / 4×2 footprint.
+- Preserved CARD TAP ACTION, per-appWidgetId config persistence, and the existing onDeleted cleanup path. No service, Room, build identity, dependency, workflow, or other-widget runtime code changed.
+- Assertion contract updates: Tegangan V → Tegangan; SOH % → SOH; unavailable ETA subtitle GONE → visible saat diisi / saat dipakai; matrix Menghitung… → Menghitung....
+- Unit tests, Anti-Slop UI audit, exact-HEAD CI/JUnit, APK provenance, and physical launcher QA: pending verification.
+
 ## 2026-12-24 — Status Strip All-Tier Centering, Typography & Clipping Correction
 
 - Based on the user's combined physical launcher QA for discharging and charging/discharging states, confirmed that compact 2×1 was explicitly forced to START gravity and that the 3×1/4×1 typography hierarchy was inverted (8sp below the 2×1 10.5sp).

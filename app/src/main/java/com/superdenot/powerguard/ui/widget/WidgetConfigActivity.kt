@@ -15,12 +15,14 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -60,8 +62,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -149,7 +154,7 @@ class WidgetConfigActivity : ComponentActivity() {
             TacticalHudWidgetProvider::class.java.name -> tacticalHudConfigTitle(
                 TacticalHudTierResolver.resolveWidthDp(this, widgetId, 250)
             )
-            TelemetryMatrixWidgetProvider::class.java.name -> "Setelan Widget • 3×2 Telemetry Matrix"
+            TelemetryMatrixWidgetProvider::class.java.name -> DiagnosticWidgetSizeResolver.title(this, widgetId)
             else -> "Setelan Widget · 2×3 Bento Deck Aksesori"
         }
         BluetoothWidgetSync.refresh(this)
@@ -489,33 +494,117 @@ private fun WidgetPreviewCard(
             TelemetryMatrixWidgetProvider::class.java.name -> TelemetryMatrixWidgetProvider()
             else -> BentoDeckWidgetProvider()
         }
-        val views = if (provider.className == BentoDeckWidgetProvider::class.java.name) {
-            (widgetProvider as BentoDeckWidgetProvider).createPreviewRemoteViews(
-                context, previewSnapshot, widgetId, previewConfig, bentoPreviewMode
-            )
-        } else {
-            widgetProvider.createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
+        val views = when (provider.className) {
+            BentoDeckWidgetProvider::class.java.name ->
+                (widgetProvider as BentoDeckWidgetProvider).createPreviewRemoteViews(
+                    context, previewSnapshot, widgetId, previewConfig, bentoPreviewMode
+                )
+            TelemetryMatrixWidgetProvider::class.java.name ->
+                (widgetProvider as TelemetryMatrixWidgetProvider).createPreviewRemoteViews(
+                    context, previewSnapshot, widgetId, previewConfig
+                )
+            else -> widgetProvider.createRemoteViews(context, previewSnapshot, widgetId, previewConfig)
         }
         widgetProvider.applyPreviewResizeScale(context, widgetId, views)
         views
     }
+    val isDiagnostic = provider.className == TelemetryMatrixWidgetProvider::class.java.name
+    val matrixDimensions = if (isDiagnostic) DiagnosticWidgetSizeResolver.dimensions(context, widgetId) else null
     val previewHeight = widgetPreviewHeightDp(provider.className).dp
     Column(
         Modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(10.dp)).padding(7.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         if (caption.isNotBlank()) Text(caption, color = Color(WidgetStyleResolver.TEXT_SLATE), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-        AndroidView(
-            modifier = Modifier.fillMaxWidth().height(previewHeight),
-            factory = { FrameLayout(context) },
-            update = { host ->
-                host.removeAllViews()
-                host.addView(remoteViews.apply(context, host))
+        if (isDiagnostic) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val dimensions = requireNotNull(matrixDimensions)
+                val resolvedHeight = maxWidth *
+                    (dimensions.heightDp.toFloat() / dimensions.widthDp.coerceAtLeast(1))
+                Box(Modifier.fillMaxWidth().height(resolvedHeight)) {
+                    AndroidView(
+                        modifier = Modifier.fillMaxSize(),
+                        factory = { FrameLayout(context) },
+                        update = { host ->
+                            host.removeAllViews()
+                            host.addView(remoteViews.apply(context, host))
+                        }
+                    )
+                    DiagnosticDividerPreview(
+                        config = previewConfig,
+                        snapshot = previewSnapshot,
+                        widgetId = widgetId,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
-        )
+        } else {
+            Box(Modifier.fillMaxWidth().height(previewHeight)) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { FrameLayout(context) },
+                    update = { host ->
+                        host.removeAllViews()
+                        host.addView(remoteViews.apply(context, host))
+                    }
+                )
+            }
+        }
     }
 }
 
+
+@Composable
+private fun DiagnosticDividerPreview(
+    config: WidgetConfig,
+    snapshot: StoredWidgetSnapshot,
+    widgetId: Int,
+    modifier: Modifier = Modifier
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val dimensions = DiagnosticWidgetSizeResolver.dimensions(context, widgetId)
+    val footprint = DiagnosticWidgetSizeResolver.footprint(dimensions.widthDp)
+    val metrics = config.orderedVisibleMetrics().take(4)
+    val colors = DiagnosticWidgetStyleResolver.resolve(
+        config, snapshot.palette, snapshot.telemetry.temperatureCelsius
+    )
+    val visible = config.frameStyle != WidgetFrameStyle.NONE
+    Canvas(modifier.alpha(if (visible) 1f else 0f)) {
+        val doubleRim = config.frameStyle == WidgetFrameStyle.DOUBLE_RIM
+        val topInset = if (doubleRim) 4.dp.toPx() else 0f
+        val bottomInset = if (doubleRim) 6.dp.toPx() else 0f
+        val horizontalInset = if (doubleRim) 4.dp.toPx() else 0f
+        val outerMargin = 8.dp.toPx()
+        val top = topInset + 22.dp.toPx() + 9.dp.toPx()
+        val bottom = size.height - bottomInset - 22.dp.toPx() - 9.dp.toPx()
+        val contentHeight = (bottom - top).coerceAtLeast(0f)
+        val stroke = 1.dp.toPx()
+        diagnosticDividerSegments(footprint, metrics.size).forEach { segment ->
+            val tint = Color(colors.dividerColor)
+            if (segment.vertical) {
+                val x = size.width / 2f
+                val startY = top + contentHeight * segment.startFraction
+                val endY = top + contentHeight * segment.endFraction
+                drawLine(
+                    color = tint,
+                    start = Offset(x, startY),
+                    end = Offset(x, endY),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Butt
+                )
+            } else {
+                val y = top + contentHeight * segment.startFraction
+                drawLine(
+                    color = tint,
+                    start = Offset(outerMargin + horizontalInset + segment.insetStartDp.dp.toPx(), y),
+                    end = Offset(size.width - outerMargin - horizontalInset - segment.insetEndDp.dp.toPx(), y),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Butt
+                )
+            }
+        }
+    }
+}
 
 /** Touches both timestamp stores consumed by the three footer-bearing widget renderers. */
 internal fun touchWidgetSnapshotForConfigSave(context: android.content.Context): StoredWidgetSnapshot {

@@ -130,4 +130,58 @@ class WidgetConfigStoreTest {
             scope.cancel()
         }
     }
+
+    @Test
+    fun diagnosticMatrixKeepsPerWidgetMetricOrderTapActionAndScopedCleanup() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val dataStore = PreferenceDataStoreFactory.create(
+                scope = scope,
+                produceFile = { temporaryFolder.newFile("diagnostic_matrix_configs.preferences_pb") }
+            )
+            val store = WidgetConfigStore(dataStore, Unit)
+            val matrix = WidgetConfig(
+                metricOrder = listOf(
+                    WidgetMetric.BATTERY_ETA,
+                    WidgetMetric.CURRENT_MA,
+                    WidgetMetric.CHARGING_ETA,
+                    WidgetMetric.POWER_W
+                ),
+                visibleMetrics = setOf(
+                    WidgetMetric.BATTERY_ETA,
+                    WidgetMetric.CURRENT_MA,
+                    WidgetMetric.CHARGING_ETA,
+                    WidgetMetric.POWER_W
+                ),
+                cardTapAction = WidgetCardTapAction.ANALYSIS,
+                frameStyle = WidgetFrameStyle.DOUBLE_RIM
+            )
+            val other = WidgetConfig(
+                metricOrder = listOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V),
+                visibleMetrics = setOf(WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V),
+                cardTapAction = WidgetCardTapAction.CHARGING
+            )
+            store.save(1201, matrix)
+            store.save(1202, other)
+
+            assertEquals(
+                listOf(
+                    WidgetMetric.BATTERY_ETA,
+                    WidgetMetric.CURRENT_MA,
+                    WidgetMetric.CHARGING_ETA,
+                    WidgetMetric.POWER_W
+                ),
+                store.read(1201).orderedVisibleMetrics()
+            )
+            assertEquals(WidgetCardTapAction.ANALYSIS, store.read(1201).cardTapAction)
+            assertEquals(WidgetFrameStyle.DOUBLE_RIM, store.read(1201).frameStyle)
+
+            store.delete(intArrayOf(1201))
+            assertEquals(WidgetConfig(), store.read(1201))
+            assertEquals(other.normalized(), store.read(1202))
+        } finally {
+            scope.cancel()
+        }
+    }
+
 }

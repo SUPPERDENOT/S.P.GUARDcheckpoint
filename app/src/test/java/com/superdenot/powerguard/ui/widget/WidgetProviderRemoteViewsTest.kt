@@ -671,11 +671,11 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.VISIBLE, tactical.findViewById<View>(R.id.hud_metric_line).visibility)
 
         val matrix = TelemetryMatrixWidgetProvider().createRemoteViews(context, etaWorst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
-        assertEquals("Tegangan V", matrix.findViewById<TextView>(R.id.matrix_metric_2_label).text.toString())
+        assertEquals("Tegangan", matrix.findViewById<TextView>(R.id.matrix_metric_2_label).text.toString())
         assertEquals("4.35 V", matrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
         assertEquals("Arus Baterai", matrix.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString())
         assertEquals("+2500 mA", matrix.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
-        assertEquals("SOH %", matrix.findViewById<TextView>(R.id.matrix_metric_4_label).text.toString())
+        assertEquals("SOH", matrix.findViewById<TextView>(R.id.matrix_metric_4_label).text.toString())
         assertEquals("96%", matrix.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString())
         val fullChargingMatrix = TelemetryMatrixWidgetProvider().createRemoteViews(context, worst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals("4.35 V", fullChargingMatrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
@@ -764,13 +764,13 @@ class WidgetProviderRemoteViewsTest {
             chargingEtaMinutes = 56L, isChargingEtaTracking = true
         ))
         val compactId = 954
-        setWidgetOptions(compactId, TelemetryMatrixWidgetProvider::class.java, 180, 110, maxWidth = 259)
+        setWidgetOptions(compactId, TelemetryMatrixWidgetProvider::class.java, 259, 110, maxWidth = 259)
         val compact = TelemetryMatrixWidgetProvider().createRemoteViews(context, charging, compactId, config).apply(context, FrameLayout(context))
         assertEquals("Estimasi Penuh", compact.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
         assertEquals("~56m", compact.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertEquals("menuju penuh", compact.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
         val wideId = 955
-        setWidgetOptions(wideId, TelemetryMatrixWidgetProvider::class.java, 180, 110, maxWidth = 260)
+        setWidgetOptions(wideId, TelemetryMatrixWidgetProvider::class.java, 260, 110, maxWidth = 260)
         val wide = TelemetryMatrixWidgetProvider().createRemoteViews(context, charging, wideId, config).apply(context, FrameLayout(context))
         assertEquals("Estimasi Penuh", wide.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
         val cell = wide.findViewById<View>(R.id.matrix_metric_cell_1)
@@ -1201,21 +1201,21 @@ class WidgetProviderRemoteViewsTest {
     @Test fun telemetryMatrixPreservesSelectedEtaMetricAndUsesChargeStateLabels() {
  val cfg=WidgetConfig(metricOrder=listOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W),visibleMetrics=setOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W))
  val charging=snapshot.copy(telemetry=snapshot.telemetry.copy(batteryChargeStatus=com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,isChargingStatusAvailable=true,isPowerConnected=true,chargingEtaMinutes=36L,isChargingEtaTracking=true))
- val cv=TelemetryMatrixWidgetProvider().createRemoteViews(context,charging,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("~36m",cv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("menuju penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,cv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",cv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("—",cv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals(View.GONE,cv.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
+ val cv=TelemetryMatrixWidgetProvider().createRemoteViews(context,charging,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("~36m",cv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("menuju penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,cv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",cv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("—",cv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("saat dipakai",cv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString());assertEquals(View.VISIBLE,cv.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
  val dis=charging.copy(telemetry=charging.telemetry.copy(batteryChargeStatus=com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,isPowerConnected=false,dischargingEtaMinutes=90L,dischargingEtaUpdatedAtMillis=System.currentTimeMillis()))
- val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("—",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals(View.GONE,dv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("tersisa",dv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
+ val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("—",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("saat diisi",dv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,dv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("tersisa",dv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
  val chargingCalibrating=charging.copy(telemetry=charging.telemetry.copy(chargingEtaMinutes=null,isChargingEtaTracking=true))
  val chargingCalibratingView=TelemetryMatrixWidgetProvider().createRemoteViews(context,chargingCalibrating,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context))
- assertEquals("Menghitung…",chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+ assertEquals("Menghitung...",chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
  assertEquals("menuju penuh",chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
  val dischargeCalibrating=dis.copy(telemetry=dis.telemetry.copy(dischargingEtaMinutes=null,batteryPercent=70,designCapacityMah=5000))
  val dischargeCalibratingView=TelemetryMatrixWidgetProvider().createRemoteViews(context,dischargeCalibrating,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context))
- assertEquals("Menghitung…",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+ assertEquals("Menghitung...",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
  assertEquals("tersisa",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
 }
 
     @Test
-    fun telemetryMatrixHidesChargingEtaSubtitleWhenEtaIsUnavailable() {
+    fun telemetryMatrixShowsFallbackSubtitleWhenEtaIsUnavailable() {
         val unavailable = snapshot.copy(telemetry = snapshot.telemetry.copy(
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
             isChargingStatusAvailable = true,
@@ -1232,7 +1232,7 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         assertEquals(WidgetTelemetryFormatter.PLACEHOLDER_DASH,
             view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
-        assertEquals(View.GONE, view.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility)
+        assertEquals("saat diisi", view.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString()); assertEquals(View.VISIBLE, view.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility)
     }
 
     @Test fun bentoTimestampUsesBatterySnapshotWhenBluetoothSnapshotIsStale() {
@@ -1745,4 +1745,405 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("—", matrix.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertEquals("—", matrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
     }
+
+    @Test fun diagnosticHeaderGearFooterAndMetricCellsMatchTheLockedSurface() {
+        val view = render(TelemetryMatrixWidgetProvider())
+        assertEquals("~", view.findViewById<TextView>(R.id.matrix_pulse_icon).text.toString())
+        assertEquals("DIAGNOSTIK", view.findViewById<TextView>(R.id.matrix_header).text.toString())
+        val diagnosticColors = DiagnosticWidgetStyleResolver.resolve(
+            WidgetConfig(), snapshot.palette, snapshot.telemetry.temperatureCelsius
+        )
+        assertEquals(diagnosticColors.borderPrimary, view.findViewById<TextView>(R.id.widget_settings_button).currentTextColor)
+        assertEquals(diagnosticColors.borderPrimary, view.findViewById<TextView>(R.id.matrix_pulse_icon).currentTextColor)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
+        val density = context.resources.displayMetrics.density
+        val gear = view.findViewById<View>(R.id.widget_settings_button)
+        assertEquals(48f, gear.layoutParams.width / density, 0.5f)
+        assertEquals(48f, gear.layoutParams.height / density, 0.5f)
+        val clock = view.findViewById<TextView>(R.id.matrix_updated_at)
+        assertEquals(Gravity.CENTER, clock.gravity)
+        assertTrue(clock.text.toString().matches(Regex("\\d{2}:\\d{2}")))
+        listOf(
+            R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2,
+            R.id.matrix_metric_cell_3, R.id.matrix_metric_cell_4
+        ).forEach { assertNull("DIAGNOSTIK metric cells must not become rounded sub-tiles", view.findViewById<View>(it).background) }
+    }
+
+    @Test fun diagnosticTwoMetricHeroChangesTopologyAtTheTwoByTwoBoundary() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W)
+        )
+        val compact = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, config)
+            .apply(context, FrameLayout(context))
+        assertEquals(View.VISIBLE, compact.findViewById<View>(R.id.matrix_two_metric_rows).visibility)
+        assertEquals(View.VISIBLE, compact.findViewById<View>(R.id.matrix_divider_horizontal_two).visibility)
+
+        listOf(280, 320).forEachIndexed { index, width ->
+            val id = 965 + index
+            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
+            val wide = TelemetryMatrixWidgetProvider()
+                .createRemoteViews(context, snapshot, id, config)
+                .apply(context, FrameLayout(context))
+            assertEquals(View.VISIBLE, wide.findViewById<View>(R.id.matrix_grid_rows).visibility)
+            assertEquals(View.GONE, wide.findViewById<View>(R.id.matrix_two_metric_rows).visibility)
+            assertEquals(View.VISIBLE, wide.findViewById<View>(R.id.matrix_divider_vertical_top).visibility)
+            assertEquals(View.GONE, wide.findViewById<View>(R.id.matrix_row_bottom).visibility)
+        }
+    }
+
+    @Test fun diagnosticThreeAndFourMetricsUseTheSpecifiedDividerTopology() {
+        val three = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C)
+        )
+        val four = three.copy(
+            metricOrder = three.metricOrder + WidgetMetric.VOLTAGE_V,
+            visibleMetrics = three.visibleMetrics + WidgetMetric.VOLTAGE_V
+        )
+        val threeId = 967
+        setWidgetOptions(threeId, TelemetryMatrixWidgetProvider::class.java, 280, 110)
+        val threeView = TelemetryMatrixWidgetProvider().createRemoteViews(context, snapshot, threeId, three)
+            .apply(context, FrameLayout(context))
+        assertEquals(View.VISIBLE, threeView.findViewById<View>(R.id.matrix_divider_vertical_top).visibility)
+        assertEquals(View.VISIBLE, threeView.findViewById<View>(R.id.matrix_divider_horizontal).visibility)
+        assertEquals(View.GONE, threeView.findViewById<View>(R.id.matrix_divider_vertical_bottom).visibility)
+        assertEquals(View.GONE, threeView.findViewById<View>(R.id.matrix_metric_cell_4).visibility)
+
+        val compactThree = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, three)
+            .apply(context, FrameLayout(context))
+        assertEquals(View.VISIBLE, compactThree.findViewById<View>(R.id.matrix_divider_vertical_top).visibility)
+        assertEquals(View.VISIBLE, compactThree.findViewById<View>(R.id.matrix_divider_horizontal).visibility)
+        assertEquals(View.GONE, compactThree.findViewById<View>(R.id.matrix_divider_vertical_bottom).visibility)
+
+        val compactFour = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, four)
+            .apply(context, FrameLayout(context))
+        assertEquals(View.VISIBLE, compactFour.findViewById<View>(R.id.matrix_divider_vertical_top).visibility)
+        assertEquals(View.VISIBLE, compactFour.findViewById<View>(R.id.matrix_divider_horizontal).visibility)
+        assertEquals(View.VISIBLE, compactFour.findViewById<View>(R.id.matrix_divider_vertical_bottom).visibility)
+
+        val fourId = 968
+        setWidgetOptions(fourId, TelemetryMatrixWidgetProvider::class.java, 320, 110)
+        val fourView = TelemetryMatrixWidgetProvider().createRemoteViews(context, snapshot, fourId, four)
+            .apply(context, FrameLayout(context))
+        assertEquals(View.VISIBLE, fourView.findViewById<View>(R.id.matrix_divider_vertical_top).visibility)
+        assertEquals(View.VISIBLE, fourView.findViewById<View>(R.id.matrix_divider_horizontal).visibility)
+        assertEquals(View.VISIBLE, fourView.findViewById<View>(R.id.matrix_divider_vertical_bottom).visibility)
+    }
+
+    @Test fun diagnosticNoFrameKeepsDividerSlotInvisibleAndGearVisible() {
+        val config = WidgetConfig(
+            frameStyle = WidgetFrameStyle.NONE,
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C, WidgetMetric.VOLTAGE_V)
+        )
+        val view = render(TelemetryMatrixWidgetProvider(), config = config)
+        listOf(
+            R.id.matrix_divider_vertical_top,
+            R.id.matrix_divider_horizontal,
+            R.id.matrix_divider_vertical_bottom
+        ).forEach { assertEquals(View.INVISIBLE, view.findViewById<View>(it).visibility) }
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.widget_rim).visibility)
+    }
+
+    @Test fun diagnosticConfigTitleUsesActualMatrixFootprintAndHasSafeFallback() {
+        assertEquals(
+            "Setelan Widget • Telemetry Matrix",
+            DiagnosticWidgetSizeResolver.title(context, AppWidgetManager.INVALID_APPWIDGET_ID)
+        )
+        listOf(180 to "2×2", 280 to "3×2", 320 to "4×2").forEachIndexed { index, (width, expected) ->
+            val id = 969 + index
+            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
+            assertEquals(
+                "Setelan Widget • $expected Telemetry Matrix",
+                DiagnosticWidgetSizeResolver.title(context, id)
+            )
+        }
+    }
+
+    @Test fun diagnosticTimestampUsesSnapshotTimeAndOnlyFallsBackWhenMissing() {
+        val fixedNow = 1_798_145_580_000L
+        val expectedSnapshot = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+            .format(java.util.Date(snapshot.updatedAtMillis))
+        assertEquals(expectedSnapshot, DiagnosticWidgetTimestamp.format(snapshot.updatedAtMillis, fixedNow))
+        val expectedNow = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+            .format(java.util.Date(fixedNow))
+        assertEquals(expectedNow, DiagnosticWidgetTimestamp.format(0L, fixedNow))
+    }
+
+    @Test fun diagnosticPreviewKeepsDividerTopologyStableForNoFrameAndFrameStyles() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.TEMPERATURE_C)
+        )
+        val segments = diagnosticDividerSegments(DiagnosticWidgetFootprint.THREE_BY_TWO, 3)
+        assertEquals(2, segments.size)
+        assertTrue(segments[0].vertical)
+        assertFalse(segments[1].vertical)
+        val id = 972
+        setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, 280, 110)
+        val preview = TelemetryMatrixWidgetProvider()
+            .createPreviewRemoteViews(context, snapshot, id, config)
+            .apply(context, FrameLayout(context))
+        assertEquals(View.INVISIBLE, preview.findViewById<View>(R.id.matrix_divider_vertical_top).visibility)
+        assertEquals(View.INVISIBLE, preview.findViewById<View>(R.id.matrix_divider_horizontal).visibility)
+    }
+
+
+    @Test fun diagnosticEtaKeepsTwoOrderedSlotsAcrossAllFiveCanonicalStates() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CHARGING_ETA, WidgetMetric.BATTERY_ETA),
+            visibleMetrics = setOf(WidgetMetric.CHARGING_ETA, WidgetMetric.BATTERY_ETA)
+        )
+        fun renderStatus(
+            status: BatteryChargeStatus,
+            connected: Boolean,
+            chargingEta: Long? = null,
+            tracking: Boolean = false,
+            dischargeEta: Long? = null,
+            dischargeUpdatedAt: Long? = null,
+            percent: Int? = 70,
+            capacity: Int? = 5000
+        ): View {
+            val data = snapshot.copy(telemetry = snapshot.telemetry.copy(
+                batteryChargeStatus = status,
+                isChargingStatusAvailable = status != BatteryChargeStatus.UNKNOWN,
+                isPowerConnected = connected,
+                chargingEtaMinutes = chargingEta,
+                isChargingEtaTracking = tracking,
+                dischargingEtaMinutes = dischargeEta,
+                dischargingEtaUpdatedAtMillis = dischargeUpdatedAt,
+                batteryPercent = percent,
+                designCapacityMah = capacity
+            ))
+            return TelemetryMatrixWidgetProvider()
+                .createRemoteViews(context, data, AppWidgetManager.INVALID_APPWIDGET_ID, config)
+                .apply(context, FrameLayout(context))
+        }
+
+        val charging = renderStatus(BatteryChargeStatus.CHARGING, true, chargingEta = 45, tracking = true)
+        assertEquals("Estimasi Penuh", charging.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
+        assertEquals("~45m", charging.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("menuju penuh", charging.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
+        assertEquals("—", charging.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("saat dipakai", charging.findViewById<TextView>(R.id.matrix_metric_2_subtitle).text.toString())
+
+        val discharging = renderStatus(
+            BatteryChargeStatus.DISCHARGING, false,
+            dischargeEta = 60, dischargeUpdatedAt = System.currentTimeMillis()
+        )
+        assertEquals("—", discharging.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("saat diisi", discharging.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
+        assertEquals("~1j 0m", discharging.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("tersisa", discharging.findViewById<TextView>(R.id.matrix_metric_2_subtitle).text.toString())
+
+        listOf(
+            BatteryChargeStatus.FULL to true,
+            BatteryChargeStatus.NOT_CHARGING to false,
+            BatteryChargeStatus.UNKNOWN to false
+        ).forEach { (status, connected) ->
+            val inactive = renderStatus(status, connected)
+            assertEquals("—", inactive.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+            assertEquals("saat diisi", inactive.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
+            assertEquals("—", inactive.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+            assertEquals("saat dipakai", inactive.findViewById<TextView>(R.id.matrix_metric_2_subtitle).text.toString())
+        }
+
+        val zeroCharging = renderStatus(BatteryChargeStatus.CHARGING, true, chargingEta = 0, tracking = false)
+        assertEquals("—", zeroCharging.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("saat diisi", zeroCharging.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
+        val zeroDischarging = renderStatus(
+            BatteryChargeStatus.DISCHARGING, false,
+            dischargeEta = 0, dischargeUpdatedAt = System.currentTimeMillis(),
+            percent = null, capacity = null
+        )
+        assertEquals("—", zeroDischarging.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("saat dipakai", zeroDischarging.findViewById<TextView>(R.id.matrix_metric_2_subtitle).text.toString())
+        assertFalse(collectTextValues(zeroCharging).any { it.contains("chargeCounter", ignoreCase = true) || it.contains("0m") })
+    }
+
+    @Test fun diagnosticMatrixCardTapAndGearRemainIndependent() {
+        val active = render(
+            TelemetryMatrixWidgetProvider(),
+            id = 973,
+            config = WidgetConfig(cardTapAction = WidgetCardTapAction.ANALYSIS)
+        )
+        assertTrue(active.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertTrue(active.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
+
+        val off = render(
+            TelemetryMatrixWidgetProvider(),
+            id = 974,
+            config = WidgetConfig(cardTapAction = WidgetCardTapAction.OFF)
+        )
+        assertFalse(off.findViewById<View>(R.id.widget_root).hasOnClickListeners())
+        assertTrue(off.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
+    }
+
+
+    @Test fun diagnosticUnavailableMetricsUseDashAndPercentValuesClampToZeroThroughOneHundred() {
+        val config = WidgetConfig(
+            metricOrder = listOf(
+                WidgetMetric.BATTERY_STATUS,
+                WidgetMetric.SOH_PERCENT,
+                WidgetMetric.DEEP_SLEEP_PERCENT,
+                WidgetMetric.CURRENT_MA
+            ),
+            visibleMetrics = setOf(
+                WidgetMetric.BATTERY_STATUS,
+                WidgetMetric.SOH_PERCENT,
+                WidgetMetric.DEEP_SLEEP_PERCENT,
+                WidgetMetric.CURRENT_MA
+            )
+        )
+        val clamped = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.UNKNOWN,
+            isChargingStatusAvailable = false,
+            batteryPercent = 150,
+            sohPercent = 140f,
+            sleepPercent = -10f,
+            currentMa = null
+        ))
+        val view = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, clamped, AppWidgetManager.INVALID_APPWIDGET_ID, config)
+            .apply(context, FrameLayout(context))
+        assertEquals("100% · Unknown", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("100%", view.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("0%", view.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+        assertEquals("—", view.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString())
+
+        val unavailable = clamped.copy(telemetry = clamped.telemetry.copy(
+            batteryPercent = null,
+            sohPercent = null,
+            sleepPercent = null
+        ))
+        val empty = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, unavailable, AppWidgetManager.INVALID_APPWIDGET_ID, config)
+            .apply(context, FrameLayout(context))
+        assertEquals("— · Unknown", empty.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("—", empty.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("—", empty.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+    }
+
+
+    @Test fun diagnosticLightPreviewAndHomescreenShareSnapshotClockAndEtaFallback() {
+        val config = WidgetConfig(
+            brightnessMode = WidgetBrightnessMode.LIGHT,
+            metricOrder = listOf(WidgetMetric.CHARGING_ETA, WidgetMetric.BATTERY_ETA),
+            visibleMetrics = setOf(WidgetMetric.CHARGING_ETA, WidgetMetric.BATTERY_ETA)
+        )
+        val charging = snapshot.copy(
+            updatedAtMillis = 1_798_145_580_000L,
+            telemetry = snapshot.telemetry.copy(
+                batteryChargeStatus = BatteryChargeStatus.CHARGING,
+                isChargingStatusAvailable = true,
+                isPowerConnected = true,
+                chargingEtaMinutes = null,
+                isChargingEtaTracking = false
+            )
+        )
+        val provider = TelemetryMatrixWidgetProvider()
+        val runtime = provider.createRemoteViews(
+            context, charging, AppWidgetManager.INVALID_APPWIDGET_ID, config
+        ).apply(context, FrameLayout(context))
+        val preview = provider.createPreviewRemoteViews(
+            context, charging, AppWidgetManager.INVALID_APPWIDGET_ID, config
+        ).apply(context, FrameLayout(context))
+        assertEquals(
+            runtime.findViewById<TextView>(R.id.matrix_updated_at).text.toString(),
+            preview.findViewById<TextView>(R.id.matrix_updated_at).text.toString()
+        )
+        assertEquals("—", runtime.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("—", preview.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals(
+            runtime.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString(),
+            preview.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString()
+        )
+        assertEquals("saat diisi", preview.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
+    }
+
+
+    @Test fun diagnosticDoubleRimAddsDedicatedContentClearanceWithoutChangingOtherFrames() {
+        val density = context.resources.displayMetrics.density
+        val double = render(
+            TelemetryMatrixWidgetProvider(),
+            config = WidgetConfig(frameStyle = WidgetFrameStyle.DOUBLE_RIM)
+        )
+        val container = double.findViewById<View>(R.id.matrix_content_container)
+        assertEquals(4f, container.paddingLeft / density, 0.5f)
+        assertEquals(4f, container.paddingTop / density, 0.5f)
+        assertEquals(4f, container.paddingRight / density, 0.5f)
+        assertEquals(6f, container.paddingBottom / density, 0.5f)
+
+        val thin = render(TelemetryMatrixWidgetProvider(), config = WidgetConfig(frameStyle = WidgetFrameStyle.THEME_RIM))
+        val thinContainer = thin.findViewById<View>(R.id.matrix_content_container)
+        assertEquals(0, thinContainer.paddingLeft)
+        assertEquals(0, thinContainer.paddingTop)
+        assertEquals(0, thinContainer.paddingRight)
+        assertEquals(0, thinContainer.paddingBottom)
+    }
+
+
+    @Test fun diagnosticHeroTopologyAppliesToEveryTwoMetricCombination() {
+        val metrics = WidgetMetric.activeMetrics.sortedBy { it.ordinal }
+        var widgetId = 1100
+        for (firstIndex in metrics.indices) {
+            for (secondIndex in firstIndex + 1 until metrics.size) {
+                val first = metrics[firstIndex]
+                val second = metrics[secondIndex]
+                val config = WidgetConfig(
+                    metricOrder = listOf(first, second),
+                    visibleMetrics = setOf(first, second)
+                )
+                val compact = TelemetryMatrixWidgetProvider()
+                    .createRemoteViews(context, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, config)
+                    .apply(context, FrameLayout(context))
+                assertEquals(View.VISIBLE, compact.findViewById<View>(R.id.matrix_two_metric_rows).visibility)
+                assertEquals(View.VISIBLE, compact.findViewById<View>(R.id.matrix_divider_horizontal_two).visibility)
+                assertEquals(View.VISIBLE, compact.findViewById<View>(R.id.matrix_metric_cell_1).visibility)
+                assertEquals(View.VISIBLE, compact.findViewById<View>(R.id.matrix_metric_cell_2).visibility)
+
+                setWidgetOptions(widgetId, TelemetryMatrixWidgetProvider::class.java, 280, 110)
+                val wide = TelemetryMatrixWidgetProvider()
+                    .createRemoteViews(context, snapshot, widgetId, config)
+                    .apply(context, FrameLayout(context))
+                assertEquals(View.VISIBLE, wide.findViewById<View>(R.id.matrix_grid_rows).visibility)
+                assertEquals(View.VISIBLE, wide.findViewById<View>(R.id.matrix_divider_vertical_top).visibility)
+                assertEquals(View.GONE, wide.findViewById<View>(R.id.matrix_row_bottom).visibility)
+                widgetId += 1
+            }
+        }
+    }
+
+    @Test fun diagnosticFrameBitmapUsesActualWidgetBoundsAndOpacityOnlyAffectsFill() {
+        val id = 1150
+        setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, 280, 146)
+        val provider = TelemetryMatrixWidgetProvider()
+        listOf(0 to 0, 50 to 127, 100 to 255).forEach { (opacity, expectedAlpha) ->
+            val config = WidgetConfig(
+                backgroundOpacityPercent = opacity,
+                frameStyle = WidgetFrameStyle.THEME_RIM
+            )
+            val view = provider.createRemoteViews(context, snapshot, id, config)
+                .apply(context, FrameLayout(context))
+            val surface = view.findViewById<android.widget.ImageView>(R.id.widget_surface)
+            val frame = view.findViewById<android.widget.ImageView>(R.id.widget_rim)
+            val bitmap = (frame.drawable as android.graphics.drawable.BitmapDrawable).bitmap
+            val surfaceShape = surface.drawable as android.graphics.drawable.GradientDrawable
+            assertEquals(
+                context.resources.getDimension(R.dimen.widget_diagnostic_outer_radius),
+                surfaceShape.cornerRadius,
+                0.5f
+            )
+            assertEquals(expectedAlpha, surface.imageAlpha)
+            assertEquals(280f / 146f, bitmap.width.toFloat() / bitmap.height.toFloat(), 0.02f)
+            assertTrue(bitmap.byteCount <= 512 * 1024)
+            assertEquals(255, android.graphics.Color.alpha(bitmap.getPixel(0, bitmap.height / 2)))
+        }
+    }
+
 }

@@ -55,8 +55,11 @@ Home-screen widgets are bounded Industrial Instrument surfaces with four distinc
 
 - **3. Telemetry Matrix — Configurable Metric Grid (`2×2` to `4×2`, Locked Two Rows):**
   - Metadata bounds: `resizeMode="horizontal|vertical"`, `minResizeWidth="110dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="146dp"`.
-  - Show 100% of the 2–4 user-selected metrics from `WidgetConfigStore` at every width (`2×2` and `4×2`) without dropping or replacing chosen slots. Two selections use the two-metric layout; three or four selections use the `2×2` grid.
-  - Pair ETA labels accurately with state (`Estimasi Penuh` / `Est. Penuh` while charging; `Estimasi Pakai` / `Est. Pakai` while discharging; `Menghitung` or `--` when unavailable). Keep the synchronized snapshot update stamp (`HH:mm`) in the header beside the settings gear.
+  - Show all 2–4 user-selected metrics in saved ^ / v order at 2×2, 3×2, and 4×2. Two metrics use Hero mode: stacked in one column at 2×2, two columns at 3×2/4×2. Three metrics use a vertical divider across the upper pair plus a horizontal divider above the full-width lower metric; four metrics use a cross divider.
+  - Keep the header plain (~ DIAGNOSTIK left, 48×48dp Gear right), with no status pill, percentage, or ETA. The HH:mm snapshot stamp is centered at the bottom. Do not add rounded sub-tiles inside the widget.
+  - Resolve fill and border from one DIAGNOSTIK-only 20dp outer-radius token and current widget bounds. List Tipis and List Gradasi use a 1.5dp outer stroke; List Ganda uses a 1.5dp outer stroke, 2.75dp clear gap, and 1dp inner stroke at 60% alpha. Tanpa List has no border and keeps the same fill clipping radius.
+  - Render a 0.75–1dp solid-accent divider using the same theme accent as the Gear/frame; its slot remains INVISIBLE in RemoteViews and alpha-zero in the Compose preview when Tanpa List is selected. Background opacity affects fill only.
+  - Hero values use deterministic SP candidates measured with TextPaint against the actual column width and system fontScale; paired Hero values differ by at most 2sp. Labels avoid duplicated units (Tegangan, Suhu, SOH, Daya). ETA slots remain separate and always show the appropriate active/fallback subtitle.
 - **4. Bento — Device & TWS Battery Hub (`3×2` to `4×2`, Locked Two Rows):**
   - Metadata bounds: `resizeMode="horizontal|vertical"`, `minResizeWidth="180dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="148dp"`.
   - Header title adapts to width: `PERANGKAT & TWS` below 4 columns (`3×2`) and `PERANGKAT & AKSESORIS` at 4+ columns (`4×2`). Display the snapshot timestamp (`HH:mm`) beside the `48dp` Refresh target and `48dp` gear target.
@@ -101,7 +104,7 @@ This contract supersedes earlier widget footprint notes for the four providers, 
 | Widget | Footprint | Resize | Contract |
 |---|---|---|---|
 | Tactical HUD | 4×1 default; 2×1 min | Horizontal only, 140–360dp; 48dp capsule root | Candidate width tiers <200 / 200–294 / ≥295dp; 2×1 hides tank, percentage, and Gear; 4×1 retains all three |
-| Telemetry Matrix | 3×2 min; 4×2 max | Horizontal only, two rows fixed | 2–4 selected metrics, separate Est. Penuh / Est. Pakai, HH:mm lower-left |
+| Telemetry Matrix / DIAGNOSTIK | 2×2 min; 4×2 max | Horizontal only, two rows fixed | 2–4 selected metrics, responsive Hero, theme-synced frame/dividers, HH:mm center-bottom |
 | Precision Telemetry | 2×2 min; 2×4 max | Vertical only, width fixed | Stage 1 contract only; adaptive geometry implementation in Stage 2 |
 | Bento Deck | Fixed 2×3 | Resize disabled | Bluetooth accessories only; 54dp focus ring or three linear capsule rows, HH:mm lower-left |
 

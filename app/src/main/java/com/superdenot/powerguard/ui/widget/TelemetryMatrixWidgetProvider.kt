@@ -8,11 +8,9 @@ import android.view.View
 import android.widget.RemoteViews
 import com.superdenot.powerguard.R
 import com.superdenot.powerguard.domain.model.BatteryChargeStatus
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import kotlin.math.roundToInt
 
-/** Horizontal-only 3×2–4×2 matrix preserving every configured metric slot. */
+/** DIAGNOSTIK: ordered companion telemetry with a dedicated frame, divider, and responsive text system. */
 class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
     override val configIntentUsesWidgetDataUri = true
     override val resizeBaseWidthDp = 180
@@ -30,32 +28,110 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val effective = config.forProvider(javaClass.name)
         val metrics = effective.orderedVisibleMetrics().take(4)
         val telemetry = snapshot.telemetry.normalizedForDisplay()
-        val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, telemetry.temperatureCelsius).palette
-        val dimensions = WidgetEffectiveDimensions.forWidget(context, appWidgetId, 180, 110)
-        val compact = dimensions.widthDp < 260
-        val charging = telemetry.batteryChargeStatus == BatteryChargeStatus.CHARGING ||
-            (telemetry.batteryChargeStatus == BatteryChargeStatus.FULL && telemetry.isPowerConnected)
-        val discharging = telemetry.batteryChargeStatus == BatteryChargeStatus.DISCHARGING ||
-            (telemetry.batteryChargeStatus == BatteryChargeStatus.FULL && !telemetry.isPowerConnected)
-        val two = metrics.size == 2
-        val layout = if (two) R.layout.widget_telemetry_matrix_two else R.layout.widget_telemetry_matrix
-        val stampAt = snapshot.updatedAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis()
-        val stamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(stampAt))
+        val dimensions = DiagnosticWidgetSizeResolver.dimensions(context, appWidgetId)
+        val footprint = DiagnosticWidgetSizeResolver.footprint(dimensions.widthDp)
+        val compact = footprint == DiagnosticWidgetFootprint.TWO_BY_TWO
+        val hero = metrics.size == 2
+        val stackedHero = hero && compact
+        val layout = if (stackedHero) R.layout.widget_telemetry_matrix_two else R.layout.widget_telemetry_matrix
+        val colors = DiagnosticWidgetStyleResolver.resolve(
+            effective, snapshot.palette, telemetry.temperatureCelsius
+        )
+        val renderedMetrics = metrics.map { metric ->
+            val (value, subtitle) = if (metric == WidgetMetric.CHARGING_ETA || metric == WidgetMetric.BATTERY_ETA) {
+                etaPresentation(metric, telemetry)
+            } else {
+                diagnosticMetricValue(metric, telemetry) to ""
+            }
+            DiagnosticMetricText(
+                metric = metric,
+                label = diagnosticMetricLabel(metric),
+                value = value.ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH },
+                subtitle = subtitle
+            )
+        }
+        val availableWidth = DiagnosticWidgetTextSizer.availableWidthPx(
+            dimensions.widthDp,
+            context.resources.displayMetrics.density,
+            footprint,
+            hero = stackedHero,
+            additionalHorizontalInsetDp = if (effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM) 4f else 0f
+        )
+        val fontSelection = DiagnosticWidgetTextSizer.select(
+            context,
+            renderedMetrics.map { it.value },
+            availableWidth,
+            footprint,
+            hero
+        )
+        val labelSize = DiagnosticWidgetTextSizer.labelSizeSp(footprint, hero)
+        val subtitleSize = when (footprint) {
+            DiagnosticWidgetFootprint.TWO_BY_TWO -> 8f
+            DiagnosticWidgetFootprint.THREE_BY_TWO -> 8.5f
+            DiagnosticWidgetFootprint.FOUR_BY_TWO -> 9f
+        }
+        val stamp = DiagnosticWidgetTimestamp.format(snapshot.updatedAtMillis)
+        val density = context.resources.displayMetrics.density
+        val frameWidthPx = (dimensions.widthDp * density).roundToInt().coerceAtLeast(1)
+        val frameHeightPx = (dimensions.heightDp * density).roundToInt().coerceAtLeast(1)
+        val outerRadiusPx = context.resources.getDimension(DiagnosticWidgetFrameRenderer.OUTER_RADIUS_DIMEN)
+        val frame = DiagnosticWidgetFrameRenderer.render(
+            frameWidthPx,
+            frameHeightPx,
+            density,
+            outerRadiusPx,
+            effective.frameStyle,
+            colors.borderPrimary,
+            colors.borderSecondary
+        )
 
-        return baseViews(context, layout, snapshot, 180f / 110f, appWidgetId, effective).apply {
+        return baseViews(
+            context, layout, snapshot, 180f / 110f, appWidgetId,
+            effective.copy(frameStyle = WidgetFrameStyle.NONE)
+        ).apply {
+            setImageViewResource(R.id.widget_surface, R.drawable.bg_widget_diagnostic_surface)
+            setInt(R.id.widget_surface, "setColorFilter", colors.palette.background)
+            setInt(R.id.widget_surface, "setImageAlpha", colors.fillAlpha)
+            setViewVisibility(R.id.widget_low_opacity_scrim, View.GONE)
+            val doubleRim = effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM
+            val horizontalInsetPx = if (doubleRim) (4f * density).roundToInt() else 0
+            val topInsetPx = if (doubleRim) (4f * density).roundToInt() else 0
+            val bottomInsetPx = if (doubleRim) (6f * density).roundToInt() else 0
+            setViewPadding(
+                R.id.matrix_content_container,
+                horizontalInsetPx,
+                topInsetPx,
+                horizontalInsetPx,
+                bottomInsetPx
+            )
+
+            if (frame != null) {
+                frame.density = context.resources.displayMetrics.densityDpi
+                setImageViewBitmap(R.id.widget_rim, frame)
+                setViewVisibility(R.id.widget_rim, View.VISIBLE)
+            } else {
+                setViewVisibility(R.id.widget_rim, View.GONE)
+            }
+
+            setTextViewText(R.id.matrix_pulse_icon, "~")
             setTextViewText(R.id.matrix_header, "DIAGNOSTIK")
-            setTextViewTextSize(R.id.matrix_header, TypedValue.COMPLEX_UNIT_DIP, if (compact) 10.5f else 12f)
+            setTextViewTextSize(
+                R.id.matrix_header,
+                TypedValue.COMPLEX_UNIT_SP,
+                if (compact) 10.5f else 12f
+            )
             setTextViewText(R.id.matrix_updated_at, stamp)
-            setTextViewTextSize(R.id.matrix_updated_at, TypedValue.COMPLEX_UNIT_DIP, 9f)
-            setTextColor(R.id.matrix_header, palette.foreground)
-            setTextColor(R.id.matrix_pulse_icon, palette.accent)
-            setTextColor(R.id.matrix_updated_at, palette.secondary)
-            setTextColor(R.id.widget_settings_button, palette.accent)
-            setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, 17f)
+            setTextViewTextSize(R.id.matrix_updated_at, TypedValue.COMPLEX_UNIT_SP, 9f)
+            setTextColor(R.id.matrix_header, colors.palette.foreground)
+            setTextColor(R.id.matrix_pulse_icon, colors.borderPrimary)
+            setTextColor(R.id.matrix_updated_at, colors.palette.secondary)
+            setTextColor(R.id.widget_settings_button, colors.borderPrimary)
+            setTextViewText(R.id.widget_settings_button, "⚙")
+            setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_SP, 16f)
             setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setViewLayoutWidth(R.id.widget_settings_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutHeight(R.id.widget_settings_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutWidth(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
             }
 
             val slots = listOf(
@@ -64,66 +140,168 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 listOf(R.id.matrix_metric_cell_3, R.id.matrix_metric_3_label, R.id.matrix_metric_3_value, R.id.matrix_metric_3_subtitle),
                 listOf(R.id.matrix_metric_cell_4, R.id.matrix_metric_4_label, R.id.matrix_metric_4_value, R.id.matrix_metric_4_subtitle)
             )
-
             slots.forEachIndexed { index, ids ->
                 val (cellId, labelId, valueId, subtitleId) = ids
-                val metric = metrics.getOrNull(index)
-                if (!two || index < 2) {
-                    setViewVisibility(cellId, if (metric == null) View.GONE else View.VISIBLE)
-                }
+                val metric = renderedMetrics.getOrNull(index)
+                setViewVisibility(cellId, if (metric == null) View.GONE else View.VISIBLE)
                 if (metric == null) {
                     setViewVisibility(labelId, View.GONE)
                     setViewVisibility(valueId, View.GONE)
                     setViewVisibility(subtitleId, View.GONE)
-                    return@forEachIndexed
+                } else {
+                    setTextViewText(labelId, metric.label)
+                    setTextViewText(valueId, metric.value)
+                    setTextViewText(subtitleId, metric.subtitle)
+                    setViewVisibility(labelId, View.VISIBLE)
+                    setViewVisibility(valueId, View.VISIBLE)
+                    setViewVisibility(subtitleId, if (metric.subtitle.isEmpty()) View.GONE else View.VISIBLE)
+                    setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, labelSize)
+                    setTextViewTextSize(
+                        valueId,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        fontSelection.sizesSp.getOrElse(index) { 11f }
+                    )
+                    setTextViewTextSize(subtitleId, TypedValue.COMPLEX_UNIT_SP, subtitleSize)
+                    setTextColor(labelId, colors.palette.secondary)
+                    setTextColor(valueId, colors.palette.foreground)
+                    setTextColor(subtitleId, colors.palette.secondary)
                 }
-
-                val chargingEta = metric == WidgetMetric.CHARGING_ETA
-                val batteryEta = metric == WidgetMetric.BATTERY_ETA
-                val isEta = chargingEta || batteryEta
-                val etaActive = (chargingEta && charging) || (batteryEta && discharging)
-                val raw = when {
-                    !isEta -> WidgetTelemetryFormatter.metricValue(metric, telemetry)
-                    !etaActive -> WidgetTelemetryFormatter.PLACEHOLDER_DASH
-                    chargingEta -> WidgetTelemetryFormatter.chargingEta(telemetry)
-                    else -> WidgetTelemetryFormatter.batteryEta(telemetry)
-                }
-                val calibrating = raw == "Menghitung…"
-                val canCalculate = (chargingEta && telemetry.isChargingEtaTracking) ||
-                    (batteryEta && discharging && telemetry.batteryPercent != null && telemetry.designCapacityMah != null)
-                val valueText = when {
-                    !isEta -> WidgetTelemetryFormatter.metricValue(metric, telemetry)
-                    raw == WidgetTelemetryFormatter.PLACEHOLDER_DASH || raw in setOf("Penuh", "Nonaktif", "Mengisi daya") -> WidgetTelemetryFormatter.PLACEHOLDER_DASH
-                    calibrating -> if (canCalculate) "Menghitung…" else WidgetTelemetryFormatter.PLACEHOLDER_DASH
-                    raw.startsWith("~") -> raw.removeSuffix(" penuh")
-                    else -> WidgetTelemetryFormatter.PLACEHOLDER_DASH
-                }
-                val subtitle = when {
-                    !isEta || valueText == WidgetTelemetryFormatter.PLACEHOLDER_DASH -> ""
-                    chargingEta -> "menuju penuh"
-                    else -> "tersisa"
-                }
-
-                setTextViewText(labelId, WidgetTelemetryFormatter.metricLabel(metric, compact))
-                setTextViewText(valueId, valueText)
-                setTextViewText(subtitleId, subtitle)
-                setViewVisibility(labelId, View.VISIBLE)
-                setViewVisibility(valueId, View.VISIBLE)
-                setViewVisibility(subtitleId, if (subtitle.isEmpty()) View.GONE else View.VISIBLE)
-                setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_DIP, if (compact) 8.5f else 10.5f)
-                setTextViewTextSize(valueId, TypedValue.COMPLEX_UNIT_DIP, if (compact && !two) 10.5f else if (compact) 12f else 14f)
-                setTextViewTextSize(subtitleId, TypedValue.COMPLEX_UNIT_DIP, if (compact) 8f else 9f)
-                setTextColor(labelId, palette.secondary)
-                setTextColor(valueId, palette.foreground)
-                setTextColor(subtitleId, palette.secondary)
             }
 
-            setViewVisibility(R.id.matrix_two_metric_rows, if (two) View.VISIBLE else View.GONE)
-            setViewVisibility(R.id.matrix_grid_rows, if (two) View.GONE else View.VISIBLE)
+            val showFrame = effective.frameStyle != WidgetFrameStyle.NONE
+            if (stackedHero) {
+                setViewVisibility(R.id.matrix_two_metric_rows, View.VISIBLE)
+                setViewVisibility(R.id.matrix_grid_rows, View.GONE)
+                setViewVisibility(R.id.matrix_divider_horizontal_two, if (showFrame) View.VISIBLE else View.INVISIBLE)
+                setViewVisibility(R.id.matrix_divider_vertical_top, View.GONE)
+                setViewVisibility(R.id.matrix_divider_horizontal, View.GONE)
+                setViewVisibility(R.id.matrix_divider_vertical_bottom, View.GONE)
+            } else {
+                setViewVisibility(R.id.matrix_two_metric_rows, View.GONE)
+                setViewVisibility(R.id.matrix_grid_rows, View.VISIBLE)
+                setViewVisibility(R.id.matrix_row_top, if (metrics.isNotEmpty()) View.VISIBLE else View.GONE)
+                setViewVisibility(R.id.matrix_row_bottom, if (metrics.size >= 3) View.VISIBLE else View.GONE)
+                setViewVisibility(
+                    R.id.matrix_divider_vertical_top,
+                    when {
+                        metrics.size < 2 -> View.GONE
+                        showFrame -> View.VISIBLE
+                        else -> View.INVISIBLE
+                    }
+                )
+                setViewVisibility(
+                    R.id.matrix_divider_horizontal,
+                    when {
+                        metrics.size < 3 -> View.GONE
+                        showFrame -> View.VISIBLE
+                        else -> View.INVISIBLE
+                    }
+                )
+                setViewVisibility(
+                    R.id.matrix_divider_vertical_bottom,
+                    when {
+                        metrics.size < 4 -> View.GONE
+                        showFrame -> View.VISIBLE
+                        else -> View.INVISIBLE
+                    }
+                )
+                setViewVisibility(R.id.matrix_divider_horizontal_two, View.GONE)
+            }
+            applyDiagnosticDividerColor(
+                this,
+                colors.dividerColor,
+                R.id.matrix_divider_vertical_top,
+                R.id.matrix_divider_vertical_bottom,
+                R.id.matrix_divider_horizontal,
+                R.id.matrix_divider_horizontal_two
+            )
             setViewVisibility(R.id.matrix_selection_hint, if (metrics.size < 2) View.VISIBLE else View.GONE)
-            setTextColor(R.id.matrix_selection_hint, palette.secondary)
+            setTextColor(R.id.matrix_selection_hint, colors.palette.secondary)
         }
     }
 
+    internal fun createPreviewRemoteViews(
+        context: Context,
+        snapshot: StoredWidgetSnapshot,
+        appWidgetId: Int,
+        config: WidgetConfig
+    ): RemoteViews = createRemoteViews(context, snapshot, appWidgetId, config).apply {
+        listOf(
+            R.id.matrix_divider_vertical_top,
+            R.id.matrix_divider_vertical_bottom,
+            R.id.matrix_divider_horizontal,
+            R.id.matrix_divider_horizontal_two
+        ).forEach { setViewVisibility(it, View.INVISIBLE) }
+    }
+
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) = Unit
+
+    private fun etaPresentation(
+        metric: WidgetMetric,
+        telemetry: WidgetTelemetrySnapshot
+    ): Pair<String, String> {
+        val charging = telemetry.batteryChargeStatus == BatteryChargeStatus.CHARGING
+        val discharging = telemetry.batteryChargeStatus == BatteryChargeStatus.DISCHARGING
+        val isChargingEta = metric == WidgetMetric.CHARGING_ETA
+        val isBatteryEta = metric == WidgetMetric.BATTERY_ETA
+        val active = (isChargingEta && charging) || (isBatteryEta && discharging)
+        if (!active) {
+            return WidgetTelemetryFormatter.PLACEHOLDER_DASH to
+                if (isChargingEta) "saat diisi" else "saat dipakai"
+        }
+        val raw = if (isChargingEta) {
+            WidgetTelemetryFormatter.chargingEta(telemetry)
+        } else {
+            WidgetTelemetryFormatter.batteryEta(telemetry)
+        }
+        val value = when {
+            raw == WidgetTelemetryFormatter.PLACEHOLDER_DASH ||
+                raw in setOf("Penuh", "Nonaktif", "Mengisi daya", "Belum tersedia") ->
+                WidgetTelemetryFormatter.PLACEHOLDER_DASH
+            raw == "Menghitung…" -> "Menghitung..."
+            raw.startsWith("~") -> raw.removeSuffix(" penuh")
+            else -> WidgetTelemetryFormatter.PLACEHOLDER_DASH
+        }
+        val subtitle = when {
+            value == WidgetTelemetryFormatter.PLACEHOLDER_DASH ->
+                if (isChargingEta) "saat diisi" else "saat dipakai"
+            isChargingEta -> "menuju penuh"
+            else -> "tersisa"
+        }
+        return value to subtitle
+    }
+
+    private fun diagnosticMetricLabel(metric: WidgetMetric): String = when (metric) {
+        WidgetMetric.VOLTAGE_V -> "Tegangan"
+        WidgetMetric.TEMPERATURE_C -> "Suhu"
+        WidgetMetric.SOH_PERCENT -> "SOH"
+        WidgetMetric.POWER_W -> "Daya"
+        WidgetMetric.DEEP_SLEEP_PERCENT -> "Deep Sleep"
+        else -> WidgetTelemetryFormatter.metricLabel(metric, compact = false)
+    }
+
+    private fun diagnosticMetricValue(
+        metric: WidgetMetric,
+        telemetry: WidgetTelemetrySnapshot
+    ): String = when (metric) {
+        WidgetMetric.BATTERY_STATUS -> {
+            val percent = telemetry.batteryPercent?.coerceIn(0, 100)?.let { "$it%" }
+                ?: WidgetTelemetryFormatter.PLACEHOLDER_DASH
+            "$percent · ${WidgetTelemetryFormatter.batteryChargeLabel(telemetry)}"
+        }
+        WidgetMetric.SOH_PERCENT -> telemetry.sohPercent
+            ?.takeIf { it.isFinite() }
+            ?.coerceIn(0f, 100f)?.roundToInt()?.let { "$it%" } ?: WidgetTelemetryFormatter.PLACEHOLDER_DASH
+        WidgetMetric.DEEP_SLEEP_PERCENT -> telemetry.sleepPercent
+            ?.takeIf { it.isFinite() }
+            ?.coerceIn(0f, 100f)?.roundToInt()?.let { "$it%" } ?: WidgetTelemetryFormatter.PLACEHOLDER_DASH
+        else -> WidgetTelemetryFormatter.metricValue(metric, telemetry)
+    }
+
+    private data class DiagnosticMetricText(
+        val metric: WidgetMetric,
+        val label: String,
+        val value: String,
+        val subtitle: String
+    )
 }
