@@ -1013,7 +1013,10 @@ class WidgetProviderRemoteViewsTest {
             val column = view.findViewById<LinearLayout>(R.id.hud_text_column)
             assertEquals(8f, content.paddingStart / density, 0.5f)
             assertEquals(tier.endInsetDp, content.paddingEnd / density, 0.5f)
-            assertEquals(0, (column.layoutParams as LinearLayout.LayoutParams).width)
+            assertEquals(
+                if (tier.widthDp == 180) ViewGroup.LayoutParams.MATCH_PARENT else 0,
+                (column.layoutParams as LinearLayout.LayoutParams).width
+            )
             assertEquals(1f, (column.layoutParams as LinearLayout.LayoutParams).weight, 0f)
             assertEquals(1f, column.paddingTop / density, 0.5f)
             assertEquals(1f, column.paddingBottom / density, 0.5f)
