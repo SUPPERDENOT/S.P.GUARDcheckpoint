@@ -5,6 +5,7 @@
 - Standardized telemetry typography to 9.5sp / 10.5sp / 13sp for 2×1 / 3×1 / 4×1, and removed the extra 8dp 4×1 trailing inset while preserving the Gear target.
 - Reduced only the inter-item separator margins to 2dp, added a 1dp vertical inset inside the 48dp capsule, and made unavailable current/temperature and power/voltage pairs collapse to a single em dash.
 - Kept ETA text and separator GONE outside a valid numeric charging estimate, including the intermediate "Menghitung…" state; retained canonical status labels, signed values, P1-01 visibility, P1-03 normalization/snapshot paths, FOLLOW APP, and all non-Status-Strip widgets.
+- Kept TextView textAlignment in XML (RemoteViews rejects reflective setTextAlignment calls) and used supported setGravity actions for runtime centering.
 - Added measured RemoteViews regressions for all three tiers, including longest signed current, full/compact ETA, placeholder, centered group bounds, full slot width, font hierarchy, and no ellipsis.
 - Physical QA observations and the approximately 1-second cross-widget/resize synchronization delays remain documented separately; no service, resolver, or unrelated widget refactor.
 
