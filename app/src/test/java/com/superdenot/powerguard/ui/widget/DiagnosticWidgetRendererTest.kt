@@ -230,6 +230,7 @@ class DiagnosticWidgetRendererTest {
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun doubleRimBitmapKeepsOuterStrokeOpaqueAndInnerStrokeAtSixtyPercent() {
         val density = context.resources.displayMetrics.density
+        assertEquals("Native pixel coverage contract requires mdpi density", 1f, density, 0.01f)
         val radius = context.resources.getDimension(DiagnosticWidgetFrameRenderer.OUTER_RADIUS_DIMEN)
         val bitmap = requireNotNull(
             DiagnosticWidgetFrameRenderer.render(
@@ -237,7 +238,16 @@ class DiagnosticWidgetRendererTest {
             )
         )
         assertEquals(255, Color.alpha(bitmap.getPixel(0, 40)))
-        assertEquals(153, Color.alpha(bitmap.getPixel(4, 40)))
+
+        // At density 1.0 with NATIVE AA, inner stroke [4.25, 5.25] spans x=4 (75%) and x=5 (25%).
+        val innerAlphaLeft = Color.alpha(bitmap.getPixel(4, 40))
+        val innerAlphaRight = Color.alpha(bitmap.getPixel(5, 40))
+        val innerAlphaTotal = innerAlphaLeft + innerAlphaRight
+        val coverageMessage =
+            "Inner stroke AA coverage mismatch: left=$innerAlphaLeft, right=$innerAlphaRight, total=$innerAlphaTotal"
+        assertTrue("$coverageMessage; left must be 112..116", innerAlphaLeft in 112..116)
+        assertTrue("$coverageMessage; right must be 36..40", innerAlphaRight in 36..40)
+        assertTrue("$coverageMessage; total must be 150..156", innerAlphaTotal in 150..156)
     }
 
     @Test fun gradientDividerUsesTheSolidPrimaryAccentRatherThanASecondGradient() {
