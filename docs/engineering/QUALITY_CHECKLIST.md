@@ -1,15 +1,16 @@
 ## 2026-12-25 — CL2297+ DIAGNOSTIK Status Rows, Compact Gear & Preview
 
-- [x] Verified repository remote URL, exact branch HEAD `2107bc53c24742a5ac7994a4b00e84d5a184ae7a`, main branch SHA, and `minSdk = 26` before edits.
-- [x] Read AGENTS, Development Standards, Quality Checklist, Design, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, Build Provenance, Android `android-dev` / `android-testing` / `android-ux`, Compose, and Anti-Slop UI / Human skills.
-- [x] Audited Matrix and Tactical HUD providers, runtime/static layouts, config activity, per-widget configuration PendingIntent wiring, and relevant Robolectric tests.
-- [x] Preserved the shared gear PendingIntent mechanism and exact `appWidgetId` target.
-- [ ] Review the full candidate commit diff and verify all protected paths remain unchanged.
-- [ ] Run the full unit-test suite; expected 814 tests (812-test CL2297 baseline + 2 new regression tests), 0 failures/errors.
-- [x] CI #2298: Changelog Validation and Anti-Slop UI Audit Gate passed; Build / Unit Tests / APK Provenance exposed 34 XML autoSize inflate failures (equal 9sp min/max) and 3 stale Status Strip assertions. Corrective commit is pending.
-- [ ] Verify all three gates and the complete unit-test suite on the corrective HEAD.
-- [ ] Inspect all JUnit XML suites and verify the APK checksum against provenance/index artifacts.
-- [ ] Physical launcher QA on itel P55: DIAGNOSTIK 2×2 / 4×2, gear tap, 3-line Status Baterai at fontScale 1.0–1.3; Status Strip 2×1 / 3×1 / 4×1 with percentage and Gear; 150dp side-by-side settings preview.
+- [x] Verified remote URL https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint.git, branch fix/widget-telemetry-transition-cl2235, and minSdk = 26; requested base 2107bc53 is an ancestor of live branch tip c0769fcc (four commits ahead, no divergence).
+- [x] Read AGENTS, Development Standards, Quality Checklist, Design, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, Build Provenance, Android android-dev / android-testing / android-ux, Compose, and Anti-Slop UI / Human skills.
+- [x] Audited Matrix and Tactical HUD providers, runtime/static layouts, config activity, shared per-widget configuration PendingIntent path, relevant tests, manifest, and system-bar handling.
+- [x] Confirmed the branch already contains the approved Gear, three-slot Status Baterai, defensive autoSize, 2×1/3×1/4×1 Status Strip visibility, and 50:50 150dp side-by-side preview implementation.
+- [x] Confirmed the shared Gear PendingIntent remains immutable and unique by appWidgetId; no change to that mechanism was needed.
+- [x] CI #2300: Changelog Validation and Anti-Slop UI Audit Gate PASS; Build / Unit Tests / APK Provenance FAIL at unit tests (814 total, 810 passed, 4 failed, 0 errors). Failures were stale assertions for compact Matrix header top inset, em-dash unavailable percentage, and the old combined Status Baterai value.
+- [x] Corrected those stale Robolectric expectations and added safe-drawing insets to WidgetConfigActivity's root while preserving its dark window background, empty task affinity, and finishAndRemoveTask flow.
+- [ ] Review candidate commit diff and verify all protected paths remain unchanged.
+- [ ] Run the full 814-test suite; target 814 passed, 0 failed/errors.
+- [ ] Verify all three gates on final exact HEAD; inspect every JUnit XML suite and APK checksum/provenance/index.
+- [ ] Physical launcher QA on itel P55: DIAGNOSTIK 2×2 / 4×2, Gear tap, three-line Status Baterai at fontScale 1.0–1.3; Status Strip 2×1 / 3×1 / 4×1 with percentage and Gear; 150dp side-by-side settings preview and system navigation-bar clearance.
 
 ## 2026-12-24 — DIAGNOSTIK Telemetry Matrix Frame, Divider & Responsive Hero
 

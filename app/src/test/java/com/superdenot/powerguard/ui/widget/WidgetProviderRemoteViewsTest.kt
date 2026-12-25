@@ -147,7 +147,7 @@ class WidgetProviderRemoteViewsTest {
  WidgetSnapshotStore(context).updateTelemetry(snapshot.telemetry.copy(batteryPercent=101,powerWatt=Float.NaN,temperatureCelsius=Float.POSITIVE_INFINITY,sohPercent=Float.NaN))
  val safe=WidgetSnapshotStore(context).readSnapshot();val precision=PrecisionTelemetryWidgetProvider().createRemoteViews(context,safe).apply(context,FrameLayout(context));val tactical=TacticalHudWidgetProvider().createRemoteViews(context,safe).apply(context,FrameLayout(context))
  BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted=true,adapterEnabled=true));val bento=BentoDeckWidgetProvider().createRemoteViews(context,safe).apply(context,FrameLayout(context));val matrix=TelemetryMatrixWidgetProvider().createRemoteViews(context,safe).apply(context,FrameLayout(context))
- assertEquals("--%",precision.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals("--%",tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString());assertEquals("SOH --%",precision.findViewById<TextView>(R.id.metric_line_two).text.toString());assertFalse(collectTextValues(bento).any{it.contains("SOH")||it.contains("DRAIN")||it=="84%"})
+ assertEquals("—%",precision.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals("—%",tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString());assertEquals("SOH --%",precision.findViewById<TextView>(R.id.metric_line_two).text.toString());assertFalse(collectTextValues(bento).any{it.contains("SOH")||it.contains("DRAIN")||it=="84%"})
  listOf(precision,tactical,bento,matrix).flatMap(::collectTextValues).forEach{assertFalse(it.contains("NaN"));assertFalse(it.contains("Infinity"));assertFalse(it.contains("-1%"));assertFalse(it.contains("101%"))}
 }
 
@@ -947,7 +947,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(12f, matrixTwoHeader.paddingStart / density, 0.5f)
         assertEquals(0f, matrixTwoHeader.paddingEnd / density, 0.5f)
         assertEquals(8f, (matrixTwoHeader.parent as View).layoutParams.let { (it as FrameLayout.LayoutParams).rightMargin } / density, 0.5f)
-        assertEquals(8f, matrixTwoHeader.paddingTop / density, 0.5f)
+        assertEquals(1f, matrixTwoHeader.paddingTop / density, 0.5f) // Compact 14dp header preserves vertical room for the 48dp Gear target.
         assertEquals(1f, matrixTwo.findViewById<View>(R.id.matrix_updated_at).paddingBottom / density, 0.5f)
         assertEquals(Gravity.CENTER, matrixTwo.findViewById<TextView>(R.id.matrix_updated_at).gravity)
         assertFalse(matrixTwo.findViewById<TextView>(R.id.matrix_updated_at).includeFontPadding)
@@ -1565,7 +1565,7 @@ class WidgetProviderRemoteViewsTest {
         assertFalse(store.read().permissionGranted)
     }
 
-    @Test fun telemetryMatrixBatteryStatusAndAvailableEtaRenderOnTwoLines() {
+    @Test fun telemetryMatrixBatteryStatusUsesThreeLinesAndAvailableEtaKeepsItsTwoLinePresentation() {
         val now = System.currentTimeMillis()
         val discharge = snapshot.copy(telemetry = snapshot.telemetry.copy(
             batteryPercent = 70,
@@ -1582,7 +1582,8 @@ class WidgetProviderRemoteViewsTest {
         val dischargeView = TelemetryMatrixWidgetProvider()
             .createRemoteViews(context, discharge, AppWidgetManager.INVALID_APPWIDGET_ID, dischargeConfig)
             .apply(context, FrameLayout(context))
-        assertEquals("70% · Discharging", dischargeView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("70%", dischargeView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("Discharging", dischargeView.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
         assertEquals("~12j 45m", dischargeView.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
         assertEquals("tersisa", dischargeView.findViewById<TextView>(R.id.matrix_metric_2_subtitle).text.toString())
 
@@ -1599,7 +1600,8 @@ class WidgetProviderRemoteViewsTest {
         val chargingView = TelemetryMatrixWidgetProvider()
             .createRemoteViews(context, charging, AppWidgetManager.INVALID_APPWIDGET_ID, chargingConfig)
             .apply(context, FrameLayout(context))
-        assertEquals("70% · Charging", chargingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("70%", chargingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("Charging", chargingView.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
         assertEquals("~12j 45m", chargingView.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
         assertEquals("menuju penuh", chargingView.findViewById<TextView>(R.id.matrix_metric_2_subtitle).text.toString())
     }
@@ -2153,7 +2155,8 @@ class WidgetProviderRemoteViewsTest {
         val view = TelemetryMatrixWidgetProvider()
             .createRemoteViews(context, clamped, AppWidgetManager.INVALID_APPWIDGET_ID, config)
             .apply(context, FrameLayout(context))
-        assertEquals("100% · Unknown", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("100%", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("—", view.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
         assertEquals("100%", view.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
         assertEquals("0%", view.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
         assertEquals("—", view.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString())
@@ -2166,7 +2169,8 @@ class WidgetProviderRemoteViewsTest {
         val empty = TelemetryMatrixWidgetProvider()
             .createRemoteViews(context, unavailable, AppWidgetManager.INVALID_APPWIDGET_ID, config)
             .apply(context, FrameLayout(context))
-        assertEquals("— · Unknown", empty.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("—", empty.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("—", empty.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
         assertEquals("—", empty.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
         assertEquals("—", empty.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
     }

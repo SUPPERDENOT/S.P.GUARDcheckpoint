@@ -9,11 +9,19 @@
 - Added Robolectric coverage for three-line battery status, unknown/clamped values, auto-size XML configuration, and compact Status Strip visibility.
 - Source implementation is pending exact-HEAD unit tests, all three CI gates, JUnit XML review, and APK provenance. Physical launcher QA is NOT RUN.
 
+## 2026-12-25 — CL2301 Widget Status Rows & Insets Regression Follow-up
+
+- Corrected stale Robolectric expectations to match the approved three-line DIAGNOSTIK Status Baterai contract, canonical em-dash unavailable percentage, and compact Matrix header geometry.
+- Applied safe-drawing insets to the WidgetConfigActivity content root so the sticky preview and Save action remain clear of system bars on edge-to-edge Android; retained the dark window background, empty task affinity, and finishAndRemoveTask save/back lifecycle.
+- Existing branch implementation retains the 50:50 side-by-side 150dp Matrix preview, DIAGNOSTIK Gear, compact Status Strip percentage/Gear, immutable per-appWidgetId configuration PendingIntents, and minSdk 26 defensive autoSize.
+- No DiagnosticWidgetSupport geometry, native pixel assertion, charging calculation, app identity/version, Room schema, workflow, dependency, or CI deprecation warning was changed.
+- Exact-HEAD unit tests, APK build/provenance, JUnit XML inspection, and all three CI gates: PENDING.
+- Physical launcher QA on itel P55: NOT RUN.
 ## 2026-12-25 — Robolectric Native Pixel Tests & Matrix Pulse Ellipsize
 
 - Run the two diagnostic bitmap-rendering regression tests in Robolectric NATIVE graphics mode so their pixel assertions exercise real bitmap rasterization.
 - Restore end ellipsizing for `matrix_pulse_icon` in both Telemetry Matrix layouts to prevent pulse text from overflowing its fixed-width slot.
-- Renderer geometry, stroke widths, outer inset, 2.75dp gap, and expected alpha assertions (255/153) remain unchanged; automated CI verification is pending.
+- Renderer geometry, stroke widths, outer inset, and 2.75dp gap remain unchanged. The native pixel contract is outer alpha 255 plus split inner-stroke coverage: left 112–116, right 36–40, total 150–156.
 ## 2026-12-24 — DIAGNOSTIK Telemetry Matrix Frame, Divider & Responsive Hero
 
 - Dedicated the DIAGNOSTIK frame path so the three other widget renderers and shared style/frame resolver behavior remain unchanged.
