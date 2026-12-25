@@ -189,6 +189,15 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 setViewPadding(R.id.matrix_row_top, 0, 0, (48f * density).roundToInt(), 0)
             }
             if (stackedHero) {
+                // The 48dp header Gear extends below the compact 14dp header; keep its
+                // hit target clear of the first metric cell without shrinking the three-line text vertically.
+                setViewPadding(
+                    R.id.matrix_metric_cell_1,
+                    (8f * density).roundToInt(),
+                    0,
+                    (56f * density).roundToInt(),
+                    0
+                )
                 setViewVisibility(R.id.matrix_two_metric_rows, View.VISIBLE)
                 setViewVisibility(R.id.matrix_grid_rows, View.GONE)
                 setViewVisibility(R.id.matrix_divider_horizontal_two, if (showFrame) View.VISIBLE else View.INVISIBLE)

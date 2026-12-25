@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Theme.PowerGuard" parent="android:Theme.Material.NoActionBar" />
-    <style name="Theme.PowerGuard.WidgetConfig" parent="Theme.PowerGuard">
-        <item name="android:windowBackground">#0E1420</item>
-    </style>
-</resources>

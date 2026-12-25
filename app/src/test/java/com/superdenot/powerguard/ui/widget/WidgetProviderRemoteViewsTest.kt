@@ -771,13 +771,19 @@ class WidgetProviderRemoteViewsTest {
                 )
                 view.layout(0, 0, widthPx, heightPx)
                 val cell = view.findViewById<View>(R.id.matrix_metric_cell_1)
+                if (width == 180) {
+                    assertEquals((56f * density).toInt(), cell.paddingEnd)
+                }
                 listOf(
                     R.id.matrix_metric_1_label,
                     R.id.matrix_metric_1_value,
                     R.id.matrix_metric_1_subtitle
                 ).forEach { textId ->
-                    val child = view.findViewById<View>(textId)
+                    val child = view.findViewById<TextView>(textId)
                     assertTrue("Three-line Status Baterai child exceeds its cell: $textId", child.bottom <= cell.height)
+                    if (width == 180) {
+                        assertEquals("Three-line Status Baterai text ellipsized: $textId", 0, child.layout?.getEllipsisCount(0) ?: 0)
+                    }
                 }
             }
         }
