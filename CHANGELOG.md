@@ -1,5 +1,7 @@
 ## 2026-12-25 — Widget Ownership Contracts & CL2297 Frozen Baseline
 
+- Expanded the shared-file lock inventory to include the common frame renderer, tank renderer, card deep-link contract, and widget skin presets used by the Status Strip.
+
 - Conservatively added all HUD-named preview drawables and the battery capsule preview icon to the Status Strip zero-diff inventory, including currently unreferenced legacy assets.
 
 - Added the root widget ownership contract documenting the verified CL2297 provider/resource map and freezing Status Strip behavior while DIAGNOSTIK work proceeds.
