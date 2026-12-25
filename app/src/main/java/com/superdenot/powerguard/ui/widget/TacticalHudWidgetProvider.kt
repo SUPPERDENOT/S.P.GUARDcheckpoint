@@ -31,6 +31,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
         val widthDp = TacticalHudTierResolver.resolveWidthDp(context, appWidgetId, resizeBaseWidthDp)
         val tier = TacticalHudTierResolver.resolve(widthDp)
         val compact = tier == TacticalHudTier.COMPACT_2X1
+        val compactControlsAvailable = widthDp >= 160
         val compactUnits = tier != TacticalHudTier.FULL_4X1
         val medium = tier == TacticalHudTier.MEDIUM_3X1
         val density = context.resources.displayMetrics.density
@@ -120,8 +121,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             ).forEach { setTextColor(it, palette.foreground) }
 
             setViewVisibility(R.id.hud_battery_tank, if (tier == TacticalHudTier.FULL_4X1) View.VISIBLE else View.GONE)
-            setViewVisibility(R.id.hud_battery_percent, View.VISIBLE)
-            setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
+            setViewVisibility(R.id.hud_battery_percent, if (compactControlsAvailable) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.widget_settings_button, if (compactControlsAvailable) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.hud_battery_status_detail, View.VISIBLE)
             val showEta = detailLine.isNotBlank() &&
                 telemetry.batteryChargeStatus == BatteryChargeStatus.CHARGING
@@ -130,7 +131,7 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_SP, 20f * fontFit)
 
             // Reserve the fixed Gear target on every tier while retaining the percentage at the leading edge.
-            setViewPadding(R.id.hud_content_row, px(8), 0, px(48), 0)
+            setViewPadding(R.id.hud_content_row, px(8), 0, px(if (compactControlsAvailable) 48 else 8), 0)
             // Center the complete content group inside the full-width telemetry slot on every tier.
             setInt(R.id.hud_text_column, "setGravity", Gravity.CENTER)
             listOf(R.id.hud_status_row, R.id.hud_metric_row).forEach {

@@ -1117,7 +1117,7 @@ class WidgetProviderRemoteViewsTest {
             val percentSp: Float, val endInsetDp: Float, val expectedEta: String
         )
         val tiers = listOf(
-            TierCase(180, 1600, 9.5f, 14f, 8f, "~1j 36m"),
+            TierCase(180, 1600, 9.5f, 14f, 48f, "~1j 36m"),
             TierCase(270, 1610, 10.5f, 15f, 48f, "~1j 36m penuh"),
             TierCase(360, 1620, 13f, 21f, 48f, "~1j 36m penuh")
         )
@@ -1157,10 +1157,7 @@ class WidgetProviderRemoteViewsTest {
             val column = view.findViewById<LinearLayout>(R.id.hud_text_column)
             assertEquals(8f, content.paddingStart / density, 0.5f)
             assertEquals(tier.endInsetDp, content.paddingEnd / density, 0.5f)
-            assertEquals(
-                if (tier.widthDp == 180) ViewGroup.LayoutParams.MATCH_PARENT else 0,
-                (column.layoutParams as LinearLayout.LayoutParams).width
-            )
+            assertEquals(0, (column.layoutParams as LinearLayout.LayoutParams).width)
             assertEquals(1f, (column.layoutParams as LinearLayout.LayoutParams).weight, 0f)
             assertEquals(1f, column.paddingTop / density, 0.5f)
             assertEquals(1f, column.paddingBottom / density, 0.5f)
@@ -1180,15 +1177,12 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(tier.metricSp, view.findViewById<TextView>(R.id.hud_metric_detail).textSize / density, 0.5f)
             assertEquals(tier.percentSp, view.findViewById<TextView>(R.id.hud_battery_percent).textSize / density, 0.5f)
             val gear = view.findViewById<View>(R.id.widget_settings_button)
-            if (tier.widthDp == 180) assertEquals(View.GONE, gear.visibility) else {
-                assertEquals(View.VISIBLE, gear.visibility)
-                assertEquals(48f, gear.layoutParams.width / density, 0.5f)
-                assertEquals(48f, gear.layoutParams.height / density, 0.5f)
-            }
+            assertEquals(View.VISIBLE, gear.visibility)
+            assertEquals(48f, gear.layoutParams.width / density, 0.5f)
+            assertEquals(48f, gear.layoutParams.height / density, 0.5f)
             assertEquals(if (tier.widthDp == 360) View.VISIBLE else View.GONE,
                 view.findViewById<View>(R.id.hud_battery_tank).visibility)
-            assertEquals(if (tier.widthDp == 180) View.GONE else View.VISIBLE,
-                view.findViewById<View>(R.id.hud_battery_percent).visibility)
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hud_battery_percent).visibility)
             if (tier.widthDp == 270) assertEquals(6f,
                 view.findViewById<TextView>(R.id.hud_battery_percent).paddingStart / density, 0.5f)
             val statusMargins = view.findViewById<TextView>(R.id.hud_status_separator).layoutParams as ViewGroup.MarginLayoutParams
@@ -1772,13 +1766,11 @@ class WidgetProviderRemoteViewsTest {
             val medium = width == 240
             assertEquals(if (width == 320) View.VISIBLE else View.GONE,
                 view.findViewById<View>(R.id.hud_battery_tank).visibility)
-            assertEquals(if (compact) View.GONE else View.VISIBLE,
-                view.findViewById<View>(R.id.hud_battery_percent).visibility)
-            assertEquals(if (compact) View.GONE else View.VISIBLE,
-                view.findViewById<View>(R.id.widget_settings_button).visibility)
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hud_battery_percent).visibility)
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
             val content = view.findViewById<LinearLayout>(R.id.hud_content_row)
             assertEquals(8f, content.paddingStart / density, 0.5f)
-            val expectedEndInset = if (compact) 8f else 48f
+            val expectedEndInset = 48f
             assertEquals("Trailing inset for ${width}dp tier", expectedEndInset, content.paddingEnd / density, 0.5f)
             val expectedRowGravity = Gravity.CENTER
             assertEquals(expectedRowGravity, view.findViewById<LinearLayout>(R.id.hud_status_row).gravity)

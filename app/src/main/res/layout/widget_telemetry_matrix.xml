@@ -196,7 +196,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="8sp"
-                        android:visibility="gone"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="9sp" android:autoSizeStepGranularity="1sp" />
+                        android:visibility="gone"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -262,7 +262,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="8sp"
-                        android:visibility="gone"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="9sp" android:autoSizeStepGranularity="1sp" />
+                        android:visibility="gone"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
 
                 <TextView
@@ -320,7 +320,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="8sp"
-                        android:visibility="gone"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="9sp" android:autoSizeStepGranularity="1sp" />
+                        android:visibility="gone"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

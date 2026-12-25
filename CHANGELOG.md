@@ -2,8 +2,8 @@
 
 - Restored and labelled the DIAGNOSTIK header Gear affordance; kept the existing immutable, per-appWidgetId configuration PendingIntent path.
 - Split DIAGNOSTIK Status Baterai into label, clamped percentage value, and canonical status sub-label; unknown status/percentage use an em dash.
-- Added uniform defensive TextView auto-sizing to both Matrix runtime layouts (minSdk 26), preserving normal typography bounds and one-line ellipsizing.
-- Kept Status Strip 2×1 percentage and Gear visible, hid only the tank, reserved the 48dp Gear slot, and renders unavailable percentage as —%.
+- Added uniform defensive TextView auto-sizing to both Matrix runtime layouts (minSdk 26), with a valid 9–10sp sub-label range and 11sp+ main-value minimum, preserving one-line ellipsizing.
+- Kept Status Strip percentage and Gear visible from the supported compact width (160dp) through 3×1/4×1, hid only the tank at 2×1/3×1, reserved the 48dp Gear slot, and renders unavailable percentage as —%.
 - Reworked Telemetry Matrix settings wallpaper previews to a 50:50 side-by-side pair in a 150dp region.
 - Compact 2×2 Matrix suppresses the timestamp footer to reserve enough vertical space for the three-line Status Baterai cell; wider footprints retain the timestamp.
 - Added Robolectric coverage for three-line battery status, unknown/clamped values, auto-size XML configuration, and compact Status Strip visibility.

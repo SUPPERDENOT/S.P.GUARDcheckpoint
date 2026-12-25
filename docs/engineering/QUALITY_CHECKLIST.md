@@ -6,7 +6,8 @@
 - [x] Preserved the shared gear PendingIntent mechanism and exact `appWidgetId` target.
 - [ ] Review the full candidate commit diff and verify all protected paths remain unchanged.
 - [ ] Run the full unit-test suite; expected 814 tests (812-test CL2297 baseline + 2 new regression tests), 0 failures/errors.
-- [ ] Verify Changelog Validation, Anti-Slop UI Audit Gate, and Build / Unit Tests / APK Provenance on the exact pushed HEAD.
+- [x] CI #2298: Changelog Validation and Anti-Slop UI Audit Gate passed; Build / Unit Tests / APK Provenance exposed 34 XML autoSize inflate failures (equal 9sp min/max) and 3 stale Status Strip assertions. Corrective commit is pending.
+- [ ] Verify all three gates and the complete unit-test suite on the corrective HEAD.
 - [ ] Inspect all JUnit XML suites and verify the APK checksum against provenance/index artifacts.
 - [ ] Physical launcher QA on itel P55: DIAGNOSTIK 2×2 / 4×2, gear tap, 3-line Status Baterai at fontScale 1.0–1.3; Status Strip 2×1 / 3×1 / 4×1 with percentage and Gear; 150dp side-by-side settings preview.
 
