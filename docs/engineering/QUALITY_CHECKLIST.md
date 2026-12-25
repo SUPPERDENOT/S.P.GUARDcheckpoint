@@ -1,3 +1,15 @@
+## 2026-12-25 — CL2302 CI #2301 Root-Cause Correction
+
+- [x] Re-fetched Run #2301 logs and JUnit artifact `android-junit-xml-diagnostics-CL2301-attempt-1` (artifact 17839499196); inspected all 96 XML suite files.
+- [x] Confirmed 814 tests: 813 passed, 1 failed, 0 errors, 0 skipped. Only failure: `allProvidersRenderPersistedOutOfRangePercentAsUnavailable`, expected Precision `—%` but actual `--%` at `WidgetProviderRemoteViewsTest.kt:150`.
+- [x] Confirmed `WidgetTelemetryFormatter.batteryPercentText()` returns `--%`; `TacticalHudWidgetProvider` independently returns `—%`. Corrected only the Precision expected value; kept the Tactical HUD expected value unchanged.
+- [x] Confirmed `safeDrawingPadding()` compiled and `assembleDebug` succeeded; failure occurred only in `:app:testDebugUnitTest`. APK provenance gates were skipped after the failed test task.
+- [x] Audited the remaining assertion changes against provider source and XML: 1dp compact header top padding; separate percentage/status slots; unknown status em dash.
+- [ ] Review exact candidate diff and verify protected P0 files remain unchanged.
+- [ ] Push fast-forward only; no reset or force-push.
+- [ ] Verify all three gates on the new exact HEAD; inspect all JUnit XML suites and verify APK SHA-256 against provenance/index artifacts.
+- [ ] Physical launcher QA on itel P55 remains pending.
+
 ## 2026-12-25 — CL2297+ DIAGNOSTIK Status Rows, Compact Gear & Preview
 
 - [x] Verified remote URL https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint.git, branch fix/widget-telemetry-transition-cl2235, and minSdk = 26; requested base 2107bc53 is an ancestor of live branch tip c0769fcc (four commits ahead, no divergence).

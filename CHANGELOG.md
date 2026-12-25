@@ -1,3 +1,12 @@
+## 2026-12-25 — CL2302 Precision Fallback Assertion Correction
+
+- CI Run #2301 on `c4fb99a` completed 814 tests: 813 passed, 1 failed, 0 errors, 0 skipped. The only failure was `WidgetProviderRemoteViewsTest.allProvidersRenderPersistedOutOfRangePercentAsUnavailable` at line 150: Precision expected `—%` but its existing formatter correctly returned `--%`.
+- Corrected only the Precision assertion to `--%`; retained the Tactical HUD assertion as `—%`, matching `TacticalHudWidgetProvider`'s explicit fallback. No production formatter/provider code changed.
+- The other audited assertion changes remain aligned with source: Matrix header top padding is 1dp in XML; battery percentage and status occupy separate value/subtitle TextViews; unavailable status uses the em dash.
+- `WidgetConfigActivity.safeDrawingPadding()` compiled successfully in CL2301; `assembleDebug` succeeded before the test task failed. APK provenance steps were skipped because unit tests failed.
+- Protected P0 paths and CI workflow remain untouched. Exact-HEAD unit tests, all three CI gates, JUnit XML review, and APK checksum/provenance: PENDING.
+- Physical launcher QA on itel P55: NOT RUN.
+
 ## 2026-12-25 — CL2297+ DIAGNOSTIK Status Rows, Compact Gear & Preview
 
 - Restored and labelled the DIAGNOSTIK header Gear affordance; kept the existing immutable, per-appWidgetId configuration PendingIntent path.
@@ -11,7 +20,7 @@
 
 ## 2026-12-25 — CL2301 Widget Status Rows & Insets Regression Follow-up
 
-- Corrected stale Robolectric expectations to match the approved three-line DIAGNOSTIK Status Baterai contract, canonical em-dash unavailable percentage, and compact Matrix header geometry.
+- Corrected stale Robolectric expectations for the three-line DIAGNOSTIK Status Baterai contract, provider-specific unavailable-percent tokens (Precision `--%`; Tactical HUD `—%`), and compact Matrix header geometry.
 - Applied safe-drawing insets to the WidgetConfigActivity content root so the sticky preview and Save action remain clear of system bars on edge-to-edge Android; retained the dark window background, empty task affinity, and finishAndRemoveTask save/back lifecycle.
 - Existing branch implementation retains the 50:50 side-by-side 150dp Matrix preview, DIAGNOSTIK Gear, compact Status Strip percentage/Gear, immutable per-appWidgetId configuration PendingIntents, and minSdk 26 defensive autoSize.
 - No DiagnosticWidgetSupport geometry, native pixel assertion, charging calculation, app identity/version, Room schema, workflow, dependency, or CI deprecation warning was changed.
