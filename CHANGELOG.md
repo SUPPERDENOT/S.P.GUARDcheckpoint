@@ -1,3 +1,8 @@
+## 2026-12-25 — Robolectric Native Pixel Tests & Matrix Pulse Ellipsize
+
+- Run the two diagnostic bitmap-rendering regression tests in Robolectric NATIVE graphics mode so their pixel assertions exercise real bitmap rasterization.
+- Restore end ellipsizing for `matrix_pulse_icon` in both Telemetry Matrix layouts to prevent pulse text from overflowing its fixed-width slot.
+- Renderer geometry, stroke widths, outer inset, 2.75dp gap, and expected alpha assertions (255/153) remain unchanged; automated CI verification is pending.
 ## 2026-12-24 — DIAGNOSTIK Telemetry Matrix Frame, Divider & Responsive Hero
 
 - Dedicated the DIAGNOSTIK frame path so the three other widget renderers and shared style/frame resolver behavior remain unchanged.

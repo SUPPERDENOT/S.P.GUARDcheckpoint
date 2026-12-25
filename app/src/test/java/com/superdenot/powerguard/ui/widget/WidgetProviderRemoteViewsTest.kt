@@ -2119,7 +2119,9 @@ class WidgetProviderRemoteViewsTest {
         }
     }
 
-    @Test fun diagnosticFrameBitmapUsesActualWidgetBoundsAndOpacityOnlyAffectsFill() {
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun diagnosticFrameBitmapUsesActualWidgetBoundsAndOpacityOnlyAffectsFill() {
         val id = 1150
         setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, 280, 146)
         val provider = TelemetryMatrixWidgetProvider()

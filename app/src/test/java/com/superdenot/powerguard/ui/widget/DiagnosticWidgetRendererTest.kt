@@ -12,6 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
@@ -225,7 +226,9 @@ class DiagnosticWidgetRendererTest {
         assertEquals(11f, selection.sizesSp.first(), 2f)
     }
 
-    @Test fun doubleRimBitmapKeepsOuterStrokeOpaqueAndInnerStrokeAtSixtyPercent() {
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun doubleRimBitmapKeepsOuterStrokeOpaqueAndInnerStrokeAtSixtyPercent() {
         val density = context.resources.displayMetrics.density
         val radius = context.resources.getDimension(DiagnosticWidgetFrameRenderer.OUTER_RADIUS_DIMEN)
         val bitmap = requireNotNull(

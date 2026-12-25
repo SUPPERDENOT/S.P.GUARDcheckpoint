@@ -39,6 +39,7 @@
 
             <TextView
                 android:id="@+id/matrix_pulse_icon"
+                android:ellipsize="end"
                 android:layout_width="16dp"
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
