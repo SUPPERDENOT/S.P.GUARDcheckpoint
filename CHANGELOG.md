@@ -1,3 +1,9 @@
+## 2026-12-25 — Widget Ownership Contracts & CL2297 Frozen Baseline
+
+- Added the root widget ownership contract documenting the verified CL2297 provider/resource map and freezing Status Strip behavior while DIAGNOSTIK work proceeds.
+- Appended the Status Strip zero-diff, shared-resource isolation, 2×1 visibility, regression-test preservation, and repository safety rules to AGENTS.md; linked Copilot instructions to both contract documents.
+- Documentation-only setup; no Kotlin, XML, layout, resource, manifest, Gradle, or test files changed.
+
 ## 2026-12-25 — Robolectric Native Pixel Tests & Matrix Pulse Ellipsize
 
 - Run the two diagnostic bitmap-rendering regression tests in Robolectric NATIVE graphics mode so their pixel assertions exercise real bitmap rasterization.

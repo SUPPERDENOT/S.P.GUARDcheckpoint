@@ -10,3 +10,6 @@ Read and obey AGENTS.md before every task. Its safeguards and required workflow 
 6. Keep feature PRs OPEN / UNMERGED after CI passes unless the user explicitly authorizes merging that PR.
 
 Do not invent test results, CI state, file changes, sensor data, protocol identity, or device verification. Separate source review, automated tests, CI, APK artifact inspection, and physical-device QA in every report.
+
+
+For widget work, read both `AGENTS.md` and `WIDGET_CONTRACTS.md` first; the latter defines the frozen Status Strip paths and shared-resource contracts.

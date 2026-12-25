@@ -46,3 +46,18 @@ Before changing source or project documentation, inspect DEVELOPMENT_STANDARDS.m
 ## Completion report
 
 Include branch and commit SHA, changed files, diff review, test/build/CI results, JUnit totals, artifact/provenance evidence, physical-device status, checklist status, risks, and PR merge state. Never mark unexecuted checks as PASS.
+
+
+## Widget Contracts — Status Strip Frozen Baseline
+
+The authoritative widget ownership and file map is `WIDGET_CONTRACTS.md`. Read it before any widget task.
+
+- **Status Strip (Tactical HUD) is READ-ONLY / FORBIDDEN ZONE** at baseline `2107bc53c24742a5ac7994a4b00e84d5a184ae7a` (CL2297). This includes 2×1, 3×1, and 4×1 tiers. Do not change its behavior unless the repository owner explicitly names **Status Strip** in the prompt for that task.
+- While working on any other widget, require **zero diff** across every Status Strip-exclusive file listed in `WIDGET_CONTRACTS.md`. Do not add untracked files under those paths.
+- For shared/mixed files (including `AndroidManifest.xml`, shared Kotlin helpers, `strings.xml`, and other shared resources), do not change any Status Strip-owned value, name, visibility, or default behavior. For other widgets, add a separate helper/resource/entry or isolate the new behavior; never repurpose a Status Strip function or resource.
+- **Status Strip 2×1 invariant:** no visible battery percentage (`%`), no battery gauge/tank, and no Gear icon. If a view is retained in the shared layout, its runtime visibility must be `View.GONE`; `INVISIBLE` is not an acceptable substitute.
+- Before committing or pushing any widget task, inspect the full exclusive-path diff against CL2297. With a local clone, run `git diff --stat 2107bc5 -- <all Status Strip-exclusive paths>` and require empty output. For GitHub API-only work, use Compare API and require that none of those paths appears in `files[]`. Also inspect `git status --short` locally or the equivalent changed/untracked path inventory; no untracked Status Strip path is allowed.
+- Never delete, disable with `@Ignore` / `@Suppress`, weaken assertions, or replace the original rendering path in any unit/Robolectric test present at CL2297. Add isolated tests for new widget behavior instead.
+- Preserve the baseline Android identity and version exactly: `applicationId=com.superdenot.superdguard`, `namespace=com.superdenot.powerguard`, `versionName=1.0.0`, `versionCode=1`. Do not modify them without explicit owner approval.
+- Do not merge to `main`, force-push, or delete branches. Do not invent or infer commit SHAs, file paths, CI run IDs, test totals, artifact IDs, or verification results. Report only values read from repository or CI evidence.
+- Only repository owner `SUPPERDENOT` may change a widget's `TERKUNCI` / `DRAFT` ownership status. A task prompt must explicitly name Status Strip before its frozen status can be opened.
