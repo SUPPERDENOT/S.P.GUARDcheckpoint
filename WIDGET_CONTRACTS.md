@@ -50,24 +50,25 @@ For all files below, changes for another widget must be isolated. Do not change 
 
 | Shared path | Status Strip-owned contract to lock |
 |---|---|
-| `app/src/main/AndroidManifest.xml` | Receiver `.ui.widget.TacticalHudWidgetProvider`; label `@string/widget_tactical_name`; metadata `@xml/widget_tactical_hud_info` (baseline lines 86–97). |
-| `app/src/main/res/values/strings.xml` | `widget_tactical_name` = `4×1 Status Strip`; `widget_tactical_description` (lines 6–7). |
+| `app/src/main/AndroidManifest.xml` | Receiver `.ui.widget.TacticalHudWidgetProvider`; label `@string/widget_tactical_name`; metadata `@xml/widget_tactical_hud_info`. Also preserve the shared `.ui.widget.WidgetConfigActivity` activity declaration (exported, empty task affinity, exclude-from-recents, widget-config theme), its use as `android:configure` in widget metadata, and `.receiver.WidgetPowerEventReceiver` registration with `ACTION_POWER_CONNECTED` / `ACTION_POWER_DISCONNECTED` (event-only refresh; not monitoring lifecycle). |
+| `app/src/main/res/values/strings.xml` | `widget_tactical_name` = `4×1 Status Strip`; `widget_tactical_description`; shared `app_name` is `Superd Guard` (not Status Strip-owned, but note branding discrepancy below). |
 | `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetFrameRenderer.kt` | Shared native surface/rim bitmap renderer called by `InstrumentWidgetProvider.baseViews()`; preserve frame geometry, alpha, and rendering defaults consumed by Tactical HUD. |
 | `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetTankGaugeRenderer.kt` | Shared battery tank bitmap renderer used by Tactical HUD 4×1 and Precision Telemetry; preserve Tactical HUD 4×1 dimensions, colors, and stroke defaults. |
-| `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetDeepLinkContract.kt` | Shared card-tap action mapping and PendingIntent contract used by `InstrumentWidgetProvider.baseViews()`; preserve Tactical HUD configured tap behavior. |
+| `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetDeepLinkContract.kt` | Preserve `EXTRA_WIDGET_ACTION`, `EXTRA_OPEN_PERMISSIONS`, `ACTION_OVERVIEW`, `ACTION_CHARGING`, `ACTION_ANALYSIS`, `ACTION_POPUP_DETECTOR`, `ACTION_CHARGER_BENCHMARK_30D`, `ACTION_CHARGER_BENCHMARK`, `Action`, `createPermissionIntent()`, `createIntent()`, `createPendingIntent()`, and `consumeAction()`; these define shared card-tap and Gear navigation behavior. |
 | `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetSkin.kt` | Shared skin/preset mapping consumed by widget configuration; preserve how existing Status Strip brightness, accent, opacity, and frame preferences resolve. |
 | `app/src/main/java/com/superdenot/powerguard/ui/widget/InstrumentWidgetProvider.kt` | Shared provider lifecycle (`onUpdate`, resize/options update, deletion cleanup) and `baseViews(...)`: surface/rim defaults, Gear text/content description, Gear configuration PendingIntent, card tap action. Do not change shared defaults in a way that changes Tactical HUD. |
 | `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetResizeScale.kt` | `TacticalHudTier`, `TacticalHudTierResolver.resolve()`, API 31+ size selection, pre-31 orientation fallback, and candidate boundaries: below 200dp = 2×1, 200–294dp = 3×1, 295dp+ = 4×1. The rest of this file is shared resize support. |
 | `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetTelemetrySnapshot.kt` | Status and signed metric formatting: `batteryChargeLabel()`, `currentForStatus()`, `powerForStatus()`, `tacticalHudCompactStatus()`, `tacticalHudCompactCurrentAndTemperature()`, `tacticalHudCompactPowerAndVoltage()`, `tacticalHudCompactEta()`; preserve shared normalization and formatter output relied on by Status Strip. |
-| `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetConfigActivity.kt` | `widgetPreviewHeightDp()` Tactical HUD case; `tacticalHudConfigTitle()`; supported-provider list; Tactical HUD title selection; generic preview/config lifecycle. |
+| `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetConfigActivity.kt` | Preserve `widgetPreviewHeightDp()` Tactical HUD value (`48`), `tacticalHudConfigTitle()`, `resolveWidgetConfigTarget()` supported-provider set, Tactical HUD branch in `renderConfiguration()`, and shared preview/config lifecycle. The activity chooses the configuration title/preview; it does not override provider runtime visibility of `%`, tank, or Gear. |
 | `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetConfig.kt` | Tactical HUD branch in `WidgetConfig.forProvider()` and its first-run metric defaults. |
-| `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetConfigStore.kt` | Shared per-widget configuration persistence; do not change existing Status Strip saved defaults or keys. |
-| `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetStyleResolver.kt` and `WidgetPalette.kt` | Shared brightness, palette, contrast, opacity, and frame-style defaults consumed by Tactical HUD. |
+| `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetConfigStore.kt` | `observe(appWidgetId)`, `read(appWidgetId)`, `save(appWidgetId, config)`, `delete(appWidgetIds)`, `writeConfig()`, `decode()`, and `key(id, suffix)`. Preserve per-widget key suffixes `brightness`, `accent`, `opacity`, `metrics`, `visible_metrics`, `sparkline`, `tap_action`, `frame_style`, and `schema_version`, including current defaults and schema version `1`. |
+| `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetStyleResolver.kt` | Shared brightness, contrast, opacity, and frame-style resolution consumed by Tactical HUD; preserve Status Strip defaults. |
+| `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetPalette.kt` | Shared palette tokens and color resolution consumed by Tactical HUD; preserve existing palette names, values, and fallback behavior. |
 | `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetSnapshotStore.kt` | Shared telemetry snapshot persistence and refresh requests consumed by Tactical HUD. Preserve its existing data semantics. |
 | `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetTelemetryObserver.kt` | Shared observation/sampling lifecycle and snapshot publication. Preserve Status Strip update behavior. |
 | `app/src/main/java/com/superdenot/powerguard/ui/widget/WidgetRefreshDispatcher.kt` | Tactical HUD provider registration in the shared refresh dispatch set and its refresh behavior. |
-| `app/src/main/java/com/superdenot/powerguard/receiver/WidgetPowerEventReceiver.kt` | Shared charger connect/disconnect event refresh path used by Tactical HUD. |
-| `app/src/test/java/com/superdenot/powerguard/ui/widget/WidgetProviderRemoteViewsTest.kt` | Mixed Robolectric tests for Status Strip visibility, all-tier telemetry, centering, typography, clipping, ETA, canonical status, signs, Gear, and other widgets. Keep all existing assertions and original render path. |
+| `app/src/main/java/com/superdenot/powerguard/receiver/WidgetPowerEventReceiver.kt` | Preserve `onReceive()` handling for `Intent.ACTION_POWER_CONNECTED` / `ACTION_POWER_DISCONNECTED`, pinned-widget guard, monotonic sample boundary, `WidgetSnapshotStore.updateTelemetry(forceImmediate = true)`, `WidgetTelemetryObserver.ensureStarted()`, and failure fallback refresh. |
+| `app/src/test/java/com/superdenot/powerguard/ui/widget/WidgetProviderRemoteViewsTest.kt` | Mixed Robolectric coverage. Status Strip methods include `tacticalHudUsesSpAndBoundsTextAtLargeSystemFontScale()` (lines 820–837), `tacticalHudUsesExactTwoThreeAndFourColumnVisibilityAndMetricTiers()` (838–916), `tacticalHudStatusAndMetricRowsAreCenteredAndStatusSeparatorExistsAcrossAllTiers()`, `tacticalHudCentersFullWidthRowsUsesMonotonicTypographyAndAvoidsLongPayloadClipping()`, `gearVisibilityFollowsTacticalHudWidthTierAndOtherWidgetContracts()`, `tacticalStatusStripUsesFullCanonicalStatusLabelsAcrossAllWidthTiers()`, `tacticalStatusStripHidesEtaAndSeparatorWhenChargingEtaIsUnavailable()`, and `tacticalStatusStripTierVisibilityCenteringAndCompactInsetsAreStable()`. Preserve all assertions and original render path. The two adjacent font/visibility ranges are disjoint; line 838 belongs only to the second test (the previous range notation overlapped at 838). |
 | `app/src/test/java/com/superdenot/powerguard/ui/widget/WidgetResizeScaleTest.kt` | Mixed tests for Tactical HUD metadata, tier resolver, width boundaries, and common resize behavior. |
 | `app/src/test/java/com/superdenot/powerguard/ui/widget/WidgetSnapshotAndFormatterTest.kt` | Mixed tests for Status Strip preview/metadata and formatter output, plus shared widget formatters. |
 | `app/src/test/java/com/superdenot/powerguard/ui/widget/WidgetBluetoothAndResizeTest.kt` | Mixed tests that verify all four providers' metadata and resize envelopes. |
@@ -80,11 +81,11 @@ Shared resources currently present at baseline include `strings.xml`; the resour
 
 | Invariant | Baseline evidence | Result |
 |---|---|---|
-| No visible battery percentage (`%`) | `TacticalHudWidgetProvider.kt:124` sets `hud_battery_percent` to `View.GONE` when compact; Robolectric checks in `WidgetProviderRemoteViewsTest.kt:820–838` and `:838–860`. | PASS |
-| No visible gauge / tank | `TacticalHudWidgetProvider.kt:122` sets `hud_battery_tank` to `View.GONE` except the 4×1 tier; same Robolectric tier tests verify compact is GONE. | PASS |
-| No visible Gear icon | `TacticalHudWidgetProvider.kt:125` sets `widget_settings_button` to `View.GONE` when compact; Robolectric test `WidgetProviderRemoteViewsTest.kt:820–838` verifies it. | PASS |
+| No visible battery percentage (`%`) | `TacticalHudWidgetProvider.kt` sets `hud_battery_percent` to `View.GONE` when compact; verified by `tacticalHudUsesSpAndBoundsTextAtLargeSystemFontScale()` (820–837), `tacticalHudUsesExactTwoThreeAndFourColumnVisibilityAndMetricTiers()` (838–916), and `tacticalStatusStripTierVisibilityCenteringAndCompactInsetsAreStable()`. | PASS |
+| No visible gauge / tank | `TacticalHudWidgetProvider.kt` sets `hud_battery_tank` to `View.VISIBLE` only for 4×1 and `View.GONE` for 2×1/3×1; the named tier Robolectric tests verify this. | PASS |
+| No visible Gear icon | `TacticalHudWidgetProvider.kt` sets `widget_settings_button` to `View.GONE` when compact; verified by `tacticalHudUsesSpAndBoundsTextAtLargeSystemFontScale()`, `tacticalHudUsesExactTwoThreeAndFourColumnVisibilityAndMetricTiers()`, and `gearVisibilityFollowsTacticalHudWidthTierAndOtherWidgetContracts()`. | PASS |
 
-The shared runtime layout still declares the tank, percentage, and Gear views (`widget_tactical_hud.xml:17–18,52`); the 2×1 provider explicitly makes all three `View.GONE`. This is compliant with the invariant. Do not substitute `View.INVISIBLE`.
+The shared runtime layout still declares the tank, percentage, and Gear views (`widget_tactical_hud.xml`); the 2×1 provider explicitly makes all three `View.GONE`. This is an absolute runtime invariant, not a preference: no value selected in `WidgetConfigActivity`, no preview state, and no shared configuration option may make `%`, the tank/gauge, or Gear visible in 2×1. Keep `View.GONE`; do not substitute `View.INVISIBLE`.
 
 The static launcher preview (`widget_tactical_hud_preview.xml`) depicts the default 4×1 capsule (battery icon, 79%, two telemetry rows, Gear). It is not a 2×1 runtime rendering. Do not use that static 4×1 preview as evidence of 2×1 visibility.
 
@@ -106,6 +107,8 @@ The static launcher preview (`widget_tactical_hud_preview.xml`) depicts the defa
 - Metadata: `app/src/main/res/xml/widget_telemetry_matrix_info.xml`.
 - Primary layout: `app/src/main/res/layout/widget_telemetry_matrix.xml`.
 - Compact 2×2 layout: `app/src/main/res/layout/widget_telemetry_matrix_two.xml`.
+- Dedicated DIAGNOSTIK dimensions: `app/src/main/res/values/widget_diagnostic_dimensions.xml` (`widget_diagnostic_outer_radius`).
+- Runtime usage of `widget_telemetry_matrix_two.xml`: **YES**. At baseline `2107bc5`, `TelemetryMatrixWidgetProvider.createRemoteViews()` selects `R.layout.widget_telemetry_matrix_two` when exactly two metrics are selected and the resolved footprint is `DiagnosticWidgetFootprint.TWO_BY_TWO` (`hero && compact`). It is not preview-only.
 - Preview layout: `app/src/main/res/layout/widget_telemetry_matrix_preview.xml`.
 - Preview image: `app/src/main/res/drawable-nodpi/widget_measurements_preview.png`.
 - Status: **DRAFT — AKTIF DIKERJAKAN**. Keep all changes DIAGNOSTIK-scoped and do not modify Status Strip-exclusive paths or shared locked defaults.
@@ -132,9 +135,34 @@ The static launcher preview (`widget_tactical_hud_preview.xml`) depicts the defa
 
 ## Change isolation and unlock protocol
 
-1. Before work on DIAGNOSTIK, SPG BATERAI, or AKSESORIS, read this file and `AGENTS.md`.
-2. Keep the five Status Strip-exclusive files above at zero diff. On local work, inspect `git diff --stat 2107bc5 -- <exclusive paths>`; on API-only work, compare CL2297 with the candidate and verify none of the exclusive paths appears in `files[]`.
-3. On shared/mixed files, preserve the Status Strip-owned functions, keys, values, visibility, provider registration, and default behavior listed above. Add new isolated functions/resources/entries for other widgets.
-4. Never delete, skip, suppress, loosen, or reroute existing CL2297 tests. Add regression tests for new widget behavior without reducing prior coverage.
-5. Only repository owner **SUPPERDENOT** may change a widget's status to or from **TERKUNCI**. A task request from the owner must explicitly name the widget to unlock. No agent may infer permission to unlock from a request to work on a different widget.
-6. Any unlock must be explicit, scoped to named paths/behaviors, and recorded in a follow-up commit. It does not implicitly unlock the other widget contracts.
+1. Before work on DIAGNOSTIK, SPG BATERAI, or AKSESORIS, read this file, `AGENTS.md`, `DESIGN.md`, and the applicable guidance under `docs/engineering/` (including development standards and anti-slop policy when relevant). Treat these documents as required project constraints before editing.
+2. Keep all eight (8) Status Strip-exclusive files above at zero diff. On local work, inspect `git diff --stat 2107bc53c24742a5ac7994a4b00e84d5a184ae7a -- <exclusive paths>`; on API-only work, compare `2107bc53c24742a5ac7994a4b00e84d5a184ae7a` with the candidate and verify none of the exclusive paths appears in `files[]`.
+3. On every shared/mixed file that appears in `files[]` while another widget is being changed, attach a concise per-file hunk summary identifying the changed functions/entries and explaining, with baseline-to-candidate evidence, why Status Strip default values, visibility, rendering, refresh, configuration, and behavior remain unchanged. A bare statement that the change is isolated is insufficient. Changes to DIAGNOSTIK must also include regression evidence that SPG BATERAI and AKSESORIS behavior remains unchanged; include relevant test names/results for all affected provider families.
+4. On shared/mixed files, preserve the Status Strip-owned functions, keys, values, visibility, provider registration, and default behavior listed above. Add new isolated functions/resources/entries for other widgets.
+5. Never delete, skip, suppress, loosen, or reroute existing CL2297 tests. Add regression tests for new widget behavior without reducing prior coverage.
+6. A widget may be proposed for **TERKUNCI** only after all of the following minimum conditions are met: (a) Android CI is green on all three required gates — Changelog Validation, Anti-Slop UI Audit Gate, and Build, Unit Tests & APK Provenance; (b) zero-regression automated tests cover every supported size tier and relevant system font-scale cases, with the pre-existing suite preserved; and (c) **SUPPERDENOT** has reviewed and explicitly approved physical-phone QA results for the widget. CI success alone does not satisfy physical QA approval.
+7. Only repository owner **SUPPERDENOT** may change a widget's status to or from **TERKUNCI**. A task request from the owner must explicitly name the widget to unlock. No agent may infer permission to unlock from a request to work on a different widget.
+8. Any unlock must be explicit, scoped to named paths/behaviors, and recorded in a follow-up commit. It does not implicitly unlock the other widget contracts.
+
+## Branding note — baseline spelling
+
+At baseline `2107bc5`, `app/src/main/res/values/strings.xml` defines `app_name` as `Superd Guard`. The generated build provenance label in `app/build.gradle.kts` also records `Superd Guard`. The repository `README.md` instead says the intended launcher name is `SuperD Guard`. This is a documentation/branding capitalization discrepancy; the Android resource and build provenance values are the verified runtime/build values. Do not silently normalize either spelling as part of unrelated widget work.
+
+## Status Strip provider metadata — frozen baseline
+
+`app/src/main/res/xml/widget_tactical_hud_info.xml` has these baseline values:
+
+| Attribute | Value |
+|---|---|
+| `android:minWidth` | `250dp` |
+| `android:minHeight` | `40dp` |
+| `android:targetCellWidth` | `4` |
+| `android:resizeMode` | `horizontal` |
+
+The same metadata also declares `minResizeWidth=140dp`, `minResizeHeight=40dp`, `maxResizeWidth=360dp`, `maxResizeHeight=56dp`, `targetCellHeight=1`, `updatePeriodMillis=0`, and `widgetFeatures=reconfigurable`. These metadata values are frozen with the exclusive provider metadata file.
+
+## Unlock log
+
+| Tanggal | Widget | Path/Perilaku | Alasan | Commit/CI | Persetujuan `SUPPERDENOT` |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |

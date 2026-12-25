@@ -1,3 +1,10 @@
+## 2026-12-25 — Widget Contracts Clarification & Frozen Metadata
+
+- Corrected the Status Strip zero-diff inventory to eight exclusive paths and use the full baseline SHA in API compare instructions.
+- Added per-file hunk evidence requirements for shared/mixed changes and cross-widget regression evidence for DIAGNOSTIK changes.
+- Documented DIAGNOSTIK runtime selection of the compact two-metric layout, its dedicated dimensions resource, shared config/deep-link/receiver contracts, and exact Robolectric test names with non-overlapping line ranges.
+- Recorded Status Strip provider metadata, the absolute 2×1 visibility invariant, app-name capitalization discrepancy, lock-promotion criteria, and the empty unlock log.
+
 ## 2026-12-25 — Widget Ownership Contracts & CL2297 Frozen Baseline
 
 - Expanded the shared-file lock inventory to include the common frame renderer, tank renderer, card deep-link contract, and widget skin presets used by the Status Strip.
