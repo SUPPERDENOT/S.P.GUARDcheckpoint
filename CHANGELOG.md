@@ -1,5 +1,7 @@
 ## 2026-12-25 — Widget Ownership Contracts & CL2297 Frozen Baseline
 
+- Conservatively added all HUD-named preview drawables and the battery capsule preview icon to the Status Strip zero-diff inventory, including currently unreferenced legacy assets.
+
 - Added the root widget ownership contract documenting the verified CL2297 provider/resource map and freezing Status Strip behavior while DIAGNOSTIK work proceeds.
 - Appended the Status Strip zero-diff, shared-resource isolation, 2×1 visibility, regression-test preservation, and repository safety rules to AGENTS.md; linked Copilot instructions to both contract documents.
 - Documentation-only setup; no Kotlin, XML, layout, resource, manifest, Gradle, or test files changed.

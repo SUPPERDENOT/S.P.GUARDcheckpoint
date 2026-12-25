@@ -36,10 +36,13 @@ The following files are exclusive to the Tactical HUD Status Strip at CL2297 and
 3. `app/src/main/res/layout/widget_tactical_hud.xml`
 4. `app/src/main/res/layout/widget_tactical_hud_preview.xml`
 5. `app/src/main/res/drawable-nodpi/widget_preview_tactical_hud.png`
+6. `app/src/main/res/drawable/ic_widget_battery_capsule.xml` (used by the Status Strip static preview layout).
+7. `app/src/main/res/drawable/widget_preview_hud_signal.xml` (HUD-named legacy resource; no baseline code reference found).
+8. `app/src/main/res/drawable/widget_preview_hud_surface.xml` (HUD-named legacy resource; no baseline code reference found).
 
 There is no separate Status Strip-only test file in the baseline. The Status Strip regression coverage is embedded in mixed widget test files listed below.
 
-HUD-named resources `app/src/main/res/drawable/widget_preview_hud_signal.xml` and `app/src/main/res/drawable/widget_preview_hud_surface.xml` exist, but GitHub code search at the baseline returned no code references to either resource. They are therefore recorded as **unreferenced / ownership not proven**, not as active Status Strip dependencies. Do not delete them as part of unrelated work.
+HUD-named resources `app/src/main/res/drawable/widget_preview_hud_signal.xml` and `app/src/main/res/drawable/widget_preview_hud_surface.xml` exist, but GitHub code search at the baseline returned no code references to either resource. They are included in the conservative zero-diff set because their names identify them as HUD preview assets, despite no baseline code references being found. Do not delete or repurpose them as part of unrelated work.
 
 ### Shared / mixed files — locked Status Strip entries and behavior
 
