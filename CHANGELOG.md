@@ -4,7 +4,7 @@
 - Corrected only the Precision assertion to `--%`; retained the Tactical HUD assertion as `—%`, matching `TacticalHudWidgetProvider`'s explicit fallback. No production formatter/provider code changed.
 - The other audited assertion changes remain aligned with source: Matrix header top padding is 1dp in XML; battery percentage and status occupy separate value/subtitle TextViews; unavailable status uses the em dash.
 - `WidgetConfigActivity.safeDrawingPadding()` compiled successfully in CL2301; `assembleDebug` succeeded before the test task failed. APK provenance steps were skipped because unit tests failed.
-- Protected P0 paths and CI workflow remain untouched. Exact-HEAD unit tests, all three CI gates, JUnit XML review, and APK checksum/provenance: PENDING.
+- Protected P0 paths and CI workflow remain untouched. CI Run #2302 passed all three gates; 96 JUnit XML suites report 814 passed, 0 failed, 0 errors, 0 skipped. APK SHA-256 verified against sidecar and provenance/index: `961ea9e7010fc9bf8b432d610146bda3f284aa426318da015a54cb69de5c31e7` (artifact `17840646784`; provenance index `17840601888`).
 - Physical launcher QA on itel P55: NOT RUN.
 
 ## 2026-12-25 — CL2297+ DIAGNOSTIK Status Rows, Compact Gear & Preview

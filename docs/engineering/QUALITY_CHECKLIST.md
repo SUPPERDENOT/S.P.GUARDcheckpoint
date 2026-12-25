@@ -5,9 +5,10 @@
 - [x] Confirmed `WidgetTelemetryFormatter.batteryPercentText()` returns `--%`; `TacticalHudWidgetProvider` independently returns `—%`. Corrected only the Precision expected value; kept the Tactical HUD expected value unchanged.
 - [x] Confirmed `safeDrawingPadding()` compiled and `assembleDebug` succeeded; failure occurred only in `:app:testDebugUnitTest`. APK provenance gates were skipped after the failed test task.
 - [x] Audited the remaining assertion changes against provider source and XML: 1dp compact header top padding; separate percentage/status slots; unknown status em dash.
-- [ ] Review exact candidate diff and verify protected P0 files remain unchanged.
-- [ ] Push fast-forward only; no reset or force-push.
-- [ ] Verify all three gates on the new exact HEAD; inspect all JUnit XML suites and verify APK SHA-256 against provenance/index artifacts.
+- [x] Reviewed exact candidate diff (three files) and confirmed all protected P0 file SHAs remain unchanged against baseline `2107bc53`.
+- [x] Pushed fast-forward only from `c4fb99a`; no reset or force-push.
+- [x] CI Run #2302 on `ff684ec`: all three gates PASS. JUnit: 96 XML suites, 814 passed, 0 failed, 0 errors, 0 skipped.
+- [x] APK SHA-256 verified against the APK sidecar, embedded provenance JSON, and run-level provenance index: `961ea9e7010fc9bf8b432d610146bda3f284aa426318da015a54cb69de5c31e7`; build artifact ID `17840646784`, provenance index artifact ID `17840601888`.
 - [ ] Physical launcher QA on itel P55 remains pending.
 
 ## 2026-12-25 — CL2297+ DIAGNOSTIK Status Rows, Compact Gear & Preview
