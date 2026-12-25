@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -77,10 +78,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal const val MATRIX_DUAL_PREVIEW_HEIGHT_DP = 150
+
 internal fun widgetPreviewHeightDp(providerClassName: String): Int = when (providerClassName) {
     PrecisionTelemetryWidgetProvider::class.java.name -> 132
     TacticalHudWidgetProvider::class.java.name -> 48
-    TelemetryMatrixWidgetProvider::class.java.name -> 168
+    TelemetryMatrixWidgetProvider::class.java.name -> MATRIX_DUAL_PREVIEW_HEIGHT_DP
     else -> 148
 }
 
@@ -241,9 +244,29 @@ private fun WidgetConfigScreen(
                 .padding(horizontal = 12.dp).padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            if (requiresDualWallpaperPreviews(provider.className, style)) {
-                WidgetPreviewCard(config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, "LIGHT WALLPAPER", provider, widgetId, bentoPreviewMode)
-                WidgetPreviewCard(config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP, "DARK WALLPAPER", provider, widgetId, bentoPreviewMode)
+            if (requiresDualWallpaperPreviews(provider.className, style) ||
+                provider.className == TelemetryMatrixWidgetProvider::class.java.name
+            ) {
+                if (provider.className == TelemetryMatrixWidgetProvider::class.java.name) {
+                    Row(
+                        Modifier.fillMaxWidth().height(MATRIX_DUAL_PREVIEW_HEIGHT_DP.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        WidgetPreviewCard(
+                            config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP,
+                            "LIGHT WALLPAPER", provider, widgetId, bentoPreviewMode,
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                        )
+                        WidgetPreviewCard(
+                            config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP,
+                            "DARK WALLPAPER", provider, widgetId, bentoPreviewMode,
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                        )
+                    }
+                } else {
+                    WidgetPreviewCard(config, snapshot, WidgetStyleResolver.LIGHT_WALLPAPER_BACKDROP, "LIGHT WALLPAPER", provider, widgetId, bentoPreviewMode)
+                    WidgetPreviewCard(config, snapshot, WidgetStyleResolver.DARK_WALLPAPER_BACKDROP, "DARK WALLPAPER", provider, widgetId, bentoPreviewMode)
+                }
             } else {
                 WidgetPreviewCard(config, snapshot, style.palette.background, "", provider, widgetId, bentoPreviewMode)
             }
@@ -466,7 +489,8 @@ private fun WidgetPreviewCard(
     caption: String,
     provider: ComponentName,
     widgetId: Int,
-    bentoPreviewMode: BentoDeckPreviewMode
+    bentoPreviewMode: BentoDeckPreviewMode,
+    modifier: Modifier = Modifier
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val darkWallpaperPreview = caption == "DARK WALLPAPER" && config.brightnessMode == WidgetBrightnessMode.LIGHT
@@ -512,7 +536,7 @@ private fun WidgetPreviewCard(
     val matrixDimensions = if (isDiagnostic) DiagnosticWidgetSizeResolver.dimensions(context, widgetId) else null
     val previewHeight = widgetPreviewHeightDp(provider.className).dp
     Column(
-        Modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(10.dp)).padding(7.dp),
+        modifier.fillMaxWidth().background(Color(wallpaper), RoundedCornerShape(10.dp)).padding(7.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         if (caption.isNotBlank()) Text(caption, color = Color(WidgetStyleResolver.TEXT_SLATE), fontSize = 9.sp, fontWeight = FontWeight.Bold)

@@ -6,7 +6,6 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.widget.RemoteViews
 import com.superdenot.powerguard.R
 import com.superdenot.powerguard.domain.model.BatteryChargeStatus
@@ -101,7 +100,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
                 setViewLayoutWidth(R.id.hud_battery_tank, tankWidth.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(R.id.hud_battery_tank, tankHeight.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             }
-            setTextViewText(R.id.hud_battery_percent, WidgetTelemetryFormatter.batteryPercentText(telemetry.batteryPercent))
+            val percentText = telemetry.batteryPercent?.takeIf { it in 0..100 }?.let { "$it%" } ?: "—%"
+            setTextViewText(R.id.hud_battery_percent, percentText)
             setTextViewText(R.id.hud_battery_status, statusLine)
             setTextViewText(R.id.hud_status_separator, "·")
             setTextViewText(R.id.hud_battery_status_detail, currentAndTemperature)
@@ -120,9 +120,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             ).forEach { setTextColor(it, palette.foreground) }
 
             setViewVisibility(R.id.hud_battery_tank, if (tier == TacticalHudTier.FULL_4X1) View.VISIBLE else View.GONE)
-            // Compact 2×1 intentionally removes all three nonessential chrome elements.
-            setViewVisibility(R.id.hud_battery_percent, if (compact) View.GONE else View.VISIBLE)
-            setViewVisibility(R.id.widget_settings_button, if (compact) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.hud_battery_percent, View.VISIBLE)
+            setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
             setViewVisibility(R.id.hud_battery_status_detail, View.VISIBLE)
             val showEta = detailLine.isNotBlank() &&
                 telemetry.batteryChargeStatus == BatteryChargeStatus.CHARGING
@@ -130,21 +129,8 @@ class TacticalHudWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.hud_metric_separator, if (showEta) View.VISIBLE else View.GONE)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_SP, 20f * fontFit)
 
-            // With Gear hidden in 2×1, return the former 48dp reservation to telemetry.
-            setViewPadding(
-                R.id.hud_content_row,
-                px(8), 0,
-                px(if (compact) 8 else 48), 0
-            )
-            // Compact has no visible leading/trailing controls: make its text column explicitly full-width.
-            // Keep the weighted fallback for API levels before RemoteViews.setViewLayoutWidth (API 31).
-            if (compact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setViewLayoutWidth(
-                    R.id.hud_text_column,
-                    ViewGroup.LayoutParams.MATCH_PARENT.toFloat(),
-                    TypedValue.COMPLEX_UNIT_PX
-                )
-            }
+            // Reserve the fixed Gear target on every tier while retaining the percentage at the leading edge.
+            setViewPadding(R.id.hud_content_row, px(8), 0, px(48), 0)
             // Center the complete content group inside the full-width telemetry slot on every tier.
             setInt(R.id.hud_text_column, "setGravity", Gravity.CENTER)
             listOf(R.id.hud_status_row, R.id.hud_metric_row).forEach {

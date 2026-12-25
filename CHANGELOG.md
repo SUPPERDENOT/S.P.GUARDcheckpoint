@@ -1,3 +1,14 @@
+## 2026-12-25 — CL2297+ DIAGNOSTIK Status Rows, Compact Gear & Preview
+
+- Restored and labelled the DIAGNOSTIK header Gear affordance; kept the existing immutable, per-appWidgetId configuration PendingIntent path.
+- Split DIAGNOSTIK Status Baterai into label, clamped percentage value, and canonical status sub-label; unknown status/percentage use an em dash.
+- Added uniform defensive TextView auto-sizing to both Matrix runtime layouts (minSdk 26), preserving normal typography bounds and one-line ellipsizing.
+- Kept Status Strip 2×1 percentage and Gear visible, hid only the tank, reserved the 48dp Gear slot, and renders unavailable percentage as —%.
+- Reworked Telemetry Matrix settings wallpaper previews to a 50:50 side-by-side pair in a 150dp region.
+- Compact 2×2 Matrix suppresses the timestamp footer to reserve enough vertical space for the three-line Status Baterai cell; wider footprints retain the timestamp.
+- Added Robolectric coverage for three-line battery status, unknown/clamped values, auto-size XML configuration, and compact Status Strip visibility.
+- Source implementation is pending exact-HEAD unit tests, all three CI gates, JUnit XML review, and APK provenance. Physical launcher QA is NOT RUN.
+
 ## 2026-12-25 — Robolectric Native Pixel Tests & Matrix Pulse Ellipsize
 
 - Run the two diagnostic bitmap-rendering regression tests in Robolectric NATIVE graphics mode so their pixel assertions exercise real bitmap rasterization.

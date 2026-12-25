@@ -117,7 +117,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:text="Suhu"
-                        android:textSize="10sp" />
+                        android:textSize="10sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
                     <TextView
                         android:id="@+id/matrix_metric_1_value"
                         android:layout_width="match_parent"
@@ -128,7 +128,7 @@
                         android:ellipsize="end"
                         android:text="32.5 °C"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="17sp" android:autoSizeStepGranularity="1sp" />
                     <TextView
                         android:id="@+id/matrix_metric_1_subtitle"
                         android:layout_width="match_parent"
@@ -138,7 +138,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="8sp"
-                        android:visibility="gone" />
+                        android:visibility="gone"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
 
                 <TextView
@@ -175,7 +175,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:text="Tegangan"
-                        android:textSize="10sp" />
+                        android:textSize="10sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
                     <TextView
                         android:id="@+id/matrix_metric_2_value"
                         android:layout_width="match_parent"
@@ -186,7 +186,7 @@
                         android:ellipsize="end"
                         android:text="4.12 V"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="17sp" android:autoSizeStepGranularity="1sp" />
                     <TextView
                         android:id="@+id/matrix_metric_2_subtitle"
                         android:layout_width="match_parent"
@@ -196,7 +196,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="8sp"
-                        android:visibility="gone" />
+                        android:visibility="gone"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="9sp" android:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -241,7 +241,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:text="Arus Baterai"
-                        android:textSize="10sp" />
+                        android:textSize="10sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
                     <TextView
                         android:id="@+id/matrix_metric_3_value"
                         android:layout_width="match_parent"
@@ -252,7 +252,7 @@
                         android:ellipsize="end"
                         android:text="+460 mA"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="17sp" android:autoSizeStepGranularity="1sp" />
                     <TextView
                         android:id="@+id/matrix_metric_3_subtitle"
                         android:layout_width="match_parent"
@@ -262,7 +262,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="8sp"
-                        android:visibility="gone" />
+                        android:visibility="gone"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="9sp" android:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
 
                 <TextView
@@ -299,7 +299,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:text="SOH"
-                        android:textSize="10sp" />
+                        android:textSize="10sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
                     <TextView
                         android:id="@+id/matrix_metric_4_value"
                         android:layout_width="match_parent"
@@ -310,7 +310,7 @@
                         android:ellipsize="end"
                         android:text="96%"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="17sp" android:autoSizeStepGranularity="1sp" />
                     <TextView
                         android:id="@+id/matrix_metric_4_subtitle"
                         android:layout_width="match_parent"
@@ -320,7 +320,7 @@
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="8sp"
-                        android:visibility="gone" />
+                        android:visibility="gone"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="9sp" android:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

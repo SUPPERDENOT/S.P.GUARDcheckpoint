@@ -38,10 +38,22 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             effective, snapshot.palette, telemetry.temperatureCelsius
         )
         val renderedMetrics = metrics.map { metric ->
-            val (value, subtitle) = if (metric == WidgetMetric.CHARGING_ETA || metric == WidgetMetric.BATTERY_ETA) {
-                etaPresentation(metric, telemetry)
-            } else {
-                diagnosticMetricValue(metric, telemetry) to ""
+            val (value, subtitle) = when (metric) {
+                WidgetMetric.BATTERY_STATUS -> {
+                    val percent = telemetry.batteryPercent?.coerceIn(0, 100)?.let { "$it%" }
+                        ?: WidgetTelemetryFormatter.PLACEHOLDER_DASH
+                    val status = if (
+                        !telemetry.isChargingStatusAvailable ||
+                        telemetry.batteryChargeStatus == BatteryChargeStatus.UNKNOWN
+                    ) {
+                        WidgetTelemetryFormatter.PLACEHOLDER_DASH
+                    } else {
+                        WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
+                    }
+                    percent to status
+                }
+                WidgetMetric.CHARGING_ETA, WidgetMetric.BATTERY_ETA -> etaPresentation(metric, telemetry)
+                else -> diagnosticMetricValue(metric, telemetry) to ""
             }
             DiagnosticMetricText(
                 metric = metric,
@@ -65,11 +77,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             hero
         )
         val labelSize = DiagnosticWidgetTextSizer.labelSizeSp(footprint, hero)
-        val subtitleSize = when (footprint) {
-            DiagnosticWidgetFootprint.TWO_BY_TWO -> 8f
-            DiagnosticWidgetFootprint.THREE_BY_TWO -> 8.5f
-            DiagnosticWidgetFootprint.FOUR_BY_TWO -> 9f
-        }
+        val subtitleSize = 9f
         val stamp = DiagnosticWidgetTimestamp.format(snapshot.updatedAtMillis)
         val density = context.resources.displayMetrics.density
         val frameWidthPx = (dimensions.widthDp * density).roundToInt().coerceAtLeast(1)
@@ -126,6 +134,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.matrix_pulse_icon, colors.borderPrimary)
             setTextColor(R.id.matrix_updated_at, colors.palette.secondary)
             setTextColor(R.id.widget_settings_button, colors.borderPrimary)
+            setContentDescription(R.id.widget_settings_button, "Setelan widget Diagnostik")
             setTextViewText(R.id.widget_settings_button, "⚙")
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_SP, 16f)
             setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
@@ -156,10 +165,15 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setViewVisibility(valueId, View.VISIBLE)
                     setViewVisibility(subtitleId, if (metric.subtitle.isEmpty()) View.GONE else View.VISIBLE)
                     setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, labelSize)
+                    val selectedValueSize = fontSelection.sizesSp.getOrElse(index) { 11f }
                     setTextViewTextSize(
                         valueId,
                         TypedValue.COMPLEX_UNIT_SP,
-                        fontSelection.sizesSp.getOrElse(index) { 11f }
+                        if (stackedHero && metric.metric == WidgetMetric.BATTERY_STATUS) {
+                            selectedValueSize.coerceAtMost(12.5f)
+                        } else {
+                            selectedValueSize
+                        }
                     )
                     setTextViewTextSize(subtitleId, TypedValue.COMPLEX_UNIT_SP, subtitleSize)
                     setTextColor(labelId, colors.palette.secondary)
@@ -169,6 +183,11 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             }
 
             val showFrame = effective.frameStyle != WidgetFrameStyle.NONE
+            setViewVisibility(R.id.matrix_updated_at, if (stackedHero) View.GONE else View.VISIBLE)
+            if (!stackedHero) {
+                // The 48dp header Gear overlaps the top metric row vertically; reserve its horizontal footprint.
+                setViewPadding(R.id.matrix_row_top, 0, 0, (48f * density).roundToInt(), 0)
+            }
             if (stackedHero) {
                 setViewVisibility(R.id.matrix_two_metric_rows, View.VISIBLE)
                 setViewVisibility(R.id.matrix_grid_rows, View.GONE)
@@ -284,11 +303,8 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         metric: WidgetMetric,
         telemetry: WidgetTelemetrySnapshot
     ): String = when (metric) {
-        WidgetMetric.BATTERY_STATUS -> {
-            val percent = telemetry.batteryPercent?.coerceIn(0, 100)?.let { "$it%" }
-                ?: WidgetTelemetryFormatter.PLACEHOLDER_DASH
-            "$percent · ${WidgetTelemetryFormatter.batteryChargeLabel(telemetry)}"
-        }
+        WidgetMetric.BATTERY_STATUS -> telemetry.batteryPercent?.coerceIn(0, 100)?.let { "$it%" }
+            ?: WidgetTelemetryFormatter.PLACEHOLDER_DASH
         WidgetMetric.SOH_PERCENT -> telemetry.sohPercent
             ?.takeIf { it.isFinite() }
             ?.coerceIn(0f, 100f)?.roundToInt()?.let { "$it%" } ?: WidgetTelemetryFormatter.PLACEHOLDER_DASH

@@ -1,3 +1,15 @@
+## 2026-12-25 — CL2297+ DIAGNOSTIK Status Rows, Compact Gear & Preview
+
+- [x] Verified repository remote URL, exact branch HEAD `2107bc53c24742a5ac7994a4b00e84d5a184ae7a`, main branch SHA, and `minSdk = 26` before edits.
+- [x] Read AGENTS, Development Standards, Quality Checklist, Design, Anti-Slop Policy, Android Engineering Guide, Android Skills Index, ChatGPT Workflow, Build Provenance, Android `android-dev` / `android-testing` / `android-ux`, Compose, and Anti-Slop UI / Human skills.
+- [x] Audited Matrix and Tactical HUD providers, runtime/static layouts, config activity, per-widget configuration PendingIntent wiring, and relevant Robolectric tests.
+- [x] Preserved the shared gear PendingIntent mechanism and exact `appWidgetId` target.
+- [ ] Review the full candidate commit diff and verify all protected paths remain unchanged.
+- [ ] Run the full unit-test suite; expected 814 tests (812-test CL2297 baseline + 2 new regression tests), 0 failures/errors.
+- [ ] Verify Changelog Validation, Anti-Slop UI Audit Gate, and Build / Unit Tests / APK Provenance on the exact pushed HEAD.
+- [ ] Inspect all JUnit XML suites and verify the APK checksum against provenance/index artifacts.
+- [ ] Physical launcher QA on itel P55: DIAGNOSTIK 2×2 / 4×2, gear tap, 3-line Status Baterai at fontScale 1.0–1.3; Status Strip 2×1 / 3×1 / 4×1 with percentage and Gear; 150dp side-by-side settings preview.
+
 ## 2026-12-24 — DIAGNOSTIK Telemetry Matrix Frame, Divider & Responsive Hero
 
 - [x] Confirmed baseline branch HEAD 3cd39c20ec2a40c84d3073f9bd1ebf4b4cd40c24; exact-HEAD CI Run #51514330611 terminal SUCCESS for all three required jobs; inspected all 95 JUnit XML suites (784 passed, 0 failed/errors/skipped).

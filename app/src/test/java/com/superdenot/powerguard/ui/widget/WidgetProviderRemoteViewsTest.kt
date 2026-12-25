@@ -346,7 +346,8 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun widgetConfigurationPreviewUsesApprovedPrecisionAndMatrixHeights() {
         assertEquals(132, widgetPreviewHeightDp(PrecisionTelemetryWidgetProvider::class.java.name))
-        assertEquals(168, widgetPreviewHeightDp(TelemetryMatrixWidgetProvider::class.java.name))
+        assertEquals(150, widgetPreviewHeightDp(TelemetryMatrixWidgetProvider::class.java.name))
+        assertEquals(150, MATRIX_DUAL_PREVIEW_HEIGHT_DP)
         assertEquals(48, widgetPreviewHeightDp(TacticalHudWidgetProvider::class.java.name))
         assertEquals(148, widgetPreviewHeightDp(BentoDeckWidgetProvider::class.java.name))
         assertEquals("Setelan Widget · 2×1 Status Strip", tacticalHudConfigTitle(180))
@@ -720,6 +721,140 @@ class WidgetProviderRemoteViewsTest {
     }
 
 
+
+    @Test
+    fun diagnosticBatteryStatusUsesThreeSeparateRowsAndSafeUnknownFallbacks() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.CHARGING_ETA),
+            visibleMetrics = setOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.CHARGING_ETA)
+        )
+        data class StatusCase(
+            val status: BatteryChargeStatus,
+            val available: Boolean,
+            val expected: String
+        )
+        val cases = listOf(
+            StatusCase(BatteryChargeStatus.CHARGING, true, "Charging"),
+            StatusCase(BatteryChargeStatus.DISCHARGING, true, "Discharging"),
+            StatusCase(BatteryChargeStatus.FULL, true, "Full"),
+            StatusCase(BatteryChargeStatus.NOT_CHARGING, true, "Not Charging"),
+            StatusCase(BatteryChargeStatus.UNKNOWN, true, "—"),
+            StatusCase(BatteryChargeStatus.CHARGING, false, "—")
+        )
+        listOf(180 to 1731, 280 to 1732).forEach { (width, id) ->
+            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
+            cases.forEach { case ->
+                val data = snapshot.copy(telemetry = snapshot.telemetry.copy(
+                    batteryPercent = 36,
+                    batteryChargeStatus = case.status,
+                    isChargingStatusAvailable = case.available
+                ))
+                val view = TelemetryMatrixWidgetProvider()
+                    .createRemoteViews(context, data, id, config)
+                    .apply(context, FrameLayout(context))
+                assertEquals("Status Baterai", view.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
+                assertEquals("36%", view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+                assertEquals(case.expected, view.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
+                assertEquals(View.VISIBLE, view.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility)
+                assertFalse(view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString().contains("·"))
+                assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
+                assertEquals("Setelan widget Diagnostik", view.findViewById<View>(R.id.widget_settings_button).contentDescription)
+                if (width == 180) {
+                    assertEquals(View.GONE, view.findViewById<View>(R.id.matrix_updated_at).visibility)
+                }
+                val density = context.resources.displayMetrics.density
+                val widthPx = (width * density).toInt()
+                val heightPx = (110f * density).toInt()
+                view.measure(
+                    View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY)
+                )
+                view.layout(0, 0, widthPx, heightPx)
+                val cell = view.findViewById<View>(R.id.matrix_metric_cell_1)
+                listOf(
+                    R.id.matrix_metric_1_label,
+                    R.id.matrix_metric_1_value,
+                    R.id.matrix_metric_1_subtitle
+                ).forEach { textId ->
+                    val child = view.findViewById<View>(textId)
+                    assertTrue("Three-line Status Baterai child exceeds its cell: $textId", child.bottom <= cell.height)
+                }
+            }
+        }
+        val unknownPercent = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryPercent = null,
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true
+        ))
+        val missing = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, unknownPercent, 1731, config)
+            .apply(context, FrameLayout(context))
+        assertEquals("—", missing.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        val overRange = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = 140))
+        val clamped = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, overRange, 1731, config)
+            .apply(context, FrameLayout(context))
+        assertEquals("100%", clamped.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+
+        val scaledConfiguration = Configuration(context.resources.configuration).apply { fontScale = 1.3f }
+        val scaledContext = context.createConfigurationContext(scaledConfiguration)
+        setWidgetOptions(1733, TelemetryMatrixWidgetProvider::class.java, 180, 110, widgetContext = scaledContext)
+        val scaledData = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryPercent = 36,
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true
+        ))
+        val scaledView = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(scaledContext, scaledData, 1733, config)
+            .apply(scaledContext, FrameLayout(scaledContext))
+        val scaledDensity = scaledContext.resources.displayMetrics.density
+        val scaledWidth = (180f * scaledDensity).toInt()
+        val scaledHeight = (110f * scaledDensity).toInt()
+        scaledView.measure(
+            View.MeasureSpec.makeMeasureSpec(scaledWidth, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(scaledHeight, View.MeasureSpec.EXACTLY)
+        )
+        scaledView.layout(0, 0, scaledWidth, scaledHeight)
+        val scaledCell = scaledView.findViewById<View>(R.id.matrix_metric_cell_1)
+        listOf(
+            R.id.matrix_metric_1_label,
+            R.id.matrix_metric_1_value,
+            R.id.matrix_metric_1_subtitle
+        ).forEach { textId ->
+            val child = scaledView.findViewById<View>(textId)
+            assertTrue("fontScale=1.3 Status Baterai child exceeds its cell: $textId", child.bottom <= scaledCell.height)
+        }
+
+        val fourMetricConfig = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
+            visibleMetrics = setOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V)
+        )
+        setWidgetOptions(1734, TelemetryMatrixWidgetProvider::class.java, 180, 110)
+        val fourMetricCompact = TelemetryMatrixWidgetProvider()
+            .createRemoteViews(context, snapshot, 1734, fourMetricConfig)
+            .apply(context, FrameLayout(context))
+        val compactTopRow = fourMetricCompact.findViewById<LinearLayout>(R.id.matrix_row_top)
+        assertEquals((48f * context.resources.displayMetrics.density).toInt(), compactTopRow.paddingEnd)
+    }
+
+    @Test
+    fun diagnosticMetricTextViewsUseDefensiveUniformAutoSizing() {
+        listOf(R.layout.widget_telemetry_matrix, R.layout.widget_telemetry_matrix_two).forEach { layoutId ->
+            val view = LayoutInflater.from(context).inflate(layoutId, null)
+            listOf(
+                R.id.matrix_metric_1_label,
+                R.id.matrix_metric_1_value,
+                R.id.matrix_metric_1_subtitle
+            ).forEach { id ->
+                val text = view.findViewById<TextView>(id)
+                assertEquals(TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM, text.autoSizeTextType)
+                assertTrue(text.autoSizeMinTextSize > 0)
+                assertTrue(text.autoSizeMaxTextSize > text.autoSizeMinTextSize)
+                assertEquals(1f, text.autoSizeStepGranularity / context.resources.displayMetrics.scaledDensity, 0.5f)
+            }
+        }
+    }
+
     @Test fun telemetryMatrixWideFootprintUsesExpandedIndonesianCellLabels() {
         val id = 441
         setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, 280, 146)
@@ -831,8 +966,8 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(compactStatus.textSize <= 9.5f * scaledContext.resources.displayMetrics.density + 1f)
         assertTrue(compactMetric.textSize <= 9.5f * scaledContext.resources.displayMetrics.density + 1f)
         assertEquals(View.GONE, compact.findViewById<View>(R.id.hud_battery_tank).visibility)
-        assertEquals(View.GONE, compact.findViewById<View>(R.id.hud_battery_percent).visibility)
-        assertEquals(View.GONE, compact.findViewById<View>(R.id.widget_settings_button).visibility)
+        assertEquals(View.VISIBLE, compact.findViewById<View>(R.id.hud_battery_percent).visibility)
+        assertEquals(View.VISIBLE, compact.findViewById<View>(R.id.widget_settings_button).visibility)
     }
 
 @Test fun tacticalHudUsesExactTwoThreeAndFourColumnVisibilityAndMetricTiers() {
@@ -844,7 +979,7 @@ class WidgetProviderRemoteViewsTest {
             chargingEtaMinutes = 43L, isChargingEtaTracking = true, sohPercent = 88f
         ))
         val cases = listOf(
-            Triple(199, TacticalHudTier.COMPACT_2X1, View.GONE),
+            Triple(199, TacticalHudTier.COMPACT_2X1, View.VISIBLE),
             Triple(220, TacticalHudTier.MEDIUM_3X1, View.VISIBLE),
             Triple(320, TacticalHudTier.FULL_4X1, View.VISIBLE)
         )
@@ -856,7 +991,7 @@ class WidgetProviderRemoteViewsTest {
             val compact = tier == TacticalHudTier.COMPACT_2X1
             assertEquals(if (tier == TacticalHudTier.FULL_4X1) View.VISIBLE else View.GONE, view.findViewById<View>(R.id.hud_battery_tank).visibility)
             assertEquals(expectedPercentVisibility, view.findViewById<View>(R.id.hud_battery_percent).visibility)
-            assertEquals(if (compact) View.GONE else View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
             if (compact) {
                 val status = view.findViewById<TextView>(R.id.hud_battery_status)
                 val detail = view.findViewById<TextView>(R.id.hud_battery_status_detail)
@@ -866,6 +1001,7 @@ class WidgetProviderRemoteViewsTest {
                 val content = view.findViewById<LinearLayout>(R.id.hud_content_row)
                 val density = context.resources.displayMetrics.density
                 assertEquals("Charging", status.text.toString())
+                assertEquals("99%", view.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
                 assertEquals("+1907 mA · 39.4 °C", detail.text.toString())
                 assertTrue(metric.text.toString().contains("+8.1 W"))
                 assertTrue(metric.text.toString().contains("4.24 V"))
@@ -874,7 +1010,7 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals(View.VISIBLE, eta.visibility)
                 assertEquals("~43m", eta.text.toString())
                 assertEquals((8f * density).toInt(), content.paddingStart)
-                assertEquals((8f * density).toInt(), content.paddingEnd)
+                assertEquals((48f * density).toInt(), content.paddingEnd)
                 val w = (widthDp * density).toInt()
                 val h = (48f * density).toInt()
                 view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
@@ -913,6 +1049,14 @@ class WidgetProviderRemoteViewsTest {
                 }
             }
         }
+        val missingPercent = data.copy(telemetry = data.telemetry.copy(batteryPercent = null))
+        setWidgetOptions(1700, TacticalHudWidgetProvider::class.java, 199, 40)
+        val compactMissing = TacticalHudWidgetProvider()
+            .createRemoteViews(context, missingPercent, 1700, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        assertEquals("—%", compactMissing.findViewById<TextView>(R.id.hud_battery_percent).text.toString())
+        assertEquals(View.VISIBLE, compactMissing.findViewById<View>(R.id.hud_battery_percent).visibility)
+        assertEquals(View.VISIBLE, compactMissing.findViewById<View>(R.id.widget_settings_button).visibility)
     }
 
         @Test
