@@ -198,130 +198,186 @@ class DiagnosticWidgetRendererTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun threeAndFourMetricFontCandidatesCoverTheRequiredDiagnosticPayloads() {
-        val payloads = listOf(
+    fun allDiagnosticFootprintsKeepValuePayloadsInsideNativeTextBounds() {
+        val commonPayloads = listOf(
             "-2090 mA", "+2132 mA", "-10.5 W", "+10.5 W",
             "4.45 V", "42.5 °C", "100%", "Discharging",
-            "Not Charging", "Menghitung...", "~10j 59m",
-            "menuju penuh", "tersisa", "saat dipakai", "saat diisi"
+            "Not Charging", "~10j 59m"
         )
-        val expected = mapOf(
-            DiagnosticWidgetFootprint.TWO_BY_TWO to setOf(13f, 12f, 11f),
+        val compactPayloads = commonPayloads + "Hitung…"
+        val widePayloads = commonPayloads + "Menghitung..."
+        val expectedCandidates = mapOf(
+            DiagnosticWidgetFootprint.TWO_BY_TWO to setOf(13f, 12f, 11f, 10f),
             DiagnosticWidgetFootprint.THREE_BY_TWO to setOf(15f, 13f, 12f),
             DiagnosticWidgetFootprint.FOUR_BY_TWO to setOf(17f, 15f, 13f)
         )
-        val contexts = listOf(1.0f, 1.15f).map(::contextWithFontScale)
-        val allOverflows = mutableListOf<String>()
+        val dimensions = listOf(
+            DiagnosticWidgetFootprint.TWO_BY_TWO to 180,
+            DiagnosticWidgetFootprint.THREE_BY_TWO to 280,
+            DiagnosticWidgetFootprint.FOUR_BY_TWO to 320
+        )
+        val overflows = mutableListOf<String>()
 
-        contexts.forEach { measuredContext ->
+        listOf(1.0f, 1.15f).map(::contextWithFontScale).forEach { measuredContext ->
             val fontScale = measuredContext.resources.configuration.fontScale
             assertNativeFontScale(measuredContext, fontScale)
-            expected.forEach { (footprint, candidates) ->
-                val width = when (footprint) {
-                    DiagnosticWidgetFootprint.TWO_BY_TWO -> 180
-                    DiagnosticWidgetFootprint.THREE_BY_TWO -> 280
-                    DiagnosticWidgetFootprint.FOUR_BY_TWO -> 320
-                }
-                listOf(0f, 4f).forEach { doubleRimInset ->
+            dimensions.forEach { (footprint, widthDp) ->
+                val payloads = if (footprint == DiagnosticWidgetFootprint.TWO_BY_TWO) compactPayloads else widePayloads
+                listOf(0f, 4f).forEach { rimInsetDp ->
                     val available = DiagnosticWidgetTextSizer.availableWidthPx(
-                        width, measuredContext.resources.displayMetrics.density, footprint,
-                        hero = false, additionalHorizontalInsetDp = doubleRimInset
+                        widthDp, measuredContext.resources.displayMetrics.density, footprint,
+                        hero = false, additionalHorizontalInsetDp = rimInsetDp
                     )
                     payloads.forEach { payload ->
                         val selection = DiagnosticWidgetTextSizer.select(
                             measuredContext, listOf(payload), available, footprint, hero = false
                         )
-                        assertTrue(selection.sizesSp.single() in candidates)
-                        val overflowed = selection.overflowingValues.isNotEmpty()
-                        println(
-                            "DIAGNOSTIK_NATIVE_PAYLOAD: fontScale=$fontScale; footprint=$footprint; " +
-                                "widthDp=$width; doubleRimInsetDp=$doubleRimInset; text=$payload; " +
-                                "measuredPx=${selection.measuredWidthsPx.single()}; availablePx=$available; " +
-                                "selectedSp=${selection.sizesSp.single()}; overflow=$overflowed"
+                        assertTrue(
+                            "Unexpected candidate for $footprint / $payload: ${selection.sizesSp}",
+                            selection.sizesSp.single() in expectedCandidates.getValue(footprint)
                         )
-                        if (overflowed) {
-                            allOverflows +=
-                                "fontScale=$fontScale; footprint=$footprint; widthDp=$width; " +
-                                "doubleRimInsetDp=$doubleRimInset; text=$payload; " +
-                                "measuredPx=${selection.measuredWidthsPx.single()}; availablePx=$available; " +
-                                "selectedSp=${selection.sizesSp.single()}"
-                        } else {
-                            assertTrue(selection.overflowingValues.isEmpty())
+                        val measured = selection.measuredWidthsPx.single()
+                        val overflow = selection.overflowingValues.isNotEmpty()
+                        println(
+                            "DIAGNOSTIK_NATIVE_VALUE: fontScale=$fontScale; footprint=$footprint; " +
+                                "widthDp=$widthDp; rimInsetDp=$rimInsetDp; text=$payload; " +
+                                "selectedSp=${selection.sizesSp.single()}; measuredPx=$measured; " +
+                                "availablePx=$available; overflow=$overflow"
+                        )
+                        if (overflow) {
+                            overflows += "$footprint/$fontScale/rim=$rimInsetDp/$payload " +
+                                "measured=$measured available=$available sp=${selection.sizesSp.single()}"
                         }
                     }
                 }
             }
         }
-        println("DIAGNOSTIK_NATIVE_PAYLOAD_OVERFLOW_TOTAL: ${allOverflows.size}")
-        allOverflows.forEach { println("DIAGNOSTIK_NATIVE_PAYLOAD_OVERFLOW: $it") }
-        if (allOverflows.isEmpty()) assertTrue(allOverflows.isEmpty())
+        println("DIAGNOSTIK_NATIVE_VALUE_OVERFLOW_TOTAL: ${overflows.size}")
+        overflows.forEach { println("DIAGNOSTIK_NATIVE_VALUE_OVERFLOW: $it") }
+        assertTrue("Overflow ditemukan: ${overflows.joinToString(" | ")}", overflows.isEmpty())
     }
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun compactMultiMetricMenghitungMeasurementIsReportedAtFontScaleOnePointOneFive() {
-        val contexts = listOf(1.0f, 1.15f).map(::contextWithFontScale)
-        contexts.forEach { scaledContext ->
-            val fontScale = scaledContext.resources.configuration.fontScale
-            assertNativeFontScale(scaledContext, fontScale)
-            val footprint = DiagnosticWidgetFootprint.TWO_BY_TWO
-            val density = scaledContext.resources.displayMetrics.density
-            val width11 = measureNativeTextPx(scaledContext, "Menghitung...", 11f)
-            val width13 = measureNativeTextPx(scaledContext, "Menghitung...", 13f)
-            assertTrue("Native width at 13sp must exceed 11sp", width13 > width11)
-            assertTrue("Native width at 11sp must exceed 13px", width11 > 13f)
-
-            listOf(0f, 4f).forEach { doubleRimInset ->
+    fun compactHeroKeepsCanonicalMenghitungTextAndFitsNativePayloads() {
+        listOf(1.0f, 1.15f).map(::contextWithFontScale).forEach { measuredContext ->
+            val fontScale = measuredContext.resources.configuration.fontScale
+            assertNativeFontScale(measuredContext, fontScale)
+            listOf(0f, 4f).forEach { rimInsetDp ->
                 val available = DiagnosticWidgetTextSizer.availableWidthPx(
-                    180, density, footprint, hero = false,
-                    additionalHorizontalInsetDp = doubleRimInset
+                    180, measuredContext.resources.displayMetrics.density,
+                    DiagnosticWidgetFootprint.TWO_BY_TWO, hero = true,
+                    additionalHorizontalInsetDp = rimInsetDp
                 )
+                val values = listOf("-2090 mA", "Menghitung...")
                 val selection = DiagnosticWidgetTextSizer.select(
-                    scaledContext,
-                    listOf("Menghitung...", "-2090 mA", "-10.5 W", "4.45 V"),
-                    available,
-                    footprint,
-                    hero = false
+                    measuredContext, values, available, DiagnosticWidgetFootprint.TWO_BY_TWO, hero = true
                 )
                 println(
-                    "DIAGNOSTIK_NATIVE_2X2_MEASUREMENT: fontScale=$fontScale; " +
-                        "density=$density; scaledDensity=${scaledContext.resources.displayMetrics.scaledDensity}; " +
-                        "doubleRimInsetDp=$doubleRimInset; availableWidthPx=$available; " +
-                        "MenghitungAt11spWidthPx=$width11; MenghitungAt13spWidthPx=$width13; " +
-                        "selectedWidthPx=${selection.measuredWidthsPx.first()}; " +
-                        "selectedSp=${selection.sizesSp.first()}; " +
-                        "overflowAtSelected=${selection.overflowingValues.contains("Menghitung...")}"
+                    "DIAGNOSTIK_NATIVE_HERO_2X2: fontScale=$fontScale; rimInsetDp=$rimInsetDp; " +
+                        "texts=$values; selectedSp=${selection.sizesSp}; measuredPx=${selection.measuredWidthsPx}; " +
+                        "availablePx=$available; overflow=${selection.overflowingValues.isNotEmpty()}"
                 )
-                if (selection.overflowingValues.isEmpty()) {
-                    assertTrue(selection.overflowingValues.isEmpty())
+                assertTrue("Hero 2×2 overflow: ${selection.overflowingValues}", selection.overflowingValues.isEmpty())
+            }
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun allRuntimeHeadersAndEtaSubtitlesFitAtTheirInstalledTextSizes() {
+        val dimensions = listOf(
+            Triple(DiagnosticWidgetFootprint.TWO_BY_TWO, 180, 10.5f to 8f),
+            Triple(DiagnosticWidgetFootprint.THREE_BY_TWO, 280, 12f to 8.5f),
+            Triple(DiagnosticWidgetFootprint.FOUR_BY_TWO, 320, 12f to 9f)
+        )
+        val subtitles = listOf("menuju penuh", "tersisa", "saat dipakai", "saat diisi")
+        listOf(1.0f, 1.15f).map(::contextWithFontScale).forEach { measuredContext ->
+            val fontScale = measuredContext.resources.configuration.fontScale
+            assertNativeFontScale(measuredContext, fontScale)
+            dimensions.forEach { (footprint, widthDp, sizes) ->
+                val (headerSp, subtitleSp) = sizes
+                listOf(0f, 4f).forEach { rimInsetDp ->
+                    val headerAvailable = (
+                        widthDp - 16f - rimInsetDp * 2f - 12f - 16f - 48f
+                    ) * measuredContext.resources.displayMetrics.density
+                    val headerWidth = measureNativeTextPx(measuredContext, "DIAGNOSTIK", headerSp)
+                    val staticXmlHeaderWidth = measureNativeTextPx(measuredContext, "DIAGNOSTIK", 11f)
+                    println(
+                        "DIAGNOSTIK_NATIVE_HEADER: fontScale=$fontScale; footprint=$footprint; " +
+                            "rimInsetDp=$rimInsetDp; text=DIAGNOSTIK; runtimeSp=$headerSp; " +
+                            "xmlStaticSp=11; measuredPx=$headerWidth; xmlStaticMeasuredPx=$staticXmlHeaderWidth; " +
+                            "availablePx=$headerAvailable; fits=${headerWidth <= headerAvailable}"
+                    )
+                    assertTrue(
+                        "Header overflow: $footprint / $fontScale / rim=$rimInsetDp / " +
+                            "measured=$headerWidth / available=$headerAvailable",
+                        headerWidth <= headerAvailable
+                    )
+                    val metricAvailable = DiagnosticWidgetTextSizer.availableWidthPx(
+                        widthDp, measuredContext.resources.displayMetrics.density,
+                        footprint, hero = false, additionalHorizontalInsetDp = rimInsetDp
+                    )
+                    subtitles.forEach { subtitle ->
+                        val subtitleWidth = measureNativeTextPx(measuredContext, subtitle, subtitleSp, bold = false)
+                        println(
+                            "DIAGNOSTIK_NATIVE_SUBTITLE: fontScale=$fontScale; footprint=$footprint; " +
+                                "rimInsetDp=$rimInsetDp; text=$subtitle; runtimeSp=$subtitleSp; " +
+                                "measuredPx=$subtitleWidth; availablePx=$metricAvailable; " +
+                                "fits=${subtitleWidth <= metricAvailable}"
+                        )
+                        assertTrue(
+                            "Subtitle overflow: $subtitle / $subtitleSp sp / $footprint / " +
+                                "fontScale=$fontScale / rim=$rimInsetDp; measured=$subtitleWidth " +
+                                "available=$metricAvailable",
+                            subtitleWidth <= metricAvailable
+                        )
+                    }
                 }
             }
         }
+    }
 
-        val scaledContext = contextWithFontScale(1.15f)
-        val density = scaledContext.resources.displayMetrics.density
-        listOf(0f, 4f).forEach { doubleRimInset ->
-            val metricAvailable = DiagnosticWidgetTextSizer.availableWidthPx(
-                180, density, DiagnosticWidgetFootprint.TWO_BY_TWO,
-                hero = false, additionalHorizontalInsetDp = doubleRimInset
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun compactNonHeroSizerMatchesThreeDpCellPaddingAndTenSpFloor() {
+        val scaled = contextWithFontScale(1.15f)
+        assertNativeFontScale(scaled, 1.15f)
+        assertEquals(71.5f, DiagnosticWidgetTextSizer.availableWidthPx(
+            180, 1f, DiagnosticWidgetFootprint.TWO_BY_TWO, hero = false
+        ), 0.01f)
+        assertEquals(67.5f, DiagnosticWidgetTextSizer.availableWidthPx(
+            180, 1f, DiagnosticWidgetFootprint.TWO_BY_TWO,
+            hero = false, additionalHorizontalInsetDp = 4f
+        ), 0.01f)
+
+        val width11 = measureNativeTextPx(scaled, "Menghitung...", 11f)
+        val width13 = measureNativeTextPx(scaled, "Menghitung...", 13f)
+        assertTrue("Native width at 13sp must exceed 11sp", width13 > width11)
+        assertTrue("Native width at 11sp must exceed 13px", width11 > 13f)
+
+        listOf(0f, 4f).forEach { rimInsetDp ->
+            val available = DiagnosticWidgetTextSizer.availableWidthPx(
+                180, scaled.resources.displayMetrics.density, DiagnosticWidgetFootprint.TWO_BY_TWO,
+                hero = false, additionalHorizontalInsetDp = rimInsetDp
             )
-            val headerAvailable = (
-                180f - 16f - doubleRimInset * 2f - 12f - 16f - 48f
-            ) * density
-            val headerWidth = measureNativeTextPx(scaledContext, "DIAGNOSTIK", 10.5f)
+            val selection = DiagnosticWidgetTextSizer.select(
+                scaled, listOf("Hitung…", "Not Charging", "Discharging"),
+                available, DiagnosticWidgetFootprint.TWO_BY_TWO, hero = false
+            )
+            val hitungAt10 = measureNativeTextPx(scaled, "Hitung…", 10f)
             println(
-                "DIAGNOSTIK_NATIVE_HEADER: fontScale=1.15; doubleRimInsetDp=$doubleRimInset; " +
-                    "text=DIAGNOSTIK; sp=10.5; measuredPx=$headerWidth; " +
-                    "availablePx=$headerAvailable; fits=${headerWidth <= headerAvailable}"
+                "DIAGNOSTIK_NATIVE_2X2_MEASUREMENT: fontScale=1.15; rimInsetDp=$rimInsetDp; " +
+                    "availablePx=$available; MenghitungOriginalAt11spPx=$width11; " +
+                    "MenghitungOriginalAt13spPx=$width13; HitungAt10spPx=$hitungAt10; " +
+                    "selectedSp=${selection.sizesSp}; measuredPx=${selection.measuredWidthsPx}; " +
+                    "overflow=${selection.overflowingValues}"
             )
-            listOf("menuju penuh", "saat diisi", "saat dipakai").forEach { subtitle ->
-                val subtitleWidth = measureNativeTextPx(scaledContext, subtitle, 8f, bold = false)
-                println(
-                    "DIAGNOSTIK_NATIVE_SUBTITLE: fontScale=1.15; doubleRimInsetDp=$doubleRimInset; " +
-                        "text=$subtitle; sp=8; measuredPx=$subtitleWidth; " +
-                        "availablePx=$metricAvailable; fits=${subtitleWidth <= metricAvailable}"
-                )
-            }
+            assertTrue(
+                "2×2 non-Hero overflow at 10sp floor: ${selection.overflowingValues}",
+                selection.overflowingValues.isEmpty()
+            )
+            assertTrue(selection.sizesSp.all { it in setOf(13f, 12f, 11f, 10f) })
         }
     }
 

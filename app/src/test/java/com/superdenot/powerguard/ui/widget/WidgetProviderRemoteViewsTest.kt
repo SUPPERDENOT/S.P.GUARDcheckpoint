@@ -1206,13 +1206,74 @@ class WidgetProviderRemoteViewsTest {
  val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("—",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("saat diisi",dv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,dv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("tersisa",dv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
  val chargingCalibrating=charging.copy(telemetry=charging.telemetry.copy(chargingEtaMinutes=null,isChargingEtaTracking=true))
  val chargingCalibratingView=TelemetryMatrixWidgetProvider().createRemoteViews(context,chargingCalibrating,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context))
- assertEquals("Menghitung...",chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+ assertEquals("Hitung…",chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
  assertEquals("menuju penuh",chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
  val dischargeCalibrating=dis.copy(telemetry=dis.telemetry.copy(dischargingEtaMinutes=null,batteryPercent=70,designCapacityMah=5000))
  val dischargeCalibratingView=TelemetryMatrixWidgetProvider().createRemoteViews(context,dischargeCalibrating,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context))
- assertEquals("Menghitung...",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+ assertEquals("Hitung…",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
  assertEquals("tersisa",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
 }
+
+    @Test
+    fun diagnosticCompactNonHeroEtaPaddingAndPreviewStayFootprintSpecific() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA, WidgetMetric.POWER_W),
+            visibleMetrics = setOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA, WidgetMetric.POWER_W)
+        )
+        val chargingCalibrating = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true, isPowerConnected = true,
+            chargingEtaMinutes = null, isChargingEtaTracking = true
+        ))
+        val provider = TelemetryMatrixWidgetProvider()
+        val density = context.resources.displayMetrics.density
+        val compactId = 1301
+        setWidgetOptions(compactId, TelemetryMatrixWidgetProvider::class.java, 180, 110)
+        val compact = provider.createRemoteViews(context, chargingCalibrating, compactId, config)
+            .apply(context, FrameLayout(context))
+        assertEquals("Hitung…", compact.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2).forEach { cellId ->
+            val cell = compact.findViewById<View>(cellId)
+            assertEquals(3f, cell.paddingStart / density, 0.5f)
+            assertEquals(3f, cell.paddingEnd / density, 0.5f)
+        }
+
+        val preview = provider.createPreviewRemoteViews(context, chargingCalibrating, compactId, config)
+            .apply(context, FrameLayout(context))
+        assertEquals("Hitung…", preview.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2).forEach { cellId ->
+            val cell = preview.findViewById<View>(cellId)
+            assertEquals(3f, cell.paddingStart / density, 0.5f)
+            assertEquals(3f, cell.paddingEnd / density, 0.5f)
+        }
+
+        listOf(280 to 1302, 320 to 1303).forEach { (width, id) ->
+            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
+            val wider = provider.createRemoteViews(context, chargingCalibrating, id, config)
+                .apply(context, FrameLayout(context))
+            assertEquals("Menghitung...", wider.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+            listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2).forEach { cellId ->
+                val cell = wider.findViewById<View>(cellId)
+                assertEquals(5f, cell.paddingStart / density, 0.5f)
+                assertEquals(5f, cell.paddingEnd / density, 0.5f)
+            }
+        }
+
+        val heroConfig = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA),
+            visibleMetrics = setOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA)
+        )
+        val heroId = 1304
+        setWidgetOptions(heroId, TelemetryMatrixWidgetProvider::class.java, 180, 110)
+        val hero = provider.createRemoteViews(context, chargingCalibrating, heroId, heroConfig)
+            .apply(context, FrameLayout(context))
+        assertEquals("Menghitung...", hero.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2).forEach { cellId ->
+            val cell = hero.findViewById<View>(cellId)
+            assertEquals(8f, cell.paddingStart / density, 0.5f)
+            assertEquals(8f, cell.paddingEnd / density, 0.5f)
+        }
+    }
 
     @Test
     fun telemetryMatrixShowsFallbackSubtitleWhenEtaIsUnavailable() {

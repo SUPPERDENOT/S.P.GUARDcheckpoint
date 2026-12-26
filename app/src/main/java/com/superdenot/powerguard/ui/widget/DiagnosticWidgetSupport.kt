@@ -279,7 +279,7 @@ internal object DiagnosticWidgetTextSizer {
             return (widthDp * density - outerInset - 16f * density).coerceAtLeast(1f)
         }
         val dividerAndGaps = 9f * density
-        val cellPadding = 10f * density
+        val cellPadding = (if (footprint == DiagnosticWidgetFootprint.TWO_BY_TWO && !hero) 6f else 10f) * density
         return ((widthDp * density - outerInset - dividerAndGaps) / 2f - cellPadding).coerceAtLeast(1f)
     }
 
@@ -353,6 +353,7 @@ internal object DiagnosticWidgetTextSizer {
         hero -> listOf(19f, 17f, 15f, 13f)
         footprint == DiagnosticWidgetFootprint.FOUR_BY_TWO -> listOf(17f, 15f, 13f)
         footprint == DiagnosticWidgetFootprint.THREE_BY_TWO -> listOf(15f, 13f, 12f)
+        footprint == DiagnosticWidgetFootprint.TWO_BY_TWO -> listOf(13f, 12f, 11f, 10f)
         else -> listOf(13f, 12f, 11f)
     }
 }

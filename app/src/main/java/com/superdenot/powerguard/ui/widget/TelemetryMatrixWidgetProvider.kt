@@ -46,7 +46,8 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             DiagnosticMetricText(
                 metric = metric,
                 label = diagnosticMetricLabel(metric),
-                value = value.ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH },
+                value = (if (compact && !hero && value == "Menghitung...") "Hitung…" else value)
+                    .ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH },
                 subtitle = subtitle
             )
         }
@@ -104,6 +105,18 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 horizontalInsetPx,
                 bottomInsetPx
             )
+            if (compact && !hero) {
+                val compactCellInsetPx = (3f * density).roundToInt()
+                listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2).forEach { cellId ->
+                    setViewPadding(
+                        cellId,
+                        compactCellInsetPx,
+                        compactCellInsetPx,
+                        compactCellInsetPx,
+                        compactCellInsetPx
+                    )
+                }
+            }
 
             if (frame != null) {
                 frame.density = context.resources.displayMetrics.densityDpi

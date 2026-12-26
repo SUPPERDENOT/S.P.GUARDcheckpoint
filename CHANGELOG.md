@@ -1,3 +1,11 @@
+## 2026-12-26 — DIAGNOSTIK 2×2 Native Overflow Resolution (Patch Stage 2)
+
+- Applied owner-approved Opsi A only to non-Hero 2×2: compact active ETA calibration text `Hitung…`, 10sp minimum value candidate, and 3dp horizontal padding on both metric cells.
+- Kept full `Menghitung...` on 3×2 / 4×2 and 2×2 Hero; canonical `Not Charging` and `Discharging` labels remain unchanged.
+- Synchronized runtime cell padding and TextSizer width budget; configuration preview follows the same provider path.
+- Added Native Graphics hard assertions for value payloads, runtime header sizes, ETA subtitles, fontScale 1.0 / 1.15, and no-rim / double-rim configurations.
+- Exact-HEAD CI, zero-overflow JUnit evidence, APK provenance/checksum, and physical itel P55 QA: pending verification.
+
 ## 2026-12-26 — DIAGNOSTIK Native Font Measurement & Metadata Alignment
 
 - Moved DIAGNOSTIK payload font-measurement tests to Robolectric NATIVE graphics mode and added scaledDensity/fontScale verification plus anti-false-green text-width sanity assertions.

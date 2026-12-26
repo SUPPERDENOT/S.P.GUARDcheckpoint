@@ -1,3 +1,12 @@
+## 2026-12-26 — DIAGNOSTIK 2×2 Overflow Resolution (Patch Stage 2)
+
+- [x] Applied owner-approved Opsi A only to non-Hero 2×2: active ETA calibration copy `Hitung…`, value candidates `13/12/11/10sp`, and 3dp horizontal padding per cell side.
+- [x] Kept full `Menghitung...` on 3×2 / 4×2 and 2×2 Hero; canonical `Not Charging` and `Discharging` labels remain unchanged.
+- [x] Applied compact cell padding through the provider so runtime RemoteViews and `createPreviewRemoteViews()` share the same path; wider tiers and Hero retain existing padding.
+- [x] Added Native Graphics hard assertions for value payloads, runtime header sizes, all ETA subtitles, both font scales, and no-rim / double-rim configurations.
+- [ ] **AC-6 OPEN pending exact-HEAD CI:** close the TextPaint overflow item only after Native Graphics reports zero overflow for every required combination.
+- [ ] Physical launcher QA on itel P55 for 2×2 / 3×2 / 4×2, frame styles, LIGHT / DARK / TRUE BLACK OLED, resizing, Gear hit target, and long ETA payloads: pending.
+
 ## 2026-12-26 — DIAGNOSTIK Native Font Measurement (Patch Stage 1)
 
 - [x] Replaced the Robolectric legacy-graphics font-measurement tests with per-test `@GraphicsMode(GraphicsMode.Mode.NATIVE)` coverage; added scaledDensity/fontScale assertions and anti-false-green width sanity checks.
