@@ -1,15 +1,23 @@
+## 2026-12-26 — DIAGNOSTIK AC-6 Closure (CL2312)
+
+- [x] Exact-HEAD CI Run #2312 (51903606804) on 084cc0387493fe870e9f551ba4a75dd6e282273d: all three gates SUCCESS.
+- [x] JUnit review: 96 suites, 815 passed, 0 failed, 0 errors, 0 skipped; DiagnosticWidgetRendererTest 15/15 passed.
+- [x] Native Graphics hard assertions report zero overflow across 2×2 / 3×2 / 4×2, fontScale 1.0 / 1.15, no-rim / double-rim, including Hero, all headers, and all ETA subtitles.
+- [x] 2×2 non-Hero at fontScale 1.15 with 4dp rim: Not Charging 65px / 67.5px, Discharging 64px / 67.5px, and Hitung… 56px / 67.5px; no 2dp fallback required.
+- [ ] Physical launcher QA on itel P55 remains pending; CI success does not substitute for device verification.
+
 ## 2026-12-26 — DIAGNOSTIK Hero Payload Coverage
 
 - [x] Expanded Native Graphics 2×2 Hero coverage to every required value payload, including full `Menghitung...`, at fontScale 1.0 / 1.15 and no-rim / double-rim.
 - [x] Asserted that Hero selection retains its existing candidate set and produces no overflow for each payload.
-- [ ] AC-6 remains OPEN pending exact-HEAD CI zero-overflow evidence across non-Hero, Hero, headers, and subtitles.
+- [x] AC-6 PASS — exact-HEAD Run #2312 verified zero overflow for non-Hero, Hero, headers, and subtitles.
 - [ ] Physical launcher QA on itel P55 remains pending.
 
 ## 2026-12-26 — DIAGNOSTIK Compact Padding Row-Coverage Review
 
 - [x] Extended the 2×2 non-Hero runtime padding override to all four metric cells, including the lower row used by three- and four-metric configurations.
 - [x] Extended runtime, preview, and wider-tier regression assertions to cover all four cell IDs; Hero retains its separate 8dp layout padding.
-- [ ] AC-6 remains OPEN until exact-HEAD Native Graphics CI confirms zero value, header, and subtitle overflow in all required combinations.
+- [x] AC-6 PASS — exact-HEAD Run #2312 confirmed zero value, header, and subtitle overflow in all required combinations.
 - [ ] Physical launcher QA on itel P55 remains pending.
 
 ## 2026-12-26 — DIAGNOSTIK 2×2 Overflow Resolution (Patch Stage 2)
@@ -18,7 +26,7 @@
 - [x] Kept full `Menghitung...` on 3×2 / 4×2 and 2×2 Hero; canonical `Not Charging` and `Discharging` labels remain unchanged.
 - [x] Applied compact cell padding through the provider so runtime RemoteViews and `createPreviewRemoteViews()` share the same path; wider tiers and Hero retain existing padding.
 - [x] Added Native Graphics hard assertions for value payloads, runtime header sizes, all ETA subtitles, both font scales, and no-rim / double-rim configurations.
-- [ ] **AC-6 OPEN pending exact-HEAD CI:** close the TextPaint overflow item only after Native Graphics reports zero overflow for every required combination.
+- [x] **AC-6 PASS:** exact-HEAD Run #2312 Native Graphics hard assertions report zero TextPaint overflow in every required combination.
 - [ ] Physical launcher QA on itel P55 for 2×2 / 3×2 / 4×2, frame styles, LIGHT / DARK / TRUE BLACK OLED, resizing, Gear hit target, and long ETA payloads: pending.
 
 ## 2026-12-26 — DIAGNOSTIK Native Font Measurement (Patch Stage 1)
@@ -27,8 +35,8 @@
 - [x] Added native stdout measurements for every required payload across 2×2 / 3×2 / 4×2, fontScale 1.0 / 1.15, and no-rim / double-rim insets; added separate 2×2 `Menghitung...`, header, and ETA-subtitle measurements.
 - [x] Normalized the three static picker preview text sizes from dp to sp.
 - [x] Aligned the DIAGNOSTIK design metadata with the current app-widget XML metadata.
-- [ ] Inspect the exact-HEAD CI JUnit XML `system-out` and decide the measured 2×2 / fontScale=1.15 overflow cases. **AC-6 remains OPEN** until the owner accepts a concrete resolution for every genuine overflow; no font reduction or copy change is implied by this patch.
-- [ ] Exact-HEAD Changelog Validation, Anti-Slop UI Audit Gate, Build / Unit Tests / APK Provenance, complete JUnit XML review, and APK SHA-256 verification: pending CI.
+- [x] Inspected exact-HEAD Run #2312 JUnit XML `system-out`; owner-approved Opsi A resolved the measured 2×2 / fontScale=1.15 cases with zero remaining overflow.
+- [x] Exact-HEAD Run #2312 Changelog Validation, Anti-Slop UI Audit Gate, Build / Unit Tests / APK Provenance, JUnit XML review, and APK SHA-256 verification: SUCCESS.
 - [ ] Physical launcher QA on itel P55 for 2×2 / 3×2 / 4×2, frame styles, LIGHT / DARK / TRUE BLACK OLED, resizing, Gear hit target, and long ETA payloads: pending.
 
 ## 2026-12-24 — DIAGNOSTIK Telemetry Matrix Frame, Divider & Responsive Hero
@@ -44,7 +52,7 @@
 - [ ] Run Anti-Slop UI Audit Gate and inspect exact-HEAD terminal status.
 - [ ] Run all JUnit suites; inspect every JUnit XML file and any failed-job logs.
 - [ ] Verify Build, Unit Tests & APK Provenance and SHA-256 if all gates pass.
-- [ ] Resolve/report any 2×2 / fontScale=1.15 Menghitung... TextPaint overflow before declaring AC-6 PASS.
+- [x] Resolved 2×2 / fontScale=1.15 overflow with owner-approved Opsi A; Run #2312 Native Graphics confirms zero overflow and AC-6 PASS.
 - [ ] Physical launcher QA on itel P55 for 2×2 / 3×2 / 4×2, all BINGKAI styles, LIGHT / DARK / TRUE BLACK OLED, resizing, Gear hit target, and long ETA payloads: pending.
 
 ## 2026-12-24 — Status Strip All-Tier Centering, Typography & Clipping Correction

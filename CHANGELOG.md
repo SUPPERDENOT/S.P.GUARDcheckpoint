@@ -1,3 +1,10 @@
+## 2026-12-26 — DIAGNOSTIK AC-6 Verified (CL2312)
+
+- Exact-HEAD Run #2312 (51903606804) on 084cc0387493fe870e9f551ba4a75dd6e282273d: all three CI gates SUCCESS; 96 JUnit suites, 815 passed, 0 failed/errors/skipped.
+- Native Graphics hard assertions report zero overflow across all required 2×2 / 3×2 / 4×2 value payloads, Hero payloads, runtime headers, ETA subtitles, fontScale 1.0 / 1.15, and no-rim / double-rim cases.
+- Verified APK SHA-256: 51144fa87588e3211d582b10bf7f87e8c2723de700841283b1934c0b760866d2; checksum matches the APK checksum file and both provenance records.
+- AC-6 is closed; physical itel P55 launcher QA remains pending.
+
 ## 2026-12-26 — DIAGNOSTIK Hero Native Payload Coverage
 
 - Expanded 2×2 Hero Native Graphics checks from a representative pair to every required value payload, including full `Menghitung...`, across both font scales and both rim conditions.
@@ -12,7 +19,7 @@
 
 ## 2026-12-26 — DIAGNOSTIK 2×2 Native Overflow Resolution (Patch Stage 2)
 
-- Applied owner-approved Opsi A only to non-Hero 2×2: compact active ETA calibration text `Hitung…`, 10sp minimum value candidate, and 3dp horizontal padding on both metric cells.
+- Applied owner-approved Opsi A only to non-Hero 2×2: compact active ETA calibration text `Hitung…`, 10sp minimum value candidate, and 3dp horizontal padding on all four metric cells.
 - Kept full `Menghitung...` on 3×2 / 4×2 and 2×2 Hero; canonical `Not Charging` and `Discharging` labels remain unchanged.
 - Synchronized runtime cell padding and TextSizer width budget; configuration preview follows the same provider path.
 - Added Native Graphics hard assertions for value payloads, runtime header sizes, ETA subtitles, fontScale 1.0 / 1.15, and no-rim / double-rim configurations.
@@ -22,7 +29,7 @@
 
 - Moved DIAGNOSTIK payload font-measurement tests to Robolectric NATIVE graphics mode and added scaledDensity/fontScale verification plus anti-false-green text-width sanity assertions.
 - Added stdout telemetry for every required metric payload across all three footprints, both font scales, and both rim-inset cases; added dedicated native measurements for 2×2 Menghitung..., DIAGNOSTIK header, and ETA subtitles.
-- Kept the runtime font candidates and copy unchanged. Any native overflow is recorded for owner review; AC-6 remains open pending a decision backed by the exact CI JUnit XML.
+- Stage 1 intentionally retained the original runtime candidates and copy until native measurements were available; the owner-approved Stage 2 Opsi A subsequently resolved the measured 2×2 non-Hero overflow.
 - Normalized the three static Telemetry Matrix picker-preview text sizes from dp to sp.
 - Aligned the DIAGNOSTIK design-system resize metadata with the current widget provider XML.
 - CI, exact-HEAD JUnit XML, APK provenance/checksum, and physical launcher QA: pending verification.
