@@ -1,3 +1,9 @@
+## 2026-12-26 — DIAGNOSTIK Hero Native Payload Coverage
+
+- Expanded 2×2 Hero Native Graphics checks from a representative pair to every required value payload, including full `Menghitung...`, across both font scales and both rim conditions.
+- Added hard no-overflow and unchanged Hero candidate assertions for each payload.
+- Exact-HEAD CI verification remains pending.
+
 ## 2026-12-26 — DIAGNOSTIK Compact Padding Row-Coverage Follow-up
 
 - Extended the 2×2 non-Hero 3dp horizontal padding override to all four metric cells, including the lower row used by three- and four-metric layouts.

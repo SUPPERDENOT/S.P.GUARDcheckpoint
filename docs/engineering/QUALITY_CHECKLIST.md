@@ -1,3 +1,10 @@
+## 2026-12-26 — DIAGNOSTIK Hero Payload Coverage
+
+- [x] Expanded Native Graphics 2×2 Hero coverage to every required value payload, including full `Menghitung...`, at fontScale 1.0 / 1.15 and no-rim / double-rim.
+- [x] Asserted that Hero selection retains its existing candidate set and produces no overflow for each payload.
+- [ ] AC-6 remains OPEN pending exact-HEAD CI zero-overflow evidence across non-Hero, Hero, headers, and subtitles.
+- [ ] Physical launcher QA on itel P55 remains pending.
+
 ## 2026-12-26 — DIAGNOSTIK Compact Padding Row-Coverage Review
 
 - [x] Extended the 2×2 non-Hero runtime padding override to all four metric cells, including the lower row used by three- and four-metric configurations.

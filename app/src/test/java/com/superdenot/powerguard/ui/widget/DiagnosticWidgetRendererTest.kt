@@ -269,16 +269,27 @@ class DiagnosticWidgetRendererTest {
                     DiagnosticWidgetFootprint.TWO_BY_TWO, hero = true,
                     additionalHorizontalInsetDp = rimInsetDp
                 )
-                val values = listOf("-2090 mA", "Menghitung...")
-                val selection = DiagnosticWidgetTextSizer.select(
-                    measuredContext, values, available, DiagnosticWidgetFootprint.TWO_BY_TWO, hero = true
+                val heroPayloads = listOf(
+                    "-2090 mA", "+2132 mA", "-10.5 W", "+10.5 W",
+                    "4.45 V", "42.5 °C", "100%", "Discharging",
+                    "Not Charging", "~10j 59m", "Menghitung..."
                 )
-                println(
-                    "DIAGNOSTIK_NATIVE_HERO_2X2: fontScale=$fontScale; rimInsetDp=$rimInsetDp; " +
-                        "texts=$values; selectedSp=${selection.sizesSp}; measuredPx=${selection.measuredWidthsPx}; " +
-                        "availablePx=$available; overflow=${selection.overflowingValues.isNotEmpty()}"
-                )
-                assertTrue("Hero 2×2 overflow: ${selection.overflowingValues}", selection.overflowingValues.isEmpty())
+                heroPayloads.forEach { payload ->
+                    val values = listOf(payload, "-2090 mA")
+                    val selection = DiagnosticWidgetTextSizer.select(
+                        measuredContext, values, available, DiagnosticWidgetFootprint.TWO_BY_TWO, hero = true
+                    )
+                    println(
+                        "DIAGNOSTIK_NATIVE_HERO_2X2: fontScale=$fontScale; rimInsetDp=$rimInsetDp; " +
+                            "text=$payload; selectedSp=${selection.sizesSp}; measuredPx=${selection.measuredWidthsPx}; " +
+                            "availablePx=$available; overflow=${selection.overflowingValues.isNotEmpty()}"
+                    )
+                    assertTrue(
+                        "Hero 2×2 overflow for $payload: ${selection.overflowingValues}",
+                        selection.overflowingValues.isEmpty()
+                    )
+                    assertTrue(selection.sizesSp.all { it in setOf(19f, 17f, 15f, 13f) })
+                }
             }
         }
     }
