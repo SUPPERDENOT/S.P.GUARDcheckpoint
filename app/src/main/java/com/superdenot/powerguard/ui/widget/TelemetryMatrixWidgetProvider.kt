@@ -107,7 +107,12 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             )
             if (compact && !hero) {
                 val compactCellInsetPx = (3f * density).roundToInt()
-                listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2).forEach { cellId ->
+                listOf(
+                    R.id.matrix_metric_cell_1,
+                    R.id.matrix_metric_cell_2,
+                    R.id.matrix_metric_cell_3,
+                    R.id.matrix_metric_cell_4
+                ).forEach { cellId ->
                     setViewPadding(
                         cellId,
                         compactCellInsetPx,

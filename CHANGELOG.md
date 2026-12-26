@@ -1,3 +1,9 @@
+## 2026-12-26 — DIAGNOSTIK Compact Padding Row-Coverage Follow-up
+
+- Extended the 2×2 non-Hero 3dp horizontal padding override to all four metric cells, including the lower row used by three- and four-metric layouts.
+- Expanded RemoteViews regression coverage for all four cells in runtime and preview, while preserving 5dp wider-tier and 8dp Hero padding.
+- Exact-HEAD CI and Native Graphics zero-overflow verification: pending.
+
 ## 2026-12-26 — DIAGNOSTIK 2×2 Native Overflow Resolution (Patch Stage 2)
 
 - Applied owner-approved Opsi A only to non-Hero 2×2: compact active ETA calibration text `Hitung…`, 10sp minimum value candidate, and 3dp horizontal padding on both metric cells.

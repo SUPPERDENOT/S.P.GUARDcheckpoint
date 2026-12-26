@@ -1,3 +1,10 @@
+## 2026-12-26 — DIAGNOSTIK Compact Padding Row-Coverage Review
+
+- [x] Extended the 2×2 non-Hero runtime padding override to all four metric cells, including the lower row used by three- and four-metric configurations.
+- [x] Extended runtime, preview, and wider-tier regression assertions to cover all four cell IDs; Hero retains its separate 8dp layout padding.
+- [ ] AC-6 remains OPEN until exact-HEAD Native Graphics CI confirms zero value, header, and subtitle overflow in all required combinations.
+- [ ] Physical launcher QA on itel P55 remains pending.
+
 ## 2026-12-26 — DIAGNOSTIK 2×2 Overflow Resolution (Patch Stage 2)
 
 - [x] Applied owner-approved Opsi A only to non-Hero 2×2: active ETA calibration copy `Hitung…`, value candidates `13/12/11/10sp`, and 3dp horizontal padding per cell side.

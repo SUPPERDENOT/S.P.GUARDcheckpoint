@@ -1232,7 +1232,10 @@ class WidgetProviderRemoteViewsTest {
         val compact = provider.createRemoteViews(context, chargingCalibrating, compactId, config)
             .apply(context, FrameLayout(context))
         assertEquals("Hitung…", compact.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
-        listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2).forEach { cellId ->
+        listOf(
+            R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2,
+            R.id.matrix_metric_cell_3, R.id.matrix_metric_cell_4
+        ).forEach { cellId ->
             val cell = compact.findViewById<View>(cellId)
             assertEquals(3f, cell.paddingStart / density, 0.5f)
             assertEquals(3f, cell.paddingEnd / density, 0.5f)
@@ -1241,7 +1244,10 @@ class WidgetProviderRemoteViewsTest {
         val preview = provider.createPreviewRemoteViews(context, chargingCalibrating, compactId, config)
             .apply(context, FrameLayout(context))
         assertEquals("Hitung…", preview.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
-        listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2).forEach { cellId ->
+        listOf(
+            R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2,
+            R.id.matrix_metric_cell_3, R.id.matrix_metric_cell_4
+        ).forEach { cellId ->
             val cell = preview.findViewById<View>(cellId)
             assertEquals(3f, cell.paddingStart / density, 0.5f)
             assertEquals(3f, cell.paddingEnd / density, 0.5f)
@@ -1252,7 +1258,10 @@ class WidgetProviderRemoteViewsTest {
             val wider = provider.createRemoteViews(context, chargingCalibrating, id, config)
                 .apply(context, FrameLayout(context))
             assertEquals("Menghitung...", wider.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
-            listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2).forEach { cellId ->
+            listOf(
+            R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2,
+            R.id.matrix_metric_cell_3, R.id.matrix_metric_cell_4
+        ).forEach { cellId ->
                 val cell = wider.findViewById<View>(cellId)
                 assertEquals(5f, cell.paddingStart / density, 0.5f)
                 assertEquals(5f, cell.paddingEnd / density, 0.5f)
