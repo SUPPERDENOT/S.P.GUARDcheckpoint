@@ -54,7 +54,7 @@ Home-screen widgets are bounded Industrial Instrument surfaces with four distinc
   - Preserve the strict two-column composition: the left telemetry stack carries SPG BATERAI, battery percentage, charge status, valid ETA, selected companion metrics, and timestamp; the right column carries an upright battery-level tank, never SOH.
 
 - **3. Telemetry Matrix — Configurable Metric Grid (`2×2` to `4×2`, Locked Two Rows):**
-  - Metadata bounds: `resizeMode="horizontal|vertical"`, `minResizeWidth="110dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="146dp"`.
+  - Metadata bounds: `resizeMode="horizontal"`, `minResizeWidth="180dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="134dp"`, `targetCellWidth="3"`, and `targetCellHeight="2"`.
   - Show all 2–4 user-selected metrics in saved ^ / v order at 2×2, 3×2, and 4×2. Two metrics use Hero mode: stacked in one column at 2×2, two columns at 3×2/4×2. Three metrics use a vertical divider across the upper pair plus a horizontal divider above the full-width lower metric; four metrics use a cross divider.
   - Keep the header plain (~ DIAGNOSTIK left, 48×48dp Gear right), with no status pill, percentage, or ETA. The HH:mm snapshot stamp is centered at the bottom. Do not add rounded sub-tiles inside the widget.
   - Resolve fill and border from one DIAGNOSTIK-only 20dp outer-radius token and current widget bounds. List Tipis and List Gradasi use a 1.5dp outer stroke; List Ganda uses a 1.5dp outer stroke, 2.75dp clear gap, and 1dp inner stroke at 60% alpha. Tanpa List has no border and keeps the same fill clipping radius.

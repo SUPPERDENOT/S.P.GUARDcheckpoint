@@ -1,3 +1,12 @@
+## 2026-12-26 — DIAGNOSTIK Native Font Measurement & Metadata Alignment
+
+- Moved DIAGNOSTIK payload font-measurement tests to Robolectric NATIVE graphics mode and added scaledDensity/fontScale verification plus anti-false-green text-width sanity assertions.
+- Added stdout telemetry for every required metric payload across all three footprints, both font scales, and both rim-inset cases; added dedicated native measurements for 2×2 Menghitung..., DIAGNOSTIK header, and ETA subtitles.
+- Kept the runtime font candidates and copy unchanged. Any native overflow is recorded for owner review; AC-6 remains open pending a decision backed by the exact CI JUnit XML.
+- Normalized the three static Telemetry Matrix picker-preview text sizes from dp to sp.
+- Aligned the DIAGNOSTIK design-system resize metadata with the current widget provider XML.
+- CI, exact-HEAD JUnit XML, APK provenance/checksum, and physical launcher QA: pending verification.
+
 ## 2026-12-25 — Widget Contracts Clarification & Frozen Metadata
 
 - Corrected the Status Strip zero-diff inventory to eight exclusive paths and use the full baseline SHA in API compare instructions.

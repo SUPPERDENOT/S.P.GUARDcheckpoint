@@ -1,3 +1,13 @@
+## 2026-12-26 — DIAGNOSTIK Native Font Measurement (Patch Stage 1)
+
+- [x] Replaced the Robolectric legacy-graphics font-measurement tests with per-test `@GraphicsMode(GraphicsMode.Mode.NATIVE)` coverage; added scaledDensity/fontScale assertions and anti-false-green width sanity checks.
+- [x] Added native stdout measurements for every required payload across 2×2 / 3×2 / 4×2, fontScale 1.0 / 1.15, and no-rim / double-rim insets; added separate 2×2 `Menghitung...`, header, and ETA-subtitle measurements.
+- [x] Normalized the three static picker preview text sizes from dp to sp.
+- [x] Aligned the DIAGNOSTIK design metadata with the current app-widget XML metadata.
+- [ ] Inspect the exact-HEAD CI JUnit XML `system-out` and decide the measured 2×2 / fontScale=1.15 overflow cases. **AC-6 remains OPEN** until the owner accepts a concrete resolution for every genuine overflow; no font reduction or copy change is implied by this patch.
+- [ ] Exact-HEAD Changelog Validation, Anti-Slop UI Audit Gate, Build / Unit Tests / APK Provenance, complete JUnit XML review, and APK SHA-256 verification: pending CI.
+- [ ] Physical launcher QA on itel P55 for 2×2 / 3×2 / 4×2, frame styles, LIGHT / DARK / TRUE BLACK OLED, resizing, Gear hit target, and long ETA payloads: pending.
+
 ## 2026-12-24 — DIAGNOSTIK Telemetry Matrix Frame, Divider & Responsive Hero
 
 - [x] Confirmed baseline branch HEAD 3cd39c20ec2a40c84d3073f9bd1ebf4b4cd40c24; exact-HEAD CI Run #51514330611 terminal SUCCESS for all three required jobs; inspected all 95 JUnit XML suites (784 passed, 0 failed/errors/skipped).
