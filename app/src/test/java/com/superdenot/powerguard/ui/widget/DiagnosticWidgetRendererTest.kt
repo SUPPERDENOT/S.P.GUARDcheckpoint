@@ -395,7 +395,8 @@ class DiagnosticWidgetRendererTest {
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun statusThreeLineTypographyMeasuresOfficialAndStressMatrixWithoutHiddenOverflow() {
-        val widths = listOf(140, 160, 180, 210, 240, 280, 320)
+        val officialWidths = listOf(160, 180, 210, 240, 280, 320)
+        val stressWidths = listOf(140)
         val payloads = listOf(
             Triple("Status Baterai", "100%", "Discharging"),
             Triple("Status Baterai", "99%", "Charging"),
@@ -404,12 +405,18 @@ class DiagnosticWidgetRendererTest {
             Triple("Estimasi Penuh", "Hitung…", "menuju penuh"),
             Triple("Estimasi Penuh", "Menghitung...", "menuju penuh")
         )
-        var horizontal = 0
-        var vertical = 0
+        val density = context.resources.displayMetrics.density
+        assertEquals(26.5f, DiagnosticWidgetTextSizer.availableCellHeightPx(110, density) / density, 0.01f)
+        assertEquals(22.5f, DiagnosticWidgetTextSizer.availableCellHeightPx(110, density, 8f) / density, 0.01f)
+        assertEquals(34.5f, DiagnosticWidgetTextSizer.availableCellHeightPx(134, density, 8f) / density, 0.01f)
+        var officialHorizontal = 0
+        var officialVertical = 0
+        var fallbackCount = 0
         listOf(1.0f, 1.15f).forEach { scale ->
             val measuredContext = contextWithFontScale(scale)
             assertNativeFontScale(measuredContext, scale)
-            widths.forEach { widthDp ->
+            (officialWidths + stressWidths).forEach { widthDp ->
+                val official = widthDp in officialWidths
                 val footprint = DiagnosticWidgetSizeResolver.footprint(widthDp)
                 listOf(110, 134).forEach { heightDp ->
                     listOf(0f, 4f).forEach { rim ->
@@ -417,12 +424,13 @@ class DiagnosticWidgetRendererTest {
                             widthDp, measuredContext.resources.displayMetrics.density, footprint, false,
                             additionalHorizontalInsetDp = rim
                         )
+                        // Runtime double-rim content padding is balanced at 4dp top + 4dp bottom.
                         val availableHeight = DiagnosticWidgetTextSizer.availableCellHeightPx(
                             heightDp, measuredContext.resources.displayMetrics.density,
-                            if (rim > 0f) 10f else 0f
+                            if (rim > 0f) 8f else 0f
                         )
                         payloads.forEach { (label, value, subtitle) ->
-                            val result = DiagnosticWidgetTextSizer.selectThreeLineTypography(
+                            val measuredThreeLine = DiagnosticWidgetTextSizer.selectThreeLineTypography(
                                 measuredContext, label, value, subtitle, availableWidth, availableHeight,
                                 footprint, DiagnosticWidgetTextSizer.labelSizeSp(footprint, false), 13f,
                                 when (footprint) {
@@ -431,22 +439,43 @@ class DiagnosticWidgetRendererTest {
                                     DiagnosticWidgetFootprint.FOUR_BY_TWO -> 9f
                                 }
                             )
-                            if (result.overflowsHorizontally) horizontal++
-                            if (result.overflowsVertically) vertical++
-                            println("DIAGNOSTIK_NATIVE_MATRIX: widthDp=$widthDp; heightDp=$heightDp; fontScale=$scale; rim=$rim; " +
-                                "payload=$value|$subtitle; floorValueSp=8; floorSubtitleSp=6; " +
-                                "selected=${result.labelSp}/${result.valueSp}/${result.subtitleSp}; " +
-                                "widths=${result.measuredWidthsPx}; heights=${result.measuredHeightsPx}; " +
-                                "availableWidth=${result.availableWidthPx}; availableHeight=${result.availableHeightPx}; " +
-                                "overflowH=${result.overflowsHorizontally}; overflowV=${result.overflowsVertically}")
+                            val useFallback = measuredThreeLine.overflowsVertically
+                            val renderedValue = if (useFallback && label == "Status Baterai") {
+                                diagnosticBatteryStatusFallbackValue(value, subtitle)
+                            } else value
+                            val rendered = if (useFallback) {
+                                fallbackCount++
+                                DiagnosticWidgetTextSizer.selectThreeLineTypography(
+                                    measuredContext, label, renderedValue, "",
+                                    availableWidth, availableHeight, footprint,
+                                    DiagnosticWidgetTextSizer.labelSizeSp(footprint, false),
+                                    measuredThreeLine.valueSp, 6f
+                                )
+                            } else measuredThreeLine
+                            if (rendered.overflowsHorizontally) {
+                                if (official) officialHorizontal++
+                            }
+                            if (rendered.overflowsVertically) {
+                                if (official) officialVertical++
+                            }
+                            println("DIAGNOSTIK_NATIVE_MATRIX: contract=${if (official) "official" else "stress"}; " +
+                                "widthDp=$widthDp; heightDp=$heightDp; fontScale=$scale; rim=$rim; " +
+                                "payload=$value|$subtitle; floorSp=7/8/6; " +
+                                "layout=${if (useFallback) "2-line-fallback" else "3-line"}; " +
+                                "selected=${rendered.labelSp}/${rendered.valueSp}/${rendered.subtitleSp}; " +
+                                "widths=${rendered.measuredWidthsPx}; heights=${rendered.measuredHeightsPx}; " +
+                                "availableWidth=${rendered.availableWidthPx}; availableHeight=${rendered.availableHeightPx}; " +
+                                "overflowH=${rendered.overflowsHorizontally}; overflowV=${rendered.overflowsVertically}; " +
+                                "rawThreeLineOverflowV=${measuredThreeLine.overflowsVertically}")
                         }
                     }
                 }
             }
         }
-        println("DIAGNOSTIK_NATIVE_OVERFLOW_TOTAL: horizontal=$horizontal; vertical=$vertical")
-        assertEquals("Horizontal overflow count", 0, horizontal)
-        assertTrue("Vertical measurement count must be reported", vertical >= 0)
+        println("DIAGNOSTIK_NATIVE_OFFICIAL_OVERFLOW_TOTAL: horizontal=$officialHorizontal; vertical=$officialVertical; twoLineFallbacks=$fallbackCount")
+        println("DIAGNOSTIK_NATIVE_STRESS_WIDTHS: 140dp results are diagnostic only and are not part of the official resize contract.")
+        assertEquals("Official horizontal overflow (160–320dp)", 0, officialHorizontal)
+        assertEquals("Official vertical overflow after constrained-height fallback (160–320dp)", 0, officialVertical)
     }
 
     @Test

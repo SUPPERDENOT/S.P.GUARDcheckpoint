@@ -73,16 +73,32 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         }
         val availableCellHeight = DiagnosticWidgetTextSizer.availableCellHeightPx(
             dimensions.heightDp, context.resources.displayMetrics.density,
-            additionalVerticalInsetDp = if (effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM) 10f else 0f
+            additionalVerticalInsetDp = if (effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM) 8f else 0f
         )
-        val threeLineTypography = renderedMetrics.mapIndexedNotNull { index, metric ->
-            if (metric.subtitle.isEmpty()) return@mapIndexedNotNull null
-            index to DiagnosticWidgetTextSizer.selectThreeLineTypography(
-                context, metric.label, metric.value, metric.subtitle,
-                availableWidth, availableCellHeight, footprint, labelSize,
-                fontSelection.sizesSp.getOrElse(index) { 11f }, subtitleSize
-            )
-        }.toMap()
+        val resolvedMetricLayouts = renderedMetrics.mapIndexed { index, metric ->
+            if (metric.subtitle.isEmpty()) {
+                metric to null
+            } else {
+                val measured = DiagnosticWidgetTextSizer.selectThreeLineTypography(
+                    context, metric.label, metric.value, metric.subtitle,
+                    availableWidth, availableCellHeight, footprint, labelSize,
+                    fontSelection.sizesSp.getOrElse(index) { 11f }, subtitleSize
+                )
+                if (measured.overflowsVertically) {
+                    val fallbackValue = if (metric.metric == WidgetMetric.BATTERY_STATUS) {
+                        diagnosticBatteryStatusFallbackValue(metric.value, metric.subtitle)
+                    } else metric.value
+                    val fallbackTypography = DiagnosticWidgetTextSizer.selectThreeLineTypography(
+                        context, metric.label, fallbackValue, "",
+                        availableWidth, availableCellHeight, footprint, labelSize,
+                        measured.valueSp, subtitleSize
+                    )
+                    metric.copy(value = fallbackValue, subtitle = "") to fallbackTypography
+                } else {
+                    metric to measured
+                }
+            }
+        }
         val stamp = DiagnosticWidgetTimestamp.format(snapshot.updatedAtMillis)
         val density = context.resources.displayMetrics.density
         val frameWidthPx = (dimensions.widthDp * density).roundToInt().coerceAtLeast(1)
@@ -109,7 +125,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             val doubleRim = effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM
             val horizontalInsetPx = if (doubleRim) (4f * density).roundToInt() else 0
             val topInsetPx = if (doubleRim) (4f * density).roundToInt() else 0
-            val bottomInsetPx = if (doubleRim) (6f * density).roundToInt() else 0
+            val bottomInsetPx = if (doubleRim) (4f * density).roundToInt() else 0
             setViewPadding(
                 R.id.matrix_content_container,
                 horizontalInsetPx,
@@ -172,7 +188,8 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             )
             slots.forEachIndexed { index, ids ->
                 val (cellId, labelId, valueId, subtitleId) = ids
-                val metric = renderedMetrics.getOrNull(index)
+                val resolvedMetric = resolvedMetricLayouts.getOrNull(index)
+                val metric = resolvedMetric?.first
                 setViewVisibility(cellId, if (metric == null) View.GONE else View.VISIBLE)
                 if (metric == null) {
                     setViewVisibility(labelId, View.GONE)
@@ -185,7 +202,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setViewVisibility(labelId, View.VISIBLE)
                     setViewVisibility(valueId, View.VISIBLE)
                     setViewVisibility(subtitleId, if (metric.subtitle.isEmpty()) View.GONE else View.VISIBLE)
-                    val typography = threeLineTypography[index]
+                    val typography = resolvedMetric?.second
                     setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, typography?.labelSp ?: labelSize)
                     setTextViewTextSize(
                         valueId, TypedValue.COMPLEX_UNIT_SP,
@@ -316,7 +333,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
     private fun diagnosticBatteryStatusPresentation(
         telemetry: WidgetTelemetrySnapshot
     ): Pair<String, String> {
-        val percent = telemetry.batteryPercent?.takeIf { it in 0..100 }?.let { "$it%" }
+        val percent = telemetry.batteryPercent?.takeIf { it >= 0 }?.coerceAtMost(100)?.let { "$it%" }
         val status = WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
             .ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH }
         return if (percent != null) percent to status else status to ""

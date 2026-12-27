@@ -1,3 +1,13 @@
+## 2026-12-27 — DIAGNOSTIK Constrained-Height and Touch-Target Verification
+
+- [x] Double-rim vertical content inset is 4dp top + 4dp bottom; 110dp and 134dp height budgets are evaluated with the matching 8dp total rim inset.
+- [x] Three-line typography retains the 7/8/6sp floors; only measured vertical overflow uses the two-line fallback, while 134dp retains the three-line layout when it fits.
+- [x] Gear target is explicitly 48dp × 22dp within the visual header; no 48dp overlay is placed over metric-row hit areas.
+- [x] Battery percentage 150 clamps to 100%; null and -1 remain Unknown; null current telemetry is asserted.
+- [x] Native Graphics official contract covers 160–320dp with hard zero horizontal/vertical overflow assertions; 140dp remains a separately logged stress width.
+- [ ] Exact-HEAD Android CI and artifact verification: pending.
+- [ ] Physical itel P55 launcher QA: NOT RUN.
+
 ## 2026-12-27 — DIAGNOSTIK Status Layout and Gear
 
 - [x] Battery Status uses label/value/subtitle; metrics without subtitles remain two lines and Estimasi Penuh retains its three-line presentation.

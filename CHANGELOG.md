@@ -1,3 +1,13 @@
+## 2026-12-27 — DIAGNOSTIK Constrained-Height, Gear, and Battery Status Correction
+
+- [x] Corrected double-rim vertical inset from 4dp + 6dp to balanced 4dp + 4dp; the per-cell budget now subtracts 4dp rather than 5dp for the rim.
+- [x] Preserved the 22dp visual header, 18dp tinted reference gear, accessibility description, and explicit 48dp × 22dp header-only touch target; no overlay extends into the metric rows.
+- [x] Kept typography floors at label 7sp, value 8sp, subtitle 6sp; vertical overflow now switches to a measured two-line fallback instead of clipping/ellipsis in three-line mode.
+- [x] Added official 160–320dp horizontal/vertical zero-overflow assertions and separate 140dp stress diagnostics; added 110dp fallback and 134dp three-line RemoteViews coverage.
+- [x] Battery percent now preserves null/negative sentinel values as Unknown and clamps non-negative values above 100 to 100%; current-null assertion remains in the same regression path.
+- [x] Updated DIAGNOSTIK-only layout, battery status, header geometry, and parent gear-container assertions; Status Strip assertions are unchanged.
+- [ ] Exact-HEAD Android CI (all three jobs), JUnit XML review, Debug APK provenance/SHA-256, and physical itel P55 QA: pending.
+
 ## 2026-12-27 — DIAGNOSTIK Battery Status, Gear, and Native Text Sizing
 
 - [x] Split Battery Status into label, percentage value, and charge-state subtitle; preserve status as value when percentage is unavailable.

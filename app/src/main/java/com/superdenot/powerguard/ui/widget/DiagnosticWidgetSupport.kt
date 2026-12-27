@@ -260,6 +260,16 @@ internal object DiagnosticWidgetFrameRenderer {
     }
 }
 
+internal fun diagnosticBatteryStatusFallbackValue(value: String, subtitle: String): String {
+    val compactStatus = when (subtitle) {
+        "Discharging" -> "Disch."
+        "Charging" -> "Chg."
+        "Not Charging" -> "Idle"
+        else -> subtitle
+    }
+    return if (compactStatus.isBlank()) value else "$value · $compactStatus"
+}
+
 internal data class DiagnosticFontSelection(
     val sizesSp: List<Float>,
     val availableWidthPx: Float,
