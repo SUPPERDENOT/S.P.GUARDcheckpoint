@@ -5,6 +5,8 @@
 - [x] Gear target is explicitly 48dp × 22dp within the visual header; no 48dp overlay is placed over metric-row hit areas.
 - [x] Battery percentage 150 clamps to 100%; null and -1 remain Unknown; null current telemetry is asserted.
 - [x] Native Graphics official contract covers 160–320dp with hard zero horizontal/vertical overflow assertions; 140dp remains a separately logged stress width.
+- [x] CL2317 JUnit review: 818 total; 810 passed, 8 failed, 0 errors/skipped. Seven affected DIAGNOSTIK RemoteViews tests were using LEGACY graphics while the measured StaticLayout contract is verified in NATIVE graphics; the remaining failure was the old 6dp bottom-inset assertion.
+- [x] Switched those seven DIAGNOSTIK tests to NATIVE graphics and updated the double-rim assertion to 4dp bottom padding.
 - [ ] Exact-HEAD Android CI and artifact verification: pending.
 - [ ] Physical itel P55 launcher QA: NOT RUN.
 

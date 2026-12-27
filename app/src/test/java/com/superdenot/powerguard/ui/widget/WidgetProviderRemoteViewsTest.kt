@@ -753,7 +753,9 @@ class WidgetProviderRemoteViewsTest {
         }
     }
 
-    @Test fun matrixUsesEffectiveWidth260DpForExpandedLabelsAndDurationOnlyEta() {
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun matrixUsesEffectiveWidth260DpForExpandedLabelsAndDurationOnlyEta() {
         val config = WidgetConfig(
             metricOrder = listOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
             visibleMetrics = setOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V)
@@ -1198,7 +1200,9 @@ class WidgetProviderRemoteViewsTest {
         assertSharedSigns(com.superdenot.powerguard.domain.model.BatteryChargeStatus.NOT_CHARGING, -13, -0.4f, "-13 mA", "-0.4 W")
     }
 
-    @Test fun telemetryMatrixPreservesSelectedEtaMetricAndUsesChargeStateLabels() {
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun telemetryMatrixPreservesSelectedEtaMetricAndUsesChargeStateLabels() {
  val cfg=WidgetConfig(metricOrder=listOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W),visibleMetrics=setOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W))
  val charging=snapshot.copy(telemetry=snapshot.telemetry.copy(batteryChargeStatus=com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,isChargingStatusAvailable=true,isPowerConnected=true,chargingEtaMinutes=36L,isChargingEtaTracking=true))
  val cv=TelemetryMatrixWidgetProvider().createRemoteViews(context,charging,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("~36m",cv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("menuju penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,cv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",cv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("—",cv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("saat dipakai",cv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString());assertEquals(View.VISIBLE,cv.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
@@ -1288,6 +1292,7 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun telemetryMatrixShowsFallbackSubtitleWhenEtaIsUnavailable() {
         val unavailable = snapshot.copy(telemetry = snapshot.telemetry.copy(
             batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,
@@ -1494,7 +1499,9 @@ class WidgetProviderRemoteViewsTest {
         assertFalse(store.read().permissionGranted)
     }
 
-    @Test fun telemetryMatrixBatteryStatusAndAvailableEtaRenderOnTwoLines() {
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun telemetryMatrixBatteryStatusAndAvailableEtaRenderOnTwoLines() {
         val now = System.currentTimeMillis()
         val discharge = snapshot.copy(telemetry = snapshot.telemetry.copy(
             batteryPercent = 70,
@@ -2056,7 +2063,9 @@ class WidgetProviderRemoteViewsTest {
     }
 
 
-    @Test fun diagnosticEtaKeepsTwoOrderedSlotsAcrossAllFiveCanonicalStates() {
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun diagnosticEtaKeepsTwoOrderedSlotsAcrossAllFiveCanonicalStates() {
         val config = WidgetConfig(
             metricOrder = listOf(WidgetMetric.CHARGING_ETA, WidgetMetric.BATTERY_ETA),
             visibleMetrics = setOf(WidgetMetric.CHARGING_ETA, WidgetMetric.BATTERY_ETA)
@@ -2147,7 +2156,9 @@ class WidgetProviderRemoteViewsTest {
     }
 
 
-    @Test fun diagnosticUnavailableMetricsUseDashAndPercentValuesClampToZeroThroughOneHundred() {
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun diagnosticUnavailableMetricsUseDashAndPercentValuesClampToZeroThroughOneHundred() {
         val config = WidgetConfig(
             metricOrder = listOf(
                 WidgetMetric.BATTERY_STATUS,
@@ -2202,7 +2213,9 @@ class WidgetProviderRemoteViewsTest {
     }
 
 
-    @Test fun diagnosticLightPreviewAndHomescreenShareSnapshotClockAndEtaFallback() {
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun diagnosticLightPreviewAndHomescreenShareSnapshotClockAndEtaFallback() {
         val config = WidgetConfig(
             brightnessMode = WidgetBrightnessMode.LIGHT,
             metricOrder = listOf(WidgetMetric.CHARGING_ETA, WidgetMetric.BATTERY_ETA),
@@ -2249,7 +2262,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(4f, container.paddingLeft / density, 0.5f)
         assertEquals(4f, container.paddingTop / density, 0.5f)
         assertEquals(4f, container.paddingRight / density, 0.5f)
-        assertEquals(6f, container.paddingBottom / density, 0.5f)
+        assertEquals(4f, container.paddingBottom / density, 0.5f)
 
         val thin = render(TelemetryMatrixWidgetProvider(), config = WidgetConfig(frameStyle = WidgetFrameStyle.THEME_RIM))
         val thinContainer = thin.findViewById<View>(R.id.matrix_content_container)
