@@ -29,6 +29,7 @@
         android:orientation="vertical">
 
         <LinearLayout
+            android:id="@+id/matrix_header_row"
             android:layout_width="match_parent"
             android:layout_height="22dp"
             android:clipChildren="false"
@@ -60,27 +61,9 @@
                 android:textSize="11sp"
                 android:textStyle="bold" />
             <FrameLayout
+                android:id="@+id/matrix_header_gear_reservation"
                 android:layout_width="48dp"
-                android:layout_height="22dp">
-                <TextView
-                    android:id="@+id/widget_settings_button"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:contentDescription="Setelan widget Diagnostik"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:text=""
-                    android:textSize="16sp" />
-                <ImageView
-                    android:id="@+id/matrix_settings_icon"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Setelan widget Diagnostik"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/widget_ref_settings_icon" />
-            </FrameLayout>
+                android:layout_height="22dp" />
         </LinearLayout>
 
         <LinearLayout
@@ -284,4 +267,36 @@
             android:text="12:45"
             android:textSize="9sp" />
     </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/matrix_settings_overlay"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+        <TextView
+            android:id="@+id/matrix_settings_icon"
+            android:layout_width="48dp"
+            android:layout_height="22dp"
+            android:layout_gravity="top|center_horizontal"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="⚙"
+            android:textSize="14dp" />
+    </FrameLayout>
+    <TextView
+        android:id="@+id/widget_settings_button"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:gravity="center"
+        android:contentDescription="Setelan widget Diagnostik"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text=""
+        android:importantForAccessibility="yes" />
 </FrameLayout>

@@ -1,3 +1,12 @@
+## 2026-12-27 — DIAGNOSTIK Gear Hit Target and Glyph Alignment
+
+- [x] Gear glyph is plain ⚙ U+2699, TextView, 14dp via DIP units, includeFontPadding=false, tinted from palette.accent.
+- [x] Settings hit target is root-level 48dp × 48dp and independent of the non-clickable decorative overlay; 48dp header reservation remains.
+- [x] Geometry assertions validate 22dp from card right edge in normal mode and 22dp from inner-rim right edge in double-rim mode.
+- [x] fontScale 1.35 and independent settings/card PendingIntent dispatch are covered by regression tests.
+- [ ] Exact-HEAD unit tests, build, all CI jobs, JUnit XML, and APK provenance: pending.
+- [ ] Physical Samsung / itel P55 / OPPO launcher glyph comparison: NOT RUN.
+
 ## 2026-12-27 — DIAGNOSTIK Constrained-Height and Touch-Target Verification
 
 - [x] Double-rim vertical content inset is 4dp top + 4dp bottom; 110dp and 134dp height budgets are evaluated with the matching 8dp total rim inset.

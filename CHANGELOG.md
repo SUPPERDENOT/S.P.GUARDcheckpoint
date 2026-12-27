@@ -1,3 +1,13 @@
+## 2026-12-27 — DIAGNOSTIK Gear Hit Target and Glyph Alignment
+
+- [x] Replaced the DIAGNOSTIK reference ImageView glyph with plain Unicode ⚙ (U+2699), rendered at 14dp using TypedValue.COMPLEX_UNIT_DIP and palette.accent.
+- [x] Separated the root-level 48dp × 48dp settings hit target from its non-clickable 48dp decorative overlay; retained the 48dp header reservation.
+- [x] Normal mode uses overlay paddingStart 4dp / paddingEnd 0dp; glyph center is asserted 22dp from the visible card right edge.
+- [x] Double-rim mode keeps the overlay outside the inset content container and uses paddingStart 0dp / paddingEnd 4dp / paddingTop 4dp; glyph center is asserted 22dp from the inner rim right edge.
+- [x] Added fontScale 1.35 coverage and separate settings/card PendingIntent dispatch assertions.
+- [ ] Exact-HEAD Android CI, JUnit XML inspection, and APK provenance/checksum: pending.
+- [ ] Physical launcher comparison on Samsung, itel P55, and OPPO: pending.
+
 ## 2026-12-27 — DIAGNOSTIK Constrained-Height, Gear, and Battery Status Correction
 
 - [x] Corrected double-rim vertical inset from 4dp + 6dp to balanced 4dp + 4dp; the per-cell budget now subtracts 4dp rather than 5dp for the rim.

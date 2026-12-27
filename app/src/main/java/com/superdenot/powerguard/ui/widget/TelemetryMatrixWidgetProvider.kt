@@ -133,6 +133,16 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 horizontalInsetPx,
                 bottomInsetPx
             )
+            // The decorative overlay is outside the inset content container.
+            val overlayStartInsetPx = if (doubleRim) 0 else (4f * density).roundToInt()
+            val overlayEndInsetPx = if (doubleRim) (4f * density).roundToInt() else 0
+            setViewPadding(
+                R.id.matrix_settings_overlay,
+                overlayStartInsetPx,
+                topInsetPx,
+                overlayEndInsetPx,
+                0
+            )
             if (compact && !hero) {
                 val compactCellInsetPx = (3f * density).roundToInt()
                 listOf(
@@ -171,13 +181,14 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.matrix_header, colors.palette.foreground)
             setTextColor(R.id.matrix_pulse_icon, colors.borderPrimary)
             setTextColor(R.id.matrix_updated_at, colors.palette.secondary)
-            setTextColor(R.id.widget_settings_button, colors.borderPrimary)
+            setTextColor(R.id.widget_settings_button, colors.palette.accent)
             setTextViewText(R.id.widget_settings_button, "")
             setContentDescription(R.id.widget_settings_button, "Setelan widget Diagnostik")
-            setImageViewResource(R.id.matrix_settings_icon, R.drawable.widget_ref_settings_icon)
-            setInt(R.id.matrix_settings_icon, "setColorFilter", colors.borderPrimary)
-            setContentDescription(R.id.matrix_settings_icon, "Setelan widget Diagnostik")
+            setTextViewText(R.id.matrix_settings_icon, "⚙")
+            setTextViewTextSize(R.id.matrix_settings_icon, TypedValue.COMPLEX_UNIT_DIP, 14f)
+            setTextColor(R.id.matrix_settings_icon, colors.palette.accent)
             setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
+            setViewVisibility(R.id.matrix_settings_overlay, View.VISIBLE)
             setViewVisibility(R.id.matrix_settings_icon, View.VISIBLE)
 
             val slots = listOf(

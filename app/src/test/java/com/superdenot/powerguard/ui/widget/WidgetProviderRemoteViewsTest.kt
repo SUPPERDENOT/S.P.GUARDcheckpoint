@@ -62,6 +62,17 @@ class WidgetProviderRemoteViewsTest {
         config: WidgetConfig = WidgetConfig()
     ): View = provider.createRemoteViews(context, snapshot, id, config).apply(context, FrameLayout(context))
 
+    private fun measureAndLayoutWidget(view: View, widthDp: Int = 280, heightDp: Int = 146) {
+        val density = view.resources.displayMetrics.density
+        val widthPx = (widthDp * density).toInt()
+        val heightPx = (heightDp * density).toInt()
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY)
+        )
+        view.layout(0, 0, widthPx, heightPx)
+    }
+
     private fun setWidgetOptions(
         id: Int, provider: Class<*>, width: Int, height: Int,
         maxWidth: Int = width, maxHeight: Int = height,
@@ -1828,6 +1839,20 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("—", matrix.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
     }
 
+    @Test fun diagnosticGearRemains14DpWhenSystemFontScaleChanges() {
+        val scaledConfiguration = Configuration(context.resources.configuration).apply {
+            fontScale = 1.35f
+        }
+        val scaledContext = context.createConfigurationContext(scaledConfiguration)
+        val view = TelemetryMatrixWidgetProvider().createRemoteViews(
+            scaledContext, snapshot, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()
+        ).apply(scaledContext, FrameLayout(scaledContext))
+        val icon = view.findViewById<TextView>(R.id.matrix_settings_icon)
+        assertEquals(1.35f, scaledContext.resources.configuration.fontScale, 0.01f)
+        assertEquals(14f, icon.textSize / scaledContext.resources.displayMetrics.density, 0.5f)
+        assertFalse(icon.includeFontPadding)
+    }
+
     @Test fun diagnosticHeaderGearFooterAndMetricCellsMatchTheLockedSurface() {
         val view = render(TelemetryMatrixWidgetProvider())
         assertEquals("~", view.findViewById<TextView>(R.id.matrix_pulse_icon).text.toString())
@@ -1835,22 +1860,46 @@ class WidgetProviderRemoteViewsTest {
         val diagnosticColors = DiagnosticWidgetStyleResolver.resolve(
             WidgetConfig(), snapshot.palette, snapshot.telemetry.temperatureCelsius
         )
-        assertEquals(diagnosticColors.borderPrimary, view.findViewById<TextView>(R.id.widget_settings_button).currentTextColor)
-        val gearIcon = view.findViewById<ImageView>(R.id.matrix_settings_icon)
-        assertEquals(18f, gearIcon.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-        assertEquals(18f, gearIcon.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
-        assertEquals("Setelan widget Diagnostik", gearIcon.contentDescription)
-        assertNotNull(gearIcon.colorFilter)
-        assertTrue(DiagnosticWidgetStyleResolver.contrastRatio(
-            diagnosticColors.borderPrimary, diagnosticColors.palette.background
-        ) >= 3.0)
-        assertEquals(diagnosticColors.borderPrimary, view.findViewById<TextView>(R.id.matrix_pulse_icon).currentTextColor)
-        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
         val density = context.resources.displayMetrics.density
-        val gear = view.findViewById<View>(R.id.widget_settings_button)
-        val gearContainer = gear.parent as FrameLayout
-        assertEquals(48f, gearContainer.layoutParams.width / density, 0.5f)
-        assertEquals(22f, gearContainer.layoutParams.height / density, 0.5f)
+        val accent = diagnosticColors.palette.accent
+        val gearIcon = view.findViewById<TextView>(R.id.matrix_settings_icon)
+        assertEquals("⚙", gearIcon.text.toString())
+        assertEquals(14f, gearIcon.textSize / density, 0.5f)
+        assertFalse(gearIcon.includeFontPadding)
+        assertEquals(accent, gearIcon.currentTextColor)
+        assertEquals(48f, gearIcon.layoutParams.width / density, 0.5f)
+        assertEquals(22f, gearIcon.layoutParams.height / density, 0.5f)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
+        assertEquals(accent, view.findViewById<TextView>(R.id.widget_settings_button).currentTextColor)
+        val root = view.findViewById<FrameLayout>(R.id.widget_root)
+        val target = view.findViewById<View>(R.id.widget_settings_button)
+        val overlayView = view.findViewById<FrameLayout>(R.id.matrix_settings_overlay)
+        val header = view.findViewById<View>(R.id.matrix_header_row)
+        val reservation = view.findViewById<View>(R.id.matrix_header_gear_reservation)
+        assertEquals(root, target.parent)
+        assertEquals(root, overlayView.parent)
+        assertEquals("", view.findViewById<TextView>(R.id.widget_settings_button).text.toString())
+        assertFalse(overlayView.hasOnClickListeners())
+        assertFalse(gearIcon.hasOnClickListeners())
+        assertEquals(4f, overlayView.paddingStart / density, 0.5f)
+        assertEquals(0f, overlayView.paddingEnd / density, 0.5f)
+        assertEquals(0f, overlayView.paddingTop / density, 0.5f)
+        assertEquals(48f, target.layoutParams.width / density, 0.5f)
+        assertEquals(48f, target.layoutParams.height / density, 0.5f)
+        assertEquals(48f, overlayView.layoutParams.width / density, 0.5f)
+        assertEquals(48f, overlayView.layoutParams.height / density, 0.5f)
+        assertEquals(48f, reservation.layoutParams.width / density, 0.5f)
+        assertEquals(22f, reservation.layoutParams.height / density, 0.5f)
+        assertEquals(Gravity.TOP or Gravity.CENTER_HORIZONTAL,
+            (gearIcon.layoutParams as FrameLayout.LayoutParams).gravity)
+        assertEquals(diagnosticColors.borderPrimary, view.findViewById<TextView>(R.id.matrix_pulse_icon).currentTextColor)
+        assertTrue(DiagnosticWidgetStyleResolver.contrastRatio(
+            accent, diagnosticColors.palette.background
+        ) >= 3.0)
+        measureAndLayoutWidget(view)
+        val iconCenterX = overlayView.left + gearIcon.left + gearIcon.width / 2f
+        assertEquals(22f, (root.right - iconCenterX) / density, 0.5f)
+        assertEquals(26f, (overlayView.bottom - header.bottom) / density, 0.5f)
         val clock = view.findViewById<TextView>(R.id.matrix_updated_at)
         assertEquals(Gravity.CENTER, clock.gravity)
         assertTrue(clock.text.toString().matches(Regex("\\d{2}:\\d{2}")))
@@ -2145,6 +2194,15 @@ class WidgetProviderRemoteViewsTest {
         )
         assertTrue(active.findViewById<View>(R.id.widget_root).hasOnClickListeners())
         assertTrue(active.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
+        active.findViewById<View>(R.id.widget_root).performClick()
+        val cardIntent = shadowOf(context.applicationContext as Application).nextStartedActivity
+        assertNotNull(cardIntent)
+        assertEquals(WidgetDeepLinkContract.ACTION_ANALYSIS,
+            cardIntent.getStringExtra(WidgetDeepLinkContract.EXTRA_WIDGET_ACTION))
+        active.findViewById<View>(R.id.widget_settings_button).performClick()
+        val settingsIntent = shadowOf(context.applicationContext as Application).nextStartedActivity
+        assertNotNull(settingsIntent)
+        assertEquals(Uri.parse("powerguard://widget/config/973"), settingsIntent.data)
 
         val off = render(
             TelemetryMatrixWidgetProvider(),
@@ -2263,6 +2321,18 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(4f, container.paddingTop / density, 0.5f)
         assertEquals(4f, container.paddingRight / density, 0.5f)
         assertEquals(4f, container.paddingBottom / density, 0.5f)
+        val overlay = double.findViewById<FrameLayout>(R.id.matrix_settings_overlay)
+        assertEquals(0f, overlay.paddingStart / density, 0.5f)
+        assertEquals(4f, overlay.paddingEnd / density, 0.5f)
+        assertEquals(4f, overlay.paddingTop / density, 0.5f)
+        measureAndLayoutWidget(double)
+        val root = double.findViewById<FrameLayout>(R.id.widget_root)
+        val icon = double.findViewById<TextView>(R.id.matrix_settings_icon)
+        val header = double.findViewById<View>(R.id.matrix_header_row)
+        val iconCenterX = overlay.left + icon.left + icon.width / 2f
+        val innerRimRightEdge = root.right - (4f * density)
+        assertEquals(22f, (innerRimRightEdge - iconCenterX) / density, 0.5f)
+        assertEquals(22f, (overlay.bottom - header.bottom) / density, 0.5f)
 
         val thin = render(TelemetryMatrixWidgetProvider(), config = WidgetConfig(frameStyle = WidgetFrameStyle.THEME_RIM))
         val thinContainer = thin.findViewById<View>(R.id.matrix_content_container)
