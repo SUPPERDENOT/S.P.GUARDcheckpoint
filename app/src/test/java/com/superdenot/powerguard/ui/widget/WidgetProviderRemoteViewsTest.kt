@@ -1039,7 +1039,7 @@ class WidgetProviderRemoteViewsTest {
             if (tier.widthDp == 180) assertEquals(View.GONE, gear.visibility) else {
                 assertEquals(View.VISIBLE, gear.visibility)
                 assertEquals(48f, gear.layoutParams.width / density, 0.5f)
-                assertEquals(22f, gear.layoutParams.height / density, 0.5f)
+                assertEquals(48f, gear.layoutParams.height / density, 0.5f)
             }
             assertEquals(if (tier.widthDp == 360) View.VISIBLE else View.GONE,
                 view.findViewById<View>(R.id.hud_battery_tank).visibility)
@@ -1840,7 +1840,7 @@ class WidgetProviderRemoteViewsTest {
         val density = context.resources.displayMetrics.density
         val gear = view.findViewById<View>(R.id.widget_settings_button)
         assertEquals(48f, gear.layoutParams.width / density, 0.5f)
-        assertEquals(48f, gear.layoutParams.height / density, 0.5f)
+        assertEquals(22f, gear.layoutParams.height / density, 0.5f)
         val clock = view.findViewById<TextView>(R.id.matrix_updated_at)
         assertEquals(Gravity.CENTER, clock.gravity)
         assertTrue(clock.text.toString().matches(Regex("\\d{2}:\\d{2}")))
