@@ -8,7 +8,11 @@
 - [x] Updated DIAGNOSTIK-only layout, battery status, header geometry, and parent gear-container assertions; Status Strip assertions are unchanged.
 - [x] Reviewed CL2317 JUnit: 818 tests, 810 passed, 8 failed, 0 errors/skipped; seven DIAGNOSTIK RemoteViews failures came from legacy Robolectric graphics measurement differing from the NATIVE StaticLayout matrix, and one assertion still expected the old 6dp bottom inset.
 - [x] Switched the seven affected DIAGNOSTIK RemoteViews tests to Robolectric NATIVE graphics and aligned the dedicated double-rim assertion with the 4dp bottom inset.
-- [ ] Exact-HEAD Android CI (all three jobs), JUnit XML review, Debug APK provenance/SHA-256, and physical itel P55 QA: pending.
+- [x] Exact-HEAD [Android CI Run #2318](https://github.com/SUPPERDENOT/S.P.GUARDcheckpoint/actions/runs/52042501121): all three jobs SUCCESS; 96 JUnit suites, 818 passed, 0 failed/errors/skipped.
+- [x] `:app:testDebugUnitTest`, `:app:assembleDebug`, Embedded Provenance Gate, and APK checksum/provenance consistency: PASS.
+- [x] Debug build-set artifact ID `17949101825`; provenance-index artifact ID `17949116689`; JUnit artifact ID `17949331007`.
+- [x] Debug APK SHA-256 `af0260525978eb75a310e636e7cfeb855086f034ae7c73cb169b901acc5affc4`; independently matched APK bytes, checksum sidecar, provenance JSON, and run-level index.
+- [ ] Physical itel P55 launcher QA: NOT RUN.
 
 ## 2026-12-27 — DIAGNOSTIK Battery Status, Gear, and Native Text Sizing
 
@@ -17,7 +21,8 @@
 - [x] Explicit typography floors: value 8sp and subtitle 6sp.
 - [x] Use the 18dp reference vector in a 48dp-wide header-height gear target; preserve per-widget runtime PendingIntent and disable preview click.
 - [x] Preserve 110–134dp resize metadata, compact non-Hero 3dp cell padding, and Hitung… text.
-- [ ] Native Graphics measurement matrix, full unit tests, UI audit, Debug APK build, and physical launcher QA: pending exact-HEAD verification.
+- [x] Native Graphics measurement matrix, full unit tests, UI audit, and Debug APK build: PASS in exact-HEAD Run #2318 (CL2318).
+- [ ] Physical itel P55 launcher QA: NOT RUN.
 
 ## 2026-12-26 — DIAGNOSTIK AC-6 Verified (CL2312)
 

@@ -7,7 +7,9 @@
 - [x] Native Graphics official contract covers 160–320dp with hard zero horizontal/vertical overflow assertions; 140dp remains a separately logged stress width.
 - [x] CL2317 JUnit review: 818 total; 810 passed, 8 failed, 0 errors/skipped. Seven affected DIAGNOSTIK RemoteViews tests were using LEGACY graphics while the measured StaticLayout contract is verified in NATIVE graphics; the remaining failure was the old 6dp bottom-inset assertion.
 - [x] Switched those seven DIAGNOSTIK tests to NATIVE graphics and updated the double-rim assertion to 4dp bottom padding.
-- [ ] Exact-HEAD Android CI and artifact verification: pending.
+- [x] Exact-HEAD Android CI Run #2318: all three jobs SUCCESS; 96 suites, 818 passed, 0 failed, 0 errors, 0 skipped.
+- [x] Debug APK/provenance artifact ID 17949101825; index 17949116689; JUnit 17949331007; SHA-256 af0260525978eb75a310e636e7cfeb855086f034ae7c73cb169b901acc5affc4 verified against APK bytes and provenance.
+
 - [ ] Physical itel P55 launcher QA: NOT RUN.
 
 ## 2026-12-27 — DIAGNOSTIK Status Layout and Gear
@@ -17,7 +19,8 @@
 - [x] Explicit floors: value 8sp, subtitle 6sp.
 - [x] Gear uses the reference 18dp vector and a 48dp-wide header-height target; preview is visual-only.
 - [x] No resize metadata change; compact non-Hero padding remains 3dp and Hitung… remains unchanged.
-- [ ] Native Graphics matrix, all unit tests, UI audit, and Debug APK CI: pending.
+- [x] Native Graphics matrix, all unit tests, UI audit, and Debug APK CI: PASS in Run #2318.
+
 - [ ] Physical launcher QA: NOT RUN.
 
 ## 2026-12-26 — DIAGNOSTIK AC-6 Closure (CL2312)
