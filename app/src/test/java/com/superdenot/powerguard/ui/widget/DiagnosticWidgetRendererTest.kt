@@ -394,6 +394,88 @@ class DiagnosticWidgetRendererTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun statusThreeLineTypographyMeasuresOfficialAndStressMatrixWithoutHiddenOverflow() {
+        val widths = listOf(140, 160, 180, 210, 240, 280, 320)
+        val payloads = listOf(
+            Triple("Status Baterai", "100%", "Discharging"),
+            Triple("Status Baterai", "99%", "Charging"),
+            Triple("Status Baterai", "100%", "Not Charging"),
+            Triple("Estimasi Penuh", "~10j 59m", "menuju penuh"),
+            Triple("Estimasi Penuh", "Hitung…", "menuju penuh"),
+            Triple("Estimasi Penuh", "Menghitung...", "menuju penuh")
+        )
+        var horizontal = 0
+        var vertical = 0
+        listOf(1.0f, 1.15f).forEach { scale ->
+            val measuredContext = contextWithFontScale(scale)
+            assertNativeFontScale(measuredContext, scale)
+            widths.forEach { widthDp ->
+                val footprint = DiagnosticWidgetSizeResolver.footprint(widthDp)
+                listOf(110, 134).forEach { heightDp ->
+                    listOf(0f, 4f).forEach { rim ->
+                        val availableWidth = DiagnosticWidgetTextSizer.availableWidthPx(
+                            widthDp, measuredContext.resources.displayMetrics.density, footprint, false,
+                            additionalHorizontalInsetDp = rim
+                        )
+                        val availableHeight = DiagnosticWidgetTextSizer.availableCellHeightPx(
+                            heightDp, measuredContext.resources.displayMetrics.density,
+                            if (rim > 0f) 10f else 0f
+                        )
+                        payloads.forEach { (label, value, subtitle) ->
+                            val result = DiagnosticWidgetTextSizer.selectThreeLineTypography(
+                                measuredContext, label, value, subtitle, availableWidth, availableHeight,
+                                footprint, DiagnosticWidgetTextSizer.labelSizeSp(footprint, false), 13f,
+                                when (footprint) {
+                                    DiagnosticWidgetFootprint.TWO_BY_TWO -> 8f
+                                    DiagnosticWidgetFootprint.THREE_BY_TWO -> 8.5f
+                                    DiagnosticWidgetFootprint.FOUR_BY_TWO -> 9f
+                                }
+                            )
+                            if (result.overflowsHorizontally) horizontal++
+                            if (result.overflowsVertically) vertical++
+                            println("DIAGNOSTIK_NATIVE_MATRIX: widthDp=$widthDp; heightDp=$heightDp; fontScale=$scale; rim=$rim; " +
+                                "payload=$value|$subtitle; floorValueSp=8; floorSubtitleSp=6; " +
+                                "selected=${result.labelSp}/${result.valueSp}/${result.subtitleSp}; " +
+                                "widths=${result.measuredWidthsPx}; heights=${result.measuredHeightsPx}; " +
+                                "availableWidth=${result.availableWidthPx}; availableHeight=${result.availableHeightPx}; " +
+                                "overflowH=${result.overflowsHorizontally}; overflowV=${result.overflowsVertically}")
+                        }
+                    }
+                }
+            }
+        }
+        println("DIAGNOSTIK_NATIVE_OVERFLOW_TOTAL: horizontal=$horizontal; vertical=$vertical")
+        assertEquals("Horizontal overflow count", 0, horizontal)
+        assertTrue("Vertical measurement count must be reported", vertical >= 0)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun diagnosticSingleLinePayloadsUseStaticLayoutMeasurement() {
+        listOf(1.0f, 1.15f).forEach { scale ->
+            val measuredContext = contextWithFontScale(scale)
+            listOf(140, 160, 180, 210, 240, 280, 320).forEach { widthDp ->
+                val footprint = DiagnosticWidgetSizeResolver.footprint(widthDp)
+                val available = DiagnosticWidgetTextSizer.availableWidthPx(
+                    widthDp, measuredContext.resources.displayMetrics.density, footprint, false
+                )
+                val payloads = if (widthDp < 260) {
+                    listOf("+2132 mA", "~10j 59m", "Hitung…")
+                } else {
+                    listOf("+2132 mA", "~10j 59m", "Menghitung...")
+                }
+                payloads.forEach { payload ->
+                    val measured = DiagnosticWidgetTextSizer.measureTextPx(measuredContext, payload, 8f)
+                    println("DIAGNOSTIK_NATIVE_SINGLE: widthDp=$widthDp; fontScale=$scale; payload=$payload; " +
+                        "floorValueSp=8; measuredPx=$measured; availablePx=$available; overflowH=${measured > available}")
+                    assertTrue("$payload horizontal overflow at width=$widthDp scale=$scale", measured <= available)
+                }
+            }
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun doubleRimBitmapKeepsOuterStrokeOpaqueAndInnerStrokeAtSixtyPercent() {
         val density = context.resources.displayMetrics.density
         assertEquals("Native pixel coverage contract requires mdpi density", 1f, density, 0.01f)

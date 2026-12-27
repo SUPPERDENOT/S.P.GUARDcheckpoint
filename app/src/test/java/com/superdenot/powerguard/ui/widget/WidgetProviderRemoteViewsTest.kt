@@ -1039,7 +1039,7 @@ class WidgetProviderRemoteViewsTest {
             if (tier.widthDp == 180) assertEquals(View.GONE, gear.visibility) else {
                 assertEquals(View.VISIBLE, gear.visibility)
                 assertEquals(48f, gear.layoutParams.width / density, 0.5f)
-                assertEquals(48f, gear.layoutParams.height / density, 0.5f)
+                assertEquals(22f, gear.layoutParams.height / density, 0.5f)
             }
             assertEquals(if (tier.widthDp == 360) View.VISIBLE else View.GONE,
                 view.findViewById<View>(R.id.hud_battery_tank).visibility)
@@ -1244,6 +1244,9 @@ class WidgetProviderRemoteViewsTest {
         val preview = provider.createPreviewRemoteViews(context, chargingCalibrating, compactId, config)
             .apply(context, FrameLayout(context))
         assertEquals("Hitung…", preview.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertFalse("DIAGNOSTIK preview gear must be visual-only",
+            preview.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
+        assertEquals(View.VISIBLE, preview.findViewById<View>(R.id.matrix_settings_icon).visibility)
         listOf(
             R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2,
             R.id.matrix_metric_cell_3, R.id.matrix_metric_cell_4
@@ -1824,6 +1827,14 @@ class WidgetProviderRemoteViewsTest {
             WidgetConfig(), snapshot.palette, snapshot.telemetry.temperatureCelsius
         )
         assertEquals(diagnosticColors.borderPrimary, view.findViewById<TextView>(R.id.widget_settings_button).currentTextColor)
+        val gearIcon = view.findViewById<ImageView>(R.id.matrix_settings_icon)
+        assertEquals(18f, gearIcon.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(18f, gearIcon.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+        assertEquals("Setelan widget Diagnostik", gearIcon.contentDescription)
+        assertNotNull(gearIcon.colorFilter)
+        assertTrue(DiagnosticWidgetStyleResolver.contrastRatio(
+            diagnosticColors.borderPrimary, diagnosticColors.palette.background
+        ) >= 3.0)
         assertEquals(diagnosticColors.borderPrimary, view.findViewById<TextView>(R.id.matrix_pulse_icon).currentTextColor)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
         val density = context.resources.displayMetrics.density
@@ -1837,6 +1848,49 @@ class WidgetProviderRemoteViewsTest {
             R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2,
             R.id.matrix_metric_cell_3, R.id.matrix_metric_cell_4
         ).forEach { assertNull("DIAGNOSTIK metric cells must not become rounded sub-tiles", view.findViewById<View>(it).background) }
+    }
+
+    @Test fun diagnosticBatteryStatusUsesThreeDedicatedRowsAndSafeFallback() {
+        val provider = TelemetryMatrixWidgetProvider()
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.VOLTAGE_V),
+            visibleMetrics = setOf(WidgetMetric.BATTERY_STATUS, WidgetMetric.VOLTAGE_V)
+        )
+        val charging = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryPercent = 99, batteryChargeStatus = BatteryChargeStatus.CHARGING,
+            isChargingStatusAvailable = true, isPowerConnected = true
+        ))
+        val chargingView = provider.createRemoteViews(
+            context, charging, AppWidgetManager.INVALID_APPWIDGET_ID, config
+        ).apply(context, FrameLayout(context))
+        assertEquals("Status Baterai", chargingView.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString())
+        assertEquals("99%", chargingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("Charging", chargingView.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
+        assertEquals(View.VISIBLE, chargingView.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility)
+        assertEquals(View.GONE, chargingView.findViewById<View>(R.id.matrix_metric_2_subtitle).visibility)
+
+        val unavailablePercent = charging.copy(telemetry = charging.telemetry.copy(
+            batteryPercent = null, batteryChargeStatus = BatteryChargeStatus.NOT_CHARGING,
+            isPowerConnected = false
+        ))
+        val fallback = provider.createRemoteViews(
+            context, unavailablePercent, AppWidgetManager.INVALID_APPWIDGET_ID, config
+        ).apply(context, FrameLayout(context))
+        assertEquals("Not Charging", fallback.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("", fallback.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
+        assertEquals(View.GONE, fallback.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility)
+
+        val fourthCellConfig = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.VOLTAGE_V, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.BATTERY_STATUS),
+            visibleMetrics = setOf(WidgetMetric.VOLTAGE_V, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.BATTERY_STATUS)
+        )
+        val fourthCell = provider.createRemoteViews(
+            context, charging, AppWidgetManager.INVALID_APPWIDGET_ID, fourthCellConfig
+        ).apply(context, FrameLayout(context))
+        assertEquals("Status Baterai", fourthCell.findViewById<TextView>(R.id.matrix_metric_4_label).text.toString())
+        assertEquals("99%", fourthCell.findViewById<TextView>(R.id.matrix_metric_4_value).text.toString())
+        assertEquals("Charging", fourthCell.findViewById<TextView>(R.id.matrix_metric_4_subtitle).text.toString())
+        assertEquals(View.VISIBLE, fourthCell.findViewById<View>(R.id.matrix_metric_4_subtitle).visibility)
     }
 
     @Test fun diagnosticTwoMetricHeroChangesTopologyAtTheTwoByTwoBoundary() {

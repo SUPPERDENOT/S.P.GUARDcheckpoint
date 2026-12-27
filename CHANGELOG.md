@@ -1,3 +1,12 @@
+## 2026-12-27 — DIAGNOSTIK Battery Status, Gear, and Native Text Sizing
+
+- [x] Split Battery Status into label, percentage value, and charge-state subtitle; preserve status as value when percentage is unavailable.
+- [x] Use StaticLayout.Builder for text width/height selection with XML parity: includeFontPadding=false, lineSpacingExtra=0dp, lineSpacingMultiplier=1, letterSpacing=0.
+- [x] Explicit typography floors: value 8sp and subtitle 6sp.
+- [x] Use the 18dp reference vector in a 48dp-wide header-height gear target; preserve per-widget runtime PendingIntent and disable preview click.
+- [x] Preserve 110–134dp resize metadata, compact non-Hero 3dp cell padding, and Hitung… text.
+- [ ] Native Graphics measurement matrix, full unit tests, UI audit, Debug APK build, and physical launcher QA: pending exact-HEAD verification.
+
 ## 2026-12-26 — DIAGNOSTIK AC-6 Verified (CL2312)
 
 - Exact-HEAD Run #2312 (51903606804) on 084cc0387493fe870e9f551ba4a75dd6e282273d: all three CI gates SUCCESS; 96 JUnit suites, 815 passed, 0 failed/errors/skipped.

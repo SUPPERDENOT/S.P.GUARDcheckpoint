@@ -38,10 +38,10 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             effective, snapshot.palette, telemetry.temperatureCelsius
         )
         val renderedMetrics = metrics.map { metric ->
-            val (value, subtitle) = if (metric == WidgetMetric.CHARGING_ETA || metric == WidgetMetric.BATTERY_ETA) {
-                etaPresentation(metric, telemetry)
-            } else {
-                diagnosticMetricValue(metric, telemetry) to ""
+            val (value, subtitle) = when (metric) {
+                WidgetMetric.CHARGING_ETA, WidgetMetric.BATTERY_ETA -> etaPresentation(metric, telemetry)
+                WidgetMetric.BATTERY_STATUS -> diagnosticBatteryStatusPresentation(telemetry)
+                else -> diagnosticMetricValue(metric, telemetry) to ""
             }
             DiagnosticMetricText(
                 metric = metric,
@@ -71,6 +71,18 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             DiagnosticWidgetFootprint.THREE_BY_TWO -> 8.5f
             DiagnosticWidgetFootprint.FOUR_BY_TWO -> 9f
         }
+        val availableCellHeight = DiagnosticWidgetTextSizer.availableCellHeightPx(
+            dimensions.heightDp, context.resources.displayMetrics.density,
+            additionalVerticalInsetDp = if (effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM) 10f else 0f
+        )
+        val threeLineTypography = renderedMetrics.mapIndexedNotNull { index, metric ->
+            if (metric.subtitle.isEmpty()) return@mapIndexedNotNull null
+            index to DiagnosticWidgetTextSizer.selectThreeLineTypography(
+                context, metric.label, metric.value, metric.subtitle,
+                availableWidth, availableCellHeight, footprint, labelSize,
+                fontSelection.sizesSp.getOrElse(index) { 11f }, subtitleSize
+            )
+        }.toMap()
         val stamp = DiagnosticWidgetTimestamp.format(snapshot.updatedAtMillis)
         val density = context.resources.displayMetrics.density
         val frameWidthPx = (dimensions.widthDp * density).roundToInt().coerceAtLeast(1)
@@ -144,13 +156,13 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.matrix_pulse_icon, colors.borderPrimary)
             setTextColor(R.id.matrix_updated_at, colors.palette.secondary)
             setTextColor(R.id.widget_settings_button, colors.borderPrimary)
-            setTextViewText(R.id.widget_settings_button, "⚙")
-            setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTextViewText(R.id.widget_settings_button, "")
+            setContentDescription(R.id.widget_settings_button, "Setelan widget Diagnostik")
+            setImageViewResource(R.id.matrix_settings_icon, R.drawable.widget_ref_settings_icon)
+            setInt(R.id.matrix_settings_icon, "setColorFilter", colors.borderPrimary)
+            setContentDescription(R.id.matrix_settings_icon, "Setelan widget Diagnostik")
             setViewVisibility(R.id.widget_settings_button, View.VISIBLE)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setViewLayoutWidth(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutHeight(R.id.widget_settings_button, 48f, TypedValue.COMPLEX_UNIT_DIP)
-            }
+            setViewVisibility(R.id.matrix_settings_icon, View.VISIBLE)
 
             val slots = listOf(
                 listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_1_label, R.id.matrix_metric_1_value, R.id.matrix_metric_1_subtitle),
@@ -173,13 +185,15 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setViewVisibility(labelId, View.VISIBLE)
                     setViewVisibility(valueId, View.VISIBLE)
                     setViewVisibility(subtitleId, if (metric.subtitle.isEmpty()) View.GONE else View.VISIBLE)
-                    setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, labelSize)
+                    val typography = threeLineTypography[index]
+                    setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, typography?.labelSp ?: labelSize)
                     setTextViewTextSize(
-                        valueId,
-                        TypedValue.COMPLEX_UNIT_SP,
-                        fontSelection.sizesSp.getOrElse(index) { 11f }
+                        valueId, TypedValue.COMPLEX_UNIT_SP,
+                        typography?.valueSp ?: fontSelection.sizesSp.getOrElse(index) { 11f }
                     )
-                    setTextViewTextSize(subtitleId, TypedValue.COMPLEX_UNIT_SP, subtitleSize)
+                    setTextViewTextSize(
+                        subtitleId, TypedValue.COMPLEX_UNIT_SP, typography?.subtitleSp ?: subtitleSize
+                    )
                     setTextColor(labelId, colors.palette.secondary)
                     setTextColor(valueId, colors.palette.foreground)
                     setTextColor(subtitleId, colors.palette.secondary)
@@ -244,6 +258,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         appWidgetId: Int,
         config: WidgetConfig
     ): RemoteViews = createRemoteViews(context, snapshot, appWidgetId, config).apply {
+        setOnClickPendingIntent(R.id.widget_settings_button, null)
         listOf(
             R.id.matrix_divider_vertical_top,
             R.id.matrix_divider_vertical_bottom,
@@ -298,14 +313,21 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         else -> WidgetTelemetryFormatter.metricLabel(metric, compact = false)
     }
 
+    private fun diagnosticBatteryStatusPresentation(
+        telemetry: WidgetTelemetrySnapshot
+    ): Pair<String, String> {
+        val percent = telemetry.batteryPercent?.takeIf { it in 0..100 }?.let { "$it%" }
+        val status = WidgetTelemetryFormatter.batteryChargeLabel(telemetry)
+            .ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH }
+        return if (percent != null) percent to status else status to ""
+    }
+
     private fun diagnosticMetricValue(
         metric: WidgetMetric,
         telemetry: WidgetTelemetrySnapshot
     ): String = when (metric) {
-        WidgetMetric.BATTERY_STATUS -> {
-            val percent = telemetry.batteryPercent?.coerceIn(0, 100)?.let { "$it%" }
-                ?: WidgetTelemetryFormatter.PLACEHOLDER_DASH
-            "$percent · ${WidgetTelemetryFormatter.batteryChargeLabel(telemetry)}"
+        WidgetMetric.BATTERY_STATUS -> diagnosticBatteryStatusPresentation(telemetry).let { (value, subtitle) ->
+            if (subtitle.isEmpty()) value else "$value · $subtitle"
         }
         WidgetMetric.SOH_PERCENT -> telemetry.sohPercent
             ?.takeIf { it.isFinite() }

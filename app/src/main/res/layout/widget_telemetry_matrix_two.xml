@@ -34,8 +34,7 @@
             android:clipChildren="false"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingTop="8dp">
+            android:paddingStart="12dp">
             <TextView
                 android:id="@+id/matrix_pulse_icon"
                 android:ellipsize="end"
@@ -43,6 +42,9 @@
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:includeFontPadding="false"
+                        android:lineSpacingExtra="0dp"
+                        android:lineSpacingMultiplier="1"
+                        android:letterSpacing="0"
                 android:maxLines="1"
                 android:text="~"
                 android:textSize="11sp" />
@@ -57,17 +59,28 @@
                 android:text="DIAGNOSTIK"
                 android:textSize="11sp"
                 android:textStyle="bold" />
-            <TextView
-                android:id="@+id/widget_settings_button"
+            <FrameLayout
                 android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_gravity="top"
-                android:gravity="center"
-                android:contentDescription="Pengaturan widget"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:text="⚙"
-                android:textSize="16sp" />
+                android:layout_height="match_parent">
+                <TextView
+                    android:id="@+id/widget_settings_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:contentDescription="Setelan widget Diagnostik"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:text=""
+                    android:textSize="16sp" />
+                <ImageView
+                    android:id="@+id/matrix_settings_icon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Setelan widget Diagnostik"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ref_settings_icon" />
+            </FrameLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -94,6 +107,9 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:includeFontPadding="false"
+                        android:lineSpacingExtra="0dp"
+                        android:lineSpacingMultiplier="1"
+                        android:letterSpacing="0"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:text="Suhu"
@@ -104,6 +120,9 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:includeFontPadding="false"
+                        android:lineSpacingExtra="0dp"
+                        android:lineSpacingMultiplier="1"
+                        android:letterSpacing="0"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:text="32.5 °C"
@@ -115,6 +134,9 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:includeFontPadding="false"
+                        android:lineSpacingExtra="0dp"
+                        android:lineSpacingMultiplier="1"
+                        android:letterSpacing="0"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textSize="8sp"
@@ -130,6 +152,9 @@
                 android:background="@android:color/transparent"
                 android:visibility="invisible" 
                     android:includeFontPadding="false"
+                        android:lineSpacingExtra="0dp"
+                        android:lineSpacingMultiplier="1"
+                        android:letterSpacing="0"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:text="" />
@@ -151,6 +176,9 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:includeFontPadding="false"
+                        android:lineSpacingExtra="0dp"
+                        android:lineSpacingMultiplier="1"
+                        android:letterSpacing="0"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:text="Tegangan"
@@ -161,6 +189,9 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:includeFontPadding="false"
+                        android:lineSpacingExtra="0dp"
+                        android:lineSpacingMultiplier="1"
+                        android:letterSpacing="0"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:text="4.12 V"
@@ -172,6 +203,9 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:includeFontPadding="false"
+                        android:lineSpacingExtra="0dp"
+                        android:lineSpacingMultiplier="1"
+                        android:letterSpacing="0"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textSize="8sp"
@@ -240,6 +274,9 @@
             android:layout_height="22dp"
             android:gravity="center"
             android:includeFontPadding="false"
+                        android:lineSpacingExtra="0dp"
+                        android:lineSpacingMultiplier="1"
+                        android:letterSpacing="0"
             android:paddingTop="1dp"
             android:paddingBottom="1dp"
             android:maxLines="1"

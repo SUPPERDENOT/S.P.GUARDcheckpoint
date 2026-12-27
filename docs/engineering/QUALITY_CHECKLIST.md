@@ -1,3 +1,13 @@
+## 2026-12-27 — DIAGNOSTIK Status Layout and Gear
+
+- [x] Battery Status uses label/value/subtitle; metrics without subtitles remain two lines and Estimasi Penuh retains its three-line presentation.
+- [x] StaticLayout measurement matches XML font-padding, line-spacing, and letter-spacing settings.
+- [x] Explicit floors: value 8sp, subtitle 6sp.
+- [x] Gear uses the reference 18dp vector and a 48dp-wide header-height target; preview is visual-only.
+- [x] No resize metadata change; compact non-Hero padding remains 3dp and Hitung… remains unchanged.
+- [ ] Native Graphics matrix, all unit tests, UI audit, and Debug APK CI: pending.
+- [ ] Physical launcher QA: NOT RUN.
+
 ## 2026-12-26 — DIAGNOSTIK AC-6 Closure (CL2312)
 
 - [x] Exact-HEAD CI Run #2312 (51903606804) on 084cc0387493fe870e9f551ba4a75dd6e282273d: all three gates SUCCESS.

@@ -14,6 +14,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.TextPaint
+import android.text.StaticLayout
 import android.util.TypedValue
 import android.widget.RemoteViews
 import com.superdenot.powerguard.R
@@ -283,14 +284,80 @@ internal object DiagnosticWidgetTextSizer {
         return ((widthDp * density - outerInset - dividerAndGaps) / 2f - cellPadding).coerceAtLeast(1f)
     }
 
-    fun measureTextPx(context: Context, value: String, sp: Float): Float {
+    private data class NativeTextMeasure(val widthPx: Float, val heightPx: Float)
+
+    private fun measureNativeText(context: Context, value: String, sp: Float, bold: Boolean): NativeTextMeasure {
+        val text = value.ifEmpty { " " }
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            textSize = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_SP, sp, context.resources.displayMetrics
-            )
+            typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, context.resources.displayMetrics)
+            letterSpacing = 0f
         }
-        return paint.measureText(value)
+        val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, 4096)
+            .setIncludePad(false)
+            .setLineSpacing(0f, 1f)
+            .setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE)
+            .setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE)
+            .setMaxLines(1)
+            .build()
+        return NativeTextMeasure(if (value.isEmpty()) 0f else layout.getLineWidth(0), layout.height.toFloat())
+    }
+
+    fun measureTextPx(context: Context, value: String, sp: Float): Float =
+        measureNativeText(context, value, sp, true).widthPx
+
+    internal data class ThreeLineTypography(
+        val labelSp: Float, val valueSp: Float, val subtitleSp: Float,
+        val measuredWidthsPx: List<Float>, val measuredHeightsPx: List<Float>,
+        val availableWidthPx: Float, val availableHeightPx: Float,
+        val overflowsHorizontally: Boolean, val overflowsVertically: Boolean
+    )
+
+    fun availableCellHeightPx(heightDp: Int, density: Float, additionalVerticalInsetDp: Float = 0f): Float {
+        val contentHeightDp = heightDp - 22f - 22f - 1f - additionalVerticalInsetDp
+        return ((contentHeightDp / 2f) - 6f).coerceAtLeast(0f) * density
+    }
+
+    fun selectThreeLineTypography(
+        context: Context, label: String, value: String, subtitle: String,
+        availableWidthPx: Float, availableHeightPx: Float, footprint: DiagnosticWidgetFootprint,
+        baseLabelSp: Float, baseValueSp: Float, baseSubtitleSp: Float
+    ): ThreeLineTypography {
+        val labelCandidates = listOf(baseLabelSp, 8f, 7f).distinct().filter { it >= 7f }
+        val valueCandidates = (candidates(footprint, false) + listOf(baseValueSp - 1f, 9f, 8f))
+            .distinct().sortedDescending().filter { it >= 8f }
+        val subtitleCandidates = listOf(baseSubtitleSp, 7f, 6f).distinct().filter { it >= 6f }
+        data class Candidate(val labelSp: Float, val valueSp: Float, val subtitleSp: Float, val measures: List<NativeTextMeasure>)
+        val valid = mutableListOf<Candidate>()
+        for (labelSp in labelCandidates) for (valueSp in valueCandidates) for (subtitleSp in subtitleCandidates) {
+            val measures = listOf(
+                measureNativeText(context, label, labelSp, false),
+                measureNativeText(context, value, valueSp, true)
+            ) + if (subtitle.isNotEmpty()) listOf(measureNativeText(context, subtitle, subtitleSp, false)) else emptyList()
+            if (measures.all { it.widthPx <= availableWidthPx } &&
+                measures.sumOf { it.heightPx.toDouble() } <= availableHeightPx) {
+                valid += Candidate(labelSp, valueSp, subtitleSp, measures)
+            }
+        }
+        val chosen = valid.maxWithOrNull(
+            compareBy<Candidate> { it.labelSp + it.valueSp + if (subtitle.isEmpty()) 0f else it.subtitleSp }
+                .thenBy { it.valueSp }
+        ) ?: Candidate(
+            labelCandidates.last(), valueCandidates.last(), subtitleCandidates.last(),
+            listOf(
+                measureNativeText(context, label, labelCandidates.last(), false),
+                measureNativeText(context, value, valueCandidates.last(), true)
+            ) + if (subtitle.isNotEmpty()) listOf(
+                measureNativeText(context, subtitle, subtitleCandidates.last(), false)
+            ) else emptyList()
+        )
+        val widths = chosen.measures.map { it.widthPx }
+        val heights = chosen.measures.map { it.heightPx }
+        return ThreeLineTypography(
+            chosen.labelSp, chosen.valueSp, chosen.subtitleSp, widths, heights,
+            availableWidthPx, availableHeightPx, widths.any { it > availableWidthPx },
+            heights.sum() > availableHeightPx
+        )
     }
 
     fun select(
@@ -309,7 +376,7 @@ internal object DiagnosticWidgetTextSizer {
             paint.textSize = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_SP, sp, context.resources.displayMetrics
             )
-            return paint.measureText(value)
+            return measureNativeText(context, value, sp, true).widthPx
         }
         val sizes = if (hero && values.size == 2) {
             val pairs = candidates.flatMap { first ->
