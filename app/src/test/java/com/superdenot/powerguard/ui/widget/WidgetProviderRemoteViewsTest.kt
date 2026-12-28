@@ -1250,7 +1250,7 @@ class WidgetProviderRemoteViewsTest {
         setWidgetOptions(compactId, TelemetryMatrixWidgetProvider::class.java, 180, 110)
         val compact = provider.createRemoteViews(context, chargingCalibrating, compactId, config)
             .apply(context, FrameLayout(context))
-        assertEquals("Menghitung...", compact.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
+        assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT, compact.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
         assertEquals(View.GONE, compact.findViewById<View>(R.id.matrix_metric_1_value).visibility)
         assertEquals("", compact.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         listOf(
@@ -1266,7 +1266,7 @@ class WidgetProviderRemoteViewsTest {
 
         val preview = provider.createPreviewRemoteViews(context, chargingCalibrating, compactId, config)
             .apply(context, FrameLayout(context))
-        assertEquals("Menghitung...", preview.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
+        assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT, preview.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
         assertEquals(View.GONE, preview.findViewById<View>(R.id.matrix_metric_1_value).visibility)
         assertEquals("", preview.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertFalse("DIAGNOSTIK preview gear must be visual-only",
@@ -1306,7 +1306,7 @@ class WidgetProviderRemoteViewsTest {
         setWidgetOptions(heroId, TelemetryMatrixWidgetProvider::class.java, 180, 110)
         val hero = provider.createRemoteViews(context, chargingCalibrating, heroId, heroConfig)
             .apply(context, FrameLayout(context))
-        assertEquals("Menghitung...", hero.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
+        assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT, hero.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
         assertEquals(View.GONE, hero.findViewById<View>(R.id.matrix_metric_1_value).visibility)
         assertEquals("", hero.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2).forEach { cellId ->
