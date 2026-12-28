@@ -2442,7 +2442,7 @@ class WidgetProviderRemoteViewsTest {
                 .apply(context, FrameLayout(context))
             val value = view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString()
             assertTrue("Unexpected partial ETA at ${width}dp: $value", value == "Menghitung..." || value == "Hitung…")
-            assertFalse(value.startsWith("Menghitu"))
+            assertNotEquals("Menghitu…", value)
             assertEquals(width < 260, view.findViewById<View>(R.id.matrix_two_metric_rows).visibility == View.VISIBLE)
         }
     }
