@@ -297,12 +297,13 @@ internal object DiagnosticWidgetTextSizer {
             LayoutInflater.from(context).inflate(layoutResId, null, false)
                 .findViewById<TextView>(targetTextViewId)
         }.getOrNull() ?: return CALCULATING_COMPACT
-        val minimumAutoSizePx = target.autoSizeMinTextSize.toFloat()
-            .takeIf { target.autoSizeTextType == TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM && it > 0f }
-            ?: target.textSize
+        // Resolve the label at the XML reference size. The autosize minimum is only a
+        // last-resort rendering floor; using it here makes narrow slots look wider than
+        // they are at the size the user initially sees.
+        val referenceTextSizePx = target.textSize.takeIf { it > 0f } ?: target.paint.textSize
         val paint = TextPaint(target.paint).apply {
             typeface = target.typeface ?: target.paint.typeface
-            textSize = minimumAutoSizePx
+            textSize = referenceTextSizePx
             textScaleX = target.paint.textScaleX
             target.fontFeatureSettings?.let { setFontFeatureSettings(it) }
         }

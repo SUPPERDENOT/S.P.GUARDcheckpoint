@@ -262,14 +262,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                             statusCellHorizontalInsetPx, 0)
                     }
                     setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, typography?.labelSp ?: labelSizes.getOrElse(index) { 10f })
-                    if (calculating) {
-                        setTextViewTextSize(
-                            statusId, TypedValue.COMPLEX_UNIT_SP,
-                            (typography?.valueSp ?: fontSelections.getOrNull(index)?.sizesSp?.singleOrNull() ?: 11f)
-                                .coerceAtLeast(fontSelections.firstOrNull()?.sizesSp?.singleOrNull() ?: 11f)
-                                .coerceAtLeast(11f)
-                        )
-                    } else {
+                    if (!calculating) {
                         setTextViewTextSize(
                             valueId, TypedValue.COMPLEX_UNIT_SP,
                             typography?.valueSp ?: fontSelections.getOrNull(index)?.sizesSp?.singleOrNull() ?: 11f

@@ -649,7 +649,7 @@ class DiagnosticWidgetRendererTest {
             val heroTarget = LayoutInflater.from(measuredContext)
                 .inflate(R.layout.widget_telemetry_matrix_two, null, false)
                 .findViewById<TextView>(R.id.matrix_metric_1_status_value)
-            val heroMinimumPx = heroTarget.autoSizeMinTextSize.toFloat()
+            val heroMinimumPx = heroTarget.textSize
             val heroMeasured = heroTarget.paint.measureText(DiagnosticWidgetTextSizer.CALCULATING_FULL) *
                 (heroMinimumPx / heroTarget.textSize) +
                 heroTarget.letterSpacing * heroMinimumPx *
@@ -670,7 +670,7 @@ class DiagnosticWidgetRendererTest {
                     val target = LayoutInflater.from(measuredContext)
                         .inflate(R.layout.widget_telemetry_matrix, null, false)
                         .findViewById<TextView>(R.id.matrix_metric_3_status_value)
-                    val minimumPx = target.autoSizeMinTextSize.toFloat()
+                    val minimumPx = target.textSize
                     val measured = target.paint.measureText(DiagnosticWidgetTextSizer.CALCULATING_FULL) *
                         (minimumPx / target.textSize) +
                         target.letterSpacing * minimumPx *
@@ -716,8 +716,9 @@ class DiagnosticWidgetRendererTest {
                     target.autoSizeMaxTextSize.toFloat(), 0.5f)
                 assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1f, context.resources.displayMetrics),
                     target.autoSizeStepGranularity.toFloat(), 0.5f)
-                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 15f, context.resources.displayMetrics),
+                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 24f, context.resources.displayMetrics),
                     target.minHeight.toFloat(), 0.5f)
+                assertTrue("Calculation status must retain font padding for descenders", target.includeFontPadding)
                 assertTrue(target.layoutParams.width != ViewGroup.LayoutParams.WRAP_CONTENT)
                 assertTrue(target.layoutParams.height != ViewGroup.LayoutParams.WRAP_CONTENT)
             }

@@ -31,7 +31,7 @@
         <LinearLayout
             android:id="@+id/matrix_header_row"
             android:layout_width="match_parent"
-            android:layout_height="22dp"
+            android:layout_height="20dp"
             android:clipChildren="false"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -63,7 +63,7 @@
             <FrameLayout
                 android:id="@+id/matrix_header_gear_reservation"
                 android:layout_width="48dp"
-                android:layout_height="22dp" />
+                android:layout_height="20dp" />
         </LinearLayout>
 
         <LinearLayout
@@ -117,14 +117,14 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:includeFontPadding="false"
+                android:includeFontPadding="true"
                 android:lineSpacingExtra="0dp"
                 android:lineSpacingMultiplier="1"
                 android:letterSpacing="0"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:autoSizeTextType="uniform"
-                android:minHeight="15dp"
+                android:minHeight="24dp"
                 android:autoSizeMinTextSize="11sp"
                 android:autoSizeMaxTextSize="19sp"
                 android:autoSizeStepGranularity="1sp"
@@ -207,14 +207,14 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:includeFontPadding="false"
+                android:includeFontPadding="true"
                 android:lineSpacingExtra="0dp"
                 android:lineSpacingMultiplier="1"
                 android:letterSpacing="0"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:autoSizeTextType="uniform"
-                android:minHeight="15dp"
+                android:minHeight="24dp"
                 android:autoSizeMinTextSize="11sp"
                 android:autoSizeMaxTextSize="19sp"
                 android:autoSizeStepGranularity="1sp"
@@ -296,7 +296,7 @@
         <TextView
             android:id="@+id/matrix_updated_at"
             android:layout_width="match_parent"
-            android:layout_height="22dp"
+            android:layout_height="18dp"
             android:gravity="center"
             android:includeFontPadding="false"
                         android:lineSpacingExtra="0dp"

@@ -2431,6 +2431,8 @@ class WidgetProviderRemoteViewsTest {
         listOf(180 to AppWidgetManager.INVALID_APPWIDGET_ID, 280 to 1451, 320 to 1452).forEach { (width, id) ->
             if (id != AppWidgetManager.INVALID_APPWIDGET_ID) setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
             val view = provider.createRemoteViews(context, calibrating, id, config).apply(context, FrameLayout(context))
+            // Native TextView autosize is resolved during measure/layout, not by applying RemoteViews alone.
+            measureAndLayoutWidget(view, width, 110)
             assertEquals(
                 DiagnosticWidgetTextSizer.CALCULATING_FULL,
                 view.findViewById<TextView>(R.id.matrix_metric_3_status_value).text.toString()

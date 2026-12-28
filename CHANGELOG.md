@@ -1,3 +1,12 @@
+## 2026-12-28 — DIAGNOSTIK Native Autosize Measurement and Descender Clearance
+
+- **Fixed:** Removed the ineffective RemoteViews.setTextViewTextSize() override from native-autosized calculation-status TextViews. Normal metric values retain their existing runtime sizing path.
+- **Fixed:** resolveCalculatingLabel() now measures Menghitung... at the target TextView's XML reference size rather than the 11sp autosize floor. Half-width compact slots therefore choose Hitung... when the full label cannot fit; full-width DIAGNOSTIK slots retain the full label when it fits.
+- **Fixed:** Calculation-status XML now starts at 15sp in the main matrix, retains bounded native autosize, enables font padding, and reserves 24dp minimum line height. Header/timestamp row allocation gives the metric region additional vertical room.
+- **Tests:** The native autosize size assertion now measures and lays out the RemoteViews before reading the resolved TextView size. Descender coverage remains enabled at fontScale 1.0, 1.15, 1.3, and 1.5. The 259dp / 260dp boundary and prohibition of partial Menghitu... remain unchanged; the status >= normal assertion is retained.
+- **Guardrails:** Only the seven approved DIAGNOSTIK files are modified. Status Strip, preview XML, Gear resources, shared provider, Room, service, Manifest, Gradle, CI workflow, and main screens remain outside the patch.
+- **Verification:** Focused tests, full JUnit, CI gates, Debug APK provenance, and SHA-256: pending. Physical-device QA: NOT RUN.
+
 ## 2026-12-28 — DIAGNOSTIK Calculation Status Geometry and Test Alignment
 
 - **Fixed:** Calculation-label selection uses the actual slot width and the status TextView's autosize minimum font size. Full-width 2×2 Hero and three-metric bottom slots retain `Menghitung...` when it fits; narrow half-width 2×2 slots use `Hitung...`. Invalid widths still fail safe to the compact label.
