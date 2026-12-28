@@ -89,11 +89,21 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             DiagnosticWidgetFootprint.THREE_BY_TWO -> 8.5f
             DiagnosticWidgetFootprint.FOUR_BY_TWO -> 9f
         }
-        val availableCellHeight = DiagnosticWidgetTextSizer.availableCellHeightPx(
-            dimensions.heightDp, density,
-            additionalVerticalInsetDp = if (doubleRim) 8f else 0f,
-            cellVerticalPaddingDp = if (stackedHero) 2f else 3f
-        )
+        val availableCellHeights = renderedMetrics.map { metric ->
+            val isCalculating = metric.value == DiagnosticWidgetTextSizer.CALCULATING_FULL ||
+                metric.value == DiagnosticWidgetTextSizer.CALCULATING_COMPACT
+            val cellVerticalPaddingDp = when {
+                isCalculating -> 0f
+                stackedHero -> 2f
+                compact -> 1f
+                else -> 3f
+            }
+            DiagnosticWidgetTextSizer.availableCellHeightPx(
+                dimensions.heightDp, density,
+                additionalVerticalInsetDp = if (doubleRim) 8f else 0f,
+                cellVerticalPaddingDp = cellVerticalPaddingDp
+            )
+        }
         val resolvedMetricLayouts = renderedMetrics.mapIndexed { index, metric ->
             val availableWidth = slotAvailableWidths[index]
             val labelSize = labelSizes[index]
@@ -103,7 +113,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             } else {
                 val measured = DiagnosticWidgetTextSizer.selectThreeLineTypography(
                     context, metric.label, metric.value, metric.subtitle,
-                    availableWidth, availableCellHeight, footprint, labelSize,
+                    availableWidth, availableCellHeights[index], footprint, labelSize,
                     baseValueSize, subtitleSize, hero = hero || slotIsFullWidth[index]
                 )
                 if (measured.overflowsVertically) {
@@ -112,7 +122,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     } else metric.value
                     val fallbackTypography = DiagnosticWidgetTextSizer.selectThreeLineTypography(
                         context, metric.label, fallbackValue, "",
-                        availableWidth, availableCellHeight, footprint, labelSize,
+                        availableWidth, availableCellHeights[index], footprint, labelSize,
                         measured.valueSp, subtitleSize, hero = hero || slotIsFullWidth[index]
                     )
                     metric.copy(value = fallbackValue, subtitle = "") to fallbackTypography
@@ -241,8 +251,25 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setViewVisibility(statusId, if (calculating) View.VISIBLE else View.GONE)
                     setViewVisibility(subtitleId, if (metric.subtitle.isEmpty()) View.GONE else View.VISIBLE)
                     val typography = resolvedMetric?.second
+                    if (calculating) {
+                        val statusCellHorizontalInsetDp = when {
+                            stackedHero -> 8f
+                            compact -> 3f
+                            else -> 5f
+                        }
+                        val statusCellHorizontalInsetPx = (statusCellHorizontalInsetDp * density).roundToInt()
+                        setViewPadding(cellId, statusCellHorizontalInsetPx, 0,
+                            statusCellHorizontalInsetPx, 0)
+                    }
                     setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, typography?.labelSp ?: labelSizes.getOrElse(index) { 10f })
-                    if (!calculating) {
+                    if (calculating) {
+                        setTextViewTextSize(
+                            statusId, TypedValue.COMPLEX_UNIT_SP,
+                            (typography?.valueSp ?: fontSelections.getOrNull(index)?.sizesSp?.singleOrNull() ?: 11f)
+                                .coerceAtLeast(fontSelections.firstOrNull()?.sizesSp?.singleOrNull() ?: 11f)
+                                .coerceAtLeast(11f)
+                        )
+                    } else {
                         setTextViewTextSize(
                             valueId, TypedValue.COMPLEX_UNIT_SP,
                             typography?.valueSp ?: fontSelections.getOrNull(index)?.sizesSp?.singleOrNull() ?: 11f

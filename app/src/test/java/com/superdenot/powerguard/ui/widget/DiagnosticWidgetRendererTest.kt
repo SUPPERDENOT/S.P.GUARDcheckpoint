@@ -633,34 +633,54 @@ class DiagnosticWidgetRendererTest {
     fun calculatingStatusUsesSlotWidthAndNativeAutosizeOnlyOnDedicatedViews() {
         listOf(1.0f, 1.15f, 1.3f, 1.5f).forEach { scale ->
             val measuredContext = contextWithFontScale(scale)
+            val density = measuredContext.resources.displayMetrics.density
+            val halfWidth = DiagnosticWidgetTextSizer.availableWidthPx(
+                180, density, DiagnosticWidgetFootprint.TWO_BY_TWO, hero = false
+            )
             assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT,
                 DiagnosticWidgetTextSizer.resolveCalculatingLabel(
-                    measuredContext, R.layout.widget_telemetry_matrix_two,
-                    R.id.matrix_metric_1_status_value, 180f * measuredContext.resources.displayMetrics.density,
-                    DiagnosticWidgetFootprint.TWO_BY_TWO
+                    measuredContext, R.layout.widget_telemetry_matrix,
+                    R.id.matrix_metric_1_status_value, halfWidth, DiagnosticWidgetFootprint.TWO_BY_TWO
                 ))
+
+            val heroWidth = DiagnosticWidgetTextSizer.availableWidthPx(
+                180, density, DiagnosticWidgetFootprint.TWO_BY_TWO, hero = true
+            )
+            val heroTarget = LayoutInflater.from(measuredContext)
+                .inflate(R.layout.widget_telemetry_matrix_two, null, false)
+                .findViewById<TextView>(R.id.matrix_metric_1_status_value)
+            val heroMinimumPx = heroTarget.autoSizeMinTextSize.toFloat()
+            val heroMeasured = heroTarget.paint.measureText(DiagnosticWidgetTextSizer.CALCULATING_FULL) *
+                (heroMinimumPx / heroTarget.textSize) +
+                heroTarget.letterSpacing * heroMinimumPx *
+                (DiagnosticWidgetTextSizer.CALCULATING_FULL.length - 1) + 4f * density
+            val heroExpected = if (heroMeasured <= heroWidth) DiagnosticWidgetTextSizer.CALCULATING_FULL
+                else DiagnosticWidgetTextSizer.CALCULATING_COMPACT
+            assertEquals(heroExpected, DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+                measuredContext, R.layout.widget_telemetry_matrix_two,
+                R.id.matrix_metric_1_status_value, heroWidth, DiagnosticWidgetFootprint.TWO_BY_TWO
+            ))
+            if (scale == 1.0f) assertEquals(DiagnosticWidgetTextSizer.CALCULATING_FULL, heroExpected)
+
             listOf(280 to DiagnosticWidgetFootprint.THREE_BY_TWO, 320 to DiagnosticWidgetFootprint.FOUR_BY_TWO)
                 .forEach { (width, footprint) ->
                     val available = DiagnosticWidgetTextSizer.availableWidthPx(
-                        width, measuredContext.resources.displayMetrics.density, footprint,
-                        hero = false, fullWidth = true
-                    )
-                    val expected = DiagnosticWidgetTextSizer.resolveCalculatingLabel(
-                        measuredContext, R.layout.widget_telemetry_matrix,
-                        R.id.matrix_metric_3_status_value, available, footprint
+                        width, density, footprint, hero = false, fullWidth = true
                     )
                     val target = LayoutInflater.from(measuredContext)
                         .inflate(R.layout.widget_telemetry_matrix, null, false)
                         .findViewById<TextView>(R.id.matrix_metric_3_status_value)
-                    val measured = target.paint.measureText(DiagnosticWidgetTextSizer.CALCULATING_FULL) +
-                        target.letterSpacing * target.textSize *
-                        (DiagnosticWidgetTextSizer.CALCULATING_FULL.length - 1) +
-                        4f * measuredContext.resources.displayMetrics.density
-                    assertEquals(
-                        if (measured <= available) DiagnosticWidgetTextSizer.CALCULATING_FULL
-                        else DiagnosticWidgetTextSizer.CALCULATING_COMPACT,
-                        expected
-                    )
+                    val minimumPx = target.autoSizeMinTextSize.toFloat()
+                    val measured = target.paint.measureText(DiagnosticWidgetTextSizer.CALCULATING_FULL) *
+                        (minimumPx / target.textSize) +
+                        target.letterSpacing * minimumPx *
+                        (DiagnosticWidgetTextSizer.CALCULATING_FULL.length - 1) + 4f * density
+                    val expected = if (measured <= available) DiagnosticWidgetTextSizer.CALCULATING_FULL
+                        else DiagnosticWidgetTextSizer.CALCULATING_COMPACT
+                    assertEquals(expected, DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+                        measuredContext, R.layout.widget_telemetry_matrix,
+                        R.id.matrix_metric_3_status_value, available, footprint
+                    ))
                     if (scale == 1.0f) assertEquals(DiagnosticWidgetTextSizer.CALCULATING_FULL, expected)
                 }
         }
@@ -672,15 +692,14 @@ class DiagnosticWidgetRendererTest {
                 ))
         }
     }
-
     @Test
     fun calculatingStatusXmlUsesBoundedNativeAutosizeAndKeepsNormalValuesSeparate() {
         val layouts = listOf(
-            R.layout.widget_telemetry_matrix to (14f to listOf(
+            R.layout.widget_telemetry_matrix to (17f to listOf(
                 R.id.matrix_metric_1_status_value, R.id.matrix_metric_2_status_value,
                 R.id.matrix_metric_3_status_value, R.id.matrix_metric_4_status_value
             )),
-            R.layout.widget_telemetry_matrix_two to (16f to listOf(
+            R.layout.widget_telemetry_matrix_two to (19f to listOf(
                 R.id.matrix_metric_1_status_value, R.id.matrix_metric_2_status_value
             ))
         )
@@ -697,6 +716,8 @@ class DiagnosticWidgetRendererTest {
                     target.autoSizeMaxTextSize.toFloat(), 0.5f)
                 assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1f, context.resources.displayMetrics),
                     target.autoSizeStepGranularity.toFloat(), 0.5f)
+                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 15f, context.resources.displayMetrics),
+                    target.minHeight.toFloat(), 0.5f)
                 assertTrue(target.layoutParams.width != ViewGroup.LayoutParams.WRAP_CONTENT)
                 assertTrue(target.layoutParams.height != ViewGroup.LayoutParams.WRAP_CONTENT)
             }

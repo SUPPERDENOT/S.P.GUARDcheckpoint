@@ -1260,8 +1260,9 @@ class WidgetProviderRemoteViewsTest {
             val cell = compact.findViewById<View>(cellId)
             assertEquals(3f, cell.paddingStart / density, 0.5f)
             assertEquals(3f, cell.paddingEnd / density, 0.5f)
-            assertEquals(1f, cell.paddingTop / density, 0.5f)
-            assertEquals(1f, cell.paddingBottom / density, 0.5f)
+            val expectedVerticalInset = if (cellId == R.id.matrix_metric_cell_1) 0f else 1f
+            assertEquals(expectedVerticalInset, cell.paddingTop / density, 0.5f)
+            assertEquals(expectedVerticalInset, cell.paddingBottom / density, 0.5f)
         }
 
         val preview = provider.createPreviewRemoteViews(context, chargingCalibrating, compactId, config)
@@ -1306,7 +1307,7 @@ class WidgetProviderRemoteViewsTest {
         setWidgetOptions(heroId, TelemetryMatrixWidgetProvider::class.java, 180, 110)
         val hero = provider.createRemoteViews(context, chargingCalibrating, heroId, heroConfig)
             .apply(context, FrameLayout(context))
-        assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT, hero.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
+        assertEquals(DiagnosticWidgetTextSizer.CALCULATING_FULL, hero.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
         assertEquals(View.GONE, hero.findViewById<View>(R.id.matrix_metric_1_value).visibility)
         assertEquals("", hero.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2).forEach { cellId ->
@@ -2431,8 +2432,7 @@ class WidgetProviderRemoteViewsTest {
             if (id != AppWidgetManager.INVALID_APPWIDGET_ID) setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
             val view = provider.createRemoteViews(context, calibrating, id, config).apply(context, FrameLayout(context))
             assertEquals(
-                if (width == 180) DiagnosticWidgetTextSizer.CALCULATING_COMPACT
-                else DiagnosticWidgetTextSizer.CALCULATING_FULL,
+                DiagnosticWidgetTextSizer.CALCULATING_FULL,
                 view.findViewById<TextView>(R.id.matrix_metric_3_status_value).text.toString()
             )
             assertEquals(View.VISIBLE, view.findViewById<View>(R.id.matrix_row_bottom).visibility)
@@ -2449,7 +2449,7 @@ class WidgetProviderRemoteViewsTest {
         val scaledContext = context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = 1.35f })
         val scaled = provider.createRemoteViews(scaledContext, calibrating, AppWidgetManager.INVALID_APPWIDGET_ID, config)
             .apply(scaledContext, FrameLayout(scaledContext))
-        assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT,
+        assertEquals(DiagnosticWidgetTextSizer.CALCULATING_FULL,
             scaled.findViewById<TextView>(R.id.matrix_metric_3_status_value).text.toString())
     }
 

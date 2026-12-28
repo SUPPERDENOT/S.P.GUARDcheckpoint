@@ -290,16 +290,19 @@ internal object DiagnosticWidgetTextSizer {
         availableWidthPx: Float?,
         footprint: DiagnosticWidgetFootprint
     ): String {
-        if (availableWidthPx == null || !availableWidthPx.isFinite() || availableWidthPx <= 0f ||
-            footprint == DiagnosticWidgetFootprint.TWO_BY_TWO
-        ) return CALCULATING_COMPACT
+        if (availableWidthPx == null || !availableWidthPx.isFinite() || availableWidthPx <= 0f) {
+            return CALCULATING_COMPACT
+        }
         val target = runCatching {
             LayoutInflater.from(context).inflate(layoutResId, null, false)
                 .findViewById<TextView>(targetTextViewId)
         }.getOrNull() ?: return CALCULATING_COMPACT
+        val minimumAutoSizePx = target.autoSizeMinTextSize.toFloat()
+            .takeIf { target.autoSizeTextType == TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM && it > 0f }
+            ?: target.textSize
         val paint = TextPaint(target.paint).apply {
             typeface = target.typeface ?: target.paint.typeface
-            textSize = target.textSize
+            textSize = minimumAutoSizePx
             textScaleX = target.paint.textScaleX
             target.fontFeatureSettings?.let { setFontFeatureSettings(it) }
         }
