@@ -2492,7 +2492,7 @@ class WidgetProviderRemoteViewsTest {
             val scaledContext = context.createConfigurationContext(
                 Configuration(context.resources.configuration).apply { fontScale = scale }
             )
-            listOf(180 to 110, 280 to 146, 320 to 146).forEach { (width, height) ->
+            listOf(180 to 110, 280 to 146, 320 to 146, 360 to 278).forEach { (width, height) ->
                 setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, height,
                     widgetContext = scaledContext)
                 val view = TelemetryMatrixWidgetProvider().createRemoteViews(
@@ -2500,8 +2500,11 @@ class WidgetProviderRemoteViewsTest {
                 ).apply(scaledContext, FrameLayout(scaledContext))
                 measureAndLayoutWidget(view, width, height)
                 val status = view.findViewById<TextView>(R.id.matrix_metric_3_status_value)
+                val normalValue = view.findViewById<TextView>(R.id.matrix_metric_3_value)
                 assertEquals(View.VISIBLE, status.visibility)
-                assertTrue("Status slot has no measured height: width=$width scale=$scale", status.height > 0)
+                assertEquals(View.GONE, normalValue.visibility)
+                assertEquals("", normalValue.text.toString())
+                assertTrue("Status slot has no measured height: width=$width height=$height scale=$scale", status.height > 0)
                 val bounds = android.graphics.Rect()
                 status.getLineBounds(0, bounds)
                 assertTrue("Status descender clipped: width=$width scale=$scale bottom=${bounds.bottom} height=${status.height}",

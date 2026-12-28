@@ -692,11 +692,11 @@ class DiagnosticWidgetRendererTest {
                 assertNotNull(target)
                 assertEquals(TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM, target.autoSizeTextType)
                 assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11f, context.resources.displayMetrics),
-                    target.autoSizeMinTextSize, 0.5f)
+                    target.autoSizeMinTextSize.toFloat(), 0.5f)
                 assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, maxSp, context.resources.displayMetrics),
-                    target.autoSizeMaxTextSize, 0.5f)
+                    target.autoSizeMaxTextSize.toFloat(), 0.5f)
                 assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1f, context.resources.displayMetrics),
-                    target.autoSizeStepGranularity, 0.5f)
+                    target.autoSizeStepGranularity.toFloat(), 0.5f)
                 assertTrue(target.layoutParams.width != ViewGroup.LayoutParams.WRAP_CONTENT)
                 assertTrue(target.layoutParams.height != ViewGroup.LayoutParams.WRAP_CONTENT)
             }
