@@ -17,6 +17,8 @@ import android.text.TextPaint
 import android.text.StaticLayout
 import android.util.TypedValue
 import android.widget.RemoteViews
+import android.view.LayoutInflater
+import android.widget.TextView
 import com.superdenot.powerguard.R
 import kotlin.math.abs
 import kotlin.math.max
@@ -278,6 +280,35 @@ internal data class DiagnosticFontSelection(
 )
 
 internal object DiagnosticWidgetTextSizer {
+    const val CALCULATING_FULL = "Menghitung..."
+    const val CALCULATING_COMPACT = "Hitung..."
+
+    fun resolveCalculatingLabel(
+        context: Context,
+        layoutResId: Int,
+        targetTextViewId: Int,
+        availableWidthPx: Float?,
+        footprint: DiagnosticWidgetFootprint
+    ): String {
+        if (availableWidthPx == null || !availableWidthPx.isFinite() || availableWidthPx <= 0f ||
+            footprint == DiagnosticWidgetFootprint.TWO_BY_TWO
+        ) return CALCULATING_COMPACT
+        val target = runCatching {
+            LayoutInflater.from(context).inflate(layoutResId, null, false)
+                .findViewById<TextView>(targetTextViewId)
+        }.getOrNull() ?: return CALCULATING_COMPACT
+        val paint = TextPaint(target.paint).apply {
+            typeface = target.typeface ?: target.paint.typeface
+            textSize = target.textSize
+            textScaleX = target.paint.textScaleX
+            target.fontFeatureSettings?.let { setFontFeatureSettings(it) }
+        }
+        val letterSpacingPx = target.letterSpacing * paint.textSize * (CALCULATING_FULL.length - 1)
+        val measuredWidthPx = paint.measureText(CALCULATING_FULL) + letterSpacingPx
+        val safetyBufferPx = 4f * context.resources.displayMetrics.density
+        return if (measuredWidthPx + safetyBufferPx <= availableWidthPx) CALCULATING_FULL
+        else CALCULATING_COMPACT
+    }
     fun availableWidthPx(
         widthDp: Int,
         density: Float,
@@ -350,10 +381,11 @@ internal object DiagnosticWidgetTextSizer {
     fun selectThreeLineTypography(
         context: Context, label: String, value: String, subtitle: String,
         availableWidthPx: Float, availableHeightPx: Float, footprint: DiagnosticWidgetFootprint,
-        baseLabelSp: Float, baseValueSp: Float, baseSubtitleSp: Float
+        baseLabelSp: Float, baseValueSp: Float, baseSubtitleSp: Float,
+        hero: Boolean = false
     ): ThreeLineTypography {
         val labelCandidates = listOf(baseLabelSp, 8f, 7f).distinct().filter { it >= 7f }
-        val valueCandidates = (candidates(footprint, false) + listOf(baseValueSp - 1f, 9f, 8f))
+        val valueCandidates = (candidates(footprint, hero) + listOf(baseValueSp - 1f, 9f, 8f))
             .distinct().sortedDescending().filter { it >= 8f }
         val subtitleCandidates = listOf(baseSubtitleSp, 7f, 6f).distinct().filter { it >= 6f }
         data class Candidate(val labelSp: Float, val valueSp: Float, val subtitleSp: Float, val measures: List<NativeTextMeasure>)

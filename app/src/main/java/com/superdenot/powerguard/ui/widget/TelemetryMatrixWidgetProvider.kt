@@ -63,10 +63,16 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 fullWidth = !stackedHero && metrics.size == 3 && index == 2
             )
         }
+        val statusViewIds = listOf(
+            R.id.matrix_metric_1_status_value, R.id.matrix_metric_2_status_value,
+            R.id.matrix_metric_3_status_value, R.id.matrix_metric_4_status_value
+        )
         val renderedMetrics = rawMetrics.mapIndexed { index, metric ->
-            val value = if (metric.value == "Menghitung..." &&
-                !DiagnosticWidgetTextSizer.fitsAtMinimumFontSize(context, metric.value, slotAvailableWidths[index])
-            ) "Hitung…" else metric.value
+            val value = if (metric.value == DiagnosticWidgetTextSizer.CALCULATING_FULL) {
+                DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+                    context, layout, statusViewIds[index], slotAvailableWidths[index], footprint
+                )
+            } else metric.value
             metric.copy(value = value)
         }
         val fontSelections = renderedMetrics.mapIndexed { index, metric ->
@@ -98,7 +104,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 val measured = DiagnosticWidgetTextSizer.selectThreeLineTypography(
                     context, metric.label, metric.value, metric.subtitle,
                     availableWidth, availableCellHeight, footprint, labelSize,
-                    baseValueSize, subtitleSize
+                    baseValueSize, subtitleSize, hero = hero || slotIsFullWidth[index]
                 )
                 if (measured.overflowsVertically) {
                     val fallbackValue = if (metric.metric == WidgetMetric.BATTERY_STATUS) {
@@ -107,7 +113,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     val fallbackTypography = DiagnosticWidgetTextSizer.selectThreeLineTypography(
                         context, metric.label, fallbackValue, "",
                         availableWidth, availableCellHeight, footprint, labelSize,
-                        measured.valueSp, subtitleSize
+                        measured.valueSp, subtitleSize, hero = hero || slotIsFullWidth[index]
                     )
                     metric.copy(value = fallbackValue, subtitle = "") to fallbackTypography
                 } else {
@@ -207,13 +213,13 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.matrix_settings_icon, View.VISIBLE)
 
             val slots = listOf(
-                listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_1_label, R.id.matrix_metric_1_value, R.id.matrix_metric_1_subtitle),
-                listOf(R.id.matrix_metric_cell_2, R.id.matrix_metric_2_label, R.id.matrix_metric_2_value, R.id.matrix_metric_2_subtitle),
-                listOf(R.id.matrix_metric_cell_3, R.id.matrix_metric_3_label, R.id.matrix_metric_3_value, R.id.matrix_metric_3_subtitle),
-                listOf(R.id.matrix_metric_cell_4, R.id.matrix_metric_4_label, R.id.matrix_metric_4_value, R.id.matrix_metric_4_subtitle)
+                listOf(R.id.matrix_metric_cell_1, R.id.matrix_metric_1_label, R.id.matrix_metric_1_value, R.id.matrix_metric_1_subtitle, R.id.matrix_metric_1_status_value),
+                listOf(R.id.matrix_metric_cell_2, R.id.matrix_metric_2_label, R.id.matrix_metric_2_value, R.id.matrix_metric_2_subtitle, R.id.matrix_metric_2_status_value),
+                listOf(R.id.matrix_metric_cell_3, R.id.matrix_metric_3_label, R.id.matrix_metric_3_value, R.id.matrix_metric_3_subtitle, R.id.matrix_metric_3_status_value),
+                listOf(R.id.matrix_metric_cell_4, R.id.matrix_metric_4_label, R.id.matrix_metric_4_value, R.id.matrix_metric_4_subtitle, R.id.matrix_metric_4_status_value)
             )
             slots.forEachIndexed { index, ids ->
-                val (cellId, labelId, valueId, subtitleId) = ids
+                val (cellId, labelId, valueId, subtitleId, statusId) = ids
                 val resolvedMetric = resolvedMetricLayouts.getOrNull(index)
                 val metric = resolvedMetric?.first
                 setViewVisibility(cellId, if (metric == null) View.GONE else View.VISIBLE)
@@ -221,24 +227,32 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setViewVisibility(labelId, View.GONE)
                     setViewVisibility(valueId, View.GONE)
                     setViewVisibility(subtitleId, View.GONE)
+                    if (!stackedHero || index < 2) setViewVisibility(statusId, View.GONE)
                 } else {
+                    val calculating = metric.value == DiagnosticWidgetTextSizer.CALCULATING_FULL ||
+                        metric.value == DiagnosticWidgetTextSizer.CALCULATING_COMPACT
                     setTextViewText(labelId, metric.label)
-                    setTextViewText(valueId, metric.value)
+                    setTextViewText(valueId, if (calculating) "" else metric.value)
+                    setTextViewText(statusId, if (calculating) metric.value else "")
                     setTextViewText(subtitleId, metric.subtitle)
                     setViewVisibility(labelId, View.VISIBLE)
-                    setViewVisibility(valueId, View.VISIBLE)
+                    setViewVisibility(valueId, if (calculating) View.GONE else View.VISIBLE)
+                    setViewVisibility(statusId, if (calculating) View.VISIBLE else View.GONE)
                     setViewVisibility(subtitleId, if (metric.subtitle.isEmpty()) View.GONE else View.VISIBLE)
                     val typography = resolvedMetric?.second
                     setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, typography?.labelSp ?: labelSizes.getOrElse(index) { 10f })
-                    setTextViewTextSize(
-                        valueId, TypedValue.COMPLEX_UNIT_SP,
-                        typography?.valueSp ?: fontSelections.getOrNull(index)?.sizesSp?.singleOrNull() ?: 11f
-                    )
+                    if (!calculating) {
+                        setTextViewTextSize(
+                            valueId, TypedValue.COMPLEX_UNIT_SP,
+                            typography?.valueSp ?: fontSelections.getOrNull(index)?.sizesSp?.singleOrNull() ?: 11f
+                        )
+                    }
                     setTextViewTextSize(
                         subtitleId, TypedValue.COMPLEX_UNIT_SP, typography?.subtitleSp ?: subtitleSize
                     )
                     setTextColor(labelId, colors.palette.secondary)
                     setTextColor(valueId, colors.palette.foreground)
+                    setTextColor(statusId, colors.palette.foreground)
                     setTextColor(subtitleId, colors.palette.secondary)
                 }
             }

@@ -3,10 +3,16 @@ package com.superdenot.powerguard.ui.widget
 import android.graphics.Color
 import android.content.Context
 import android.content.res.Configuration
+import android.view.LayoutInflater
+import android.widget.TextView
+import android.util.TypedValue
+import android.view.ViewGroup
 import androidx.test.core.app.ApplicationProvider
 import com.superdenot.powerguard.PowerGuardTestApplication
+import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -587,16 +593,16 @@ class DiagnosticWidgetRendererTest {
                         halfWidth, footprint, hero = true).sizesSp.single()
                     val label = DiagnosticWidgetTextSizer.labelSizeSp(footprint, hero = true)
                     val full = DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
-                        "Estimasi Pakai", payload, subtitle, fullWidth, height, footprint, label, fullBase, 8f)
+                        "Estimasi Pakai", payload, subtitle, fullWidth, height, footprint, label, fullBase, 8f, hero = true)
                     val half = DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
-                        "Estimasi Pakai", payload, subtitle, halfWidth, height, footprint, label, halfBase, 8f)
+                        "Estimasi Pakai", payload, subtitle, halfWidth, height, footprint, label, halfBase, 8f, hero = true)
                     assertTrue("Full-width font must not be smaller: width=$widthDp scale=$scale rim=$rimInset",
                         full.valueSp >= half.valueSp)
                     val longThree = DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
-                        "Estimasi Pakai", longEta, subtitle, fullWidth, height, footprint, label, fullBase, 8f)
+                        "Estimasi Pakai", longEta, subtitle, fullWidth, height, footprint, label, fullBase, 8f, hero = true)
                     val longResolved = if (longThree.overflowsVertically) {
                         DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
-                            "Estimasi Pakai", longEta, "", fullWidth, height, footprint, label, longThree.valueSp, 8f)
+                            "Estimasi Pakai", longEta, "", fullWidth, height, footprint, label, longThree.valueSp, 8f, hero = true)
                     } else longThree
                     assertFalse("Long ETA overflow at width=$widthDp scale=$scale rim=$rimInset",
                         longResolved.overflowsHorizontally || longResolved.overflowsVertically)
@@ -620,6 +626,82 @@ class DiagnosticWidgetRendererTest {
                     measuredContext, "Menghitung...", available))
                 println("DIAGNOSTIK_ETA_BOUNDARY: widthDp=$widthDp fontScale=$scale availablePx=$available minimumTextPx=$measured")
             }
+        }
+    }
+
+    @Test
+    fun calculatingStatusUsesSlotWidthAndNativeAutosizeOnlyOnDedicatedViews() {
+        listOf(1.0f, 1.15f, 1.3f, 1.5f).forEach { scale ->
+            val measuredContext = contextWithFontScale(scale)
+            assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT,
+                DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+                    measuredContext, R.layout.widget_telemetry_matrix_two,
+                    R.id.matrix_metric_1_status_value, 180f * measuredContext.resources.displayMetrics.density,
+                    DiagnosticWidgetFootprint.TWO_BY_TWO
+                ))
+            listOf(280 to DiagnosticWidgetFootprint.THREE_BY_TWO, 320 to DiagnosticWidgetFootprint.FOUR_BY_TWO)
+                .forEach { (width, footprint) ->
+                    val available = DiagnosticWidgetTextSizer.availableWidthPx(
+                        width, measuredContext.resources.displayMetrics.density, footprint,
+                        hero = false, fullWidth = true
+                    )
+                    val expected = DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+                        measuredContext, R.layout.widget_telemetry_matrix,
+                        R.id.matrix_metric_3_status_value, available, footprint
+                    )
+                    val target = LayoutInflater.from(measuredContext)
+                        .inflate(R.layout.widget_telemetry_matrix, null, false)
+                        .findViewById<TextView>(R.id.matrix_metric_3_status_value)
+                    val measured = target.paint.measureText(DiagnosticWidgetTextSizer.CALCULATING_FULL) +
+                        target.letterSpacing * target.textSize *
+                        (DiagnosticWidgetTextSizer.CALCULATING_FULL.length - 1) +
+                        4f * measuredContext.resources.displayMetrics.density
+                    assertEquals(
+                        if (measured <= available) DiagnosticWidgetTextSizer.CALCULATING_FULL
+                        else DiagnosticWidgetTextSizer.CALCULATING_COMPACT,
+                        expected
+                    )
+                    if (scale == 1.0f) assertEquals(DiagnosticWidgetTextSizer.CALCULATING_FULL, expected)
+                }
+        }
+        listOf(null, 0f, -1f).forEach { width ->
+            assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT,
+                DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+                    context, R.layout.widget_telemetry_matrix,
+                    R.id.matrix_metric_3_status_value, width, DiagnosticWidgetFootprint.THREE_BY_TWO
+                ))
+        }
+    }
+
+    @Test
+    fun calculatingStatusXmlUsesBoundedNativeAutosizeAndKeepsNormalValuesSeparate() {
+        val layouts = listOf(
+            R.layout.widget_telemetry_matrix to (14f to listOf(
+                R.id.matrix_metric_1_status_value, R.id.matrix_metric_2_status_value,
+                R.id.matrix_metric_3_status_value, R.id.matrix_metric_4_status_value
+            )),
+            R.layout.widget_telemetry_matrix_two to (16f to listOf(
+                R.id.matrix_metric_1_status_value, R.id.matrix_metric_2_status_value
+            ))
+        )
+        layouts.forEach { (layoutId, contract) ->
+            val (maxSp, ids) = contract
+            val root = LayoutInflater.from(context).inflate(layoutId, null, false)
+            ids.forEach { id ->
+                val target = root.findViewById<TextView>(id)
+                assertNotNull(target)
+                assertEquals(TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM, target.autoSizeTextType)
+                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11f, context.resources.displayMetrics),
+                    target.autoSizeMinTextSize, 0.5f)
+                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, maxSp, context.resources.displayMetrics),
+                    target.autoSizeMaxTextSize, 0.5f)
+                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1f, context.resources.displayMetrics),
+                    target.autoSizeStepGranularity, 0.5f)
+                assertTrue(target.layoutParams.width != ViewGroup.LayoutParams.WRAP_CONTENT)
+                assertTrue(target.layoutParams.height != ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            assertEquals(TextView.AUTO_SIZE_TEXT_TYPE_NONE,
+                root.findViewById<TextView>(R.id.matrix_metric_1_value).autoSizeTextType)
         }
     }
 

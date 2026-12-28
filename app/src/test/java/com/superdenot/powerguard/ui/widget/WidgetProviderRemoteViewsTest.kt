@@ -2416,15 +2416,20 @@ class WidgetProviderRemoteViewsTest {
         listOf(180 to AppWidgetManager.INVALID_APPWIDGET_ID, 280 to 1451, 320 to 1452).forEach { (width, id) ->
             if (id != AppWidgetManager.INVALID_APPWIDGET_ID) setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
             val view = provider.createRemoteViews(context, calibrating, id, config).apply(context, FrameLayout(context))
-            assertEquals("Menghitung...", view.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+            assertEquals(
+                if (width == 180) DiagnosticWidgetTextSizer.CALCULATING_COMPACT
+                else DiagnosticWidgetTextSizer.CALCULATING_FULL,
+                view.findViewById<TextView>(R.id.matrix_metric_3_status_value).text.toString()
+            )
             assertEquals(View.VISIBLE, view.findViewById<View>(R.id.matrix_row_bottom).visibility)
-            assertTrue(view.findViewById<TextView>(R.id.matrix_metric_3_value).textSize >=
+            assertTrue(view.findViewById<TextView>(R.id.matrix_metric_3_status_value).textSize >=
                 view.findViewById<TextView>(R.id.matrix_metric_1_value).textSize)
         }
         val scaledContext = context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = 1.35f })
         val scaled = provider.createRemoteViews(scaledContext, calibrating, AppWidgetManager.INVALID_APPWIDGET_ID, config)
             .apply(scaledContext, FrameLayout(scaledContext))
-        assertEquals("Menghitung...", scaled.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+        assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT,
+            scaled.findViewById<TextView>(R.id.matrix_metric_3_status_value).text.toString())
     }
 
     @Test
@@ -2440,9 +2445,9 @@ class WidgetProviderRemoteViewsTest {
             setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
             val view = TelemetryMatrixWidgetProvider().createRemoteViews(context, calibrating, id, config)
                 .apply(context, FrameLayout(context))
-            val value = view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString()
-            assertTrue("Unexpected partial ETA at ${width}dp: $value", value == "Menghitung..." || value == "Hitung…")
-            assertFalse(value == "Menghitu…")
+            val value = view.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString()
+            assertTrue("Unexpected partial ETA at ${width}dp: $value", value == DiagnosticWidgetTextSizer.CALCULATING_FULL || value == DiagnosticWidgetTextSizer.CALCULATING_COMPACT)
+            assertFalse(value == "Menghitu...")
             assertEquals(width < 260, view.findViewById<View>(R.id.matrix_two_metric_rows).visibility == View.VISIBLE)
         }
     }
@@ -2459,11 +2464,53 @@ class WidgetProviderRemoteViewsTest {
         val scaledContext = context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = 1.35f })
         val available = DiagnosticWidgetTextSizer.availableWidthPx(180, scaledContext.resources.displayMetrics.density,
             DiagnosticWidgetFootprint.TWO_BY_TWO, hero = false)
-        val expected = if (DiagnosticWidgetTextSizer.fitsAtMinimumFontSize(scaledContext, "Menghitung...", available))
-            "Menghitung..." else "Hitung…"
+        val expected = DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+            scaledContext, R.layout.widget_telemetry_matrix,
+            R.id.matrix_metric_1_status_value, available, DiagnosticWidgetFootprint.TWO_BY_TWO
+        )
         val view = TelemetryMatrixWidgetProvider().createRemoteViews(scaledContext, calibrating,
             AppWidgetManager.INVALID_APPWIDGET_ID, config).apply(scaledContext, FrameLayout(scaledContext))
-        assertEquals(expected, view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals(expected, view.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun diagnosticCalculationStatusKeepsDescendersInsideAutosizedSlotAcrossFontScales() {
+        val config = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.BATTERY_ETA),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.BATTERY_ETA)
+        )
+        val calibrating = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
+            isPowerConnected = false,
+            batteryPercent = 70,
+            designCapacityMah = 5000,
+            dischargingEtaMinutes = null
+        ))
+        var id = 2500
+        listOf(1.0f, 1.15f, 1.3f, 1.5f).forEach { scale ->
+            val scaledContext = context.createConfigurationContext(
+                Configuration(context.resources.configuration).apply { fontScale = scale }
+            )
+            listOf(180 to 110, 280 to 146, 320 to 146).forEach { (width, height) ->
+                setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, height,
+                    widgetContext = scaledContext)
+                val view = TelemetryMatrixWidgetProvider().createRemoteViews(
+                    scaledContext, calibrating, id, config
+                ).apply(scaledContext, FrameLayout(scaledContext))
+                measureAndLayoutWidget(view, width, height)
+                val status = view.findViewById<TextView>(R.id.matrix_metric_3_status_value)
+                assertEquals(View.VISIBLE, status.visibility)
+                assertTrue("Status slot has no measured height: width=$width scale=$scale", status.height > 0)
+                val bounds = android.graphics.Rect()
+                status.getLineBounds(0, bounds)
+                assertTrue("Status descender clipped: width=$width scale=$scale bottom=${bounds.bottom} height=${status.height}",
+                    bounds.bottom <= status.height)
+                assertTrue("Autosize crossed its 11sp floor: width=$width scale=$scale",
+                    status.textSize >= 11f * status.resources.displayMetrics.scaledDensity - 0.5f)
+            }
+            id += 10
+        }
     }
 
 }

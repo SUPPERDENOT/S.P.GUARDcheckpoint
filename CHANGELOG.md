@@ -1,3 +1,13 @@
+## 2026-12-28 — DIAGNOSTIK Slot-Aware Calculation Status & Anti-Clipping
+
+- **Fixed:** Calculation status now uses dedicated DIAGNOSTIK TextViews and resolves `Menghitung...` / `Hitung...` using the target view's text paint, measured slot width, and a 4dp safety buffer. Invalid widths and the compact 2×2 footprint fail safe to `Hitung...`.
+- **Changed:** Native Android autosizing (11sp minimum, existing 14sp / 16sp maximum) is isolated to calculation-status views; normal telemetry values retain their existing Kotlin sizing path. Three-line typography candidates now use the caller's Hero/full-width mode.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; base SHA `58fa5a96b41c094fa55c4cd4145778bb10f3fd6d`; applicationId `com.superdenot.superdguard`; namespace `com.superdenot.powerguard`; version `1.0.0 (1)`. New commit / CI CL: pending.
+- **Automated verification:** Exact-HEAD Android CI, Robolectric matrix, Debug APK provenance, and checksum: pending.
+- **Physical-device QA:** NOT RUN.
+- **Limitations:** OEM launcher autosizing and descender rendering require physical launcher verification after CI.
+
+
 ## 2026-12-28 — DIAGNOSTIK Estimasi Pakai Full-Width Typography and Measured Fallback
 
 - Corrected per-slot text width so the third cell in a three-metric DIAGNOSTIK layout is measured at its actual full-row width; the first two cells and two-metric horizontal cells remain half-width.
