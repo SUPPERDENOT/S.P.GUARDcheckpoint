@@ -283,11 +283,18 @@ internal object DiagnosticWidgetTextSizer {
         density: Float,
         footprint: DiagnosticWidgetFootprint,
         hero: Boolean,
-        additionalHorizontalInsetDp: Float = 0f
+        additionalHorizontalInsetDp: Float = 0f,
+        fullWidth: Boolean = false
     ): Float {
         val outerInset = (16f + additionalHorizontalInsetDp * 2f) * density
         if (hero && footprint == DiagnosticWidgetFootprint.TWO_BY_TWO) {
             return (widthDp * density - outerInset - 16f * density).coerceAtLeast(1f)
+        }
+        if (fullWidth) {
+            // The three-metric bottom cell spans the row and retains its 4dp end margin.
+            val cellPaddingDp = if (footprint == DiagnosticWidgetFootprint.TWO_BY_TWO) 3f else 5f
+            return (widthDp * density - outerInset - (4f + cellPaddingDp * 2f) * density)
+                .coerceAtLeast(1f)
         }
         val dividerAndGaps = 9f * density
         val cellPadding = (if (footprint == DiagnosticWidgetFootprint.TWO_BY_TWO && !hero) 6f else 10f) * density
@@ -316,6 +323,13 @@ internal object DiagnosticWidgetTextSizer {
     fun measureTextPx(context: Context, value: String, sp: Float): Float =
         measureNativeText(context, value, sp, true).widthPx
 
+    fun fitsAtMinimumFontSize(
+        context: Context,
+        value: String,
+        availableWidthPx: Float,
+        minimumSp: Float = 8f
+    ): Boolean = measureNativeText(context, value, minimumSp, true).widthPx <= availableWidthPx
+
     internal data class ThreeLineTypography(
         val labelSp: Float, val valueSp: Float, val subtitleSp: Float,
         val measuredWidthsPx: List<Float>, val measuredHeightsPx: List<Float>,
@@ -323,9 +337,14 @@ internal object DiagnosticWidgetTextSizer {
         val overflowsHorizontally: Boolean, val overflowsVertically: Boolean
     )
 
-    fun availableCellHeightPx(heightDp: Int, density: Float, additionalVerticalInsetDp: Float = 0f): Float {
+    fun availableCellHeightPx(
+        heightDp: Int,
+        density: Float,
+        additionalVerticalInsetDp: Float = 0f,
+        cellVerticalPaddingDp: Float = 3f
+    ): Float {
         val contentHeightDp = heightDp - 22f - 22f - 1f - additionalVerticalInsetDp
-        return ((contentHeightDp / 2f) - 6f).coerceAtLeast(0f) * density
+        return ((contentHeightDp / 2f) - cellVerticalPaddingDp * 2f).coerceAtLeast(0f) * density
     }
 
     fun selectThreeLineTypography(

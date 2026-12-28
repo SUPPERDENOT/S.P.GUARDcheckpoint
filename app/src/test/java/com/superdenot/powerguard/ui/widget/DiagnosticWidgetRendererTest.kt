@@ -558,4 +558,69 @@ class DiagnosticWidgetRendererTest {
         assertTrue(DiagnosticWidgetStyleResolver.contrastRatio(colors.borderPrimary, colors.palette.background) >= 3.0)
     }
 
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun fullWidthThirdMetricUsesActualWidthAndHeroScaleAcrossFootprintsAndFontScales() {
+        val payload = "Menghitung..."
+        val subtitle = "tersisa"
+        val longEta = "~999999j 59m"
+        listOf(1.0f, 1.15f, 1.35f).forEach { scale ->
+            val measuredContext = contextWithFontScale(scale)
+            assertNativeFontScale(measuredContext, scale)
+            listOf(180 to DiagnosticWidgetFootprint.TWO_BY_TWO, 280 to DiagnosticWidgetFootprint.THREE_BY_TWO,
+                320 to DiagnosticWidgetFootprint.FOUR_BY_TWO).forEach { (widthDp, footprint) ->
+                listOf(0f, 4f).forEach { rimInset ->
+                    val halfWidth = DiagnosticWidgetTextSizer.availableWidthPx(widthDp,
+                        measuredContext.resources.displayMetrics.density, footprint, hero = false,
+                        additionalHorizontalInsetDp = rimInset)
+                    val fullWidth = DiagnosticWidgetTextSizer.availableWidthPx(widthDp,
+                        measuredContext.resources.displayMetrics.density, footprint, hero = false,
+                        additionalHorizontalInsetDp = rimInset, fullWidth = true)
+                    assertTrue("Full-width slot must exceed half-width at $widthDp dp", fullWidth > halfWidth)
+                    val height = DiagnosticWidgetTextSizer.availableCellHeightPx(146,
+                        measuredContext.resources.displayMetrics.density,
+                        additionalVerticalInsetDp = if (rimInset > 0f) 8f else 0f, cellVerticalPaddingDp = 3f)
+                    val fullBase = DiagnosticWidgetTextSizer.select(measuredContext, listOf(payload),
+                        fullWidth, footprint, hero = true).sizesSp.single()
+                    val halfBase = DiagnosticWidgetTextSizer.select(measuredContext, listOf(payload),
+                        halfWidth, footprint, hero = true).sizesSp.single()
+                    val label = DiagnosticWidgetTextSizer.labelSizeSp(footprint, hero = true)
+                    val full = DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
+                        "Estimasi Pakai", payload, subtitle, fullWidth, height, footprint, label, fullBase, 8f)
+                    val half = DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
+                        "Estimasi Pakai", payload, subtitle, halfWidth, height, footprint, label, halfBase, 8f)
+                    assertTrue("Full-width font must not be smaller: width=$widthDp scale=$scale rim=$rimInset",
+                        full.valueSp >= half.valueSp)
+                    val longThree = DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
+                        "Estimasi Pakai", longEta, subtitle, fullWidth, height, footprint, label, fullBase, 8f)
+                    val longResolved = if (longThree.overflowsVertically) {
+                        DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
+                            "Estimasi Pakai", longEta, "", fullWidth, height, footprint, label, longThree.valueSp, 8f)
+                    } else longThree
+                    assertFalse("Long ETA overflow at width=$widthDp scale=$scale rim=$rimInset",
+                        longResolved.overflowsHorizontally || longResolved.overflowsVertically)
+                }
+            }
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun calculatingFallbackDependsOnlyOnMeasuredMinimumFontWidthAt259And260Dp() {
+        listOf(1.0f, 1.35f).forEach { scale ->
+            val measuredContext = contextWithFontScale(scale)
+            assertNativeFontScale(measuredContext, scale)
+            listOf(259, 260).forEach { widthDp ->
+                val footprint = DiagnosticWidgetSizeResolver.footprint(widthDp)
+                val available = DiagnosticWidgetTextSizer.availableWidthPx(widthDp,
+                    measuredContext.resources.displayMetrics.density, footprint, hero = true)
+                val measured = DiagnosticWidgetTextSizer.measureTextPx(measuredContext, "Menghitung...", 8f)
+                assertEquals(measured <= available, DiagnosticWidgetTextSizer.fitsAtMinimumFontSize(
+                    measuredContext, "Menghitung...", available))
+                println("DIAGNOSTIK_ETA_BOUNDARY: widthDp=$widthDp fontScale=$scale availablePx=$available minimumTextPx=$measured")
+            }
+        }
+    }
+
 }

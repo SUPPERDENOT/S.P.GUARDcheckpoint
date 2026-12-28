@@ -37,7 +37,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val colors = DiagnosticWidgetStyleResolver.resolve(
             effective, snapshot.palette, telemetry.temperatureCelsius
         )
-        val renderedMetrics = metrics.map { metric ->
+        val rawMetrics = metrics.map { metric ->
             val (value, subtitle) = when (metric) {
                 WidgetMetric.CHARGING_ETA, WidgetMetric.BATTERY_ETA -> etaPresentation(metric, telemetry)
                 WidgetMetric.BATTERY_STATUS -> diagnosticBatteryStatusPresentation(telemetry)
@@ -46,43 +46,59 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             DiagnosticMetricText(
                 metric = metric,
                 label = diagnosticMetricLabel(metric),
-                value = (if (compact && !hero && value == "Menghitung...") "Hitung…" else value)
-                    .ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH },
+                value = value.ifBlank { WidgetTelemetryFormatter.PLACEHOLDER_DASH },
                 subtitle = subtitle
             )
         }
-        val availableWidth = DiagnosticWidgetTextSizer.availableWidthPx(
-            dimensions.widthDp,
-            context.resources.displayMetrics.density,
-            footprint,
-            hero = stackedHero,
-            additionalHorizontalInsetDp = if (effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM) 4f else 0f
-        )
-        val fontSelection = DiagnosticWidgetTextSizer.select(
-            context,
-            renderedMetrics.map { it.value },
-            availableWidth,
-            footprint,
-            hero
-        )
-        val labelSize = DiagnosticWidgetTextSizer.labelSizeSp(footprint, hero)
+        val density = context.resources.displayMetrics.density
+        val doubleRim = effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM
+        val additionalHorizontalInset = if (doubleRim) 4f else 0f
+        val slotIsFullWidth = metrics.mapIndexed { index, _ ->
+            stackedHero || (metrics.size == 3 && index == 2)
+        }
+        val slotAvailableWidths = metrics.mapIndexed { index, _ ->
+            DiagnosticWidgetTextSizer.availableWidthPx(
+                dimensions.widthDp, density, footprint, hero = stackedHero,
+                additionalHorizontalInsetDp = additionalHorizontalInset,
+                fullWidth = !stackedHero && metrics.size == 3 && index == 2
+            )
+        }
+        val renderedMetrics = rawMetrics.mapIndexed { index, metric ->
+            val value = if (metric.value == "Menghitung..." &&
+                !DiagnosticWidgetTextSizer.fitsAtMinimumFontSize(context, metric.value, slotAvailableWidths[index])
+            ) "Hitung…" else metric.value
+            metric.copy(value = value)
+        }
+        val fontSelections = renderedMetrics.mapIndexed { index, metric ->
+            DiagnosticWidgetTextSizer.select(
+                context, listOf(metric.value), slotAvailableWidths[index], footprint,
+                hero = hero || slotIsFullWidth[index]
+            )
+        }
+        val labelSizes = metrics.indices.map { index ->
+            DiagnosticWidgetTextSizer.labelSizeSp(footprint, hero || slotIsFullWidth[index])
+        }
         val subtitleSize = when (footprint) {
             DiagnosticWidgetFootprint.TWO_BY_TWO -> 8f
             DiagnosticWidgetFootprint.THREE_BY_TWO -> 8.5f
             DiagnosticWidgetFootprint.FOUR_BY_TWO -> 9f
         }
         val availableCellHeight = DiagnosticWidgetTextSizer.availableCellHeightPx(
-            dimensions.heightDp, context.resources.displayMetrics.density,
-            additionalVerticalInsetDp = if (effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM) 8f else 0f
+            dimensions.heightDp, density,
+            additionalVerticalInsetDp = if (doubleRim) 8f else 0f,
+            cellVerticalPaddingDp = if (stackedHero) 2f else 3f
         )
         val resolvedMetricLayouts = renderedMetrics.mapIndexed { index, metric ->
+            val availableWidth = slotAvailableWidths[index]
+            val labelSize = labelSizes[index]
+            val baseValueSize = fontSelections[index].sizesSp.singleOrNull() ?: 11f
             if (metric.subtitle.isEmpty()) {
                 metric to null
             } else {
                 val measured = DiagnosticWidgetTextSizer.selectThreeLineTypography(
                     context, metric.label, metric.value, metric.subtitle,
                     availableWidth, availableCellHeight, footprint, labelSize,
-                    fontSelection.sizesSp.getOrElse(index) { 11f }, subtitleSize
+                    baseValueSize, subtitleSize
                 )
                 if (measured.overflowsVertically) {
                     val fallbackValue = if (metric.metric == WidgetMetric.BATTERY_STATUS) {
@@ -100,7 +116,6 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             }
         }
         val stamp = DiagnosticWidgetTimestamp.format(snapshot.updatedAtMillis)
-        val density = context.resources.displayMetrics.density
         val frameWidthPx = (dimensions.widthDp * density).roundToInt().coerceAtLeast(1)
         val frameHeightPx = (dimensions.heightDp * density).roundToInt().coerceAtLeast(1)
         val outerRadiusPx = context.resources.getDimension(DiagnosticWidgetFrameRenderer.OUTER_RADIUS_DIMEN)
@@ -214,10 +229,10 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setViewVisibility(valueId, View.VISIBLE)
                     setViewVisibility(subtitleId, if (metric.subtitle.isEmpty()) View.GONE else View.VISIBLE)
                     val typography = resolvedMetric?.second
-                    setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, typography?.labelSp ?: labelSize)
+                    setTextViewTextSize(labelId, TypedValue.COMPLEX_UNIT_SP, typography?.labelSp ?: labelSizes.getOrElse(index) { 10f })
                     setTextViewTextSize(
                         valueId, TypedValue.COMPLEX_UNIT_SP,
-                        typography?.valueSp ?: fontSelection.sizesSp.getOrElse(index) { 11f }
+                        typography?.valueSp ?: fontSelections.getOrNull(index)?.sizesSp?.singleOrNull() ?: 11f
                     )
                     setTextViewTextSize(
                         subtitleId, TypedValue.COMPLEX_UNIT_SP, typography?.subtitleSp ?: subtitleSize

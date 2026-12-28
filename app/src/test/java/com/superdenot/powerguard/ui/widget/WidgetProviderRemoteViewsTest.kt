@@ -1221,11 +1221,11 @@ class WidgetProviderRemoteViewsTest {
  val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("—",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("saat diisi",dv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,dv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("tersisa",dv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
  val chargingCalibrating=charging.copy(telemetry=charging.telemetry.copy(chargingEtaMinutes=null,isChargingEtaTracking=true))
  val chargingCalibratingView=TelemetryMatrixWidgetProvider().createRemoteViews(context,chargingCalibrating,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context))
- assertEquals("Hitung…",chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+ assertEquals("Menghitung...",chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
  assertEquals("menuju penuh",chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
  val dischargeCalibrating=dis.copy(telemetry=dis.telemetry.copy(dischargingEtaMinutes=null,batteryPercent=70,designCapacityMah=5000))
  val dischargeCalibratingView=TelemetryMatrixWidgetProvider().createRemoteViews(context,dischargeCalibrating,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context))
- assertEquals("Hitung…",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+ assertEquals("Menghitung...",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
  assertEquals("tersisa",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
 }
 
@@ -1246,7 +1246,7 @@ class WidgetProviderRemoteViewsTest {
         setWidgetOptions(compactId, TelemetryMatrixWidgetProvider::class.java, 180, 110)
         val compact = provider.createRemoteViews(context, chargingCalibrating, compactId, config)
             .apply(context, FrameLayout(context))
-        assertEquals("Hitung…", compact.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("Menghitung...", compact.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         listOf(
             R.id.matrix_metric_cell_1, R.id.matrix_metric_cell_2,
             R.id.matrix_metric_cell_3, R.id.matrix_metric_cell_4
@@ -1258,7 +1258,7 @@ class WidgetProviderRemoteViewsTest {
 
         val preview = provider.createPreviewRemoteViews(context, chargingCalibrating, compactId, config)
             .apply(context, FrameLayout(context))
-        assertEquals("Hitung…", preview.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
+        assertEquals("Menghitung...", preview.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertFalse("DIAGNOSTIK preview gear must be visual-only",
             preview.findViewById<View>(R.id.widget_settings_button).hasOnClickListeners())
         assertEquals(View.VISIBLE, preview.findViewById<View>(R.id.matrix_settings_icon).visibility)
@@ -2401,6 +2401,69 @@ class WidgetProviderRemoteViewsTest {
             assertTrue(bitmap.byteCount <= 512 * 1024)
             assertEquals(255, android.graphics.Color.alpha(bitmap.getPixel(0, bitmap.height / 2)))
         }
+    }
+
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun diagnosticThreeMetricBottomEtaUsesFullWidthAndRetainsFullCalculatingTextWhenItFits() {
+        val config = WidgetConfig(metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.BATTERY_ETA),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.BATTERY_ETA))
+        val calibrating = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING, isPowerConnected = false,
+            batteryPercent = 70, designCapacityMah = 5000, dischargingEtaMinutes = null))
+        val provider = TelemetryMatrixWidgetProvider()
+        listOf(180 to AppWidgetManager.INVALID_APPWIDGET_ID, 280 to 1451, 320 to 1452).forEach { (width, id) ->
+            if (id != AppWidgetManager.INVALID_APPWIDGET_ID) setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
+            val view = provider.createRemoteViews(context, calibrating, id, config).apply(context, FrameLayout(context))
+            assertEquals("Menghitung...", view.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.matrix_row_bottom).visibility)
+            assertTrue(view.findViewById<TextView>(R.id.matrix_metric_3_value).textSize >=
+                view.findViewById<TextView>(R.id.matrix_metric_1_value).textSize)
+        }
+        val scaledContext = context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = 1.35f })
+        val scaled = provider.createRemoteViews(scaledContext, calibrating, AppWidgetManager.INVALID_APPWIDGET_ID, config)
+            .apply(scaledContext, FrameLayout(scaledContext))
+        assertEquals("Menghitung...", scaled.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun diagnosticTwoMetricHorizontalResizeBoundaryKeepsMeasuredEtaWithoutPartialEllipsis() {
+        val config = WidgetConfig(metricOrder = listOf(WidgetMetric.BATTERY_ETA, WidgetMetric.CURRENT_MA),
+            visibleMetrics = setOf(WidgetMetric.BATTERY_ETA, WidgetMetric.CURRENT_MA))
+        val calibrating = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING, isPowerConnected = false,
+            batteryPercent = 70, designCapacityMah = 5000, dischargingEtaMinutes = null))
+        listOf(259, 260).forEachIndexed { index, width ->
+            val id = 1460 + index
+            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
+            val view = TelemetryMatrixWidgetProvider().createRemoteViews(context, calibrating, id, config)
+                .apply(context, FrameLayout(context))
+            val value = view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString()
+            assertTrue("Unexpected partial ETA at ${width}dp: $value", value == "Menghitung..." || value == "Hitung…")
+            assertFalse(value.startsWith("Menghitu"))
+            assertEquals(width < 260, view.findViewById<View>(R.id.matrix_two_metric_rows).visibility == View.VISIBLE)
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun compactHalfWidthEtaUsesMeasuredFallbackAtLargeSystemFontScale() {
+        val config = WidgetConfig(metricOrder = listOf(WidgetMetric.BATTERY_ETA, WidgetMetric.CURRENT_MA,
+            WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
+            visibleMetrics = setOf(WidgetMetric.BATTERY_ETA, WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V))
+        val calibrating = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING, isPowerConnected = false,
+            batteryPercent = 70, designCapacityMah = 5000, dischargingEtaMinutes = null))
+        val scaledContext = context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = 1.35f })
+        val available = DiagnosticWidgetTextSizer.availableWidthPx(180, scaledContext.resources.displayMetrics.density,
+            DiagnosticWidgetFootprint.TWO_BY_TWO, hero = false)
+        val expected = if (DiagnosticWidgetTextSizer.fitsAtMinimumFontSize(scaledContext, "Menghitung...", available))
+            "Menghitung..." else "Hitung…"
+        val view = TelemetryMatrixWidgetProvider().createRemoteViews(scaledContext, calibrating,
+            AppWidgetManager.INVALID_APPWIDGET_ID, config).apply(scaledContext, FrameLayout(scaledContext))
+        assertEquals(expected, view.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
     }
 
 }

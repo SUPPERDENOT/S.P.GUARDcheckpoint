@@ -1,3 +1,12 @@
+## 2026-12-28 — DIAGNOSTIK Estimasi Pakai Full-Width Typography and Measured Fallback
+
+- [x] Three-metric slot 3 receives a full-width measurement; slots 1–2 and two-metric horizontal cells retain half-width measurement.
+- [x] Full-width slot uses hero typography candidates; compact stacked and regular cells use their actual vertical padding budgets.
+- [x] `Menghitung...` fallback is based on native measured width at the 8sp minimum, not the compact/non-hero flag.
+- [x] Added Native Graphics coverage for 2×2 / 3×2 / 4×2, fontScale 1.0 / 1.15 / 1.35, long ETA text, and 259dp / 260dp boundaries; added provider RemoteViews regression cases.
+- [ ] Exact-HEAD Changelog Validation, Anti-Slop UI Audit Gate, Build / Unit Tests / APK Provenance, JUnit XML review, and APK checksum: pending.
+- [ ] Physical launcher QA for 4 / 3 / 2 columns, actual ETA values, fontScale 1.35, and CL2320 Gear 48dp target on four sides: pending.
+
 ## 2026-12-27 — DIAGNOSTIK Gear Hit Target and Glyph Alignment
 
 - [x] Gear glyph is plain ⚙ U+2699, TextView, 14dp via DIP units, includeFontPadding=false, tinted from palette.accent.

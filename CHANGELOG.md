@@ -1,3 +1,12 @@
+## 2026-12-28 — DIAGNOSTIK Estimasi Pakai Full-Width Typography and Measured Fallback
+
+- Corrected per-slot text width so the third cell in a three-metric DIAGNOSTIK layout is measured at its actual full-row width; the first two cells and two-metric horizontal cells remain half-width.
+- Aligned the full-width third slot with hero typography candidates and used the actual compact stacked versus regular cell vertical padding in the available-height budget.
+- Replaced the compact/non-hero-only `Menghitung...` abbreviation with a measured minimum-font-width check; retain ASCII `Menghitung...` when it fits and use Unicode `Hitung…` only when it does not.
+- Added native-graphics coverage for full/half-width typography, fontScale 1.0 / 1.15 / 1.35, long ETA payloads, and 259dp / 260dp boundaries; added RemoteViews regressions for three-metric full-width ETA and two-metric resize.
+- Guardrails: DIAGNOSTIK gear behavior, widget XML, ETA formatter, sensor sources, services, Room, manifest, Gradle, application identity, and other widget providers remain unchanged.
+- Exact-HEAD GitHub Actions, JUnit XML, APK provenance/checksum, and physical launcher QA: pending.
+
 ## 2026-12-27 — DIAGNOSTIK Gear Hit Target and Glyph Alignment
 
 - [x] Replaced the DIAGNOSTIK reference ImageView glyph with plain Unicode ⚙ (U+2699), rendered at 14dp using TypedValue.COMPLEX_UNIT_DIP and palette.accent.
