@@ -1,3 +1,13 @@
+## 2026-12-28 — DIAGNOSTIK Calculation Status Geometry and Test Alignment
+
+- **Fixed:** Compact non-Hero DIAGNOSTIK cells retain the 3dp horizontal inset while reducing vertical inset to 1dp, and calculation-status TextViews have a 13dp minimum height so the autosized glyph line has room for descenders. Normal metric value sizing remains on its existing path.
+- **Fixed:** Main-matrix calculation status autosizing now supports the full-width 17sp ceiling used by the 3×2 / 4×2 typography candidates; stacked 2×2 Hero status supports its 19sp Hero ceiling. Native autosizing remains uniform with the existing 11sp minimum and one-line ellipsizing.
+- **Fixed tests:** Calculation-state assertions now read dedicated status TextViews and explicitly verify that normal value TextViews remain GONE and empty, including preview rendering. Compact horizontal padding remains 3dp; vertical inset is asserted at 1dp. The size comparison reports actual SP and pixel values on failure.
+- **Guardrails:** The 259dp / 260dp resize boundary and prohibition of partial `Menghitu...` remain unchanged. No Status Strip, shared Instrument provider, Room, service, Manifest, Gradle, CI workflow, or main-screen files changed.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; parent SHA `3abafbcd205185e93a0eb4a486ef8b802ecf9812`; new commit and CI run: pending.
+- **Automated verification:** Focused matrix tests, full JUnit suite, all CI gates, Debug APK provenance, and checksum: pending.
+- **Physical-device QA:** NOT RUN.
+
 ## 2026-12-28 — DIAGNOSTIK Slot-Aware Calculation Status & Anti-Clipping
 
 - **Fixed:** Calculation status now uses dedicated DIAGNOSTIK TextViews and resolves `Menghitung...` / `Hitung...` using the target view's text paint, measured slot width, and a 4dp safety buffer. Invalid widths and the compact 2×2 footprint fail safe to `Hitung...`.
