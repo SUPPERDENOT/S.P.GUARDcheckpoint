@@ -2534,6 +2534,14 @@ class WidgetProviderRemoteViewsTest {
                 val status = view.findViewById<TextView>(R.id.matrix_metric_3_status_value)
                 assertFalse("Bottom calculation status must omit font padding", status.includeFontPadding)
                 assertEquals(View.GONE, view.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
+                if (width == 180) {
+                    val bottomLabel = view.findViewById<TextView>(R.id.matrix_metric_3_label)
+                    assertTrue(
+                        "Compact three-grid bottom calculation label must cap at 8sp: " +
+                            "scale=$scale label=${bottomLabel.textSize / bottomLabel.resources.displayMetrics.scaledDensity}sp",
+                        bottomLabel.textSize <= 8f * bottomLabel.resources.displayMetrics.scaledDensity + 0.5f
+                    )
+                }
                 val normalValue = view.findViewById<TextView>(R.id.matrix_metric_3_value)
                 assertEquals(View.VISIBLE, status.visibility)
                 assertEquals(View.GONE, normalValue.visibility)

@@ -1,3 +1,13 @@
+## 2026-12-29 — DIAGNOSTIK Run #2331 Follow-up: Compact Bottom Label Budget
+
+- **CI finding:** Run #2331 reduced the suite to one failure (826 passed, 1 failed): at 2×2 / 180×110dp / fontScale 1.5, the bottom status still measured 17px while its line bottom was 20px, even after the calculating subtitle was hidden.
+- **Fixed:** For a calculating estimate in the three-metric bottom cell at the compact 2×2 footprint only, the metric label is capped at 8sp. This reduces the label's scaled line height and transfers the freed vertical space to the native-autosized status TextView. Wider footprints, non-calculating states, and left/right cells retain their existing label typography.
+- **Tests:** Added an explicit 8sp compact-bottom label cap assertion to the font-scale matrix; existing descender bounds and 11sp autosize floor remain strict.
+- **Scope:** DIAGNOSTIK-only; no Status Strip, SPG BATERAI, AKSESORIS, shared provider, preview XML, Gear assets, Room, services, Manifest, Gradle, or workflow files changed.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; parent SHA `eac0ca608281c1c52753cb8d9cf3d87fe2b9c47c`; corrective commit and CI: pending.
+- **Automated verification:** Run #2331 — Changelog Validation SUCCESS; Anti-Slop UI Audit Gate SUCCESS; Build, Unit Tests & APK Provenance FAILURE (827 tests, 826 passed, 1 failed). Corrective CI: pending.
+- **Physical-device QA:** NOT RUN.
+
 ## 2026-12-29 — DIAGNOSTIK Run #2330 Follow-up: Bottom Status Vertical Budget
 
 - **CI finding:** Run #2330 compiled and assembled the debug APK, but 4 of 827 unit tests failed. JUnit showed a stale font-padding expectation, a width-helper expectation that did not model positional policy, a 16sp-vs-17sp comparison despite the required 15sp floor, and a bottom status line clipped at fontScale 1.5 (20px line bottom vs 17px TextView height).

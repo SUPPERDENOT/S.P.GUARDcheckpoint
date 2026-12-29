@@ -86,7 +86,12 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             )
         }
         val labelSizes = metrics.indices.map { index ->
-            DiagnosticWidgetTextSizer.labelSizeSp(footprint, hero || slotIsFullWidth[index])
+            val metric = renderedMetrics[index]
+            val calculatingBottomInCompactThreeGrid = compact && metrics.size == 3 && index == 2 &&
+                (metric.value == DiagnosticWidgetTextSizer.CALCULATING_FULL ||
+                    metric.value == DiagnosticWidgetTextSizer.CALCULATING_COMPACT)
+            if (calculatingBottomInCompactThreeGrid) 8f
+            else DiagnosticWidgetTextSizer.labelSizeSp(footprint, hero || slotIsFullWidth[index])
         }
         val subtitleSize = when (footprint) {
             DiagnosticWidgetFootprint.TWO_BY_TWO -> 8f
