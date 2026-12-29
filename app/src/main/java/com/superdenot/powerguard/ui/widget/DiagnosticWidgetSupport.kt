@@ -297,19 +297,19 @@ internal object DiagnosticWidgetTextSizer {
             LayoutInflater.from(context).inflate(layoutResId, null, false)
                 .findViewById<TextView>(targetTextViewId)
         }.getOrNull() ?: return CALCULATING_COMPACT
-        // Resolve the label at the XML reference size. The autosize minimum is only a
-        // last-resort rendering floor; using it here makes narrow slots look wider than
-        // they are at the size the user initially sees.
-        val referenceTextSizePx = target.textSize.takeIf { it > 0f } ?: target.paint.textSize
+        // Keep the full copy whenever it fits at the TextView's native autosize floor.
+        // The runtime TextView then selects the largest readable size within its XML range.
+        val minimumTextSizePx = target.autoSizeMinTextSize.takeIf { it > 0 }?.toFloat()
+            ?: target.textSize.takeIf { it > 0f } ?: target.paint.textSize
         val paint = TextPaint(target.paint).apply {
             typeface = target.typeface ?: target.paint.typeface
-            textSize = referenceTextSizePx
+            textSize = minimumTextSizePx
             textScaleX = target.paint.textScaleX
             target.fontFeatureSettings?.let { setFontFeatureSettings(it) }
         }
         val letterSpacingPx = target.letterSpacing * paint.textSize * (CALCULATING_FULL.length - 1)
         val measuredWidthPx = paint.measureText(CALCULATING_FULL) + letterSpacingPx
-        val safetyBufferPx = 4f * context.resources.displayMetrics.density
+        val safetyBufferPx = 1f * context.resources.displayMetrics.density
         return if (measuredWidthPx + safetyBufferPx <= availableWidthPx) CALCULATING_FULL
         else CALCULATING_COMPACT
     }

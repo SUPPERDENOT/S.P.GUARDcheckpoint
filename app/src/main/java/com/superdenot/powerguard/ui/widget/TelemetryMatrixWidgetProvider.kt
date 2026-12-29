@@ -107,10 +107,16 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 compact -> 1f
                 else -> 3f
             }
+            // Reserve the thin gaps used by the centered label/status/subtitle group.
+            val interlineGapDp = when {
+                metric.subtitle.isEmpty() -> 0f
+                isCalculating -> 2f
+                else -> 1f
+            }
             DiagnosticWidgetTextSizer.availableCellHeightPx(
                 dimensions.heightDp, density,
                 additionalVerticalInsetDp = if (doubleRim) 8f else 0f,
-                cellVerticalPaddingDp = cellVerticalPaddingDp
+                cellVerticalPaddingDp = cellVerticalPaddingDp + interlineGapDp / 2f
             )
         }
         val resolvedMetricLayouts = renderedMetrics.mapIndexed { index, metric ->

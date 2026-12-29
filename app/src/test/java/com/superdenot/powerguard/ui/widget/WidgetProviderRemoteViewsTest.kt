@@ -2439,23 +2439,34 @@ class WidgetProviderRemoteViewsTest {
             dischargingEtaMinutes = null
         ))
         val provider = TelemetryMatrixWidgetProvider()
+        // Estimasi Pakai is deliberately placed in the upper-right cell (cell 2).
         val fourCellConfig = WidgetConfig(
-            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.POWER_W, WidgetMetric.BATTERY_ETA),
-            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.POWER_W, WidgetMetric.BATTERY_ETA)
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V)
         )
         listOf(
             Triple(180, 1490, DiagnosticWidgetTextSizer.CALCULATING_COMPACT),
             Triple(280, 1491, DiagnosticWidgetTextSizer.CALCULATING_FULL),
             Triple(320, 1492, DiagnosticWidgetTextSizer.CALCULATING_FULL)
         ).forEach { (width, id, expected) ->
-            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
+            val height = if (width == 180) 110 else 146
+            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, height)
             val view = provider.createRemoteViews(context, calibrating, id, fourCellConfig)
                 .apply(context, FrameLayout(context))
+            measureAndLayoutWidget(view, width, height)
+            val status = view.findViewById<TextView>(R.id.matrix_metric_2_status_value)
             assertEquals(
-                "Four-cell Estimasi Pakai copy at width=${width}dp",
+                "Four-cell upper-right Estimasi Pakai copy at width=${width}dp",
                 expected,
-                view.findViewById<TextView>(R.id.matrix_metric_4_status_value).text.toString()
+                status.text.toString()
             )
+            if (width >= 280) {
+                val scaledDensity = view.resources.displayMetrics.scaledDensity
+                assertEquals(11f, status.autoSizeMinTextSize / scaledDensity, 0.5f)
+                assertEquals(15f, status.autoSizeMaxTextSize / scaledDensity, 0.5f)
+                assertTrue(status.textSize <= 15f * scaledDensity + 0.5f)
+                assertTrue(status.textSize >= 11f * scaledDensity - 0.5f)
+            }
         }
 
         val twoCellConfig = WidgetConfig(
@@ -2470,6 +2481,84 @@ class WidgetProviderRemoteViewsTest {
                 "Two-cell right-side ETA must use full copy when width=${width}dp fits",
                 DiagnosticWidgetTextSizer.CALCULATING_FULL,
                 view.findViewById<TextView>(R.id.matrix_metric_2_status_value).text.toString()
+            )
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun calculatingThreeLineGroupsStayWrapContentCenteredAndDescenderSafeAtLargeFontScale() {
+        val scaledContext = context.createConfigurationContext(
+            Configuration(context.resources.configuration).apply { fontScale = 1.5f }
+        )
+        val calibrating = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
+            isPowerConnected = false,
+            batteryPercent = 70,
+            designCapacityMah = 5000,
+            dischargingEtaMinutes = null
+        ))
+        val scenarios = listOf(
+            Triple(
+                280 to 146,
+                WidgetConfig(
+                    metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
+                    visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V)
+                ),
+                listOf(R.id.matrix_metric_cell_2, R.id.matrix_metric_2_label, R.id.matrix_metric_2_status_value, R.id.matrix_metric_2_subtitle)
+            ),
+            Triple(
+                280 to 146,
+                WidgetConfig(
+                    metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.BATTERY_ETA),
+                    visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.BATTERY_ETA)
+                ),
+                listOf(R.id.matrix_metric_cell_3, R.id.matrix_metric_3_label, R.id.matrix_metric_3_status_value, R.id.matrix_metric_3_subtitle)
+            ),
+            Triple(
+                180 to 134,
+                WidgetConfig(
+                    metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA),
+                    visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA)
+                ),
+                listOf(R.id.matrix_metric_cell_2, R.id.matrix_metric_2_label, R.id.matrix_metric_2_status_value, R.id.matrix_metric_2_subtitle)
+            )
+        )
+        scenarios.forEachIndexed { index, (size, config, ids) ->
+            val (width, height) = size
+            val id = 2600 + index
+            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, height, widgetContext = scaledContext)
+            val view = TelemetryMatrixWidgetProvider().createRemoteViews(
+                scaledContext, calibrating, id, config
+            ).apply(scaledContext, FrameLayout(scaledContext))
+            measureAndLayoutWidget(view, width, height)
+            val cell = view.findViewById<View>(ids[0])
+            val label = view.findViewById<TextView>(ids[1])
+            val status = view.findViewById<TextView>(ids[2])
+            val subtitle = view.findViewById<TextView>(ids[3])
+            assertEquals("Menghitung...", status.text.toString())
+            assertEquals("tersisa", subtitle.text.toString())
+            assertEquals(View.VISIBLE, status.visibility)
+            assertEquals(View.VISIBLE, subtitle.visibility)
+            assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, status.layoutParams.height)
+            assertFalse("Status must omit font padding at scenario=$index", status.includeFontPadding)
+            val statusParams = status.layoutParams as ViewGroup.MarginLayoutParams
+            val subtitleParams = subtitle.layoutParams as ViewGroup.MarginLayoutParams
+            assertEquals(1f, statusParams.topMargin / view.resources.displayMetrics.density, 0.1f)
+            assertEquals(1f, subtitleParams.topMargin / view.resources.displayMetrics.density, 0.1f)
+            val groupCenter = (label.top + subtitle.bottom) / 2f
+            val contentCenter = (cell.paddingTop + cell.height - cell.paddingBottom) / 2f
+            assertTrue(
+                "Three-line group must be centered: scenario=$index group=$groupCenter cell=$contentCenter",
+                kotlin.math.abs(groupCenter - contentCenter) <= 2f * view.resources.displayMetrics.density
+            )
+            assertTrue("Grouped label starts inside cell: scenario=$index", label.top >= cell.paddingTop)
+            assertTrue("Grouped subtitle ends inside cell: scenario=$index", subtitle.bottom <= cell.height - cell.paddingBottom)
+            val statusBounds = android.graphics.Rect()
+            status.getLineBounds(0, statusBounds)
+            assertTrue(
+                "Status descender clipped: scenario=$index bottom=${statusBounds.bottom} height=${status.height}",
+                statusBounds.bottom <= status.height
             )
         }
     }

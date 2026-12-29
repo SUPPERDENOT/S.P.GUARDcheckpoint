@@ -1,3 +1,12 @@
+## 2026-12-29 — DIAGNOSTIK Native Autosize and Centered Three-Line Groups
+
+- [x] Calculation copy selection measures the full label at the target TextView's native autosize minimum; four-cell 3×2/4×2 can use `Menghitung...` in the 11–15sp upper-right slot, while narrow four-cell 2×2 remains compact when it does not fit.
+- [x] Main and two-cell runtime DIAGNOSTIK status TextViews use `wrap_content`, no weighted vertical filler, `includeFontPadding=false`, and 1dp interline gaps; cell gravity centers the complete visible text group.
+- [x] Typography vertical budget accounts for the added interline gaps.
+- [x] Regression coverage includes four-cell 2×2/3×2/4×2 ETA copy, 11–15sp native autosize bounds, and centered label/status/subtitle plus descender safety at fontScale 1.5 in the upper-right, three-cell bottom, and two-cell bottom.
+- [ ] Exact-HEAD Changelog Validation, Anti-Slop UI Audit Gate, Build / Unit Tests / APK Provenance, JUnit XML review, and APK checksum: pending.
+- [ ] Physical launcher QA for four-cell 2×2/3×2/4×2, three-cell bottom, and two-cell bottom: pending.
+
 ## 2026-12-28 — DIAGNOSTIK Estimasi Pakai Full-Width Typography and Measured Fallback
 
 - [x] Three-metric slot 3 receives a full-width measurement; slots 1–2 and two-metric horizontal cells retain half-width measurement.

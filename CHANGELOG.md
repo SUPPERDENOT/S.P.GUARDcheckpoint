@@ -1,3 +1,14 @@
+## 2026-12-29 — DIAGNOSTIK Native ETA Autosize and Centered Three-Line Groups
+
+- **Fixed:** Calculating ETA copy is selected against the target TextView's native autosize minimum. The four-cell upper-right 3×2/4×2 slot can retain full `Menghitung...` within its 11–15sp range; narrow four-cell 2×2 remains `Hitung...` when full copy does not fit at the minimum.
+- **Fixed:** Runtime DIAGNOSTIK status rows use `wrap_content` rather than weighted height. Label, calculating status, and subtitle are grouped by the cell's centered vertical gravity with consistent 1dp interline gaps and `includeFontPadding=false`.
+- **Fixed:** The three-line typography height budget reserves the added interline gaps.
+- **Tests:** Added upper-right four-cell 2×2/3×2/4×2 copy and native autosize range assertions, plus fontScale 1.5 centered-group and descender checks for four-cell upper-right, three-cell bottom, and two-cell bottom.
+- **Scope:** DIAGNOSTIK runtime layouts/provider/support and DIAGNOSTIK regression tests only; header and Gear reservation remain 22dp. No other widget, shared provider, service, Room, Manifest, Gradle, or CI workflow files changed.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; base SHA `fdfea6a714b69884a61f9f53acc1d429a1f41c7e`; implementation commit and exact-HEAD CI: pending.
+- **Automated verification:** Focused tests, full JUnit, all three CI jobs, APK provenance, and SHA-256: pending exact-HEAD CI.
+- **Physical-device QA:** Corrective APK retest after CL2337: PENDING.
+
 ## 2026-12-29 — DIAGNOSTIK CL2336 Automated Verification
 
 - **Verified source commit:** `ea9ae66854eca9e2736cf74e70a26519b6b353e1` on `fix/diagnostic-widget-3line-autoscale-gear`; this includes the resize-aware ETA copy, three-line bottom `tersisa` restoration, and monotonic value sizing correction.
