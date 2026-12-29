@@ -2458,8 +2458,24 @@ class WidgetProviderRemoteViewsTest {
             ),
             visibleMetrics = visibleMetrics
         )
-        val rightSlots = listOf(
+        val upperLeftConfig = WidgetConfig(
+            metricOrder = listOf(
+                WidgetMetric.BATTERY_ETA, WidgetMetric.CURRENT_MA,
+                WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V
+            ),
+            visibleMetrics = visibleMetrics
+        )
+        val lowerLeftConfig = WidgetConfig(
+            metricOrder = listOf(
+                WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W,
+                WidgetMetric.BATTERY_ETA, WidgetMetric.VOLTAGE_V
+            ),
+            visibleMetrics = visibleMetrics
+        )
+        val fourCellSlots = listOf(
+            Triple("upper-left", upperLeftConfig, R.id.matrix_metric_1_status_value),
             Triple("upper-right", upperRightConfig, R.id.matrix_metric_2_status_value),
+            Triple("lower-left", lowerLeftConfig, R.id.matrix_metric_3_status_value),
             Triple("lower-right", lowerRightConfig, R.id.matrix_metric_4_status_value)
         )
         val widthCases = listOf(
@@ -2473,7 +2489,7 @@ class WidgetProviderRemoteViewsTest {
             Triple(320, 146, DiagnosticWidgetTextSizer.CALCULATING_FULL)
         )
         var widgetId = 1490
-        rightSlots.forEach { (slotName, config, statusId) ->
+        fourCellSlots.forEach { (slotName, config, statusId) ->
             widthCases.forEach { (width, height, expected) ->
                 val id = widgetId++
                 setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, height)
@@ -2483,8 +2499,8 @@ class WidgetProviderRemoteViewsTest {
                 val status = view.findViewById<TextView>(statusId)
 
                 // Log the exact inputs used by DiagnosticWidgetTextSizer.resolveCalculatingLabel().
-                // At 250–259dp the footprint classifier still says TWO_BY_TWO, but the measured
-                // half-cell is wide enough for the full string at the native 11sp autosize floor.
+                // At 250–259dp the footprint classifier still says TWO_BY_TWO, but each measured
+                // half-cell is wide enough for the full string at its native autosize floor.
                 val density = view.resources.displayMetrics.density
                 val footprint = DiagnosticWidgetSizeResolver.footprint(width)
                 val availableWidthPx = DiagnosticWidgetTextSizer.availableWidthPx(
@@ -2529,12 +2545,15 @@ class WidgetProviderRemoteViewsTest {
                     expected,
                     status.text.toString()
                 )
-                assertEquals(11f, status.autoSizeMinTextSize / view.resources.displayMetrics.scaledDensity, 0.5f)
-                assertEquals(15f, status.autoSizeMaxTextSize / view.resources.displayMetrics.scaledDensity, 0.5f)
+                val expectedMinimumSp = if (statusId == R.id.matrix_metric_3_status_value) 6f else 11f
+                val expectedMaximumSp = if (statusId == R.id.matrix_metric_2_status_value ||
+                    statusId == R.id.matrix_metric_4_status_value) 15f else 17f
+                val scaledDensity = view.resources.displayMetrics.scaledDensity
+                assertEquals(expectedMinimumSp, status.autoSizeMinTextSize / scaledDensity, 0.5f)
+                assertEquals(expectedMaximumSp, status.autoSizeMaxTextSize / scaledDensity, 0.5f)
                 if (expected == DiagnosticWidgetTextSizer.CALCULATING_FULL) {
-                    val scaledDensity = view.resources.displayMetrics.scaledDensity
-                    assertTrue(status.textSize <= 15f * scaledDensity + 0.5f)
-                    assertTrue(status.textSize >= 11f * scaledDensity - 0.5f)
+                    assertTrue(status.textSize <= expectedMaximumSp * scaledDensity + 0.5f)
+                    assertTrue(status.textSize >= expectedMinimumSp * scaledDensity - 0.5f)
                 }
             }
         }
