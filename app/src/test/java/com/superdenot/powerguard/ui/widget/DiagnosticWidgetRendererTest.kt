@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.view.LayoutInflater
 import android.widget.TextView
+import android.widget.LinearLayout
 import android.util.TypedValue
 import android.view.ViewGroup
 import androidx.test.core.app.ApplicationProvider
@@ -720,16 +721,21 @@ class DiagnosticWidgetRendererTest {
                 assertEquals(TypedValue.applyDimension(
                     TypedValue.COMPLEX_UNIT_SP, expectedMinimumSp, context.resources.displayMetrics
                 ), target.autoSizeMinTextSize.toFloat(), 0.5f)
-                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, maxSp, context.resources.displayMetrics),
+                val expectedMaximumSp = if (
+                    layoutId == R.layout.widget_telemetry_matrix &&
+                    id == R.id.matrix_metric_2_status_value
+                ) 15f else maxSp
+                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, expectedMaximumSp, context.resources.displayMetrics),
                     target.autoSizeMaxTextSize.toFloat(), 0.5f)
                 assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1f, context.resources.displayMetrics),
                     target.autoSizeStepGranularity.toFloat(), 0.5f)
-                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 24f, context.resources.displayMetrics),
-                    target.minHeight.toFloat(), 0.5f)
-                val expectedFontPadding = !(layoutId == R.layout.widget_telemetry_matrix && id == R.id.matrix_metric_3_status_value)
-                assertEquals("Calculation status font padding must match its slot contract", expectedFontPadding, target.includeFontPadding)
+                assertEquals(-1, target.minHeight)
+                assertFalse("Calculation status must omit font padding", target.includeFontPadding)
                 assertTrue(target.layoutParams.width != ViewGroup.LayoutParams.WRAP_CONTENT)
-                assertTrue(target.layoutParams.height != ViewGroup.LayoutParams.WRAP_CONTENT)
+                assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, target.layoutParams.height)
+                val params = target.layoutParams as LinearLayout.LayoutParams
+                assertEquals(0f, params.weight, 0.001f)
+                assertEquals(1f, params.topMargin / context.resources.displayMetrics.density, 0.1f)
             }
             assertEquals(TextView.AUTO_SIZE_TEXT_TYPE_NONE,
                 root.findViewById<TextView>(R.id.matrix_metric_1_value).autoSizeTextType)

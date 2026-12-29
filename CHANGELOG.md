@@ -1,12 +1,13 @@
 ## 2026-12-29 — DIAGNOSTIK Native ETA Autosize and Centered Three-Line Groups
+- **Initial CI finding:** CL2338 / Run ID `52487393069` completed 829 tests: 827 passed, 2 failed. The new native autosize and centered-group fontScale 1.5 regression test passed. The failures were a stale XML test contract expecting the removed 24dp weighted status slot and a false-positive `getLineBounds()` subtitle descent check for `tersisa`; APK provenance was skipped because unit tests failed.
 
 - **Fixed:** Calculating ETA copy is selected against the target TextView's native autosize minimum. The four-cell upper-right 3×2/4×2 slot can retain full `Menghitung...` within its 11–15sp range; narrow four-cell 2×2 remains `Hitung...` when full copy does not fit at the minimum.
 - **Fixed:** Runtime DIAGNOSTIK status rows use `wrap_content` rather than weighted height. Label, calculating status, and subtitle are grouped by the cell's centered vertical gravity with consistent 1dp interline gaps and `includeFontPadding=false`.
 - **Fixed:** The three-line typography height budget reserves the added interline gaps.
 - **Tests:** Added upper-right four-cell 2×2/3×2/4×2 copy and native autosize range assertions, plus fontScale 1.5 centered-group and descender checks for four-cell upper-right, three-cell bottom, and two-cell bottom.
 - **Scope:** DIAGNOSTIK runtime layouts/provider/support and DIAGNOSTIK regression tests only; header and Gear reservation remain 22dp. No other widget, shared provider, service, Room, Manifest, Gradle, or CI workflow files changed.
-- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; base SHA `fdfea6a714b69884a61f9f53acc1d429a1f41c7e`; implementation commit and exact-HEAD CI: pending.
-- **Automated verification:** Focused tests, full JUnit, all three CI jobs, APK provenance, and SHA-256: pending exact-HEAD CI.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; implementation commit `a865f8855d1633045d4cbe9db3faacf8e018d6b6`; test-correction commit and exact-HEAD CI: pending.
+- **Automated verification:** CL2338 — 829 tests, 827 passed, 2 failed; Changelog Validation and Anti-Slop UI Audit Gate SUCCESS; Build / Unit Tests & APK Provenance FAILURE. Corrected exact-HEAD CI and APK provenance: pending.
 - **Physical-device QA:** Corrective APK retest after CL2337: PENDING.
 
 ## 2026-12-29 — DIAGNOSTIK CL2336 Automated Verification

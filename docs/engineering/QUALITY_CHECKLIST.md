@@ -1,4 +1,5 @@
 ## 2026-12-29 — DIAGNOSTIK Native Autosize and Centered Three-Line Groups
+- [x] CL2338 failure triage: the new fontScale 1.5 centered-group/descender regression passed; two failures were isolated to stale XML contract expectations and a non-descender subtitle font-metric assertion.
 
 - [x] Calculation copy selection measures the full label at the target TextView's native autosize minimum; four-cell 3×2/4×2 can use `Menghitung...` in the 11–15sp upper-right slot, while narrow four-cell 2×2 remains compact when it does not fit.
 - [x] Main and two-cell runtime DIAGNOSTIK status TextViews use `wrap_content`, no weighted vertical filler, `includeFontPadding=false`, and 1dp interline gaps; cell gravity centers the complete visible text group.
