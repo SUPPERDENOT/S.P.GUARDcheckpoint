@@ -1,3 +1,12 @@
+## 2026-12-29 — DIAGNOSTIK CL2336 Automated Verification
+
+- **Verified source commit:** `ea9ae66854eca9e2736cf74e70a26519b6b353e1` on `fix/diagnostic-widget-3line-autoscale-gear`; this includes the resize-aware ETA copy, three-line bottom `tersisa` restoration, and monotonic value sizing correction.
+- **CI:** CL2336 / Run ID `52444522096`, attempt 1, exact source SHA match; Changelog Validation, Anti-Slop UI Audit Gate, and Build / Unit Tests / APK Provenance all SUCCESS.
+- **JUnit:** 96 suites; 828 tests passed, 0 failed, 0 errors, 0 skipped. The new four-cell 2×2/3×2/4×2, two-cell side-by-side, three-cell bottom subtitle, and fontScale 1.5 descender regression tests all PASS.
+- **Build / provenance:** `testDebugUnitTest` and `assembleDebug` SUCCESS; build artifact ID `18112991283`; provenance index ID `18112287504`; JUnit artifact ID `18111433951`.
+- **APK identity:** applicationId `com.superdenot.superdguard`; namespace `com.superdenot.powerguard`; version `1.0.0 (1)`; SHA-256 `35bda74805cf38fe05f8fea56b48a8989ef1253512de261680e16eefa3ceb19a`, verified against APK bytes, sidecar, and provenance JSON.
+- **Physical-device QA:** Corrective APK retest remains PENDING; CI is not physical launcher verification.
+
 ## 2026-12-29 — DIAGNOSTIK CL2335 Follow-up: Monotonic Three-Line Value Sizing
 
 - **CI finding:** CL2335 completed 828 unit tests with 827 passed and 1 failed. The remaining assertion showed the full-width third metric could choose a smaller primary value than the same half-width payload at 280dp / fontScale 1.35 / double-rim.
