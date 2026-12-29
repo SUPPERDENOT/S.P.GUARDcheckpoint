@@ -438,7 +438,7 @@ class DiagnosticWidgetRendererTest {
                         payloads.forEach { (label, value, subtitle) ->
                             val measuredThreeLine = DiagnosticWidgetTextSizer.selectThreeLineTypography(
                                 measuredContext, label, value, subtitle, availableWidth, availableHeight,
-                                footprint, DiagnosticWidgetTextSizer.labelSizeSp(footprint, false), 13f,
+                                footprint, DiagnosticWidgetTextSizer.labelSizeSp(footprint, false),
                                 when (footprint) {
                                     DiagnosticWidgetFootprint.TWO_BY_TWO -> 8f
                                     DiagnosticWidgetFootprint.THREE_BY_TWO -> 8.5f
@@ -455,7 +455,7 @@ class DiagnosticWidgetRendererTest {
                                     measuredContext, label, renderedValue, "",
                                     availableWidth, availableHeight, footprint,
                                     DiagnosticWidgetTextSizer.labelSizeSp(footprint, false),
-                                    measuredThreeLine.valueSp, 6f
+                                    6f
                                 )
                             } else measuredThreeLine
                             if (rendered.overflowsHorizontally) {
@@ -587,22 +587,18 @@ class DiagnosticWidgetRendererTest {
                     val height = DiagnosticWidgetTextSizer.availableCellHeightPx(146,
                         measuredContext.resources.displayMetrics.density,
                         additionalVerticalInsetDp = if (rimInset > 0f) 8f else 0f, cellVerticalPaddingDp = 3f)
-                    val fullBase = DiagnosticWidgetTextSizer.select(measuredContext, listOf(payload),
-                        fullWidth, footprint, hero = true).sizesSp.single()
-                    val halfBase = DiagnosticWidgetTextSizer.select(measuredContext, listOf(payload),
-                        halfWidth, footprint, hero = true).sizesSp.single()
                     val label = DiagnosticWidgetTextSizer.labelSizeSp(footprint, hero = true)
                     val full = DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
-                        "Estimasi Pakai", payload, subtitle, fullWidth, height, footprint, label, fullBase, 8f, hero = true)
+                        "Estimasi Pakai", payload, subtitle, fullWidth, height, footprint, label, 8f, hero = true)
                     val half = DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
-                        "Estimasi Pakai", payload, subtitle, halfWidth, height, footprint, label, halfBase, 8f, hero = true)
+                        "Estimasi Pakai", payload, subtitle, halfWidth, height, footprint, label, 8f, hero = true)
                     assertTrue("Full-width font must not be smaller: width=$widthDp scale=$scale rim=$rimInset",
                         full.valueSp >= half.valueSp)
                     val longThree = DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
-                        "Estimasi Pakai", longEta, subtitle, fullWidth, height, footprint, label, fullBase, 8f, hero = true)
+                        "Estimasi Pakai", longEta, subtitle, fullWidth, height, footprint, label, 8f, hero = true)
                     val longResolved = if (longThree.overflowsVertically) {
                         DiagnosticWidgetTextSizer.selectThreeLineTypography(measuredContext,
-                            "Estimasi Pakai", longEta, "", fullWidth, height, footprint, label, longThree.valueSp, 8f, hero = true)
+                            "Estimasi Pakai", longEta, "", fullWidth, height, footprint, label, 8f, hero = true)
                     } else longThree
                     assertFalse("Long ETA overflow at width=$widthDp scale=$scale rim=$rimInset",
                         longResolved.overflowsHorizontally || longResolved.overflowsVertically)

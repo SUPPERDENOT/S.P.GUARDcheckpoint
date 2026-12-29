@@ -386,12 +386,14 @@ internal object DiagnosticWidgetTextSizer {
     fun selectThreeLineTypography(
         context: Context, label: String, value: String, subtitle: String,
         availableWidthPx: Float, availableHeightPx: Float, footprint: DiagnosticWidgetFootprint,
-        baseLabelSp: Float, baseValueSp: Float, baseSubtitleSp: Float,
+        baseLabelSp: Float, baseSubtitleSp: Float,
         hero: Boolean = false, minimumValueSp: Float = 8f
     ): ThreeLineTypography {
         val labelCandidates = listOf(baseLabelSp, 8f, 7f).distinct().filter { it >= 7f }
+        // Keep the candidate set independent of caller-provided base size so a wider slot
+        // cannot accidentally receive a smaller primary value than the same half-width slot.
         val valueCandidates = (candidates(footprint, hero) +
-            listOf(baseValueSp - 1f, 9f, 8f, minimumValueSp + 1f, minimumValueSp))
+            listOf(9f, 8f, minimumValueSp + 1f, minimumValueSp))
             .distinct().sortedDescending().filter { it >= minimumValueSp }
         val subtitleCandidates = listOf(baseSubtitleSp, 7f, 6f).distinct().filter { it >= 6f }
         data class Candidate(val labelSp: Float, val valueSp: Float, val subtitleSp: Float, val measures: List<NativeTextMeasure>)

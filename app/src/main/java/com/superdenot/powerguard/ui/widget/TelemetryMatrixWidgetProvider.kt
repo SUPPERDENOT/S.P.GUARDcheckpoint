@@ -116,7 +116,6 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         val resolvedMetricLayouts = renderedMetrics.mapIndexed { index, metric ->
             val availableWidth = slotAvailableWidths[index]
             val labelSize = labelSizes[index]
-            val baseValueSize = fontSelections[index].sizesSp.singleOrNull() ?: 11f
             if (metric.subtitle.isEmpty()) {
                 metric to null
             } else {
@@ -126,7 +125,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                 val measured = DiagnosticWidgetTextSizer.selectThreeLineTypography(
                     context, metric.label, metric.value, metric.subtitle,
                     availableWidth, availableCellHeights[index], footprint, labelSize,
-                    baseValueSize, subtitleSize, hero = hero || slotIsFullWidth[index],
+                    subtitleSize, hero = hero || slotIsFullWidth[index],
                     minimumValueSp = if (calculatingBottomThreeMetric) 6f else 8f
                 )
                 if (measured.overflowsVertically && !calculatingBottomThreeMetric) {
@@ -136,7 +135,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     val fallbackTypography = DiagnosticWidgetTextSizer.selectThreeLineTypography(
                         context, metric.label, fallbackValue, "",
                         availableWidth, availableCellHeights[index], footprint, labelSize,
-                        measured.valueSp, subtitleSize, hero = hero || slotIsFullWidth[index]
+                        subtitleSize, hero = hero || slotIsFullWidth[index]
                     )
                     metric.copy(value = fallbackValue, subtitle = "") to fallbackTypography
                 } else {

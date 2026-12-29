@@ -1,3 +1,13 @@
+## 2026-12-29 — DIAGNOSTIK CL2335 Follow-up: Monotonic Three-Line Value Sizing
+
+- **CI finding:** CL2335 completed 828 unit tests with 827 passed and 1 failed. The remaining assertion showed the full-width third metric could choose a smaller primary value than the same half-width payload at 280dp / fontScale 1.35 / double-rim.
+- **Fixed:** Three-line typography now derives its value candidate set from footprint/hero constraints and the dedicated minimum floor, not from a per-slot base size. With a wider available slot, the valid candidate set is therefore a superset of the half-width set; primary value size is prioritized before secondary label/subtitle sizing.
+- **Tests:** Updated the helper call contract and retained the strict full-width-versus-half-width value-size invariant plus long-ETA overflow coverage.
+- **Scope:** DIAGNOSTIK allowlist only. No layout, header/Gear dimensions, overlay padding, unrelated widgets, shared provider, Room, services, Manifest, Gradle, or workflow files changed.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; parent SHA `cddf61d00e917afc070594568a0affba9228b31c`; corrective commit and CI: pending.
+- **Automated verification:** CL2335 — 828 tests, 827 passed, 1 failed; Changelog Validation and Anti-Slop UI Audit Gate SUCCESS; Build, Unit Tests & APK Provenance FAILURE. Corrective CI: pending.
+- **Physical-device QA:** Corrective APK retest: PENDING.
+
 ## 2026-12-29 — DIAGNOSTIK CL2334 Follow-up: Compact Four-Cell and Font-Scale Floor
 
 - **CI evidence:** CL2334 attempt 2 compiled and assembled the debug APK, then reported 828 tests with 3 failures: the four-cell compact 2×2 slot was allowed to use the full label; the 2×2 bottom status descender exceeded its 12px slot by 1px at fontScale 1.5; and the three-line typography chooser preferred label/subtitle size over the primary value in one full-vs-half-width comparison.
