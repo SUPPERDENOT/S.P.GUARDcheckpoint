@@ -412,9 +412,9 @@ class DiagnosticWidgetRendererTest {
             Triple("Estimasi Penuh", "Menghitung...", "menuju penuh")
         )
         val density = context.resources.displayMetrics.density
-        assertEquals(26.5f, DiagnosticWidgetTextSizer.availableCellHeightPx(110, density) / density, 0.01f)
-        assertEquals(22.5f, DiagnosticWidgetTextSizer.availableCellHeightPx(110, density, 8f) / density, 0.01f)
-        assertEquals(34.5f, DiagnosticWidgetTextSizer.availableCellHeightPx(134, density, 8f) / density, 0.01f)
+        assertEquals(28.5f, DiagnosticWidgetTextSizer.availableCellHeightPx(110, density) / density, 0.01f)
+        assertEquals(24.5f, DiagnosticWidgetTextSizer.availableCellHeightPx(110, density, 8f) / density, 0.01f)
+        assertEquals(36.5f, DiagnosticWidgetTextSizer.availableCellHeightPx(134, density, 8f) / density, 0.01f)
         var officialHorizontal = 0
         var officialVertical = 0
         var fallbackCount = 0
@@ -717,8 +717,13 @@ class DiagnosticWidgetRendererTest {
                 val target = root.findViewById<TextView>(id)
                 assertNotNull(target)
                 assertEquals(TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM, target.autoSizeTextType)
-                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11f, context.resources.displayMetrics),
-                    target.autoSizeMinTextSize.toFloat(), 0.5f)
+                val expectedMinimumSp = if (
+                    layoutId == R.layout.widget_telemetry_matrix &&
+                    id == R.id.matrix_metric_3_status_value
+                ) 7f else 11f
+                assertEquals(TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_SP, expectedMinimumSp, context.resources.displayMetrics
+                ), target.autoSizeMinTextSize.toFloat(), 0.5f)
                 assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, maxSp, context.resources.displayMetrics),
                     target.autoSizeMaxTextSize.toFloat(), 0.5f)
                 assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1f, context.resources.displayMetrics),

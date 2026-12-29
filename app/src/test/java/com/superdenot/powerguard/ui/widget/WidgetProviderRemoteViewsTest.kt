@@ -1286,7 +1286,7 @@ class WidgetProviderRemoteViewsTest {
             setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
             val wider = provider.createRemoteViews(context, chargingCalibrating, id, config)
                 .apply(context, FrameLayout(context))
-            assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT, wider.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
+            assertEquals(DiagnosticWidgetTextSizer.CALCULATING_FULL, wider.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
             assertEquals(View.GONE, wider.findViewById<View>(R.id.matrix_metric_1_value).visibility)
             assertEquals("", wider.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
             listOf(
@@ -2430,6 +2430,52 @@ class WidgetProviderRemoteViewsTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun calculatingEtaCopyUsesMeasuredWidthForFourAndTwoCellLayouts() {
+        val calibrating = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
+            isPowerConnected = false,
+            batteryPercent = 70,
+            designCapacityMah = 5000,
+            dischargingEtaMinutes = null
+        ))
+        val provider = TelemetryMatrixWidgetProvider()
+        val fourCellConfig = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.POWER_W, WidgetMetric.BATTERY_ETA),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.POWER_W, WidgetMetric.BATTERY_ETA)
+        )
+        listOf(
+            Triple(180, 1490, DiagnosticWidgetTextSizer.CALCULATING_COMPACT),
+            Triple(280, 1491, DiagnosticWidgetTextSizer.CALCULATING_FULL),
+            Triple(320, 1492, DiagnosticWidgetTextSizer.CALCULATING_FULL)
+        ).forEach { (width, id, expected) ->
+            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
+            val view = provider.createRemoteViews(context, calibrating, id, fourCellConfig)
+                .apply(context, FrameLayout(context))
+            assertEquals(
+                "Four-cell Estimasi Pakai copy at width=${width}dp",
+                expected,
+                view.findViewById<TextView>(R.id.matrix_metric_4_status_value).text.toString()
+            )
+        }
+
+        val twoCellConfig = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA)
+        )
+        listOf(280 to 1493, 320 to 1494).forEach { (width, id) ->
+            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
+            val view = provider.createRemoteViews(context, calibrating, id, twoCellConfig)
+                .apply(context, FrameLayout(context))
+            assertEquals(
+                "Two-cell right-side ETA must use full copy when width=${width}dp fits",
+                DiagnosticWidgetTextSizer.CALCULATING_FULL,
+                view.findViewById<TextView>(R.id.matrix_metric_2_status_value).text.toString()
+            )
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun diagnosticThreeMetricBottomEtaUsesFullWidthAndRetainsFullCalculatingTextWhenItFits() {
         val config = WidgetConfig(metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.BATTERY_ETA),
             visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.VOLTAGE_V, WidgetMetric.BATTERY_ETA))
@@ -2450,12 +2496,14 @@ class WidgetProviderRemoteViewsTest {
             val statusSizePx = view.findViewById<TextView>(R.id.matrix_metric_3_status_value).textSize
             val normalValueSizePx = view.findViewById<TextView>(R.id.matrix_metric_1_value).textSize
             assertTrue(
-                "Full-width bottom calculation status must retain its 15sp reference floor: " +
+                "Bottom calculation status must retain its dedicated 7sp autosize floor: " +
                     "width=$width status=${statusSizePx / view.resources.displayMetrics.scaledDensity}sp " +
                     "normal=${normalValueSizePx / view.resources.displayMetrics.scaledDensity}sp " +
                     "(statusPx=$statusSizePx normalPx=$normalValueSizePx)",
-                statusSizePx >= 15f * view.resources.displayMetrics.scaledDensity - 0.5f
+                statusSizePx >= 7f * view.resources.displayMetrics.scaledDensity - 0.5f
             )
+            assertEquals("tersisa", view.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
+            assertEquals(View.VISIBLE, view.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
         }
         val scaledContext = context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = 1.35f })
         val scaled = provider.createRemoteViews(scaledContext, calibrating, AppWidgetManager.INVALID_APPWIDGET_ID, config)
@@ -2533,7 +2581,18 @@ class WidgetProviderRemoteViewsTest {
                 measureAndLayoutWidget(view, width, height)
                 val status = view.findViewById<TextView>(R.id.matrix_metric_3_status_value)
                 assertFalse("Bottom calculation status must omit font padding", status.includeFontPadding)
-                assertEquals(View.GONE, view.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
+                val subtitle = view.findViewById<TextView>(R.id.matrix_metric_3_subtitle)
+                assertEquals("tersisa", subtitle.text.toString())
+                assertEquals(View.VISIBLE, subtitle.visibility)
+                assertEquals(DiagnosticWidgetTextSizer.CALCULATING_FULL, status.text.toString())
+                val subtitleBounds = android.graphics.Rect()
+                subtitle.getLineBounds(0, subtitleBounds)
+                assertTrue("Bottom subtitle has no measured height: width=$width scale=$scale", subtitle.height > 0)
+                assertTrue(
+                    "Bottom subtitle descender clipped: width=$width scale=$scale " +
+                        "bottom=${subtitleBounds.bottom} height=${subtitle.height}",
+                    subtitleBounds.bottom <= subtitle.height
+                )
                 if (width == 180) {
                     val bottomLabel = view.findViewById<TextView>(R.id.matrix_metric_3_label)
                     assertTrue(
@@ -2551,8 +2610,8 @@ class WidgetProviderRemoteViewsTest {
                 status.getLineBounds(0, bounds)
                 assertTrue("Status descender clipped: width=$width scale=$scale bottom=${bounds.bottom} height=${status.height}",
                     bounds.bottom <= status.height)
-                assertTrue("Autosize crossed its 11sp floor: width=$width scale=$scale",
-                    status.textSize >= 11f * status.resources.displayMetrics.scaledDensity - 0.5f)
+                assertTrue("Autosize crossed its 7sp bottom-slot floor: width=$width scale=$scale",
+                    status.textSize >= 7f * status.resources.displayMetrics.scaledDensity - 0.5f)
             }
             id += 10
         }

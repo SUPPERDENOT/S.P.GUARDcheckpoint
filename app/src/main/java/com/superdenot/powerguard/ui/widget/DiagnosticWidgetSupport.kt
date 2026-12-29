@@ -378,7 +378,8 @@ internal object DiagnosticWidgetTextSizer {
         additionalVerticalInsetDp: Float = 0f,
         cellVerticalPaddingDp: Float = 3f
     ): Float {
-        val contentHeightDp = heightDp - 22f - 22f - 1f - additionalVerticalInsetDp
+        // Runtime XML uses a 22dp header and an 18dp timestamp row.
+        val contentHeightDp = heightDp - 22f - 18f - 1f - additionalVerticalInsetDp
         return ((contentHeightDp / 2f) - cellVerticalPaddingDp * 2f).coerceAtLeast(0f) * density
     }
 
@@ -386,11 +387,12 @@ internal object DiagnosticWidgetTextSizer {
         context: Context, label: String, value: String, subtitle: String,
         availableWidthPx: Float, availableHeightPx: Float, footprint: DiagnosticWidgetFootprint,
         baseLabelSp: Float, baseValueSp: Float, baseSubtitleSp: Float,
-        hero: Boolean = false
+        hero: Boolean = false, minimumValueSp: Float = 8f
     ): ThreeLineTypography {
         val labelCandidates = listOf(baseLabelSp, 8f, 7f).distinct().filter { it >= 7f }
-        val valueCandidates = (candidates(footprint, hero) + listOf(baseValueSp - 1f, 9f, 8f))
-            .distinct().sortedDescending().filter { it >= 8f }
+        val valueCandidates = (candidates(footprint, hero) +
+            listOf(baseValueSp - 1f, 9f, 8f, minimumValueSp))
+            .distinct().sortedDescending().filter { it >= minimumValueSp }
         val subtitleCandidates = listOf(baseSubtitleSp, 7f, 6f).distinct().filter { it >= 6f }
         data class Candidate(val labelSp: Float, val valueSp: Float, val subtitleSp: Float, val measures: List<NativeTextMeasure>)
         val valid = mutableListOf<Candidate>()

@@ -1,3 +1,14 @@
+## 2026-12-29 — DIAGNOSTIK Resize-Aware ETA Copy and Three-Line Bottom Subtitle
+
+- **Fixed:** Calculation labels for all DIAGNOSTIK slots now use the actual measured slot width. Four-cell 2×2 remains compact when the full label does not fit; 3×2 and 4×2 half-width cells, and two-cell side-by-side slots, restore `Menghitung...` whenever the measured width supports it.
+- **Fixed:** The three-metric bottom ETA cell retains its `tersisa` subtitle while calculating. Its dedicated status view uses a 7sp native autosize floor only in that bottom slot, while the label/subtitle typography solver can select down to 7sp for the status line. Other status slots retain their 11sp floor.
+- **Fixed:** Available cell-height measurement now reflects the actual 22dp header, 18dp timestamp, and 1dp row divider. This avoids falsely rejecting a three-line layout because the old helper reserved 22dp for a timestamp row that is 18dp in XML.
+- **Tests:** Added resize-aware assertions for four-cell 2×2/3×2/4×2 and two-cell 3×2/4×2; expanded three-cell bottom ETA coverage to assert full copy, visible `tersisa`, and status/subtitle descender bounds at font scales through 1.5.
+- **Scope:** DIAGNOSTIK allowlist only. Header and Gear reservation remain 22dp; overlay padding unchanged. No Status Strip, SPG BATERAI, AKSESORIS, preview XML, Gear assets, shared provider, Room, services, Manifest, Gradle, workflow, or unrelated widget files changed.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; base SHA `b3083070a86d500c2ac1bbf3ff20e8d2d55c2ad6`; commit and CI: pending.
+- **Automated verification:** Focused tests, full JUnit, all CI gates, APK provenance, and SHA-256: pending exact-HEAD CI.
+- **Physical-device QA:** User-reported regressions from CL2333; retest of the corrective APK: PENDING.
+
 ## 2026-12-29 — DIAGNOSTIK Run #2331 Follow-up: Compact Bottom Label Budget
 
 - **CI finding:** Run #2331 reduced the suite to one failure (826 passed, 1 failed): at 2×2 / 180×110dp / fontScale 1.5, the bottom status still measured 17px while its line bottom was 20px, even after the calculating subtitle was hidden.

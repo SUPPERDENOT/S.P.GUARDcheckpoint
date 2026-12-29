@@ -69,13 +69,9 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         )
         val renderedMetrics = rawMetrics.mapIndexed { index, metric ->
             val value = if (metric.value == DiagnosticWidgetTextSizer.CALCULATING_FULL) {
-                if (!slotIsFullWidth[index]) {
-                    DiagnosticWidgetTextSizer.CALCULATING_COMPACT
-                } else {
-                    DiagnosticWidgetTextSizer.resolveCalculatingLabel(
-                        context, layout, statusViewIds[index], slotAvailableWidths[index], footprint
-                    )
-                }
+                DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+                    context, layout, statusViewIds[index], slotAvailableWidths[index], footprint
+                )
             } else metric.value
             metric.copy(value = value)
         }
@@ -120,12 +116,16 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
             if (metric.subtitle.isEmpty()) {
                 metric to null
             } else {
+                val calculatingBottomThreeMetric = metrics.size == 3 && index == 2 &&
+                    (metric.value == DiagnosticWidgetTextSizer.CALCULATING_FULL ||
+                        metric.value == DiagnosticWidgetTextSizer.CALCULATING_COMPACT)
                 val measured = DiagnosticWidgetTextSizer.selectThreeLineTypography(
                     context, metric.label, metric.value, metric.subtitle,
                     availableWidth, availableCellHeights[index], footprint, labelSize,
-                    baseValueSize, subtitleSize, hero = hero || slotIsFullWidth[index]
+                    baseValueSize, subtitleSize, hero = hero || slotIsFullWidth[index],
+                    minimumValueSp = if (calculatingBottomThreeMetric) 7f else 8f
                 )
-                if (measured.overflowsVertically) {
+                if (measured.overflowsVertically && !calculatingBottomThreeMetric) {
                     val fallbackValue = if (metric.metric == WidgetMetric.BATTERY_STATUS) {
                         diagnosticBatteryStatusFallbackValue(metric.value, metric.subtitle)
                     } else metric.value
@@ -258,10 +258,9 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setViewVisibility(labelId, View.VISIBLE)
                     setViewVisibility(valueId, if (calculating) View.GONE else View.VISIBLE)
                     setViewVisibility(statusId, if (calculating) View.VISIBLE else View.GONE)
-                    val suppressBottomSubtitleWhileCalculating = calculating && metrics.size == 3 && index == 2
                     setViewVisibility(
                         subtitleId,
-                        if (metric.subtitle.isEmpty() || suppressBottomSubtitleWhileCalculating) View.GONE else View.VISIBLE
+                        if (metric.subtitle.isEmpty()) View.GONE else View.VISIBLE
                     )
                     val typography = resolvedMetric?.second
                     if (calculating) {
