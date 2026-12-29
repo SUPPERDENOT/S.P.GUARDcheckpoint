@@ -4,8 +4,9 @@
 - **Fixed:** For a calculating estimate in the three-metric bottom cell at the compact 2×2 footprint only, the metric label is capped at 8sp. This reduces the label's scaled line height and transfers the freed vertical space to the native-autosized status TextView. Wider footprints, non-calculating states, and left/right cells retain their existing label typography.
 - **Tests:** Added an explicit 8sp compact-bottom label cap assertion to the font-scale matrix; existing descender bounds and 11sp autosize floor remain strict.
 - **Scope:** DIAGNOSTIK-only; no Status Strip, SPG BATERAI, AKSESORIS, shared provider, preview XML, Gear assets, Room, services, Manifest, Gradle, or workflow files changed.
-- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; parent SHA `eac0ca608281c1c52753cb8d9cf3d87fe2b9c47c`; corrective commit and CI: pending.
-- **Automated verification:** Run #2331 — Changelog Validation SUCCESS; Anti-Slop UI Audit Gate SUCCESS; Build, Unit Tests & APK Provenance FAILURE (827 tests, 826 passed, 1 failed). Corrective CI: pending.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; final source SHA `09adfc9f21b0e42dd1fad606c6ace9c7886838c3`; applicationId `com.superdenot.superdguard`; namespace `com.superdenot.powerguard`; version `1.0.0 (1)`.
+- **Automated verification:** Exact-HEAD GitHub Actions Run #2332 (CL2332, ID `52426938937`) — all three jobs SUCCESS. JUnit: 96 suites, 827 passed, 0 failed, 0 errors, 0 skipped. `testDebugUnitTest`, `assembleDebug`, Embedded Provenance Gate, and APK checksum consistency: SUCCESS.
+- **Artifacts:** Debug build set ID `18105408388`; provenance index ID `18104909589`; JUnit diagnostics ID `18104334226`; APK SHA-256 `6de4e7e4fb1c0cee250c0bbaf11bff8b0c1a535a6af7a66d2f45a79c9d9ec495` (matched APK bytes, sidecar, and provenance JSON).
 - **Physical-device QA:** NOT RUN.
 
 ## 2026-12-29 — DIAGNOSTIK Run #2330 Follow-up: Bottom Status Vertical Budget
