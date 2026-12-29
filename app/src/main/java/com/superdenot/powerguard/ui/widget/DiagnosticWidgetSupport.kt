@@ -282,6 +282,11 @@ internal data class DiagnosticFontSelection(
 internal object DiagnosticWidgetTextSizer {
     const val CALCULATING_FULL = "Menghitung..."
     const val CALCULATING_COMPACT = "Hitung..."
+    // The launcher reports the compact four-cell 2×2 footprint around 180dp; 3×2 can be
+    // reported around 250–260dp, even though the legacy visual footprint bucket ends at 260dp.
+    const val FOUR_CELL_NARROW_MAX_WIDTH_DP = 220
+
+    fun isNarrowFourCellWidth(widthDp: Int): Boolean = widthDp < FOUR_CELL_NARROW_MAX_WIDTH_DP
 
     fun resolveCalculatingLabel(
         context: Context,

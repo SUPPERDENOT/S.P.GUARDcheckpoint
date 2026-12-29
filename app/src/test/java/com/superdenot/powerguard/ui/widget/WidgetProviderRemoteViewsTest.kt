@@ -2510,13 +2510,20 @@ class WidgetProviderRemoteViewsTest {
                     "DIAGNOSTIK_4CELL_ETA_WIDTH: slot=$slotName; widthDp=$width; " +
                         "footprint=${footprint.label}; availableWidthPx=$availableWidthPx; " +
                         "measuredWidthPx=$measuredWidthPx; safetyBufferPx=$safetyBufferPx; " +
-                        "requiredWidthPx=$requiredWidthPx; expected=$expected"
+                        "requiredWidthPx=$requiredWidthPx; forceCompact=$forceCompactForNarrowTwoByTwo; expected=$expected"
                 )
+                val forceCompactForNarrowTwoByTwo = DiagnosticWidgetTextSizer.isNarrowFourCellWidth(width)
                 assertEquals(
-                    "Native minimum-width fit decision for $slotName at ${width}dp",
-                    expected == DiagnosticWidgetTextSizer.CALCULATING_FULL,
-                    requiredWidthPx <= availableWidthPx
+                    "Narrow 2×2 policy at ${width}dp",
+                    expected == DiagnosticWidgetTextSizer.CALCULATING_COMPACT,
+                    forceCompactForNarrowTwoByTwo
                 )
+                if (!forceCompactForNarrowTwoByTwo) {
+                    assertTrue(
+                        "Native minimum-width fit for $slotName at ${width}dp: required=$requiredWidthPx available=$availableWidthPx",
+                        requiredWidthPx <= availableWidthPx
+                    )
+                }
                 assertEquals(
                     "Four-cell $slotName Estimasi Pakai copy at width=${width}dp",
                     expected,

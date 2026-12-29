@@ -627,6 +627,15 @@ class DiagnosticWidgetRendererTest {
     }
 
     @Test
+    fun fourCellCompactFallbackUsesActualNarrowWidthRatherThanLegacyFootprintBucket() {
+        assertTrue(DiagnosticWidgetTextSizer.isNarrowFourCellWidth(180))
+        assertTrue(DiagnosticWidgetTextSizer.isNarrowFourCellWidth(219))
+        assertFalse(DiagnosticWidgetTextSizer.isNarrowFourCellWidth(220))
+        assertFalse(DiagnosticWidgetTextSizer.isNarrowFourCellWidth(250))
+        assertEquals(DiagnosticWidgetFootprint.TWO_BY_TWO, DiagnosticWidgetSizeResolver.footprint(250))
+    }
+
+    @Test
     fun calculatingStatusUsesSlotWidthAndNativeAutosizeOnlyOnDedicatedViews() {
         listOf(1.0f, 1.15f, 1.3f, 1.5f).forEach { scale ->
             val measuredContext = contextWithFontScale(scale)

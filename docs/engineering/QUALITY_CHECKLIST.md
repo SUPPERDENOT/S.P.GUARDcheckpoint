@@ -2,12 +2,13 @@
 - [x] CL2339 failure triage: the remaining compact 2×2 three-metric bottom case at fontScale 1.3 exposed a zero-height subtitle; the provider now reserves measured label/subtitle height before native status autosize.
 - [x] CL2338 failure triage: the new fontScale 1.5 centered-group/descender regression passed; two failures were isolated to stale XML contract expectations and a non-descender subtitle font-metric assertion.
 
-- [x] Calculation copy selection measures each four-cell slot at its native autosize minimum; right-upper and right-lower 3×2/4×2 use `Menghitung...` when measured width fits, while narrow four-cell 2×2 falls back only when it does not fit.
+- [x] Calculation copy selection measures each four-cell slot at its native autosize minimum; right-upper and right-lower 3×2/4×2 use `Menghitung...` when measured width fits; only four-cell widths below 220dp retain the intentional compact 2×2 copy.
 - [x] Main and two-cell runtime DIAGNOSTIK status TextViews use `wrap_content`, no weighted vertical filler, `includeFontPadding=false`, and 1dp interline gaps; cell gravity centers the complete visible text group.
 - [x] Typography vertical budget accounts for the added interline gaps.
 - [x] Regression coverage includes four-cell 2×2/3×2/4×2 ETA copy, 11–15sp native autosize bounds, and centered label/status/subtitle plus descender safety at fontScale 1.5 in the upper-right, three-cell bottom, and two-cell bottom.
 - [x] Added native provider coverage for four-cell upper-right and lower-right ETA slots at 180/240/250/255/259/260/280/320dp; each case logs the exact available width, minimum-font measured width, and 1dp safety buffer.
-- [ ] Exact-HEAD CI, JUnit XML inspection, and Debug APK provenance for the width-gate correction: pending.
+- [x] CL2342 first-attempt JUnit review: 829 tests; 826 passed, 3 failed. The 180dp 2×2 contract remains compact even though native minimum-font measurement fits; the provider now has a separate <220dp narrow-width guard.
+- [ ] Corrected exact-HEAD CI, JUnit XML inspection, and Debug APK provenance for the width-gate correction: pending.
 - [ ] Physical launcher QA for four-cell 3×2 upper-right and lower-right cells: pending.
 - [x] CL2340 exact-source verification: all three CI jobs SUCCESS; 96 suites, 829 passed, 0 failed/errors/skipped; APK provenance and SHA-256 verified.
 - [ ] Physical launcher QA for four-cell 2×2/3×2/4×2, three-cell bottom, and two-cell bottom: pending.

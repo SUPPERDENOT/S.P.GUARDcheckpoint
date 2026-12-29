@@ -1,10 +1,11 @@
 ## 2026-12-29 — DIAGNOSTIK Four-Cell 3×2 ETA Width Gate
+- **CL2342 first attempt:** Changelog Validation and Anti-Slop UI Audit Gate passed. JUnit completed 829 tests with 826 passed and 3 failed. Two existing tests confirmed that narrow 180dp four-cell 2×2 must remain `Hitung...`; the new width assertion also exposed that full text measures 68px against 71.5px available plus a 1px safety buffer at 180dp, so it physically fits but is still intentionally compact by the 2×2 layout contract.
 - **Root cause:** the provider forced every four-metric layout classified as `TWO_BY_TWO` to `Hitung...` before checking its measured slot width. Launcher widths around 250–259dp therefore received the compact copy even though the actual half-width slot could fit the full string.
-- **Fix:** all four-cell status slots now use `DiagnosticWidgetTextSizer.resolveCalculatingLabel()` and its native autosize minimum-width measurement. The right-upper and right-lower ETA views both use an 11–15sp autosize range; no `wrap_content` row spacing, header, or Gear geometry was changed.
-- **Regression coverage:** native RemoteViews tests cover both right-side cells at 180dp (compact) and 240/250/255/259/260/280/320dp (full). Test stdout records `availableWidthPx`, `measuredWidthPx`, and `safetyBufferPx` for each slot/width pair.
-- **Verification:** exact-HEAD Changelog Validation, Anti-Slop UI Audit Gate, Build / Unit Tests / APK Provenance, JUnit XML review, and APK SHA-256: pending.
+- **Correction:** the compact override now applies only below 220dp, preserving narrow 2×2 behavior while allowing 250–259dp 3×2 slots to use native width measurement despite the legacy 260dp visual-footprint boundary.
+- **Autosize:** both right-side four-cell ETA TextViews use the native 11–15sp range. No `wrap_content` row spacing, header, or Gear geometry was changed.
+- **Regression coverage:** native RemoteViews tests cover upper-right and lower-right cells at 180dp (compact) and 240/250/255/259/260/280/320dp (full), logging `availableWidthPx`, `measuredWidthPx`, and `safetyBufferPx`. A helper test locks the 220dp narrow-width boundary.
+- **Verification:** corrected exact-HEAD CI, JUnit XML review, and APK SHA-256: pending.
 - **Physical-device QA:** successor APK verification on the launcher remains pending.
-
 ## 2026-12-29 — DIAGNOSTIK Native ETA Autosize and Centered Three-Line Groups
 - **Final source verification:** CL2340 / Run ID `52489502110`, exact source commit `71b17d8f23f8e6df38629c1086ef0d6dfb2ccc43`; all three CI jobs SUCCESS.
 - **JUnit:** 96 suites; 829 tests passed, 0 failed, 0 errors, 0 skipped.
