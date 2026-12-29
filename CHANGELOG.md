@@ -5,7 +5,12 @@
 - **Autosize:** both right-side four-cell ETA TextViews use the native 11–15sp range. No `wrap_content` row spacing, header, or Gear geometry was changed.
 - **Regression coverage:** native RemoteViews tests cover upper-right and lower-right cells at 180dp (compact) and 240/250/255/259/260/280/320dp (full), logging `availableWidthPx`, `measuredWidthPx`, and `safetyBufferPx`. A helper test locks the 220dp narrow-width boundary.
 - **CL2343 compile finding:** the test job failed at Kotlin test compilation because `forceCompactForNarrowTwoByTwo` was referenced in the diagnostic print before its declaration. The app debug APK itself assembled; unit tests and provenance did not run. The declaration is moved before the print statement in this follow-up.
-- **Verification:** corrected exact-HEAD CI, JUnit XML review, and APK SHA-256: pending.
+- **Final source verification:** CL2344 / Run ID `52502396647`, exact source commit `57b872635bb5914521ab57e3e0ecc825e79ab71f`; Changelog Validation, Anti-Slop UI Audit Gate, and Build / Unit Tests / APK Provenance all SUCCESS (3/3).
+- **JUnit:** 96 suites; 830 tests passed, 0 failed, 0 errors, 0 skipped.
+- **APK provenance:** build artifact ID `18136612244`; provenance index artifact ID `18135659272`; JUnit artifact ID `18137066419`. APK size 18,999,379 bytes; SHA-256 `c8fc8271028928c5e5e15e13bc53898324a02414a8ac5e77bbff9e77e65aa082`, verified against APK bytes, checksum sidecar, and run-level index.
+- **APK identity:** applicationId `com.superdenot.superdguard`; namespace `com.superdenot.powerguard`; version `1.0.0 (1)`.
+- **Native width evidence:** at 250dp, both right-side slots measure 68px text + 1px safety against 106.5px available; 255dp = 109px, 259dp = 111px. At 180dp the full text measures 68px against 71.5px available but the narrow 2×2 policy intentionally forces compact copy.
+- **Physical-device QA:** retest of CL2344 successor APK remains pending.
 - **Physical-device QA:** successor APK verification on the launcher remains pending.
 
 ## 2026-12-29 — DIAGNOSTIK Native ETA Autosize and Centered Three-Line Groups

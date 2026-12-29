@@ -9,7 +9,8 @@
 - [x] Added native provider coverage for four-cell upper-right and lower-right ETA slots at 180/240/250/255/259/260/280/320dp; each case logs the exact available width, minimum-font measured width, and 1dp safety buffer.
 - [x] CL2342 first-attempt JUnit review: 829 tests; 826 passed, 3 failed. The 180dp 2×2 contract remains compact even though native minimum-font measurement fits; the provider now has a separate <220dp narrow-width guard.
 - [x] CL2343 compile triage: the debug APK assembled, but test compilation failed because the new test referenced its narrow-width flag before declaration; moved the declaration ahead of the diagnostic print.
-- [ ] Corrected exact-HEAD CI, JUnit XML inspection, and Debug APK provenance for the width-gate correction: pending.
+- [x] CL2344 exact-source verification: all three CI jobs SUCCESS; 96 suites, 830 passed, 0 failed/errors/skipped; APK provenance, checksum sidecar, and run-level index verified.
+- [ ] Final documentation-only HEAD CI verification: pending.
 - [ ] Physical launcher QA for four-cell 3×2 upper-right and lower-right cells: pending.
 - [x] CL2340 exact-source verification: all three CI jobs SUCCESS; 96 suites, 829 passed, 0 failed/errors/skipped; APK provenance and SHA-256 verified.
 - [ ] Physical launcher QA for four-cell 2×2/3×2/4×2, three-cell bottom, and two-cell bottom: pending.
