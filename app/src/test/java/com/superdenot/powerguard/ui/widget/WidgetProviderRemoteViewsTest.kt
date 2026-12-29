@@ -1221,13 +1221,13 @@ class WidgetProviderRemoteViewsTest {
  val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("—",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("saat diisi",dv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,dv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("tersisa",dv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
  val chargingCalibrating=charging.copy(telemetry=charging.telemetry.copy(chargingEtaMinutes=null,isChargingEtaTracking=true))
  val chargingCalibratingView=TelemetryMatrixWidgetProvider().createRemoteViews(context,chargingCalibrating,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context))
- assertEquals("Menghitung...", chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
+ assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT, chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
  assertEquals(View.GONE, chargingCalibratingView.findViewById<View>(R.id.matrix_metric_1_value).visibility)
  assertEquals("", chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
  assertEquals("menuju penuh",chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
  val dischargeCalibrating=dis.copy(telemetry=dis.telemetry.copy(dischargingEtaMinutes=null,batteryPercent=70,designCapacityMah=5000))
  val dischargeCalibratingView=TelemetryMatrixWidgetProvider().createRemoteViews(context,dischargeCalibrating,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context))
- assertEquals("Menghitung...", dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_status_value).text.toString())
+ assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT, dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_status_value).text.toString())
  assertEquals(View.GONE, dischargeCalibratingView.findViewById<View>(R.id.matrix_metric_3_value).visibility)
  assertEquals("", dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
  assertEquals("tersisa",dischargeCalibratingView.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
@@ -1286,7 +1286,7 @@ class WidgetProviderRemoteViewsTest {
             setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
             val wider = provider.createRemoteViews(context, chargingCalibrating, id, config)
                 .apply(context, FrameLayout(context))
-            assertEquals("Menghitung...", wider.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
+            assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT, wider.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
             assertEquals(View.GONE, wider.findViewById<View>(R.id.matrix_metric_1_value).visibility)
             assertEquals("", wider.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
             listOf(
@@ -1298,6 +1298,15 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals(5f, cell.paddingEnd / density, 0.5f)
             }
         }
+
+        val rightSideConfig = WidgetConfig(
+            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.CHARGING_ETA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
+            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.CHARGING_ETA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V)
+        )
+        val rightSide = provider.createRemoteViews(context, chargingCalibrating, AppWidgetManager.INVALID_APPWIDGET_ID, rightSideConfig)
+            .apply(context, FrameLayout(context))
+        assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT,
+            rightSide.findViewById<TextView>(R.id.matrix_metric_2_status_value).text.toString())
 
         val heroConfig = WidgetConfig(
             metricOrder = listOf(WidgetMetric.CHARGING_ETA, WidgetMetric.CURRENT_MA),
@@ -2523,6 +2532,7 @@ class WidgetProviderRemoteViewsTest {
                 ).apply(scaledContext, FrameLayout(scaledContext))
                 measureAndLayoutWidget(view, width, height)
                 val status = view.findViewById<TextView>(R.id.matrix_metric_3_status_value)
+                assertFalse("Bottom calculation status must omit font padding", status.includeFontPadding)
                 val normalValue = view.findViewById<TextView>(R.id.matrix_metric_3_value)
                 assertEquals(View.VISIBLE, status.visibility)
                 assertEquals(View.GONE, normalValue.visibility)

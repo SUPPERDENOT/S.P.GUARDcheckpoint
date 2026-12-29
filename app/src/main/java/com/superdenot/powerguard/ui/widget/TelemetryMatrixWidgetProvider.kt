@@ -69,9 +69,13 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         )
         val renderedMetrics = rawMetrics.mapIndexed { index, metric ->
             val value = if (metric.value == DiagnosticWidgetTextSizer.CALCULATING_FULL) {
-                DiagnosticWidgetTextSizer.resolveCalculatingLabel(
-                    context, layout, statusViewIds[index], slotAvailableWidths[index], footprint
-                )
+                if (!slotIsFullWidth[index]) {
+                    DiagnosticWidgetTextSizer.CALCULATING_COMPACT
+                } else {
+                    DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+                        context, layout, statusViewIds[index], slotAvailableWidths[index], footprint
+                    )
+                }
             } else metric.value
             metric.copy(value = value)
         }

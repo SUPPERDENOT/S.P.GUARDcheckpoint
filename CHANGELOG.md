@@ -1,3 +1,14 @@
+## 2026-12-29 — DIAGNOSTIK Bottom-Cell Autosize and Position-Aware ETA Copy
+
+- **Fixed:** The three-metric full-width bottom slot retains native autosizing with `Menghitung...`; its dedicated status TextView disables extra font padding so the line box has the available vertical space.
+- **Fixed:** Calculation copy is now position-aware: only full-width slots (the three-metric bottom cell and existing stacked two-metric Hero cells) may resolve to `Menghitung...`; half-width left/right cells use `Hitung...` even when a wider footprint could fit the long copy.
+- **Fixed:** Both DIAGNOSTIK runtime layouts use a 22dp header row and 22dp Gear reservation. Overlay padding and the runtime vertical-padding override for calculating cells are unchanged.
+- **Tests:** Updated four-metric left/right ETA expectations, added a right-cell compact-copy assertion, retained full-copy/autosize coverage for the three-metric bottom slot, and asserted `includeFontPadding=false` across the descender font-scale matrix.
+- **Scope:** DIAGNOSTIK-only; no Status Strip, SPG BATERAI, AKSESORIS, shared provider, preview XML, Gear assets, Room, services, Manifest, Gradle, or workflow files changed.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; base SHA `1f88d9e32f8a58382d6ae6b78538a6ea7fc28589`; commit and CI: pending.
+- **Automated verification:** Focused tests, full JUnit, CI gates, APK provenance, and SHA-256: pending exact-commit CI.
+- **Physical-device QA:** NOT RUN.
+
 ## 2026-12-28 — DIAGNOSTIK Native Autosize Measurement and Descender Clearance
 
 - **Fixed:** Removed the ineffective RemoteViews.setTextViewTextSize() override from native-autosized calculation-status TextViews. Normal metric values retain their existing runtime sizing path.
