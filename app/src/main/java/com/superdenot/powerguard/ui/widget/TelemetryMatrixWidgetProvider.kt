@@ -272,6 +272,21 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                         if (metric.subtitle.isEmpty()) View.GONE else View.VISIBLE
                     )
                     val typography = resolvedMetric?.second
+                    if (calculating && metrics.size == 3 && index == 2 && typography != null) {
+                        // Reserve the measured label and subtitle rows before native autosize
+                        // measures the middle status TextView; otherwise it can consume the
+                        // remaining compact cell height and collapse "tersisa" to zero.
+                        val measuredRows = typography.measuredHeightsPx
+                        val fixedRowsHeightPx = (measuredRows.firstOrNull() ?: 0f) +
+                            (measuredRows.lastOrNull() ?: 0f)
+                        val minimumStatusHeightPx = TypedValue.applyDimension(
+                            TypedValue.COMPLEX_UNIT_SP, 6f, context.resources.displayMetrics
+                        )
+                        val statusMaxHeightPx = (
+                            availableCellHeights[index] - fixedRowsHeightPx
+                        ).coerceAtLeast(minimumStatusHeightPx)
+                        setInt(statusId, "setMaxHeight", statusMaxHeightPx.roundToInt())
+                    }
                     if (calculating) {
                         val statusCellHorizontalInsetDp = when {
                             stackedHero -> 8f

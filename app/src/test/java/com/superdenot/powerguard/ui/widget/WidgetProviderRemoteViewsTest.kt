@@ -2678,6 +2678,13 @@ class WidgetProviderRemoteViewsTest {
                 // The actual descender-bearing "Menghitung..." line is checked strictly below.
                 assertTrue("Bottom subtitle has no measured height: width=$width scale=$scale", subtitle.height > 0)
                 if (width == 180) {
+                    val cellHeightPx = DiagnosticWidgetTextSizer.availableCellHeightPx(
+                        height, view.resources.displayMetrics.density, cellVerticalPaddingDp = 1f
+                    )
+                    assertTrue(
+                        "Compact bottom status must reserve subtitle space: width=$width scale=$scale max=${status.maxHeight}",
+                        status.maxHeight > 0 && status.maxHeight < cellHeightPx
+                    )
                     val bottomLabel = view.findViewById<TextView>(R.id.matrix_metric_3_label)
                     assertTrue(
                         "Compact three-grid bottom calculation label must cap at 8sp: " +
