@@ -10,7 +10,6 @@
 - [x] CL2342 first-attempt JUnit review: 829 tests; 826 passed, 3 failed. The 180dp 2×2 contract remains compact even though native minimum-font measurement fits; the provider now has a separate <220dp narrow-width guard.
 - [x] CL2343 compile triage: the debug APK assembled, but test compilation failed because the new test referenced its narrow-width flag before declaration; moved the declaration ahead of the diagnostic print.
 - [x] CL2344 exact-source verification: all three CI jobs SUCCESS; 96 suites, 830 passed, 0 failed/errors/skipped; APK provenance, checksum sidecar, and run-level index verified.
-- [ ] Final documentation-only HEAD CI verification: pending.
 - [ ] Physical launcher QA for four-cell 3×2 upper-right and lower-right cells: pending.
 - [x] CL2340 exact-source verification: all three CI jobs SUCCESS; 96 suites, 829 passed, 0 failed/errors/skipped; APK provenance and SHA-256 verified.
 - [ ] Physical launcher QA for four-cell 2×2/3×2/4×2, three-cell bottom, and two-cell bottom: pending.
