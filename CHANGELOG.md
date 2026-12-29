@@ -1,4 +1,8 @@
 ## 2026-12-29 — DIAGNOSTIK Native ETA Autosize and Centered Three-Line Groups
+- **Final source verification:** CL2340 / Run ID `52489502110`, exact source commit `71b17d8f23f8e6df38629c1086ef0d6dfb2ccc43`; all three CI jobs SUCCESS.
+- **JUnit:** 96 suites; 829 tests passed, 0 failed, 0 errors, 0 skipped.
+- **APK provenance:** build artifact ID `18130214665`; provenance index `18131102644`; JUnit artifact `18130214662`. APK size 18,999,303 bytes; SHA-256 `e2aa736a101d5f0ca36fe16e3f79bc60714c096ca7068c304cf2222d77d46c0a`, verified against APK bytes, checksum sidecar, and provenance JSON.
+- **APK identity:** applicationId `com.superdenot.superdguard`; namespace `com.superdenot.powerguard`; version `1.0.0 (1)`.
 - **Second CI finding:** CL2339 / Run ID `52488481255` completed 829 tests: 828 passed, 1 failed. The remaining case was the compact 2×2 three-metric bottom cell at fontScale 1.3, where native autosize consumed the remaining cell height and left the `tersisa` subtitle with zero measured height.
 - **Correction:** The DIAGNOSTIK provider now caps the calculating status TextView to the remaining measured cell height after reserving the measured label and subtitle rows; the native autosize floor remains 6sp for this bottom slot.
 - **Initial CI finding:** CL2338 / Run ID `52487393069` completed 829 tests: 827 passed, 2 failed. The new native autosize and centered-group fontScale 1.5 regression test passed. The failures were a stale XML test contract expecting the removed 24dp weighted status slot and a false-positive `getLineBounds()` subtitle descent check for `tersisa`; APK provenance was skipped because unit tests failed.
@@ -8,8 +12,8 @@
 - **Fixed:** The three-line typography height budget reserves the added interline gaps.
 - **Tests:** Added upper-right four-cell 2×2/3×2/4×2 copy and native autosize range assertions, plus fontScale 1.5 centered-group and descender checks for four-cell upper-right, three-cell bottom, and two-cell bottom.
 - **Scope:** DIAGNOSTIK runtime layouts/provider/support and DIAGNOSTIK regression tests only; header and Gear reservation remain 22dp. No other widget, shared provider, service, Room, Manifest, Gradle, or CI workflow files changed.
-- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; initial implementation `a865f8855d1633045d4cbe9db3faacf8e018d6b6`; test correction `3419e2a6a73ef4a7f070891a974b457a26f74ad1`; compact bottom status-height correction and exact-HEAD CI: pending.
-- **Automated verification:** CL2338 — 829 tests, 827 passed, 2 failed. CL2339 — 829 tests, 828 passed, 1 failed. Changelog Validation and Anti-Slop UI Audit Gate SUCCESS on both runs; corrected exact-HEAD CI and APK provenance: pending.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; final source commit `71b17d8f23f8e6df38629c1086ef0d6dfb2ccc43`; follow-up commits are limited to DIAGNOSTIK test corrections and documentation. CL2340 verifies the exact source commit.
+- **Automated verification:** CL2338 and CL2339 failures were corrected; CL2340 exact-source verification is fully green with 829/829 tests and verified APK provenance.
 - **Physical-device QA:** Corrective APK retest after CL2337: PENDING.
 
 ## 2026-12-29 — DIAGNOSTIK CL2336 Automated Verification
