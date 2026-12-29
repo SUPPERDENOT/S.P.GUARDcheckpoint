@@ -2496,11 +2496,11 @@ class WidgetProviderRemoteViewsTest {
             val statusSizePx = view.findViewById<TextView>(R.id.matrix_metric_3_status_value).textSize
             val normalValueSizePx = view.findViewById<TextView>(R.id.matrix_metric_1_value).textSize
             assertTrue(
-                "Bottom calculation status must retain its dedicated 7sp autosize floor: " +
+                "Bottom calculation status must retain its dedicated 6sp autosize floor: " +
                     "width=$width status=${statusSizePx / view.resources.displayMetrics.scaledDensity}sp " +
                     "normal=${normalValueSizePx / view.resources.displayMetrics.scaledDensity}sp " +
                     "(statusPx=$statusSizePx normalPx=$normalValueSizePx)",
-                statusSizePx >= 7f * view.resources.displayMetrics.scaledDensity - 0.5f
+                statusSizePx >= 6f * view.resources.displayMetrics.scaledDensity - 0.5f
             )
             assertEquals("tersisa", view.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
             assertEquals(View.VISIBLE, view.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
@@ -2610,8 +2610,8 @@ class WidgetProviderRemoteViewsTest {
                 status.getLineBounds(0, bounds)
                 assertTrue("Status descender clipped: width=$width scale=$scale bottom=${bounds.bottom} height=${status.height}",
                     bounds.bottom <= status.height)
-                assertTrue("Autosize crossed its 7sp bottom-slot floor: width=$width scale=$scale",
-                    status.textSize >= 7f * status.resources.displayMetrics.scaledDensity - 0.5f)
+                assertTrue("Autosize crossed its 6sp bottom-slot floor: width=$width scale=$scale",
+                    status.textSize >= 6f * status.resources.displayMetrics.scaledDensity - 0.5f)
             }
             id += 10
         }

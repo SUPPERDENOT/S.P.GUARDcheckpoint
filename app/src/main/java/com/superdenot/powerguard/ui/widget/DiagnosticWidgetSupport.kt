@@ -391,7 +391,7 @@ internal object DiagnosticWidgetTextSizer {
     ): ThreeLineTypography {
         val labelCandidates = listOf(baseLabelSp, 8f, 7f).distinct().filter { it >= 7f }
         val valueCandidates = (candidates(footprint, hero) +
-            listOf(baseValueSp - 1f, 9f, 8f, minimumValueSp))
+            listOf(baseValueSp - 1f, 9f, 8f, minimumValueSp + 1f, minimumValueSp))
             .distinct().sortedDescending().filter { it >= minimumValueSp }
         val subtitleCandidates = listOf(baseSubtitleSp, 7f, 6f).distinct().filter { it >= 6f }
         data class Candidate(val labelSp: Float, val valueSp: Float, val subtitleSp: Float, val measures: List<NativeTextMeasure>)
@@ -407,8 +407,8 @@ internal object DiagnosticWidgetTextSizer {
             }
         }
         val chosen = valid.maxWithOrNull(
-            compareBy<Candidate> { it.labelSp + it.valueSp + if (subtitle.isEmpty()) 0f else it.subtitleSp }
-                .thenBy { it.valueSp }
+            compareBy<Candidate> { it.valueSp }
+                .thenBy { it.labelSp + if (subtitle.isEmpty()) 0f else it.subtitleSp }
         ) ?: Candidate(
             labelCandidates.last(), valueCandidates.last(), subtitleCandidates.last(),
             listOf(

@@ -720,7 +720,7 @@ class DiagnosticWidgetRendererTest {
                 val expectedMinimumSp = if (
                     layoutId == R.layout.widget_telemetry_matrix &&
                     id == R.id.matrix_metric_3_status_value
-                ) 7f else 11f
+                ) 6f else 11f
                 assertEquals(TypedValue.applyDimension(
                     TypedValue.COMPLEX_UNIT_SP, expectedMinimumSp, context.resources.displayMetrics
                 ), target.autoSizeMinTextSize.toFloat(), 0.5f)

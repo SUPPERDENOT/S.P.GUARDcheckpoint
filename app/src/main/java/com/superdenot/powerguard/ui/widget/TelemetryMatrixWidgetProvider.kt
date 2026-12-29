@@ -69,9 +69,13 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         )
         val renderedMetrics = rawMetrics.mapIndexed { index, metric ->
             val value = if (metric.value == DiagnosticWidgetTextSizer.CALCULATING_FULL) {
-                DiagnosticWidgetTextSizer.resolveCalculatingLabel(
-                    context, layout, statusViewIds[index], slotAvailableWidths[index], footprint
-                )
+                if (footprint == DiagnosticWidgetFootprint.TWO_BY_TWO && metrics.size == 4) {
+                    DiagnosticWidgetTextSizer.CALCULATING_COMPACT
+                } else {
+                    DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+                        context, layout, statusViewIds[index], slotAvailableWidths[index], footprint
+                    )
+                }
             } else metric.value
             metric.copy(value = value)
         }
@@ -123,7 +127,7 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     context, metric.label, metric.value, metric.subtitle,
                     availableWidth, availableCellHeights[index], footprint, labelSize,
                     baseValueSize, subtitleSize, hero = hero || slotIsFullWidth[index],
-                    minimumValueSp = if (calculatingBottomThreeMetric) 7f else 8f
+                    minimumValueSp = if (calculatingBottomThreeMetric) 6f else 8f
                 )
                 if (measured.overflowsVertically && !calculatingBottomThreeMetric) {
                     val fallbackValue = if (metric.metric == WidgetMetric.BATTERY_STATUS) {

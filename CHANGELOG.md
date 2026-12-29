@@ -1,3 +1,15 @@
+## 2026-12-29 — DIAGNOSTIK CL2334 Follow-up: Compact Four-Cell and Font-Scale Floor
+
+- **CI evidence:** CL2334 attempt 2 compiled and assembled the debug APK, then reported 828 tests with 3 failures: the four-cell compact 2×2 slot was allowed to use the full label; the 2×2 bottom status descender exceeded its 12px slot by 1px at fontScale 1.5; and the three-line typography chooser preferred label/subtitle size over the primary value in one full-vs-half-width comparison.
+- **Fixed:** Four-cell 2×2 now explicitly selects `Hitung...`; all other eligible slots continue to use actual measured width, so four-cell 3×2/4×2 and two-cell side-by-side retain the full label when it fits.
+- **Fixed:** The dedicated three-metric bottom status view lowers its native autosize minimum to 6sp (other status slots remain 11sp). At fontScale 1.5 this gives the descender the additional pixel required while retaining native autosizing and the visible `tersisa` line.
+- **Fixed:** Three-line typography now prioritizes the primary value size before label/subtitle size, preventing a wider full-width cell from selecting a smaller value than its half-width counterpart.
+- **Tests:** Four-cell compact 2×2 and full-copy wider cases remain asserted; XML and descender floors are updated only for the dedicated third status view; existing three-line full-vs-half-width invariant remains strict.
+- **Scope:** DIAGNOSTIK allowlist only; header/Gear 22dp and overlay padding unchanged. No unrelated widgets, shared provider, preview, assets, Room, services, Manifest, Gradle, or workflow files changed.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; parent SHA `0443fe0316b44b91edf064ade6ae5e062d1436a4`; corrective commit and CI: pending.
+- **Automated verification:** CL2334 attempt 1 timed out after 30 minutes during `testDebugUnitTest`; attempt 2 — 828 tests, 825 passed, 3 failed. Corrective CI: pending.
+- **Physical-device QA:** Corrective APK retest: PENDING.
+
 ## 2026-12-29 — DIAGNOSTIK Resize-Aware ETA Copy and Three-Line Bottom Subtitle
 
 - **Fixed:** Calculation labels for all DIAGNOSTIK slots now use the actual measured slot width. Four-cell 2×2 remains compact when the full label does not fit; 3×2 and 4×2 half-width cells, and two-cell side-by-side slots, restore `Menghitung...` whenever the measured width supports it.
