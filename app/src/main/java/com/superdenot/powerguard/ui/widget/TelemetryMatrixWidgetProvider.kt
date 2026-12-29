@@ -69,13 +69,12 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
         )
         val renderedMetrics = rawMetrics.mapIndexed { index, metric ->
             val value = if (metric.value == DiagnosticWidgetTextSizer.CALCULATING_FULL) {
-                if (footprint == DiagnosticWidgetFootprint.TWO_BY_TWO && metrics.size == 4) {
-                    DiagnosticWidgetTextSizer.CALCULATING_COMPACT
-                } else {
-                    DiagnosticWidgetTextSizer.resolveCalculatingLabel(
-                        context, layout, statusViewIds[index], slotAvailableWidths[index], footprint
-                    )
-                }
+                // Let every four-cell slot use its measured width. A launcher may report a
+                // 3×2 footprint below the 260dp visual-classification boundary; forcing the
+                // TWO_BY_TWO label here incorrectly truncates a slot that physically fits.
+                DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+                    context, layout, statusViewIds[index], slotAvailableWidths[index], footprint
+                )
             } else metric.value
             metric.copy(value = value)
         }

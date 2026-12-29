@@ -426,7 +426,7 @@
                 android:ellipsize="end"
                 android:autoSizeTextType="uniform"
                 android:autoSizeMinTextSize="11sp"
-                android:autoSizeMaxTextSize="17sp"
+                android:autoSizeMaxTextSize="15sp"
                 android:autoSizeStepGranularity="1sp"
                 android:text="Menghitung..."
                 android:textSize="15sp"

@@ -3,6 +3,7 @@ package com.superdenot.powerguard.ui.widget
 import android.Manifest
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
+import android.text.TextPaint
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -2430,7 +2431,7 @@ class WidgetProviderRemoteViewsTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun calculatingEtaCopyUsesMeasuredWidthForFourAndTwoCellLayouts() {
+    fun calculatingEtaCopyUsesMeasuredWidthForFourCellUpperAndLowerRightSlots() {
         val calibrating = snapshot.copy(telemetry = snapshot.telemetry.copy(
             batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
             isPowerConnected = false,
@@ -2439,49 +2440,96 @@ class WidgetProviderRemoteViewsTest {
             dischargingEtaMinutes = null
         ))
         val provider = TelemetryMatrixWidgetProvider()
-        // Estimasi Pakai is deliberately placed in the upper-right cell (cell 2).
-        val fourCellConfig = WidgetConfig(
-            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V),
-            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA, WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V)
+        val visibleMetrics = setOf(
+            WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA,
+            WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V
         )
-        listOf(
-            Triple(180, 1490, DiagnosticWidgetTextSizer.CALCULATING_COMPACT),
-            Triple(280, 1491, DiagnosticWidgetTextSizer.CALCULATING_FULL),
-            Triple(320, 1492, DiagnosticWidgetTextSizer.CALCULATING_FULL)
-        ).forEach { (width, id, expected) ->
-            val height = if (width == 180) 110 else 146
-            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, height)
-            val view = provider.createRemoteViews(context, calibrating, id, fourCellConfig)
-                .apply(context, FrameLayout(context))
-            measureAndLayoutWidget(view, width, height)
-            val status = view.findViewById<TextView>(R.id.matrix_metric_2_status_value)
-            assertEquals(
-                "Four-cell upper-right Estimasi Pakai copy at width=${width}dp",
-                expected,
-                status.text.toString()
-            )
-            if (width >= 280) {
-                val scaledDensity = view.resources.displayMetrics.scaledDensity
-                assertEquals(11f, status.autoSizeMinTextSize / scaledDensity, 0.5f)
-                assertEquals(15f, status.autoSizeMaxTextSize / scaledDensity, 0.5f)
-                assertTrue(status.textSize <= 15f * scaledDensity + 0.5f)
-                assertTrue(status.textSize >= 11f * scaledDensity - 0.5f)
-            }
-        }
+        val upperRightConfig = WidgetConfig(
+            metricOrder = listOf(
+                WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA,
+                WidgetMetric.POWER_W, WidgetMetric.VOLTAGE_V
+            ),
+            visibleMetrics = visibleMetrics
+        )
+        val lowerRightConfig = WidgetConfig(
+            metricOrder = listOf(
+                WidgetMetric.CURRENT_MA, WidgetMetric.POWER_W,
+                WidgetMetric.VOLTAGE_V, WidgetMetric.BATTERY_ETA
+            ),
+            visibleMetrics = visibleMetrics
+        )
+        val rightSlots = listOf(
+            Triple("upper-right", upperRightConfig, R.id.matrix_metric_2_status_value),
+            Triple("lower-right", lowerRightConfig, R.id.matrix_metric_4_status_value)
+        )
+        val widthCases = listOf(
+            Triple(180, 110, DiagnosticWidgetTextSizer.CALCULATING_COMPACT),
+            Triple(240, 146, DiagnosticWidgetTextSizer.CALCULATING_FULL),
+            Triple(250, 146, DiagnosticWidgetTextSizer.CALCULATING_FULL),
+            Triple(255, 146, DiagnosticWidgetTextSizer.CALCULATING_FULL),
+            Triple(259, 146, DiagnosticWidgetTextSizer.CALCULATING_FULL),
+            Triple(260, 146, DiagnosticWidgetTextSizer.CALCULATING_FULL),
+            Triple(280, 146, DiagnosticWidgetTextSizer.CALCULATING_FULL),
+            Triple(320, 146, DiagnosticWidgetTextSizer.CALCULATING_FULL)
+        )
+        var widgetId = 1490
+        rightSlots.forEach { (slotName, config, statusId) ->
+            widthCases.forEach { (width, height, expected) ->
+                val id = widgetId++
+                setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, height)
+                val view = provider.createRemoteViews(context, calibrating, id, config)
+                    .apply(context, FrameLayout(context))
+                measureAndLayoutWidget(view, width, height)
+                val status = view.findViewById<TextView>(statusId)
 
-        val twoCellConfig = WidgetConfig(
-            metricOrder = listOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA),
-            visibleMetrics = setOf(WidgetMetric.CURRENT_MA, WidgetMetric.BATTERY_ETA)
-        )
-        listOf(280 to 1493, 320 to 1494).forEach { (width, id) ->
-            setWidgetOptions(id, TelemetryMatrixWidgetProvider::class.java, width, 110)
-            val view = provider.createRemoteViews(context, calibrating, id, twoCellConfig)
-                .apply(context, FrameLayout(context))
-            assertEquals(
-                "Two-cell right-side ETA must use full copy when width=${width}dp fits",
-                DiagnosticWidgetTextSizer.CALCULATING_FULL,
-                view.findViewById<TextView>(R.id.matrix_metric_2_status_value).text.toString()
-            )
+                // Log the exact inputs used by DiagnosticWidgetTextSizer.resolveCalculatingLabel().
+                // At 250–259dp the footprint classifier still says TWO_BY_TWO, but the measured
+                // half-cell is wide enough for the full string at the native 11sp autosize floor.
+                val density = view.resources.displayMetrics.density
+                val footprint = DiagnosticWidgetSizeResolver.footprint(width)
+                val availableWidthPx = DiagnosticWidgetTextSizer.availableWidthPx(
+                    width, density, footprint, hero = false
+                )
+                val measureTarget = LayoutInflater.from(context)
+                    .inflate(R.layout.widget_telemetry_matrix, null, false)
+                    .findViewById<TextView>(statusId)
+                val minimumTextSizePx = measureTarget.autoSizeMinTextSize.toFloat()
+                assertTrue("Native autosize minimum must be configured for $slotName", minimumTextSizePx > 0f)
+                val measurePaint = TextPaint(measureTarget.paint).apply {
+                    typeface = measureTarget.typeface ?: measureTarget.paint.typeface
+                    textSize = minimumTextSizePx
+                    textScaleX = measureTarget.paint.textScaleX
+                    measureTarget.fontFeatureSettings?.let { setFontFeatureSettings(it) }
+                }
+                val measuredWidthPx = measurePaint.measureText(DiagnosticWidgetTextSizer.CALCULATING_FULL) +
+                    measureTarget.letterSpacing * measurePaint.textSize *
+                    (DiagnosticWidgetTextSizer.CALCULATING_FULL.length - 1)
+                val safetyBufferPx = density
+                val requiredWidthPx = measuredWidthPx + safetyBufferPx
+                println(
+                    "DIAGNOSTIK_4CELL_ETA_WIDTH: slot=$slotName; widthDp=$width; " +
+                        "footprint=${footprint.label}; availableWidthPx=$availableWidthPx; " +
+                        "measuredWidthPx=$measuredWidthPx; safetyBufferPx=$safetyBufferPx; " +
+                        "requiredWidthPx=$requiredWidthPx; expected=$expected"
+                )
+                assertEquals(
+                    "Native minimum-width fit decision for $slotName at ${width}dp",
+                    expected == DiagnosticWidgetTextSizer.CALCULATING_FULL,
+                    requiredWidthPx <= availableWidthPx
+                )
+                assertEquals(
+                    "Four-cell $slotName Estimasi Pakai copy at width=${width}dp",
+                    expected,
+                    status.text.toString()
+                )
+                assertEquals(11f, status.autoSizeMinTextSize / view.resources.displayMetrics.scaledDensity, 0.5f)
+                assertEquals(15f, status.autoSizeMaxTextSize / view.resources.displayMetrics.scaledDensity, 0.5f)
+                if (expected == DiagnosticWidgetTextSizer.CALCULATING_FULL) {
+                    val scaledDensity = view.resources.displayMetrics.scaledDensity
+                    assertTrue(status.textSize <= 15f * scaledDensity + 0.5f)
+                    assertTrue(status.textSize >= 11f * scaledDensity - 0.5f)
+                }
+            }
         }
     }
 

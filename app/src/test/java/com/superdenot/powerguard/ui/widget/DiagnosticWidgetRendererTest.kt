@@ -723,7 +723,7 @@ class DiagnosticWidgetRendererTest {
                 ), target.autoSizeMinTextSize.toFloat(), 0.5f)
                 val expectedMaximumSp = if (
                     layoutId == R.layout.widget_telemetry_matrix &&
-                    id == R.id.matrix_metric_2_status_value
+                    id in setOf(R.id.matrix_metric_2_status_value, R.id.matrix_metric_4_status_value)
                 ) 15f else maxSp
                 assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, expectedMaximumSp, context.resources.displayMetrics),
                     target.autoSizeMaxTextSize.toFloat(), 0.5f)
