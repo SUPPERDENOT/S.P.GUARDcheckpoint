@@ -2506,13 +2506,13 @@ class WidgetProviderRemoteViewsTest {
                     (DiagnosticWidgetTextSizer.CALCULATING_FULL.length - 1)
                 val safetyBufferPx = density
                 val requiredWidthPx = measuredWidthPx + safetyBufferPx
+                val forceCompactForNarrowTwoByTwo = DiagnosticWidgetTextSizer.isNarrowFourCellWidth(width)
                 println(
                     "DIAGNOSTIK_4CELL_ETA_WIDTH: slot=$slotName; widthDp=$width; " +
                         "footprint=${footprint.label}; availableWidthPx=$availableWidthPx; " +
                         "measuredWidthPx=$measuredWidthPx; safetyBufferPx=$safetyBufferPx; " +
                         "requiredWidthPx=$requiredWidthPx; forceCompact=$forceCompactForNarrowTwoByTwo; expected=$expected"
                 )
-                val forceCompactForNarrowTwoByTwo = DiagnosticWidgetTextSizer.isNarrowFourCellWidth(width)
                 assertEquals(
                     "Narrow 2×2 policy at ${width}dp",
                     expected == DiagnosticWidgetTextSizer.CALCULATING_COMPACT,

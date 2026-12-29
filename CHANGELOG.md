@@ -4,8 +4,10 @@
 - **Correction:** the compact override now applies only below 220dp, preserving narrow 2×2 behavior while allowing 250–259dp 3×2 slots to use native width measurement despite the legacy 260dp visual-footprint boundary.
 - **Autosize:** both right-side four-cell ETA TextViews use the native 11–15sp range. No `wrap_content` row spacing, header, or Gear geometry was changed.
 - **Regression coverage:** native RemoteViews tests cover upper-right and lower-right cells at 180dp (compact) and 240/250/255/259/260/280/320dp (full), logging `availableWidthPx`, `measuredWidthPx`, and `safetyBufferPx`. A helper test locks the 220dp narrow-width boundary.
+- **CL2343 compile finding:** the test job failed at Kotlin test compilation because `forceCompactForNarrowTwoByTwo` was referenced in the diagnostic print before its declaration. The app debug APK itself assembled; unit tests and provenance did not run. The declaration is moved before the print statement in this follow-up.
 - **Verification:** corrected exact-HEAD CI, JUnit XML review, and APK SHA-256: pending.
 - **Physical-device QA:** successor APK verification on the launcher remains pending.
+
 ## 2026-12-29 — DIAGNOSTIK Native ETA Autosize and Centered Three-Line Groups
 - **Final source verification:** CL2340 / Run ID `52489502110`, exact source commit `71b17d8f23f8e6df38629c1086ef0d6dfb2ccc43`; all three CI jobs SUCCESS.
 - **JUnit:** 96 suites; 829 tests passed, 0 failed, 0 errors, 0 skipped.
