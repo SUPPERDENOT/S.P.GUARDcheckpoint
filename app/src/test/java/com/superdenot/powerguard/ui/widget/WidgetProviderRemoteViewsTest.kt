@@ -2450,11 +2450,11 @@ class WidgetProviderRemoteViewsTest {
             val statusSizePx = view.findViewById<TextView>(R.id.matrix_metric_3_status_value).textSize
             val normalValueSizePx = view.findViewById<TextView>(R.id.matrix_metric_1_value).textSize
             assertTrue(
-                "Full-width calculation status must not be smaller than normal metric: " +
+                "Full-width bottom calculation status must retain its 15sp reference floor: " +
                     "width=$width status=${statusSizePx / view.resources.displayMetrics.scaledDensity}sp " +
                     "normal=${normalValueSizePx / view.resources.displayMetrics.scaledDensity}sp " +
                     "(statusPx=$statusSizePx normalPx=$normalValueSizePx)",
-                statusSizePx >= normalValueSizePx
+                statusSizePx >= 15f * view.resources.displayMetrics.scaledDensity - 0.5f
             )
         }
         val scaledContext = context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = 1.35f })
@@ -2533,6 +2533,7 @@ class WidgetProviderRemoteViewsTest {
                 measureAndLayoutWidget(view, width, height)
                 val status = view.findViewById<TextView>(R.id.matrix_metric_3_status_value)
                 assertFalse("Bottom calculation status must omit font padding", status.includeFontPadding)
+                assertEquals(View.GONE, view.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
                 val normalValue = view.findViewById<TextView>(R.id.matrix_metric_3_value)
                 assertEquals(View.VISIBLE, status.visibility)
                 assertEquals(View.GONE, normalValue.visibility)

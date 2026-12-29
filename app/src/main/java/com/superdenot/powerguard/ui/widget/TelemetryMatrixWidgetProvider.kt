@@ -253,7 +253,11 @@ class TelemetryMatrixWidgetProvider : InstrumentWidgetProvider() {
                     setViewVisibility(labelId, View.VISIBLE)
                     setViewVisibility(valueId, if (calculating) View.GONE else View.VISIBLE)
                     setViewVisibility(statusId, if (calculating) View.VISIBLE else View.GONE)
-                    setViewVisibility(subtitleId, if (metric.subtitle.isEmpty()) View.GONE else View.VISIBLE)
+                    val suppressBottomSubtitleWhileCalculating = calculating && metrics.size == 3 && index == 2
+                    setViewVisibility(
+                        subtitleId,
+                        if (metric.subtitle.isEmpty() || suppressBottomSubtitleWhileCalculating) View.GONE else View.VISIBLE
+                    )
                     val typography = resolvedMetric?.second
                     if (calculating) {
                         val statusCellHorizontalInsetDp = when {

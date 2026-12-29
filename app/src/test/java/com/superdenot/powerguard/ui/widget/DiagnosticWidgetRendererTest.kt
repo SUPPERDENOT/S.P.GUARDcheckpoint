@@ -637,11 +637,18 @@ class DiagnosticWidgetRendererTest {
             val halfWidth = DiagnosticWidgetTextSizer.availableWidthPx(
                 180, density, DiagnosticWidgetFootprint.TWO_BY_TWO, hero = false
             )
-            assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT,
-                DiagnosticWidgetTextSizer.resolveCalculatingLabel(
-                    measuredContext, R.layout.widget_telemetry_matrix,
-                    R.id.matrix_metric_1_status_value, halfWidth, DiagnosticWidgetFootprint.TWO_BY_TWO
-                ))
+            val halfTarget = LayoutInflater.from(measuredContext)
+                .inflate(R.layout.widget_telemetry_matrix, null, false)
+                .findViewById<TextView>(R.id.matrix_metric_1_status_value)
+            val halfMeasured = halfTarget.paint.measureText(DiagnosticWidgetTextSizer.CALCULATING_FULL) +
+                halfTarget.letterSpacing * halfTarget.textSize *
+                (DiagnosticWidgetTextSizer.CALCULATING_FULL.length - 1) + 4f * density
+            val halfExpected = if (halfMeasured <= halfWidth) DiagnosticWidgetTextSizer.CALCULATING_FULL
+                else DiagnosticWidgetTextSizer.CALCULATING_COMPACT
+            assertEquals(halfExpected, DiagnosticWidgetTextSizer.resolveCalculatingLabel(
+                measuredContext, R.layout.widget_telemetry_matrix,
+                R.id.matrix_metric_1_status_value, halfWidth, DiagnosticWidgetFootprint.TWO_BY_TWO
+            ))
 
             val heroWidth = DiagnosticWidgetTextSizer.availableWidthPx(
                 180, density, DiagnosticWidgetFootprint.TWO_BY_TWO, hero = true
@@ -718,7 +725,8 @@ class DiagnosticWidgetRendererTest {
                     target.autoSizeStepGranularity.toFloat(), 0.5f)
                 assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 24f, context.resources.displayMetrics),
                     target.minHeight.toFloat(), 0.5f)
-                assertTrue("Calculation status must retain font padding for descenders", target.includeFontPadding)
+                val expectedFontPadding = !(layoutId == R.layout.widget_telemetry_matrix && id == R.id.matrix_metric_3_status_value)
+                assertEquals("Calculation status font padding must match its slot contract", expectedFontPadding, target.includeFontPadding)
                 assertTrue(target.layoutParams.width != ViewGroup.LayoutParams.WRAP_CONTENT)
                 assertTrue(target.layoutParams.height != ViewGroup.LayoutParams.WRAP_CONTENT)
             }

@@ -1,3 +1,13 @@
+## 2026-12-29 — DIAGNOSTIK Run #2330 Follow-up: Bottom Status Vertical Budget
+
+- **CI finding:** Run #2330 compiled and assembled the debug APK, but 4 of 827 unit tests failed. JUnit showed a stale font-padding expectation, a width-helper expectation that did not model positional policy, a 16sp-vs-17sp comparison despite the required 15sp floor, and a bottom status line clipped at fontScale 1.5 (20px line bottom vs 17px TextView height).
+- **Fixed:** During calculation only, the subtitle is hidden for the three-metric full-width bottom cell. Its metric label and native-autosized `Menghitung...` status remain visible, releasing vertical room for the status line. Other slot positions and four-metric subtitles are unchanged.
+- **Tests:** The width-helper test now derives its expectation from the measured text width; the XML contract expects font padding off only on the main-layout third status view; the bottom ETA test enforces a 15sp floor rather than comparing against an unrelated 17sp normal metric; descender coverage verifies the transient bottom subtitle is GONE.
+- **Scope:** DIAGNOSTIK-only and within the previously approved seven-file path allowlist. No Status Strip, SPG BATERAI, AKSESORIS, shared provider, preview XML, Gear assets, Room, services, Manifest, Gradle, or workflow files changed.
+- **Build identity:** Branch `fix/diagnostic-widget-3line-autoscale-gear`; parent SHA `22b72640fd944cce064bc08a51ee9c47b7a856b5`; corrective commit and CI: pending.
+- **Automated verification:** Run #2330 — Changelog Validation SUCCESS; Anti-Slop UI Audit Gate SUCCESS; Build, Unit Tests & APK Provenance FAILURE (827 tests, 823 passed, 4 failed). Corrective CI: pending.
+- **Physical-device QA:** NOT RUN.
+
 ## 2026-12-29 — DIAGNOSTIK Bottom-Cell Autosize and Position-Aware ETA Copy
 
 - **Fixed:** The three-metric full-width bottom slot retains native autosizing with `Menghitung...`; its dedicated status TextView disables extra font padding so the line box has the available vertical space.
