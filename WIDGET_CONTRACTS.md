@@ -21,7 +21,7 @@ All file paths and behavior notes below describe the baseline commit, not a late
 | Widget contract | Launcher label / in-widget heading | Provider | Status |
 |---|---|---|---|
 | Status Strip | Launcher label: `4×1 Status Strip`; tiers: 2×1 / 3×1 / 4×1 | `TacticalHudWidgetProvider` | **TERKUNCI (FROZEN) — READ-ONLY** at CL2297 |
-| DIAGNOSTIK / Telemetry Matrix | Launcher label: `SPG Telemetry Matrix`; header: `DIAGNOSTIK` | `TelemetryMatrixWidgetProvider` | **DRAFT — AKTIF DIKERJAKAN** |
+| DIAGNOSTIK / Telemetry Matrix | Launcher label: `SPG Telemetry Matrix`; header: `DIAGNOSTIK` | `TelemetryMatrixWidgetProvider` | **TERKUNCI (FROZEN) — READ-ONLY at CL2347** |
 | SPG BATERAI / Precision Telemetry | Launcher label: `SPG Precision Telemetry`; header: `SPG BATERAI` | `PrecisionTelemetryWidgetProvider` | **DRAFT — MENYUSUL** |
 | AKSESORIS / Device & TWS Battery Hub | Launcher label: `SPG Device & TWS Battery Hub`; header: `AKSESORIS` | `BentoDeckWidgetProvider` | **DRAFT — MENYUSUL** |
 
@@ -111,7 +111,44 @@ The static launcher preview (`widget_tactical_hud_preview.xml`) depicts the defa
 - Runtime usage of `widget_telemetry_matrix_two.xml`: **YES**. At baseline `2107bc5`, `TelemetryMatrixWidgetProvider.createRemoteViews()` selects `R.layout.widget_telemetry_matrix_two` when exactly two metrics are selected and the resolved footprint is `DiagnosticWidgetFootprint.TWO_BY_TWO` (`hero && compact`). It is not preview-only.
 - Preview layout: `app/src/main/res/layout/widget_telemetry_matrix_preview.xml`.
 - Preview image: `app/src/main/res/drawable-nodpi/widget_measurements_preview.png`.
-- Status: **DRAFT — AKTIF DIKERJAKAN**. Keep all changes DIAGNOSTIK-scoped and do not modify Status Strip-exclusive paths or shared locked defaults.
+### Frozen ownership — zero-diff zone
+
+<badge>TERKUNCI (FROZEN) — READ-ONLY at CL2347</badge>
+
+DIAGNOSTIK / Telemetry Matrix is frozen at the physically QA-approved CL2347 baseline. This section is a **frozen ownership / zero-diff zone**. Do not modify its exclusive files, layout contract, sizing thresholds, text, visibility, or rendering behavior unless repository owner `SUPPERDENOT` explicitly unlocks the named scope.
+
+| Baseline field | Verified value |
+|---|---|
+| Commit | `eafafff59153c167f6429c49dac9812b53d7bbd8` (`CL2347`) |
+| CI Run ID | `52505146833` |
+| JUnit | `830/830 PASS` |
+| Required CI gates | `3/3 SUCCESS` |
+| APK SHA-256 | `8e1c38b345a5a49f8fa2bb5aff40c70f201acb1c9f9dc12e30aeb489529719c2` |
+| Physical QA approval | `SUPPERDENOT` — `2026-12-29` |
+
+#### Frozen layout and rendering contract
+
+- Header and Gear reservation: `22dp` (`48×22dp`).
+- Three-line content (`label` + `status` + `subtitle`) uses `wrap_content`, compact vertical centering, `margin 1dp`, and `includeFontPadding="false"`.
+- The `"tersisa"` row remains `VISIBLE`.
+- Estimate label by available width:
+  - `4-cell` below `220dp` (narrow `2×2`) → `Hitung...`.
+  - Starting at `220dp` (`3×2` and `4×2`), plus `3-cell` bottom / `2-cell` → `Menghitung...` using native autosize.
+
+#### Exclusive files — zero-diff zone
+
+The following DIAGNOSTIK-owned files must remain byte-for-byte unchanged during work on other widgets and must not be modified while this contract is frozen:
+
+1. `app/src/main/java/com/superdenot/powerguard/ui/widget/TelemetryMatrixWidgetProvider.kt`
+2. `app/src/main/java/com/superdenot/powerguard/ui/widget/DiagnosticWidgetSupport.kt`
+3. `app/src/main/res/layout/widget_telemetry_matrix.xml`
+4. `app/src/main/res/layout/widget_telemetry_matrix_two.xml`
+5. `app/src/main/res/xml/widget_telemetry_matrix_info.xml`
+6. `app/src/main/res/layout/widget_telemetry_matrix_preview.xml`
+7. `app/src/main/res/values/widget_diagnostic_dimensions.xml`
+8. `app/src/main/res/drawable-nodpi/widget_measurements_preview.png`
+
+**Status:** `TERKUNCI (FROZEN) — READ-ONLY at CL2347`. Any future change requires explicit owner authorization to unlock the specific file(s) or behavior; unrelated widget work must preserve this zero-diff zone.
 
 ## 3. SPG BATERAI / Precision Telemetry
 
