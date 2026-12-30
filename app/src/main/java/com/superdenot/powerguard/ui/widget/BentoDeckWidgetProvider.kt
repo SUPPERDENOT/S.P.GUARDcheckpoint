@@ -202,8 +202,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
 
     companion object {
         private const val PREFS_PAGE = "spg_widget_bento_pages"
-        internal const val ACTION_TOUCH_WIDTH_DP = 32
-        internal const val ACTION_TOUCH_HEIGHT_DP = 40
+        internal const val ACTION_TOUCH_WIDTH_DP = 24
+        internal const val ACTION_TOUCH_HEIGHT_DP = 36
         internal const val BLUETOOTH_DISABLED_MESSAGE =
             "Bluetooth sedang mati.\\nAktifkan Bluetooth untuk melihat aksesori."
 

@@ -18,13 +18,13 @@ class BentoDeckWidgetProviderTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun refreshAndGearTouchTargetsAreEqualAndAtLeastThirtyTwoByFortyDp() {
-        assertEquals(32, BentoDeckWidgetProvider.ACTION_TOUCH_WIDTH_DP)
-        assertEquals(40, BentoDeckWidgetProvider.ACTION_TOUCH_HEIGHT_DP)
+    fun refreshAndGearTargetsMatchCompactTwentyFourByThirtySixDpContract() {
+        assertEquals(24, BentoDeckWidgetProvider.ACTION_TOUCH_WIDTH_DP)
+        assertEquals(36, BentoDeckWidgetProvider.ACTION_TOUCH_HEIGHT_DP)
     }
 
     @Test
-    fun bluetoothDisabledMessageIsCompleteAndEmptyStateAllowsThreeLines() {
+    fun bluetoothDisabledMessageIsCompleteAndEmptyStateAllowsTwoLines() {
         assertTrue(BentoDeckWidgetProvider.BLUETOOTH_DISABLED_MESSAGE.contains("Aktifkan Bluetooth untuk melihat aksesori."))
         val parser = context.resources.getLayout(R.layout.widget_bento_deck)
         var maxLines = -1
@@ -38,7 +38,7 @@ class BentoDeckWidgetProviderTest {
             parser.next()
         }
         parser.close()
-        assertEquals(3, maxLines)
+        assertEquals(2, maxLines)
     }
 
     @Test
