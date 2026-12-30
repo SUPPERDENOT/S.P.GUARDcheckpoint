@@ -139,7 +139,7 @@ class WidgetProviderRemoteViewsTest {
 
     @Test fun bentoDeckDistinguishesDisabledBluetoothFromNoAccessoryHistory() {
  shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT);BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted=true,adapterEnabled=false))
- val v=render(BentoDeckWidgetProvider());assertTrue(v.findViewById<TextView>(R.id.hub_empty_state).text.toString().startsWith("Bluetooth sedang mati."));assertTrue(v.findViewById<TextView>(R.id.hub_empty_state).text.toString().contains("Aktifkan Bluetooth"));assertEquals("Aktifkan ›",v.findViewById<TextView>(R.id.hub_action_button).text.toString());assertEquals(View.GONE,v.findViewById<View>(R.id.hub_accessory_list).visibility)
+ val v=render(BentoDeckWidgetProvider());val emptyStateText=v.findViewById<TextView>(R.id.hub_empty_state).text.toString();assertEquals(listOf("Bluetooth sedang mati.","Nyalakan untuk lihat aksesori."),emptyStateText.split('\n'));assertFalse(emptyStateText.contains("\\n"));assertEquals("Aktifkan ›",v.findViewById<TextView>(R.id.hub_action_button).text.toString());assertEquals(View.GONE,v.findViewById<View>(R.id.hub_accessory_list).visibility)
 }
 
     @Test fun bentoDeckActionIsOutsideBluetoothStatusFrameAndStatesAreExclusive() {
