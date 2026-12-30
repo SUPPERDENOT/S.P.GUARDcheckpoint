@@ -1,10 +1,18 @@
+## 2026-12-30 — AKSESORIS Single-Device Unknown-Battery Icon Overlay
+
+- [x] Root cause verified: centered hub_accessory_single_percent em-dash placeholder overlapped the 22dp Bluetooth ImageView; no single-device ProgressBar/divider exists in this frame.
+- [x] Provider hides only the percentage placeholder (View.GONE) when a connected single accessory has unknown battery percentage.
+- [x] Regression test covers HK Onyx Studio 5, null battery percentage, visible ring/icon, and GONE percentage placeholder.
+- [x] Scope reviewed: no widget_bento_deck.xml geometry edit, no Bluetooth connection/event logic, no Status Strip, DIAGNOSTIK, SPG BATERAI, or shared provider changes.
+- [ ] Focused test, full JUnit, Debug APK, all three CI jobs, and provenance/SHA-256: PENDING exact-commit CI.
+- [ ] Physical-device re-test: PENDING.
 ## 2026-12-30 — AKSESORIS Bluetooth Empty-State Copy and Unknown-Battery Icon
 
 - [x] Shortened the Bluetooth-disabled second line to `Nyalakan untuk lihat aksesori.` without changing the two-line layout invariant.
 - [x] Increased the single-accessory unknown-battery Bluetooth glyph to 22dp; added RemoteViews dimension assertions.
 - [x] Updated exact message, real newline, and no-literal-backslash-n regression assertions.
 - [x] Scope reviewed against frozen/protected widget paths; no provider lifecycle or Bluetooth connection logic changed.
-- [ ] Focused tests, full JUnit, debug APK, all three CI jobs, and APK provenance: PENDING exact-commit CI.
+- [x] Exact-commit CI CL2359 / Run ID 52722535614: 3/3 jobs SUCCESS; JUnit 833/833 PASS, 0 FAIL/errors/skipped; JUnit artifact 18228518134 inspected.
 - [ ] Physical-device re-test: PENDING.
 ## 2026-12-30 — AKSESORIS Bluetooth-Off Empty-State Line Break
 

@@ -1,3 +1,16 @@
+## 2026-12-30 — AKSESORIS Single-Device Unknown-Battery Icon Overlay
+
+### Fixed
+- Confirmed the white horizontal line was the centered hub_accessory_single_percent TextView drawing its em-dash placeholder over the 22dp Bluetooth icon; no single-device ProgressBar or divider participates in this view.
+- Hide the percentage TextView with View.GONE only when one connected accessory has no exposed battery percentage. Keep the circular ring and centered Bluetooth glyph visible.
+- Added a provider regression test for one connected HK Onyx Studio 5 accessory with batteryPercent = null, asserting the single-device ring and Bluetooth icon remain visible while the placeholder TextView is GONE.
+- No XML geometry change was necessary. No Bluetooth connection/event logic, Status Strip (CL2297), DIAGNOSTIK (CL2347), SPG BATERAI, or shared InstrumentWidgetProvider behavior changed.
+
+### Verification
+- Source commit and exact-HEAD CI: PENDING.
+- Focused test, full JUnit suite, Debug APK provenance, and SHA-256: PENDING exact-commit CI.
+- Physical-device re-test of the corrected single-device unknown-battery state: PENDING.
+
 ## 2026-12-30 — AKSESORIS Bluetooth Empty-State Copy and Unknown-Battery Icon
 
 ### Fixed
@@ -8,7 +21,7 @@
 
 ### Verification
 - Prior physical-device QA supplied by the user for CL2357 (`bf6a4313730731c990eef09163324200c86dd5ab`): literal `\\n` no longer visible and Refresh ripple visible; remaining text truncation and icon prominence are addressed in this change.
-- Focused tests, full JUnit suite, debug APK build, Anti-Slop gate, and provenance verification: PENDING exact-commit CI.
+- Exact-commit CI CL2359 / Run ID 52722535614: all 3 jobs SUCCESS; JUnit 97 XML suites, 833 passed, 0 failed, 0 errors, 0 skipped (artifact 18228518134).
 - Physical-device re-test on itel P55: PENDING.
 ## 2026-12-30 — AKSESORIS Bluetooth-Off Empty-State Line Break
 

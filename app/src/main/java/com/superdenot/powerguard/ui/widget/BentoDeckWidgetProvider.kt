@@ -141,7 +141,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             }
             val singleBatteryUnknown = single != null && displayedPercent == null
             setTextViewText(R.id.hub_accessory_single_percent, displayedPercent?.let { "$it%" } ?: "—")
-            setViewVisibility(R.id.hub_accessory_single_percent, if (single != null || historyMode) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.hub_accessory_single_percent, if (singleBatteryUnknown) View.GONE else if (single != null || historyMode) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.hub_accessory_single_bluetooth_icon, if (singleBatteryUnknown) View.VISIBLE else View.GONE)
             setTextColor(R.id.hub_accessory_single_percent, palette.foreground)
             setTextViewText(R.id.hub_accessory_single_name, single?.name ?: last?.name.orEmpty())

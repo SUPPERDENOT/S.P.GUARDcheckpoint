@@ -1,7 +1,10 @@
 package com.superdenot.powerguard.ui.widget
 
+import android.Manifest
+import android.app.Application
 import android.content.Context
 import android.view.View
+import android.widget.FrameLayout
 import androidx.test.core.app.ApplicationProvider
 import com.superdenot.powerguard.PowerGuardTestApplication
 import com.superdenot.powerguard.R
@@ -11,6 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -54,4 +58,36 @@ class BentoDeckWidgetProviderTest {
         assertEquals(View.VISIBLE to View.VISIBLE, BentoDeckWidgetProvider.dividerVisibility(3))
         assertEquals(View.GONE to View.GONE, BentoDeckWidgetProvider.dividerVisibility(1))
     }
+    @Test
+    fun singleConnectedAccessoryWithoutBatteryHidesCenteredPercentPlaceholder() {
+        shadowOf(context.applicationContext as Application)
+            .grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothAccessorySnapshotStore(context).write(
+            BluetoothAccessorySnapshot(
+                accessories = listOf(
+                    BluetoothAccessory(
+                        name = "HK Onyx Studio 5",
+                        profile = "Audio",
+                        batteryPercent = null
+                    )
+                ),
+                updatedAtMillis = System.currentTimeMillis(),
+                permissionGranted = true,
+                adapterEnabled = true
+            )
+        )
+        val snapshot = StoredWidgetSnapshot(
+            telemetry = WidgetTelemetrySnapshot(),
+            benchmark = WidgetBenchmarkSnapshot(),
+            palette = WidgetPalette.fallback()
+        )
+        val view = BentoDeckWidgetProvider().createRemoteViews(context, snapshot)
+            .apply(context, FrameLayout(context))
+
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_single).visibility)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_single_ring).visibility)
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.hub_accessory_single_bluetooth_icon).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.hub_accessory_single_percent).visibility)
+    }
+
 }
