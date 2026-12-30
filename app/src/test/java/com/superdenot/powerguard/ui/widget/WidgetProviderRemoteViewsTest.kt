@@ -1479,6 +1479,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("—", view.findViewById<TextView>(R.id.hub_accessory_single_percent).text.toString())
         val icon = view.findViewById<ImageView>(R.id.hub_accessory_single_bluetooth_icon)
         assertEquals(View.VISIBLE, icon.visibility)
+        assertEquals(22f, icon.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
+        assertEquals(22f, icon.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
         assertNotNull(icon.drawable)
     }
 

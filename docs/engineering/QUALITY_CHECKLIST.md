@@ -1,3 +1,11 @@
+## 2026-12-30 — AKSESORIS Bluetooth Empty-State Copy and Unknown-Battery Icon
+
+- [x] Shortened the Bluetooth-disabled second line to `Nyalakan untuk lihat aksesori.` without changing the two-line layout invariant.
+- [x] Increased the single-accessory unknown-battery Bluetooth glyph to 22dp; added RemoteViews dimension assertions.
+- [x] Updated exact message, real newline, and no-literal-backslash-n regression assertions.
+- [x] Scope reviewed against frozen/protected widget paths; no provider lifecycle or Bluetooth connection logic changed.
+- [ ] Focused tests, full JUnit, debug APK, all three CI jobs, and APK provenance: PENDING exact-commit CI.
+- [ ] Physical-device re-test: PENDING.
 ## 2026-12-30 — AKSESORIS Bluetooth-Off Empty-State Line Break
 
 - [x] Root cause confirmed: the Bluetooth-disabled message used a double-escaped newline sequence in the Kotlin string constant.

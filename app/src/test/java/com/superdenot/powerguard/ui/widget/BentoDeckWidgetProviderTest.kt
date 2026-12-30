@@ -28,7 +28,7 @@ class BentoDeckWidgetProviderTest {
     fun bluetoothDisabledMessageIsCompleteAndEmptyStateAllowsTwoLines() {
         val message = BentoDeckWidgetProvider.BLUETOOTH_DISABLED_MESSAGE
         assertEquals(
-            listOf("Bluetooth sedang mati.", "Aktifkan Bluetooth untuk melihat aksesori."),
+            listOf("Bluetooth sedang mati.", "Nyalakan untuk lihat aksesori."),
             message.split('\n')
         )
         assertTrue(message.contains('\n'))

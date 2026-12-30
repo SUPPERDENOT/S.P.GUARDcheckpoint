@@ -1,3 +1,15 @@
+## 2026-12-30 — AKSESORIS Bluetooth Empty-State Copy and Unknown-Battery Icon
+
+### Fixed
+- Shortened the Bluetooth-disabled empty-state second line to `Nyalakan untuk lihat aksesori.` while preserving the two-line message and `maxLines=2` layout invariant.
+- Increased the centered Bluetooth glyph inside the single-accessory unknown-battery ring from 18dp to 22dp; the existing cyan treatment and ring renderer remain unchanged.
+- Updated regression coverage for the exact two-line copy, absence of literal `\\n`, and 22dp icon dimensions.
+- Scope is limited to AKSESORIS provider text, AKSESORIS layout, and AKSESORIS/widget RemoteViews tests. Status Strip (CL2297), DIAGNOSTIK (CL2347), SPG BATERAI, `InstrumentWidgetProvider`, and Bluetooth connection/event logic remain untouched.
+
+### Verification
+- Prior physical-device QA supplied by the user for CL2357 (`bf6a4313730731c990eef09163324200c86dd5ab`): literal `\\n` no longer visible and Refresh ripple visible; remaining text truncation and icon prominence are addressed in this change.
+- Focused tests, full JUnit suite, debug APK build, Anti-Slop gate, and provenance verification: PENDING exact-commit CI.
+- Physical-device re-test on itel P55: PENDING.
 ## 2026-12-30 — AKSESORIS Bluetooth-Off Empty-State Line Break
 
 ### Fixed
