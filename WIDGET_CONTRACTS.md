@@ -23,7 +23,7 @@ All file paths and behavior notes below describe the baseline commit, not a late
 | Status Strip | Launcher label: `4×1 Status Strip`; tiers: 2×1 / 3×1 / 4×1 | `TacticalHudWidgetProvider` | **TERKUNCI (FROZEN) — READ-ONLY** at CL2297 |
 | DIAGNOSTIK / Telemetry Matrix | Launcher label: `SPG Telemetry Matrix`; header: `DIAGNOSTIK` | `TelemetryMatrixWidgetProvider` | **TERKUNCI (FROZEN) — READ-ONLY at CL2347** |
 | SPG BATERAI / Precision Telemetry | Launcher label: `SPG Precision Telemetry`; header: `SPG BATERAI` | `PrecisionTelemetryWidgetProvider` | **DRAFT — MENYUSUL** |
-| AKSESORIS / Device & TWS Battery Hub | Launcher label: `SPG Device & TWS Battery Hub`; header: `AKSESORIS` | `BentoDeckWidgetProvider` | **DRAFT — MENYUSUL** |
+| AKSESORIS / Device & TWS Battery Hub | Launcher label: `SPG Device & TWS Battery Hub`; header: `AKSESORIS` | `BentoDeckWidgetProvider` | **TERKUNCI (FROZEN) — READ-ONLY at CL2361** |
 
 ## 1. Status Strip — frozen ownership
 
@@ -168,7 +168,31 @@ The following DIAGNOSTIK-owned files must remain byte-for-byte unchanged during 
 - Layout: `app/src/main/res/layout/widget_bento_deck.xml`.
 - Preview layout: `app/src/main/res/layout/widget_bento_deck_preview.xml`.
 - Preview image: `app/src/main/res/drawable-nodpi/widget_preview_bento_deck.png`.
-- Status: **DRAFT — MENYUSUL**.
+
+### Frozen ownership — zero-diff zone
+
+<badge>TERKUNCI (FROZEN) — READ-ONLY at CL2361</badge>
+
+AKSESORIS / Device & TWS Battery Hub is frozen after physical-device QA approval at CL2361. This section is a **frozen ownership / zero-diff zone**. Do not modify its exclusive files, layout contract, Bluetooth empty-state copy, visibility rules, action targets, or rendering behavior unless repository owner `SUPPERDENOT` explicitly unlocks the named scope.
+
+| Baseline field | Verified value |
+|---|---|
+| Commit | `a8f8291af57b6f8b9c6039a67c98d8fe349f4774` (`CL2361`) |
+| CI Run ID | `52727321798` |
+| Physical QA approval | `SUPPERDENOT` — `2026-12-30` |
+
+#### Frozen layout and rendering contract
+
+- Header height: `36dp`.
+- Refresh and Gear action targets: `24×36dp` each, with ripple feedback from `bg_widget_bento_action_ripple.xml`.
+- Bluetooth-disabled empty state uses `maxLines="2"` and exactly these two lines, without a literal backslash-n sequence or ellipsis:
+  - `Bluetooth sedang mati.`
+  - `Nyalakan untuk lihat aksesori.`
+- Single connected accessory with no exposed battery percentage: Bluetooth icon remains clean at `22dp`; `hub_accessory_single_percent` (em-dash placeholder `—`) is `View.GONE`.
+- Two-device mode: divider is hidden.
+- Three-device mode: content remains exactly three rows with two dividers.
+
+**Status:** `TERKUNCI (FROZEN) — READ-ONLY at CL2361`. Any future change requires explicit owner authorization to unlock the specific file(s) or behavior; unrelated widget work must preserve this zero-diff zone.
 
 ## Change isolation and unlock protocol
 
