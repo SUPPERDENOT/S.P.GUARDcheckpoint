@@ -205,7 +205,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         internal const val ACTION_TOUCH_WIDTH_DP = 24
         internal const val ACTION_TOUCH_HEIGHT_DP = 36
         internal const val BLUETOOTH_DISABLED_MESSAGE =
-            "Bluetooth sedang mati.\\nAktifkan Bluetooth untuk melihat aksesori."
+            "Bluetooth sedang mati.\nAktifkan Bluetooth untuk melihat aksesori."
 
         internal fun dividerVisibility(deviceCount: Int): Pair<Int, Int> =
             (if (deviceCount >= 2) View.VISIBLE else View.GONE) to

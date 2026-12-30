@@ -1,3 +1,14 @@
+## 2026-12-30 — AKSESORIS Bluetooth-Off Empty-State Line Break
+
+### Fixed
+- Corrected `BLUETOOTH_DISABLED_MESSAGE` to use an actual newline between `Bluetooth sedang mati.` and `Aktifkan Bluetooth untuk melihat aksesori.`; the previous double-escaped sequence rendered literal `\\n` characters in the launcher.
+- Added a regression assertion for the exact two-line message, requiring a real newline and rejecting the literal backslash-n sequence.
+- Scope is limited to AKSESORIS message rendering and its test. Status Strip (CL2297), DIAGNOSTIK (CL2347), SPG BATERAI, `InstrumentWidgetProvider`, and Bluetooth connection/event logic remain untouched.
+
+### Verification
+- Physical-device QA report supplied by the user: APK CL2356 (`c41e483dd4063a0958273aa25eec1c3ec4f34b8b`) identified the literal line-break escape.
+- Focused regression test, full unit tests, build, Anti-Slop gate, and APK provenance for this correction: PENDING exact-commit CI.
+- Physical-device re-test of the corrected APK: PENDING.
 ## 2026-12-29 — DIAGNOSTIK Four-Cell 3×2 ETA Width Gate
 - **CL2342 first attempt:** Changelog Validation and Anti-Slop UI Audit Gate passed. JUnit completed 829 tests with 826 passed and 3 failed. Two existing tests confirmed that narrow 180dp four-cell 2×2 must remain `Hitung...`; the new width assertion also exposed that full text measures 68px against 71.5px available plus a 1px safety buffer at 180dp, so it physically fits but is still intentionally compact by the 2×2 layout contract.
 - **Root cause:** the provider forced every four-metric layout classified as `TWO_BY_TWO` to `Hitung...` before checking its measured slot width. Launcher widths around 250–259dp therefore received the compact copy even though the actual half-width slot could fit the full string.

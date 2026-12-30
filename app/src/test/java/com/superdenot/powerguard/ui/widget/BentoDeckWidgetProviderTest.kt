@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.superdenot.powerguard.PowerGuardTestApplication
 import com.superdenot.powerguard.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,7 +26,13 @@ class BentoDeckWidgetProviderTest {
 
     @Test
     fun bluetoothDisabledMessageIsCompleteAndEmptyStateAllowsTwoLines() {
-        assertTrue(BentoDeckWidgetProvider.BLUETOOTH_DISABLED_MESSAGE.contains("Aktifkan Bluetooth untuk melihat aksesori."))
+        val message = BentoDeckWidgetProvider.BLUETOOTH_DISABLED_MESSAGE
+        assertEquals(
+            listOf("Bluetooth sedang mati.", "Aktifkan Bluetooth untuk melihat aksesori."),
+            message.split('\n')
+        )
+        assertTrue(message.contains('\n'))
+        assertFalse(message.contains("\\n"))
         val parser = context.resources.getLayout(R.layout.widget_bento_deck)
         var maxLines = -1
         while (parser.eventType != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {

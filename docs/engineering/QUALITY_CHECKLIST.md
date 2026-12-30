@@ -1,3 +1,11 @@
+## 2026-12-30 — AKSESORIS Bluetooth-Off Empty-State Line Break
+
+- [x] Root cause confirmed: the Bluetooth-disabled message used a double-escaped newline sequence in the Kotlin string constant.
+- [x] Corrected the message to contain a real newline and preserved the exact two requested Indonesian lines.
+- [x] Added regression assertions for exact line content, actual newline presence, and absence of literal backslash-n.
+- [x] Scope review: only the AKSESORIS provider constant and its dedicated test are intended source changes; protected widget/provider and Bluetooth connection logic are untouched.
+- [ ] Focused test, full JUnit suite, debug APK build, Anti-Slop gate, and provenance verification: PENDING exact-commit CI.
+- [ ] Physical-device re-test on itel P55: PENDING.
 ## 2026-12-29 — DIAGNOSTIK Native Autosize and Centered Three-Line Groups
 - [x] CL2339 failure triage: the remaining compact 2×2 three-metric bottom case at fontScale 1.3 exposed a zero-height subtitle; the provider now reserves measured label/subtitle height before native status autosize.
 - [x] CL2338 failure triage: the new fontScale 1.5 centered-group/descender regression passed; two failures were isolated to stale XML contract expectations and a non-descender subtitle font-metric assertion.
