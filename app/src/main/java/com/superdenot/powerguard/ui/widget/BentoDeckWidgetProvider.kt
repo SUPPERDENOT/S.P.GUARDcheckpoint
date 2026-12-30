@@ -91,7 +91,7 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         val last = if (useStoredHistory) store.readLastAccessory() else null
         val emptyState = when {
             permissionMissing -> "Izin Perangkat di sekitar diperlukan.\nSetelan Android → Aplikasi → Superd Guard → Izin."
-            bluetooth.adapterEnabled == false -> "Bluetooth sedang mati.\nAktifkan Bluetooth untuk melihat aksesori."
+            bluetooth.adapterEnabled == false -> BLUETOOTH_DISABLED_MESSAGE
             bluetooth.adapterEnabled == null -> "Status Bluetooth tidak tersedia.\nPeriksa Bluetooth dan izin perangkat di sekitar."
             last != null -> "Riwayat aksesori tersedia.\nHubungkan kembali perangkat untuk data langsung."
             else -> "Belum ada aksesori terhubung"
@@ -110,10 +110,10 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
             setTextViewTextSize(R.id.hub_refresh_button, TypedValue.COMPLEX_UNIT_DIP, 14f)
             setTextViewTextSize(R.id.widget_settings_button, TypedValue.COMPLEX_UNIT_DIP, 14f)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setViewLayoutWidth(R.id.hub_refresh_button, 24f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutHeight(R.id.hub_refresh_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutWidth(R.id.widget_settings_button, 24f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutHeight(R.id.widget_settings_button, 36f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutWidth(R.id.hub_refresh_button, ACTION_TOUCH_WIDTH_DP.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.hub_refresh_button, ACTION_TOUCH_HEIGHT_DP.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutWidth(R.id.widget_settings_button, ACTION_TOUCH_WIDTH_DP.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.widget_settings_button, ACTION_TOUCH_HEIGHT_DP.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             }
             val connected = accessories.isNotEmpty() && !permissionMissing && adapterEnabled
             setViewVisibility(R.id.hub_empty_state, if (connected || (last != null && !permissionMissing && bluetooth.adapterEnabled == true)) View.GONE else View.VISIBLE)
@@ -172,6 +172,8 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
                 setViewVisibility(barId, if (accessory?.batteryPercent != null) View.VISIBLE else View.INVISIBLE)
                 setTextViewTextSize(nameId, TypedValue.COMPLEX_UNIT_DIP, if (accessories.size == 2) 11.5f else 10.5f)
             }
+            setViewVisibility(R.id.hub_accessory_divider_1, if (connected && visible.size >= 2) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.hub_accessory_divider_2, if (connected && visible.size >= 3) View.VISIBLE else View.GONE)
             val showPager = connected && accessories.size >= 4
             setViewVisibility(R.id.hub_page_button, if (showPager) View.VISIBLE else View.GONE)
             setTextViewText(R.id.hub_page_button, if (showPager) "+${accessories.size - 3} lagi ›" else "")
@@ -198,5 +200,15 @@ class BentoDeckWidgetProvider : InstrumentWidgetProvider() {
         editor.commit()
     }
 
-    companion object { private const val PREFS_PAGE = "spg_widget_bento_pages" }
+    companion object {
+        private const val PREFS_PAGE = "spg_widget_bento_pages"
+        internal const val ACTION_TOUCH_WIDTH_DP = 32
+        internal const val ACTION_TOUCH_HEIGHT_DP = 40
+        internal const val BLUETOOTH_DISABLED_MESSAGE =
+            "Bluetooth sedang mati.\\nAktifkan Bluetooth untuk melihat aksesori."
+
+        internal fun dividerVisibility(deviceCount: Int): Pair<Int, Int> =
+            (if (deviceCount >= 2) View.VISIBLE else View.GONE) to
+                (if (deviceCount >= 3) View.VISIBLE else View.GONE)
+    }
 }
