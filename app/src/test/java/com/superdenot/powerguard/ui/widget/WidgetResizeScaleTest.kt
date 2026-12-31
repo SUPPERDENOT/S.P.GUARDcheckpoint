@@ -76,10 +76,10 @@ class WidgetResizeScaleTest {
         val density = context.resources.displayMetrics.density
         val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
         val tank = precision.findViewById<ImageView>(R.id.battery_tank)
-        assertEquals((32f * density).toInt(), tank.layoutParams.width)
-        assertEquals((64f * density).toInt(), tank.layoutParams.height)
+        assertEquals((40f * density).toInt(), tank.layoutParams.width)
+        assertEquals((68f * density).toInt(), tank.layoutParams.height)
         val footer = precision.findViewById<TextView>(R.id.battery_updated_at)
-        assertEquals(20f * density, footer.layoutParams.height.toFloat(), 0.5f)
+        assertEquals(18f * density, footer.layoutParams.height.toFloat(), 0.5f)
         assertTrue(!footer.includeFontPadding)
         assertEquals(21f * density, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
         val root = precision.findViewById<View>(R.id.widget_root)
