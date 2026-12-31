@@ -32,12 +32,12 @@
         <LinearLayout
             android:id="@+id/precision_header_row"
             android:layout_width="match_parent"
-            android:layout_height="24dp"
+            android:layout_height="20dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
+            android:paddingStart="6dp"
             android:paddingEnd="8dp"
-            android:paddingTop="8dp">
+            android:paddingTop="5dp">
             <TextView
                 android:id="@+id/precision_header"
                 android:layout_width="0dp"
@@ -81,8 +81,8 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="2dp"
-            android:paddingStart="8dp"
+            android:layout_marginTop="1dp"
+            android:paddingStart="6dp"
             android:paddingEnd="8dp"
             android:clipChildren="false"
             android:orientation="horizontal">
@@ -100,28 +100,28 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-condensed"
                     android:text="--%"
-                    android:textSize="21dp"
+                    android:textSize="19dp"
                     android:textStyle="bold"
                     android:maxLines="1"
-                    android:ellipsize="end"
+                    android:ellipsize="none"
                     android:includeFontPadding="false" />
                 <TextView
                     android:id="@+id/battery_status_line"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Discharging"
-                    android:textSize="8.5dp"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false" />
-                <TextView
-                    android:id="@+id/battery_eta_line"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="~8j 21m"
                     android:textSize="8dp"
                     android:maxLines="1"
-                    android:ellipsize="end"
+                    android:ellipsize="none"
+                    android:includeFontPadding="false" />
+                <TextView
+                    android:id="@+id/battery_current_line"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Menghitung..."
+                    android:textSize="7.5dp"
+                    android:maxLines="1"
+                    android:ellipsize="none"
                     android:includeFontPadding="false" />
                 <TextView
                     android:id="@+id/metric_line_one"
@@ -130,7 +130,7 @@
                     android:text="35.9 °C"
                     android:textSize="8dp"
                     android:maxLines="1"
-                    android:ellipsize="end"
+                    android:ellipsize="none"
                     android:includeFontPadding="false" />
                 <TextView
                     android:id="@+id/metric_line_two"
@@ -140,21 +140,22 @@
                     android:text="SOH --%"
                     android:textSize="8dp"
                     android:maxLines="1"
-                    android:ellipsize="end" />
+                    android:ellipsize="none"
+                    android:includeFontPadding="false" />
             </LinearLayout>
             <FrameLayout
                 android:id="@+id/battery_tank_container"
-                android:layout_width="32dp"
-                android:layout_height="64dp"
+                android:layout_width="40dp"
+                android:layout_height="68dp"
                 android:layout_gravity="center_vertical"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="4dp"
                 android:layout_marginEnd="2dp"
                 android:gravity="center"
                 android:clipChildren="false">
                 <ImageView
                     android:id="@+id/battery_tank"
-                    android:layout_width="32dp"
-                    android:layout_height="64dp"
+                    android:layout_width="40dp"
+                    android:layout_height="68dp"
                     android:layout_gravity="center"
                     android:scaleType="fitCenter"
                     android:contentDescription="Indikator level baterai" />
@@ -164,7 +165,7 @@
         <TextView
             android:id="@+id/battery_updated_at"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
+            android:layout_height="18dp"
             android:gravity="center"
             android:paddingTop="1dp"
             android:paddingBottom="1dp"
