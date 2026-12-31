@@ -11,6 +11,8 @@
 
 ## 2026-12-31 — SPG BATERAI Precision Telemetry Layout and Gauge Polish
 
+> Historical implementation checkpoint. Its initial 40×68dp / 4dp gap / 10dp right-inset / 18dp footer values are superseded by the current fixed-2×2 refinement immediately above (42×71dp / 2dp gap / 8dp right inset / 14dp footer).
+
 - [x] Root cause verified: the 32×64dp tank occupied the narrow right slot; the left-side battery_eta_line rendered ETA rather than the requested signed current.
 - [x] Provider now renders normalized signed current and uses the requested Menghitung... fallback only when currentMa is null; zero remains 0 mA.
 - [x] Layout rebalanced to a 40×68dp gauge, 4dp inter-column gap, safe 10dp right inset, compact header/footer, and five one-line telemetry values without end-ellipsis.
