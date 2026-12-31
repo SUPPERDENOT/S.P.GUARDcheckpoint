@@ -50,8 +50,8 @@ Home-screen widgets are bounded Industrial Instrument surfaces with four distinc
   - OEM launcher support for the reconfiguration feature flag and configure flow is not guaranteed; verify resize, reconfigure, and exact-widget settings reopening on the physical itel P55 / itel OS launcher.
 
 - **2. Precision Telemetry — Tank Gauge Split Card (fixed 2×2):**
-  - Contract: `resizeMode="none"` remains locked; no vertical resize or 2×3/2×4 adaptive behavior is claimed. The 2×2 layout uses a 28dp header, 14dp timestamp footer, and a width-capped 42×71dp tank (ratio 0.592, nearest whole-dp fit to renderer ratio 0.588).
-  - Preserve the strict two-column composition: the left telemetry stack carries SPG BATERAI, the sole primary battery percentage, charge status, signed battery-side current (or the explicit `Menghitung...` placeholder when no current sample is present), temperature, and SOH; the right column carries only the upright battery-level tank. The header uses a 10dp start inset, 6dp top padding, and a 28×28dp Gear target; the lower telemetry column retains its 6dp start inset. The timestamp remains centered in a 14dp footer and is translated upward 3dp for 5dp visual bottom clearance.
+  - Contract: `resizeMode="none"` remains locked; no vertical resize or 2×3/2×4 adaptive behavior is claimed. The 2×2 layout uses a 34dp header, 14dp timestamp footer, and a width-capped 42×71dp tank (ratio 0.592, nearest whole-dp fit to renderer ratio 0.588).
+  - Preserve the strict two-column composition: the left telemetry stack carries SPG BATERAI, the sole primary battery percentage, charge status, signed battery-side current (or the explicit `Menghitung...` placeholder when no current sample is present), temperature, and SOH; the right column carries only the upright battery-level tank. The header uses a 34dp height, 10dp start inset, 6dp top padding, and a 28×28dp Gear target; the lower telemetry column retains its 6dp start inset. The timestamp remains centered in a 14dp footer and is translated upward 3dp for 5dp visual bottom clearance.
 
 - **3. Telemetry Matrix — Configurable Metric Grid (`2×2` to `4×2`, Locked Two Rows):**
   - Metadata bounds: `resizeMode="horizontal"`, `minResizeWidth="180dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="134dp"`, `targetCellWidth="3"`, and `targetCellHeight="2"`.
@@ -106,7 +106,7 @@ This contract supersedes earlier widget footprint notes for the four providers, 
 |---|---|---|---|
 | Tactical HUD | 4×1 default; 2×1 min | Horizontal only, 140–360dp; 48dp capsule root | Candidate width tiers <200 / 200–294 / ≥295dp; 2×1 hides tank, percentage, and Gear; 4×1 retains all three |
 | Telemetry Matrix / DIAGNOSTIK | 2×2 min; 4×2 max | Horizontal only, two rows fixed | 2–4 selected metrics, responsive Hero, theme-synced frame/dividers, HH:mm center-bottom |
-| Precision Telemetry | Fixed 2×2 | Resize disabled (`resizeMode="none"`) | 42×71dp width-capped tank; 28dp header; 14dp footer |
+| Precision Telemetry | Fixed 2×2 | Resize disabled (`resizeMode="none"`) | 42×71dp width-capped tank; 34dp header; 14dp footer |
 | Bento Deck | Fixed 2×3 | Resize disabled | Bluetooth accessories only; 54dp focus ring or three linear capsule rows, HH:mm lower-left |
 
 Bento Deck never renders host-phone battery, SOH or DRAIN data. Bluetooth levels are valid only in 0..100; unknown levels show connected without a percentage. Connected devices are deduplicated and sorted by known battery level ascending, then unknown levels. Permission, adapter-off, previous-accessory and never-connected states remain distinct. Last accessory history uses widget SharedPreferences, not Room.
