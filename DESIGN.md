@@ -51,7 +51,7 @@ Home-screen widgets are bounded Industrial Instrument surfaces with four distinc
 
 - **2. Precision Telemetry — Tank Gauge Split Card (2×2 to 2×4; adaptive geometry implementation in Stage 2):**
   - Contract: `resizeMode="vertical"`, `minResizeWidth="104dp"`, `minResizeHeight="110dp"` (2×2 minimum), and `maxResizeHeight="260dp"` (API 31+ option envelope covers 2×4). Test footprints are 2×2, 2×3, and 2×4. Stage 1 updates this contract only; provider/layout implementation is reserved for Stage 2.
-  - Preserve the strict two-column composition: the left telemetry stack carries SPG BATERAI, battery percentage, charge status, valid ETA, selected companion metrics, and timestamp; the right column carries an upright battery-level tank, never SOH.
+  - Preserve the strict two-column composition: the left telemetry stack carries SPG BATERAI, the sole primary battery percentage, charge status, signed battery-side current (or the explicit `Menghitung...` placeholder when no current sample is present), temperature, SOH, and timestamp; the right column carries only the upright battery-level tank. Do not duplicate the primary percentage inside the gauge.
 
 - **3. Telemetry Matrix — Configurable Metric Grid (`2×2` to `4×2`, Locked Two Rows):**
   - Metadata bounds: `resizeMode="horizontal"`, `minResizeWidth="180dp"`, `minResizeHeight="110dp"`, `maxResizeWidth="360dp"`, `maxResizeHeight="134dp"`, `targetCellWidth="3"`, and `targetCellHeight="2"`.
