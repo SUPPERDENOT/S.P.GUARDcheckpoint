@@ -85,8 +85,9 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
 internal data class PrecisionGaugeDimensions(val widthDp: Int, val heightDp: Int)
 
 internal fun precisionGaugeDimensions(options: Bundle, sdkInt: Int = Build.VERSION.SDK_INT): PrecisionGaugeDimensions {
-    var hostWidthDp = maxOf(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 104), options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 104), 104)
-    var hostHeightDp = maxOf(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110), options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110), 110)
+    // Before API 31, MIN_* is the portrait footprint; MAX_* is the landscape alternative, not the active width.
+    var hostWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 104).coerceAtLeast(104)
+    var hostHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110).coerceAtLeast(110)
     if (sdkInt >= Build.VERSION_CODES.S) {
         @Suppress("DEPRECATION")
         val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
