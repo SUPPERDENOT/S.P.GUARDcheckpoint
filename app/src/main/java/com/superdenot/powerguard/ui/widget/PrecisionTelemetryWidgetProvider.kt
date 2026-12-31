@@ -64,12 +64,12 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.widget_settings_button,View.VISIBLE)
             setTextColor(R.id.precision_header,palette.foreground); setTextColor(R.id.widget_settings_button,palette.accent)
             setTextColor(R.id.battery_percent,palette.foreground); setTextColor(R.id.battery_status_line,palette.secondary)
-            setTextColor(R.id.battery_eta_line,palette.secondary); setTextColor(R.id.metric_line_one,palette.foreground)
+            setTextColor(R.id.battery_current_line,palette.secondary); setTextColor(R.id.metric_line_one,palette.foreground)
             setTextColor(R.id.metric_line_two,palette.foreground); setTextColor(R.id.battery_updated_at,palette.secondary)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setViewLayoutWidth(R.id.battery_tank,tankW.toFloat(),TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(R.id.battery_tank,tankH.toFloat(),TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutWidth(R.id.battery_tank_container,32f,TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutWidth(R.id.battery_tank_container,tankW.toFloat(),TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(R.id.battery_tank_container,tankH.toFloat(),TypedValue.COMPLEX_UNIT_DIP)
             }
         }
