@@ -299,6 +299,10 @@ class WidgetProviderRemoteViewsTest {
         val tankParams = view.findViewById<View>(R.id.battery_tank_container).layoutParams as android.widget.LinearLayout.LayoutParams
         assertEquals(4f, tankParams.marginStart / density, 0.5f)
         assertEquals(2f, tankParams.marginEnd / density, 0.5f)
+        listOf(R.id.battery_status_line, R.id.battery_current_line, R.id.metric_line_one, R.id.metric_line_two).forEach { id ->
+            val params = view.findViewById<View>(id).layoutParams as android.widget.LinearLayout.LayoutParams
+            assertEquals("Telemetry row spacing for $id", 1f, params.topMargin / density, 0.5f)
+        }
         val footer = view.findViewById<TextView>(R.id.battery_updated_at)
         assertEquals(Gravity.CENTER, footer.gravity)
         assertEquals(18f, footer.layoutParams.height / density, 0.5f)
@@ -341,8 +345,11 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals("No ellipsis for $id: ${text.text}", 0, text.layout.getEllipsisCount(0))
                 assertTrue("Text width exceeds its slot for $id: ${text.text}", text.layout.getLineWidth(0) <= text.width + 0.5f)
             }
-            assertEquals(View.VISIBLE, rendered.findViewById<View>(R.id.battery_updated_at).visibility)
-            assertTrue(rendered.findViewById<TextView>(R.id.battery_updated_at).height > 0)
+            val timestamp = rendered.findViewById<TextView>(R.id.battery_updated_at)
+            assertEquals(View.VISIBLE, timestamp.visibility)
+            assertTrue(timestamp.height > 0)
+            assertTrue("Timestamp must retain HH:mm format: ${timestamp.text}",
+                timestamp.text.toString().matches(Regex("\\d{2}:\\d{2}")))
         }
     }
 
