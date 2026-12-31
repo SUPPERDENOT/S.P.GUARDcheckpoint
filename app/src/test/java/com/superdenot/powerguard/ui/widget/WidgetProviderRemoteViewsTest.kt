@@ -131,7 +131,7 @@ class WidgetProviderRemoteViewsTest {
                             assertEquals("SPG BATERAI telemetry must not ellipsize", 0,
                                 parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                         } else {
-                            assertEquals("Runtime widget text must use end ellipsis", 3,
+                            assertEquals("Runtime widget text must use end ellipsis (layout=$layoutId, id=$viewId)", 3,
                                 parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                         }
                         if (viewId.contains("matrix_metric_")) {
@@ -638,9 +638,9 @@ class WidgetProviderRemoteViewsTest {
             .createRemoteViews(context, snapshot, id, WidgetConfig())
             .apply(context, FrameLayout(context))
         val density = context.resources.displayMetrics.density
-        assertEquals(32f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
-        assertEquals(64f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
-        assertEquals(21f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+        assertEquals(40f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
+        assertEquals(68f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
+        assertEquals(19f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
     }
 
@@ -896,10 +896,10 @@ class WidgetProviderRemoteViewsTest {
         val matrixTwo = LayoutInflater.from(context).inflate(R.layout.widget_telemetry_matrix_two, null)
         val bento = LayoutInflater.from(context).inflate(R.layout.widget_bento_deck, null)
         val density = context.resources.displayMetrics.density
-        assertEquals(8f, precision.findViewById<View>(R.id.precision_header_row).paddingTop / density, 0.5f)
-        assertEquals(8f, precision.findViewById<View>(R.id.precision_header_row).paddingStart / density, 0.5f)
+        assertEquals(5f, precision.findViewById<View>(R.id.precision_header_row).paddingTop / density, 0.5f)
+        assertEquals(6f, precision.findViewById<View>(R.id.precision_header_row).paddingStart / density, 0.5f)
         assertEquals(8f, precision.findViewById<View>(R.id.precision_header_row).paddingEnd / density, 0.5f)
-        assertEquals(20f, precision.findViewById<View>(R.id.battery_updated_at).layoutParams.height / density, 0.5f)
+        assertEquals(18f, precision.findViewById<View>(R.id.battery_updated_at).layoutParams.height / density, 0.5f)
         assertEquals(1f, precision.findViewById<View>(R.id.battery_updated_at).paddingTop / density, 0.5f)
         assertEquals(1f, precision.findViewById<View>(R.id.battery_updated_at).paddingBottom / density, 0.5f)
         assertFalse(precision.findViewById<TextView>(R.id.battery_updated_at).includeFontPadding)
