@@ -3,6 +3,8 @@ package com.superdenot.powerguard.ui.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.os.Build
+import android.os.Bundle
+import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -28,10 +30,10 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             WidgetTelemetryFormatter.currentForStatus(it, t.batteryChargeStatus, t.isPowerConnected, compact = true)
         } ?: "Menghitung..."
         val density = context.resources.displayMetrics.density
-        val bitmapAxisLimitDp = (512f / density).toInt().coerceAtLeast(1)
-        // 42dp is the maximum slot after reserving 46dp for telemetry, 2dp gap, and 8dp right inset.
-        val tankW = minOf(42, bitmapAxisLimitDp)
-        val tankH = minOf((tankW / 0.588f).roundToInt(), bitmapAxisLimitDp)
+        val options = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId) else Bundle.EMPTY
+        val gaugeSize = precisionGaugeDimensions(options)
+        val tankW = gaugeSize.widthDp
+        val tankH = gaugeSize.heightDp
         val percentSize = 19f
         val statusSize = 8f
         val currentSize = 7.5f
@@ -69,13 +71,35 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.battery_percent,palette.foreground); setTextColor(R.id.battery_status_line,palette.secondary)
             setTextColor(R.id.battery_current_line,palette.secondary); setTextColor(R.id.metric_line_one,palette.foreground)
             setTextColor(R.id.metric_line_two,palette.foreground); setTextColor(R.id.battery_updated_at,palette.secondary)
+            // API 30 uses bitmap intrinsic dimensions; RemoteViews dimension actions require API 31+.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setViewLayoutWidth(R.id.battery_tank,tankW.toFloat(),TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutHeight(R.id.battery_tank,tankH.toFloat(),TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutWidth(R.id.battery_tank_container,tankW.toFloat(),TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutHeight(R.id.battery_tank_container,tankH.toFloat(),TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutWidth(R.id.battery_tank, tankW.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(R.id.battery_tank, tankH.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutWidth(R.id.battery_tank_container, tankW.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             }
         }
     }
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) = Unit
+}
+
+internal data class PrecisionGaugeDimensions(val widthDp: Int, val heightDp: Int)
+
+internal fun precisionGaugeDimensions(options: Bundle, sdkInt: Int = Build.VERSION.SDK_INT): PrecisionGaugeDimensions {
+    var hostWidthDp = maxOf(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 104), options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 104), 104)
+    var hostHeightDp = maxOf(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110), options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110), 110)
+    if (sdkInt >= Build.VERSION_CODES.S) {
+        @Suppress("DEPRECATION")
+        val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+        val active = sizes?.maxByOrNull { it.width * it.height }
+        if (active != null) {
+            hostWidthDp = maxOf(hostWidthDp, active.width.roundToInt())
+            hostHeightDp = maxOf(hostHeightDp, active.height.roundToInt())
+        }
+    }
+    val bodyHeightDp = (hostHeightDp - 49).coerceAtLeast(1)
+    val targetHeightDp = (bodyHeightDp * 0.82f).roundToInt().coerceIn(76, 112)
+    val widthFromHeight = (42 + ((targetHeightDp - 76) / 2f).roundToInt()).coerceIn(42, 60)
+    val widthFromHost = (hostWidthDp - 62).coerceIn(42, 60)
+    val widthDp = minOf(widthFromHeight, widthFromHost)
+    return PrecisionGaugeDimensions(widthDp, 76 + (widthDp - 42) * 2)
 }
