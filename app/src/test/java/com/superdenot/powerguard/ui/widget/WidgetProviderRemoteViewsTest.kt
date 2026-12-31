@@ -120,8 +120,20 @@ class WidgetProviderRemoteViewsTest {
                 while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                     if (parser.eventType == XmlPullParser.START_TAG && parser.name == "TextView") {
                         assertTrue("Runtime TextView line count must be bounded", parser.getAttributeIntValue(androidNs, "maxLines", -1) in 1..2)
-                        assertEquals("Runtime widget text must use end ellipsis", 3, parser.getAttributeIntValue(androidNs, "ellipsize", -1))
                         val viewId = parser.getAttributeValue(androidNs, "id").orEmpty()
+                        val precisionNoEllipsisIds = setOf(
+                            "battery_percent", "battery_status_line", "battery_current_line",
+                            "metric_line_one", "metric_line_two"
+                        )
+                        val allowsNoEllipsis = layoutId == R.layout.widget_precision_telemetry &&
+                            precisionNoEllipsisIds.any { viewId.endsWith(it) }
+                        if (allowsNoEllipsis) {
+                            assertEquals("SPG BATERAI telemetry must not ellipsize", 0,
+                                parser.getAttributeIntValue(androidNs, "ellipsize", -1))
+                        } else {
+                            assertEquals("Runtime widget text must use end ellipsis", 3,
+                                parser.getAttributeIntValue(androidNs, "ellipsize", -1))
+                        }
                         if (viewId.contains("matrix_metric_")) {
                             assertEquals("Matrix metric labels, values, and ETA subtitles must stay on one line", 1, parser.getAttributeIntValue(androidNs, "maxLines", -1))
                         }
