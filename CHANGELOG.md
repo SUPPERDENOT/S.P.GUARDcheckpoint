@@ -2,7 +2,7 @@
 
 ### Changed
 - Increased the tank from 40×68dp to 42×71dp (ratio 0.592; nearest whole-dp fit to renderer ratio 0.588). Bitmap axes are capped at 512px and fixed 2×2 metadata remains unchanged.
-- Repositioned the header independently: 28dp height, 10dp start inset, 6dp top padding, 8dp end inset, and a 28×28dp Gear target. The lower telemetry column retains its 6dp start inset.
+- Repositioned the header independently: 34dp height, 10dp start inset, 6dp top padding, 8dp end inset, and a 28×28dp Gear target. The lower telemetry column retains its 6dp start inset.
 - Reduced the inter-column gap to 2dp while retaining the 8dp right inset; timestamp footer is 14dp with a 3dp upward visual offset and 5dp bottom clearance.
 - Updated preview and SPG-only geometry / bitmap regressions. Five telemetry values remain one-line, no-ellipsis text at baseline font sizes; no charging animation or duplicate percentage was introduced.
 - Metadata `resizeMode="none"`, `applyResizeScale()` no-op, shared renderers, and the three protected widgets remain unchanged.
