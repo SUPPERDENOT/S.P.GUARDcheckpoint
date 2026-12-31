@@ -161,8 +161,8 @@
                 android:clipChildren="false">
                 <ImageView
                     android:id="@+id/battery_tank"
-                    android:layout_width="40dp"
-                    android:layout_height="68dp"
+                    android:layout_width="42dp"
+                    android:layout_height="71dp"
                     android:layout_gravity="center"
                     android:scaleType="fitCenter"
                     android:contentDescription="Indikator level baterai" />
