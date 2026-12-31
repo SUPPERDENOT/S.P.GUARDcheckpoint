@@ -32,7 +32,7 @@
         <LinearLayout
             android:id="@+id/precision_header_row"
             android:layout_width="match_parent"
-            android:layout_height="28dp"
+            android:layout_height="34dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:clipChildren="false"
