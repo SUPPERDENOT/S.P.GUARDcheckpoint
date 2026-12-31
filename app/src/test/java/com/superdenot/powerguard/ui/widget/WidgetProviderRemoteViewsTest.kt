@@ -125,8 +125,8 @@ class WidgetProviderRemoteViewsTest {
                             ?.let { context.resources.getResourceEntryName(it) }
                             .orEmpty()
                         val precisionNoEllipsisIds = setOf(
-                            "battery_percent", "battery_status_line", "battery_current_line",
-                            "metric_line_one", "metric_line_two"
+                            "precision_header", "battery_percent", "battery_status_line", "battery_current_line",
+                            "metric_line_one", "metric_line_two", "battery_updated_at"
                         )
                         val allowsNoEllipsis = layoutId == R.layout.widget_precision_telemetry &&
                             precisionNoEllipsisIds.any { viewId.endsWith(it) }
@@ -651,8 +651,8 @@ class WidgetProviderRemoteViewsTest {
             .createRemoteViews(context, snapshot, id, WidgetConfig())
             .apply(context, FrameLayout(context))
         val density = context.resources.displayMetrics.density
-        assertEquals(40f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
-        assertEquals(68f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
+        assertEquals(42f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
+        assertEquals(71f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
         assertEquals(19f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
     }
@@ -909,12 +909,17 @@ class WidgetProviderRemoteViewsTest {
         val matrixTwo = LayoutInflater.from(context).inflate(R.layout.widget_telemetry_matrix_two, null)
         val bento = LayoutInflater.from(context).inflate(R.layout.widget_bento_deck, null)
         val density = context.resources.displayMetrics.density
-        assertEquals(5f, precision.findViewById<View>(R.id.precision_header_row).paddingTop / density, 0.5f)
-        assertEquals(6f, precision.findViewById<View>(R.id.precision_header_row).paddingStart / density, 0.5f)
+        assertEquals(28f, precision.findViewById<View>(R.id.precision_header_row).layoutParams.height / density, 0.5f)
+        assertEquals(6f, precision.findViewById<View>(R.id.precision_header_row).paddingTop / density, 0.5f)
+        assertEquals(10f, precision.findViewById<View>(R.id.precision_header_row).paddingStart / density, 0.5f)
         assertEquals(8f, precision.findViewById<View>(R.id.precision_header_row).paddingEnd / density, 0.5f)
-        assertEquals(18f, precision.findViewById<View>(R.id.battery_updated_at).layoutParams.height / density, 0.5f)
-        assertEquals(1f, precision.findViewById<View>(R.id.battery_updated_at).paddingTop / density, 0.5f)
-        assertEquals(1f, precision.findViewById<View>(R.id.battery_updated_at).paddingBottom / density, 0.5f)
+        assertEquals(14f, precision.findViewById<View>(R.id.battery_updated_at).layoutParams.height / density, 0.5f)
+        assertEquals(0f, precision.findViewById<View>(R.id.battery_updated_at).paddingTop / density, 0.5f)
+        assertEquals(2f, precision.findViewById<View>(R.id.battery_updated_at).paddingBottom / density, 0.5f)
+        assertEquals(-3f, precision.findViewById<View>(R.id.battery_updated_at).translationY / density, 0.5f)
+        assertEquals(28f, precision.findViewById<View>(R.id.widget_settings_button).layoutParams.width / density, 0.5f)
+        assertEquals(28f, precision.findViewById<View>(R.id.widget_settings_button).layoutParams.height / density, 0.5f)
+        assertTrue((precision.findViewById<View>(R.id.precision_header_row) as android.widget.LinearLayout).gravity and Gravity.CENTER_VERTICAL != 0)
         assertFalse(precision.findViewById<TextView>(R.id.battery_updated_at).includeFontPadding)
         assertEquals(Gravity.CENTER, precision.findViewById<TextView>(R.id.battery_updated_at).gravity)
         val matrixHeader = matrix.findViewById<View>(R.id.matrix_header).parent as View
