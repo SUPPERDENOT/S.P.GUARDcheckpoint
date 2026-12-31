@@ -276,8 +276,11 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
         assertEquals("+1850 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
         val tank = view.findViewById<View>(R.id.battery_tank)
-        assertEquals(42f, tank.layoutParams.width / density, 0.5f)
-        assertEquals(76f, tank.layoutParams.height / density, 0.5f)
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, tank.layoutParams.width)
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, tank.layoutParams.height)
+        val tankBitmap = (tank as ImageView).drawable as BitmapDrawable
+        assertEquals(42f, tankBitmap.bitmap.width / density, 0.5f)
+        assertEquals(76f, tankBitmap.bitmap.height / density, 0.5f)
         val tankContainer = view.findViewById<View>(R.id.battery_tank_container)
         assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, tankContainer.layoutParams.height)
         val tankContainerParams = tankContainer.layoutParams as LinearLayout.LayoutParams
@@ -382,10 +385,10 @@ class WidgetProviderRemoteViewsTest {
                 assertTrue("Gauge bitmap axis exceeds 512px", bitmap.width <= 512 && bitmap.height <= 512)
                 assertEquals((42f * context.resources.displayMetrics.density).toInt(), bitmap.width)
                 assertEquals((76f * context.resources.displayMetrics.density).toInt(), bitmap.height)
-                assertEquals("Gauge width at $level% / $status", 42f,
-                    image.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-                assertEquals("Gauge height at $level% / $status", 76f,
-                    image.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
+                assertEquals("Gauge bitmap width at $level% / $status", 42f,
+                    bitmap.width / context.resources.displayMetrics.density, 0.5f)
+                assertEquals("Gauge bitmap height at $level% / $status", 76f,
+                    bitmap.height / context.resources.displayMetrics.density, 0.5f)
                 listOf(
                     bitmap.getPixel(0, 0), bitmap.getPixel(bitmap.width - 1, 0),
                     bitmap.getPixel(0, bitmap.height - 1), bitmap.getPixel(bitmap.width - 1, bitmap.height - 1)
