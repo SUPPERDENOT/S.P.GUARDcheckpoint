@@ -1,3 +1,12 @@
+## 2027-01-01 — SPG BATERAI Host-Aware Gauge Follow-up
+- [x] Verified branch base SHA `a61f630d90b596792c80038dee98648547efa5ad` before editing; only the approved SPG BATERAI files are in scope.
+- [x] Centered the tank container in the body with 4dp top/bottom margins and retained the 34dp header / 28×28dp Gear / 14dp footer / -3dp timestamp offset.
+- [x] Added host-option-driven gauge sizing bounded to 42×76dp–60×112dp, with an 82% body-height target and API 30 intrinsic-bitmap fallback; API 31+ dimension actions are guarded by SDK_INT >= S.
+- [x] Added gauge level coverage for 0%, 20%, 58–61%, 100%, and unavailable values in Charging and Discharging states.
+- [x] Kept widget_precision_telemetry_info.xml / resizeMode=none, shared renderers, shared provider, and protected widgets unchanged.
+- [ ] Exact-HEAD CI (3 jobs), JUnit XML, APK provenance and checksum: PENDING.
+- [ ] Samsung A50 API 30 physical launcher QA and actual OPTION_APPWIDGET_* dimensions: PENDING.
+
 ## 2026-12-31 — SPG BATERAI Fixed 2×2 Visual Refinement
 
 - [x] Header geometry updated to 34dp with 10dp start / 6dp top / 8dp end insets and a 28×28dp Gear target.
