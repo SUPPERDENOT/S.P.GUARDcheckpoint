@@ -1,3 +1,16 @@
+## 2026-12-31 — SPG BATERAI Precision Telemetry Layout and Gauge Polish
+
+- [x] Root cause verified: the 32×64dp tank occupied the narrow right slot; the left-side battery_eta_line rendered ETA rather than the requested signed current.
+- [x] Provider now renders normalized signed current and uses the requested Menghitung... fallback only when currentMa is null; zero remains 0 mA.
+- [x] Layout rebalanced to a 40×68dp gauge, 4dp inter-column gap, safe 10dp right inset, compact header/footer, and five one-line telemetry values without end-ellipsis.
+- [x] Primary battery percentage remains a single text value in the left column; the gauge bitmap contains no percentage text.
+- [x] Regression tests added for -334 mA / +334 mA / Menghitung..., five-line payloads, no ellipsis, timestamp space, and gauge edge bounds at 0/1/40/99/100% in charging/discharging states.
+- [x] Design contract, changelog, and this checklist updated.
+- [x] Scope reviewed: no edits to Status Strip CL2297, DIAGNOSTIK CL2347, AKSESORIS CL2361, InstrumentWidgetProvider.kt, WidgetTankGaugeRenderer.kt, widget metadata, app identity, build configuration, or monitoring lifecycle.
+- [ ] Focused SPG BATERAI tests and full JUnit suite: NOT RUN yet; pending exact-HEAD CI.
+- [ ] Anti-Slop UI Audit Gate, Changelog Validation, Build / Unit Tests / APK Provenance, and APK SHA-256: PENDING exact-HEAD CI.
+- [ ] Physical-device launcher QA: PENDING.
+
 ## 2026-12-30 — AKSESORIS Single-Device Unknown-Battery Icon Overlay
 
 - [x] Root cause verified: centered hub_accessory_single_percent em-dash placeholder overlapped the 22dp Bluetooth ImageView; no single-device ProgressBar/divider exists in this frame.
