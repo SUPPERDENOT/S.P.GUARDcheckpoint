@@ -83,7 +83,7 @@ class WidgetResizeScaleTest {
         assertTrue(!footer.includeFontPadding)
         assertEquals(19f * density, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
         val header = precision.findViewById<View>(R.id.precision_header_row)
-        assertEquals(28f * density, header.layoutParams.height.toFloat(), 0.5f)
+        assertEquals(34f * density, header.layoutParams.height.toFloat(), 0.5f)
         assertEquals(10f * density, header.paddingStart.toFloat(), 0.5f)
         assertEquals(6f * density, header.paddingTop.toFloat(), 0.5f)
         val gear = precision.findViewById<View>(R.id.widget_settings_button)
