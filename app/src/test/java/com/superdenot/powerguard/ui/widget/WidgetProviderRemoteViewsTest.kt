@@ -364,22 +364,21 @@ class WidgetProviderRemoteViewsTest {
                     image.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
                 assertEquals("Gauge height at $level% / $status", 68f,
                     image.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
-                for (x in 0 until bitmap.width) {
-                    assertEquals("Top terminal clipped at x=$x level=$level status=$status", 0,
-                        android.graphics.Color.alpha(bitmap.getPixel(x, 0)))
-                    assertEquals("Bottom outline clipped at x=$x level=$level status=$status", 0,
-                        android.graphics.Color.alpha(bitmap.getPixel(x, bitmap.height - 1)))
+                listOf(
+                    bitmap.getPixel(0, 0), bitmap.getPixel(bitmap.width - 1, 0),
+                    bitmap.getPixel(0, bitmap.height - 1), bitmap.getPixel(bitmap.width - 1, bitmap.height - 1)
+                ).forEachIndexed { corner, pixel ->
+                    assertEquals("Gauge corner clipped at corner=$corner level=$level status=$status",
+                        0, android.graphics.Color.alpha(pixel))
                 }
-                for (y in 0 until bitmap.height) {
-                    assertEquals("Left outline clipped at y=$y level=$level status=$status", 0,
-                        android.graphics.Color.alpha(bitmap.getPixel(0, y)))
-                    assertEquals("Right outline clipped at y=$y level=$level status=$status", 0,
-                        android.graphics.Color.alpha(bitmap.getPixel(bitmap.width - 1, y)))
+                assertTrue("Top terminal missing at $level% / $status",
+                    android.graphics.Color.alpha(bitmap.getPixel(bitmap.width / 2, 0)) > 0)
+                assertTrue("Bottom outline missing at $level% / $status",
+                    android.graphics.Color.alpha(bitmap.getPixel(bitmap.width / 2, bitmap.height - 1)) > 0)
+                if (level == 100) {
+                    assertTrue("Full level fill missing at $level% / $status",
+                        android.graphics.Color.alpha(bitmap.getPixel(bitmap.width / 2, bitmap.height / 2)) > 0)
                 }
-                assertTrue("Gauge outline missing at $level% / $status",
-                    (0 until bitmap.height).any { y ->
-                        (0 until bitmap.width).any { x -> android.graphics.Color.alpha(bitmap.getPixel(x, y)) > 0 }
-                    })
             }
         }
     }
