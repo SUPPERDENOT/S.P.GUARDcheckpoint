@@ -292,7 +292,7 @@ class WidgetProviderRemoteViewsTest {
         val header = view.findViewById<View>(R.id.precision_header_row)
         assertTrue(header.parent === stack)
         assertTrue((header as android.widget.LinearLayout).gravity and android.view.Gravity.CENTER_VERTICAL != 0)
-        assertEquals(28f, header.layoutParams.height / density, 0.5f)
+        assertEquals(34f, header.layoutParams.height / density, 0.5f)
         assertEquals(6f, header.paddingTop / density, 0.5f)
         assertEquals(10f, header.paddingStart / density, 0.5f)
         assertEquals(8f, header.paddingEnd / density, 0.5f)
@@ -909,7 +909,7 @@ class WidgetProviderRemoteViewsTest {
         val matrixTwo = LayoutInflater.from(context).inflate(R.layout.widget_telemetry_matrix_two, null)
         val bento = LayoutInflater.from(context).inflate(R.layout.widget_bento_deck, null)
         val density = context.resources.displayMetrics.density
-        assertEquals(28f, precision.findViewById<View>(R.id.precision_header_row).layoutParams.height / density, 0.5f)
+        assertEquals(34f, precision.findViewById<View>(R.id.precision_header_row).layoutParams.height / density, 0.5f)
         assertEquals(6f, precision.findViewById<View>(R.id.precision_header_row).paddingTop / density, 0.5f)
         assertEquals(10f, precision.findViewById<View>(R.id.precision_header_row).paddingStart / density, 0.5f)
         assertEquals(8f, precision.findViewById<View>(R.id.precision_header_row).paddingEnd / density, 0.5f)
