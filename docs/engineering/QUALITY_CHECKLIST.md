@@ -7,8 +7,9 @@
 - [x] Regression tests added for -334 mA / +334 mA / Menghitung..., five-line payloads, no ellipsis, timestamp space, and gauge edge bounds at 0/1/40/99/100% in charging/discharging states.
 - [x] Design contract, changelog, and this checklist updated.
 - [x] Scope reviewed: no edits to Status Strip CL2297, DIAGNOSTIK CL2347, AKSESORIS CL2361, InstrumentWidgetProvider.kt, WidgetTankGaugeRenderer.kt, widget metadata, app identity, build configuration, or monitoring lifecycle.
-- [ ] Focused SPG BATERAI tests and full JUnit suite: NOT RUN yet; pending exact-HEAD CI.
-- [ ] Anti-Slop UI Audit Gate, Changelog Validation, Build / Unit Tests / APK Provenance, and APK SHA-256: PENDING exact-HEAD CI.
+- [x] Focused SPG BATERAI tests and full JUnit suite: PASS — 836 tests, 0 failures, 0 errors, 0 skipped (CI Run #2385 / 52878238430).
+- [x] Anti-Slop UI Audit Gate, Changelog Validation, and Build / Unit Tests / APK Provenance: all 3 jobs SUCCESS (CI Run #2385 / 52878238430).
+- [x] Debug APK SHA-256 verified against embedded checksum and provenance index: 62c72e87e25aa4b1e574ea556d60e630e75ae0d225a6c06e96c7a735732a07f6.
 - [ ] Physical-device launcher QA: PENDING.
 
 ## 2026-12-30 — AKSESORIS Single-Device Unknown-Battery Icon Overlay
