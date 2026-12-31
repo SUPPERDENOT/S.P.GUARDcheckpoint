@@ -38,7 +38,6 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val detailSize = 8f
         val temperature = WidgetTelemetryFormatter.temperature(t.temperatureCelsius)
         val soh = t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" } ?: "SOH --%"
-        val density = context.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val time = if (snapshot.updatedAtMillis <= 0L) "--:--" else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis))
         val hasBatteryData = t.batteryPercent?.takeIf { it in 0..100 } != null || t.currentMa != null ||
