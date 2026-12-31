@@ -293,7 +293,7 @@ class WidgetProviderRemoteViewsTest {
         assertTrue(header.parent === stack)
         assertTrue((header as android.widget.LinearLayout).gravity and android.view.Gravity.CENTER_VERTICAL != 0)
         assertEquals(28f, header.layoutParams.height / density, 0.5f)
-        assertEquals(4f, header.paddingTop / density, 0.5f)
+        assertEquals(6f, header.paddingTop / density, 0.5f)
         assertEquals(10f, header.paddingStart / density, 0.5f)
         assertEquals(8f, header.paddingEnd / density, 0.5f)
         val gear = view.findViewById<View>(R.id.widget_settings_button)
@@ -316,6 +316,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(14f, footer.layoutParams.height / density, 0.5f)
         assertEquals(0f, footer.paddingTop / density, 0.5f)
         assertEquals(2f, footer.paddingBottom / density, 0.5f)
+        assertEquals(-3f, footer.translationY / density, 0.5f)
         assertFalse(footer.includeFontPadding)
     }
 
