@@ -1,3 +1,14 @@
+## 2026-12-31 — SPG BATERAI Fixed 2×2 Visual Refinement
+
+- [x] Header geometry updated to 28dp with 10dp start / 4dp top / 8dp end insets and a 28×28dp Gear target.
+- [x] Gauge increased to 42×71dp (ratio 0.592, nearest whole-dp fit to 0.588); provider caps bitmap axes at 512px and keeps the fixed 2×2 footprint.
+- [x] Content column retains 6dp start inset; 2dp gauge gap and 8dp right inset preserve the telemetry slot. Footer is 14dp with 2dp bottom clearance.
+- [x] SPG-only regressions updated for geometry, header/gear, footer, no-ellipsis telemetry, and bitmap boundaries at 0/5/28/50/95/100% for charging/discharging.
+- [x] Protected metadata `resizeMode="none"`, `applyResizeScale()` no-op, shared renderers, and Status Strip / DIAGNOSTIK / AKSESORIS remain unchanged by scope.
+- [ ] Exact-HEAD focused/full JUnit, Anti-Slop UI Audit Gate, Changelog Validation, Build / Unit Tests / APK Provenance: PENDING.
+- [ ] JUnit XML totals and APK SHA-256 / artifact ID: PENDING exact-HEAD CI.
+- [ ] Physical launcher QA: PENDING.
+
 ## 2026-12-31 — SPG BATERAI Precision Telemetry Layout and Gauge Polish
 
 - [x] Root cause verified: the 32×64dp tank occupied the narrow right slot; the left-side battery_eta_line rendered ETA rather than the requested signed current.
