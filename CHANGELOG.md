@@ -1,3 +1,18 @@
+## 2027-01-01 — SPG BATERAI Host-Aware 2×2 Tank Gauge
+
+### Changed
+- Removed the bottom anchor from the tank container and centered the body gauge vertically with 4dp top/bottom clearances; the left telemetry column retains its weighted slot and at least 46dp at the 104dp width basis.
+- Replaced the fixed 42×71dp bitmap with a host-aware 42×76dp to 60×112dp bounded size. The target is 82% of body height, with a strict 60×112dp ceiling and a 0.50–0.60 width/height ratio; the 4× density bitmap envelope remains below 512px per axis.
+- Runtime and preview XML use a match-parent-height container and a wrap-content, adjustViewBounds ImageView with fitCenter and 60×112dp maximums. API 30 uses intrinsic bitmap dimensions; API 31+ uses guarded RemoteViews dimension actions.
+- Expanded gauge-level regression cases to 0%, 20%, 58–61%, 100%, and unavailable values for Charging and Discharging. The mixed ellipsis exception is scoped to the SPG BATERAI layout and its exact view IDs.
+- List Ganda config-save versus telemetry-ticker refresh paths were inspected read-only; no fill-state provider patch was made because the same per-widget provider render path applies the gauge bitmap in both cases and no isolated allowlist-safe divergence was established.
+
+### Verification
+- Source implementation and regression updates: committed; exact-HEAD CI / JUnit / APK provenance: PENDING.
+- Physical Samsung A50 / Android 11 launcher QA: PENDING; actual host option dimensions must be captured on device before claiming measured cell geometry.
+
+---
+
 ## 2026-12-31 — SPG BATERAI Fixed 2×2 Visual Refinement
 
 ### Changed
