@@ -19,8 +19,12 @@
    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="37.8 °C" android:textColor="#FFF8FAFC" android:textSize="8dp" android:maxLines="1" android:ellipsize="none" android:includeFontPadding="false"/>
    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="SOH 97%" android:textColor="#FFF8FAFC" android:textSize="8dp" android:maxLines="1" android:ellipsize="none" android:includeFontPadding="false"/>
   </LinearLayout>
-  <ImageView android:layout_width="42dp" android:layout_height="71dp" android:layout_gravity="center_vertical" android:layout_marginStart="2dp"
+  <FrameLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_gravity="center_vertical"
+  android:layout_marginStart="2dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp">
+  <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+   android:scaleType="fitCenter" android:adjustViewBounds="true" android:maxWidth="60dp" android:maxHeight="112dp"
    android:src="@drawable/ic_widget_battery_capsule" android:contentDescription="@null"/>
+ </FrameLayout>
  </LinearLayout>
  <TextView android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center" android:paddingBottom="2dp" android:translationY="-3dp"
   android:text="17:52" android:textColor="#FFCBD5E1" android:textSize="9.5dp" android:maxLines="1" android:ellipsize="none" android:includeFontPadding="false"/>
