@@ -883,7 +883,7 @@ class WidgetProviderRemoteViewsTest {
                 .apply(context, FrameLayout(context))
             val density = context.resources.displayMetrics.density
             assertEquals(42f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
-            assertEquals(71f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
+            assertEquals(76f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
             assertEquals(19f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         }
     }
