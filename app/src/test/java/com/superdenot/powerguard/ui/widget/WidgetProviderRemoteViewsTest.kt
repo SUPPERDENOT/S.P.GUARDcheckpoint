@@ -820,7 +820,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("42.5 °C", precision.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", precision.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals(View.VISIBLE, precision.findViewById<View>(R.id.metric_line_two).visibility)
-        assertEquals(WidgetTelemetryFormatter.PLACEHOLDER_DASH, precision.findViewById<TextView>(R.id.battery_eta_line).text.toString())
+        assertEquals("+2500 mA", precision.findViewById<TextView>(R.id.battery_current_line).text.toString())
         listOf(tactical, matrix, precision).flatMap(::collectTextValues).forEach { value ->
             assertFalse("Unexpected clipping marker in: $value",
                 value.contains("...") || (value.contains("…") && value != "Menghitung…"))
@@ -1541,7 +1541,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(second.normalized(), store.read(8802))
     }
 
-    @Test fun precisionTelemetryNeverRendersUnavailableEtaTokensAndKeepsFooterClock() {
+    @Test fun precisionTelemetryUsesCurrentAndKeepsFooterClockWhenEtaUnavailable() {
         val unavailable = snapshot.copy(
             telemetry = snapshot.telemetry.copy(
                 batteryChargeStatus = com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,
@@ -1554,10 +1554,9 @@ class WidgetProviderRemoteViewsTest {
         val view = PrecisionTelemetryWidgetProvider()
             .createRemoteViews(context, unavailable)
             .apply(context, FrameLayout(context))
-        val eta = view.findViewById<TextView>(R.id.battery_eta_line).text.toString()
-        assertFalse(eta.contains("Nonaktif"))
-        assertFalse(eta.contains("~..."))
-        assertEquals("—", eta.substringAfter(" · ", eta))
+        val current = view.findViewById<TextView>(R.id.battery_current_line).text.toString()
+        assertEquals("-1850 mA", current)
+        assertFalse(collectTextValues(view).any { it.contains("Nonaktif") || it.contains("~...") })
         assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}")))
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
     }
