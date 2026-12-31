@@ -152,19 +152,24 @@
             </LinearLayout>
             <FrameLayout
                 android:id="@+id/battery_tank_container"
-                android:layout_width="42dp"
-                android:layout_height="71dp"
-                android:layout_gravity="bottom"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="center_vertical"
                 android:layout_marginStart="2dp"
                 android:layout_marginEnd="0dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
                 android:gravity="center"
                 android:clipChildren="false">
                 <ImageView
                     android:id="@+id/battery_tank"
-                    android:layout_width="42dp"
-                    android:layout_height="71dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:scaleType="fitCenter"
+                    android:adjustViewBounds="true"
+                    android:maxWidth="60dp"
+                    android:maxHeight="112dp"
                     android:contentDescription="Indikator level baterai" />
             </FrameLayout>
         </LinearLayout>
