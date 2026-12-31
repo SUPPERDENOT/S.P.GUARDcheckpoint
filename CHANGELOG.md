@@ -1,3 +1,18 @@
+## 2026-12-31 — SPG BATERAI Precision Telemetry Layout and Gauge Polish
+
+### Fixed
+- Replaced the SPG BATERAI left-column ETA slot with signed battery-side current (negative mA while discharging, positive mA while charging); a missing current sample is shown as Menghitung..., not as a fabricated zero.
+- Rebalanced the two-column card: enlarged the right-side gauge to 40×68dp with a 10dp right-side card inset, reduced the column gap to 4dp, and reserved a compact 18dp timestamp footer.
+- Kept the primary battery percentage exclusively in the left telemetry column; the gauge remains a percentage-level graphic without duplicated text.
+- Removed end-ellipsis from the five telemetry values and retained bounded one-line text with font padding disabled.
+- Added regression coverage for signed current, missing-current placeholder, all five telemetry lines, timestamp space, gauge bounds at 0/1/40/99/100%, and charging/discharging states.
+- Updated the SPG BATERAI design contract. Status Strip (CL2297), DIAGNOSTIK (CL2347), AKSESORIS (CL2361), InstrumentWidgetProvider.kt, and shared WidgetTankGaugeRenderer.kt remain read-only.
+
+### Verification
+- Implementation commits: pending final branch-head review.
+- Focused tests, full JUnit suite, Debug APK, Anti-Slop UI Audit Gate, Changelog Validation, Build / Unit Tests / APK Provenance, and SHA-256: PENDING exact-HEAD CI.
+- Physical-device QA: PENDING; CI results do not substitute for launcher/device verification.
+
 ## 2026-12-30 — AKSESORIS Single-Device Unknown-Battery Icon Overlay
 
 ### Fixed
