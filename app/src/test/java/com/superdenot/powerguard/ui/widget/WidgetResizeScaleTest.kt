@@ -133,6 +133,15 @@ class WidgetResizeScaleTest {
         }
     }
 
+    @Test fun precisionGaugeApi31UsesReportedWidgetSize() {
+        val size = precisionGaugeDimensions(Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 104)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+            putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(SizeF(180f, 164f)))
+        }, sdkInt = 31)
+        assertEquals(PrecisionGaugeDimensions(51, 94), size)
+    }
+
     @Test fun maxHeightOptionControlsPortraitResizeScale() {
         val options = Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
