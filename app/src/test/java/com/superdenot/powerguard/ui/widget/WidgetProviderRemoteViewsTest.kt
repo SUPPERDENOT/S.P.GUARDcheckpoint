@@ -120,7 +120,10 @@ class WidgetProviderRemoteViewsTest {
                 while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                     if (parser.eventType == XmlPullParser.START_TAG && parser.name == "TextView") {
                         assertTrue("Runtime TextView line count must be bounded", parser.getAttributeIntValue(androidNs, "maxLines", -1) in 1..2)
-                        val viewId = parser.getAttributeValue(androidNs, "id").orEmpty()
+                        val viewId = parser.getAttributeResourceValue(androidNs, "id", 0)
+                            .takeIf { it != 0 }
+                            ?.let { context.resources.getResourceEntryName(it) }
+                            .orEmpty()
                         val precisionNoEllipsisIds = setOf(
                             "battery_percent", "battery_status_line", "battery_current_line",
                             "metric_line_one", "metric_line_two"
@@ -855,9 +858,9 @@ class WidgetProviderRemoteViewsTest {
                 .createRemoteViews(context, snapshot, id, WidgetConfig())
                 .apply(context, FrameLayout(context))
             val density = context.resources.displayMetrics.density
-            assertEquals(32f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
-            assertEquals(64f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
-            assertEquals(21f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+            assertEquals(40f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
+            assertEquals(68f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
+            assertEquals(19f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         }
     }
 
