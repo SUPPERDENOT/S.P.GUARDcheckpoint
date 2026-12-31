@@ -129,7 +129,7 @@ class WidgetProviderRemoteViewsTest {
                             "metric_line_one", "metric_line_two", "battery_updated_at", "widget_settings_button"
                         )
                         val allowsNoEllipsis = layoutId == R.layout.widget_precision_telemetry &&
-                            precisionNoEllipsisIds.any { viewId.endsWith(it) }
+                            precisionNoEllipsisIds.contains(viewId)
                         if (allowsNoEllipsis) {
                             assertEquals("SPG BATERAI telemetry must not ellipsize", 0,
                                 parser.getAttributeIntValue(androidNs, "ellipsize", -1))
@@ -277,10 +277,12 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("+1850 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
         val tank = view.findViewById<View>(R.id.battery_tank)
         assertEquals(42f, tank.layoutParams.width / density, 0.5f)
-        assertEquals(71f, tank.layoutParams.height / density, 0.5f)
+        assertEquals(76f, tank.layoutParams.height / density, 0.5f)
         val tankContainer = view.findViewById<View>(R.id.battery_tank_container)
-        assertEquals(42f, tankContainer.layoutParams.width / density, 0.5f)
-        assertEquals(71f, tankContainer.layoutParams.height / density, 0.5f)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, tankContainer.layoutParams.height)
+        val tankContainerParams = tankContainer.layoutParams as LinearLayout.LayoutParams
+        assertEquals(4f, tankContainerParams.topMargin / density, 0.5f)
+        assertEquals(4f, tankContainerParams.bottomMargin / density, 0.5f)
         assertEquals(19f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertEquals(8f, view.findViewById<TextView>(R.id.battery_status_line).textSize / density, 0.5f)
         assertEquals(7.5f, view.findViewById<TextView>(R.id.battery_current_line).textSize / density, 0.5f)
@@ -368,9 +370,9 @@ class WidgetProviderRemoteViewsTest {
     fun precisionGaugeKeepsTerminalOutlineCornersAndFillInsideBitmapAtEveryLevel() {
         val provider = PrecisionTelemetryWidgetProvider()
         listOf(BatteryChargeStatus.CHARGING, BatteryChargeStatus.DISCHARGING).forEach { status ->
-            listOf(0, 5, 28, 50, 95, 100).forEach { level ->
+            listOf(0, 20, 58, 59, 60, 61, 100, -1).forEach { level ->
                 val telemetry = snapshot.telemetry.copy(
-                    batteryPercent = level, currentMa = 334, batteryChargeStatus = status,
+                    batteryPercent = level.takeIf { it >= 0 }, currentMa = 334, batteryChargeStatus = status,
                     isChargingStatusAvailable = true, isPowerConnected = status == BatteryChargeStatus.CHARGING
                 )
                 val rendered = provider.createRemoteViews(context, snapshot.copy(telemetry = telemetry))
@@ -379,10 +381,10 @@ class WidgetProviderRemoteViewsTest {
                 val bitmap = (image.drawable as BitmapDrawable).bitmap
                 assertTrue("Gauge bitmap axis exceeds 512px", bitmap.width <= 512 && bitmap.height <= 512)
                 assertEquals((42f * context.resources.displayMetrics.density).toInt(), bitmap.width)
-                assertEquals((71f * context.resources.displayMetrics.density).toInt(), bitmap.height)
+                assertEquals((76f * context.resources.displayMetrics.density).toInt(), bitmap.height)
                 assertEquals("Gauge width at $level% / $status", 42f,
                     image.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-                assertEquals("Gauge height at $level% / $status", 71f,
+                assertEquals("Gauge height at $level% / $status", 76f,
                     image.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
                 listOf(
                     bitmap.getPixel(0, 0), bitmap.getPixel(bitmap.width - 1, 0),
@@ -395,10 +397,10 @@ class WidgetProviderRemoteViewsTest {
                     android.graphics.Color.alpha(bitmap.getPixel(bitmap.width / 2, 0)) > 0)
                 assertTrue("Bottom outline missing at $level% / $status",
                     android.graphics.Color.alpha(bitmap.getPixel(bitmap.width / 2, bitmap.height - 1)) > 0)
-                if (level == 100) {
-                    assertTrue("Full level fill missing at $level% / $status",
-                        android.graphics.Color.alpha(bitmap.getPixel(bitmap.width / 2, bitmap.height / 2)) > 0)
-                }
+                val fillColor = resolveWidgetBatteryRingColor(null, status, WidgetPalette.fallback().accent)
+                val fillPixel = bitmap.getPixel(bitmap.width / 2, bitmap.height * 3 / 4)
+                if (level in 20..100) assertEquals("Fill missing at $level% / $status", fillColor, fillPixel)
+                else assertFalse("Unexpected fill at $level% / $status", fillPixel == fillColor)
             }
         }
     }
@@ -652,9 +654,21 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         val density = context.resources.displayMetrics.density
         assertEquals(42f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
-        assertEquals(71f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
+        assertEquals(76f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
         assertEquals(19f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
+    }
+
+    @Config(sdk = [30])
+    @Test fun precisionGaugeApi30UsesHostOptionsAndIntrinsicBitmapSizing() {
+        val id = 959
+        setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, 180, 164, maxWidth = 180, maxHeight = 164)
+        val view = PrecisionTelemetryWidgetProvider().createRemoteViews(context, snapshot, id, WidgetConfig())
+            .apply(context, FrameLayout(context))
+        val image = view.findViewById<ImageView>(R.id.battery_tank)
+        val bitmap = (image.drawable as BitmapDrawable).bitmap
+        assertEquals(51, (bitmap.width / context.resources.displayMetrics.density).toInt())
+        assertEquals(94, (bitmap.height / context.resources.displayMetrics.density).toInt())
     }
 
     @Test fun cardTapUsesConfiguredDestinationAndGearRemainsSeparate() {
