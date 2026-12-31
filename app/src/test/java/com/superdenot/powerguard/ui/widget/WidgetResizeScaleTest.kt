@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.util.SizeF
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -76,8 +77,11 @@ class WidgetResizeScaleTest {
         val density = context.resources.displayMetrics.density
         val precision = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
         val tank = precision.findViewById<ImageView>(R.id.battery_tank)
-        assertEquals((42f * density).toInt(), tank.layoutParams.width)
-        assertEquals((71f * density).toInt(), tank.layoutParams.height)
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, tank.layoutParams.width)
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, tank.layoutParams.height)
+        assertEquals((60f * density).toInt(), tank.maxWidth)
+        assertEquals((112f * density).toInt(), tank.maxHeight)
+        assertTrue(tank.adjustViewBounds)
         val footer = precision.findViewById<TextView>(R.id.battery_updated_at)
         assertEquals(14f * density, footer.layoutParams.height.toFloat(), 0.5f)
         assertTrue(!footer.includeFontPadding)
@@ -98,12 +102,30 @@ class WidgetResizeScaleTest {
         assertEquals(LinearLayout.HORIZONTAL, rootRow.orientation)
         val tankContainer = rootRow.getChildAt(1) as android.widget.FrameLayout
         val tankParams = tank.layoutParams as android.widget.FrameLayout.LayoutParams
-        assertTrue(tankParams.gravity and android.view.Gravity.CENTER_VERTICAL != 0)
+        assertTrue(tankParams.gravity and android.view.Gravity.CENTER != 0)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, tankContainer.layoutParams.height)
+        assertEquals((4f * density).toInt(), (tankContainer.layoutParams as android.widget.LinearLayout.LayoutParams).topMargin)
+        assertEquals((4f * density).toInt(), (tankContainer.layoutParams as android.widget.LinearLayout.LayoutParams).bottomMargin)
         assertEquals(R.id.battery_tank_container, tankContainer.id)
         assertEquals(tankContainer.id, (tank.parent as View).id)
         assertEquals(60f, WidgetResizeScale.scaledDimensionDp(42, 1.8f, 60), 0.001f)
         assertEquals(118f, WidgetResizeScale.scaledDimensionDp(74, 1.8f, 118), 0.001f)
     }
+    @Test fun precisionGaugeDimensionsStayWithinHostAwareEnvelope() {
+        listOf(104 to 110, 180 to 164, 180 to 185, 180 to 260, 220 to 300).forEach { (width, height) ->
+            val size = precisionGaugeDimensions(Bundle().apply {
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, width)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height)
+            }, sdkInt = 30)
+            assertTrue(size.widthDp in 42..60)
+            assertTrue(size.heightDp in 76..112)
+            assertTrue(size.widthDp.toFloat() / size.heightDp in 0.50f..0.60f)
+            assertTrue(size.widthDp * 4 <= 512 && size.heightDp * 4 <= 512)
+        }
+    }
+
     @Test fun maxHeightOptionControlsPortraitResizeScale() {
         val options = Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
