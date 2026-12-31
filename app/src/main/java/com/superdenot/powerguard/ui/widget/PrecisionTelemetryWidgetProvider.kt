@@ -23,7 +23,6 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val effective = config.forProvider(javaClass.name)
         val t = snapshot.telemetry.normalizedForDisplay()
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, t.temperatureCelsius).palette
-        val charging = t.batteryChargeStatus == BatteryChargeStatus.CHARGING || (t.batteryChargeStatus == BatteryChargeStatus.FULL && t.isPowerConnected)
         val currentValue = t.currentMa?.let {
             WidgetTelemetryFormatter.currentForStatus(it, t.batteryChargeStatus, t.isPowerConnected, compact = true)
         } ?: "Menghitung..."
