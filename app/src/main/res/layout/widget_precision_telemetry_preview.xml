@@ -4,7 +4,7 @@
  android:minWidth="104dp" android:minHeight="110dp" android:background="#FF172231" android:orientation="vertical">
  <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:gravity="center_vertical"
   android:orientation="horizontal" android:clipChildren="false" android:clipToPadding="false"
-  android:paddingStart="10dp" android:paddingEnd="8dp" android:paddingTop="4dp">
+  android:paddingStart="10dp" android:paddingEnd="8dp" android:paddingTop="6dp">
   <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical"
    android:text="SPG BATERAI" android:textColor="#FFF8FAFC" android:textSize="10dp" android:textStyle="bold" android:maxLines="1" android:ellipsize="none"/>
   <TextView android:layout_width="28dp" android:layout_height="28dp" android:gravity="center" android:padding="4dp"
@@ -22,6 +22,6 @@
   <ImageView android:layout_width="42dp" android:layout_height="71dp" android:layout_gravity="center_vertical" android:layout_marginStart="2dp"
    android:src="@drawable/ic_widget_battery_capsule" android:contentDescription="@null"/>
  </LinearLayout>
- <TextView android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center" android:paddingBottom="2dp"
+ <TextView android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center" android:paddingBottom="2dp" android:translationY="-3dp"
   android:text="17:52" android:textColor="#FFCBD5E1" android:textSize="9.5dp" android:maxLines="1" android:ellipsize="none" android:includeFontPadding="false"/>
 </LinearLayout>
