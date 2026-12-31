@@ -276,8 +276,9 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
         assertEquals("+1850 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
         val tank = view.findViewById<View>(R.id.battery_tank)
-        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, tank.layoutParams.width)
-        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, tank.layoutParams.height)
+        // API 31+ RemoteViews applies explicit runtime dimensions; XML wrap_content is checked separately.
+        assertEquals(42, tank.layoutParams.width)
+        assertEquals(76, tank.layoutParams.height)
         val tankBitmap = (tank as ImageView).drawable as BitmapDrawable
         assertEquals(42f, tankBitmap.bitmap.width / density, 0.5f)
         assertEquals(76f, tankBitmap.bitmap.height / density, 0.5f)
@@ -662,16 +663,21 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
     }
 
-    @Config(sdk = [30])
-    @Test fun precisionGaugeApi30UsesHostOptionsAndIntrinsicBitmapSizing() {
-        val id = 959
-        setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, 180, 164, maxWidth = 180, maxHeight = 164)
-        val view = PrecisionTelemetryWidgetProvider().createRemoteViews(context, snapshot, id, WidgetConfig())
-            .apply(context, FrameLayout(context))
-        val image = view.findViewById<ImageView>(R.id.battery_tank)
-        val bitmap = (image.drawable as BitmapDrawable).bitmap
-        assertEquals(51, (bitmap.width / context.resources.displayMetrics.density).toInt())
-        assertEquals(94, (bitmap.height / context.resources.displayMetrics.density).toInt())
+    @Test fun precisionGaugeApi30UsesPortraitOptionsAndIntrinsicXmlSizing() {
+        val options = android.os.Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 220)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 164)
+        }
+        // Exercise the API 30 option contract without requiring Robolectric's API 30 SDK jar.
+        assertEquals(PrecisionGaugeDimensions(51, 94), precisionGaugeDimensions(options, sdkInt = 30))
+
+        val xmlView = LayoutInflater.from(context).inflate(R.layout.widget_precision_telemetry, null)
+        val image = xmlView.findViewById<ImageView>(R.id.battery_tank)
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, image.layoutParams.width)
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, image.layoutParams.height)
+        assertTrue(image.adjustViewBounds)
     }
 
     @Test fun cardTapUsesConfiguredDestinationAndGearRemainsSeparate() {

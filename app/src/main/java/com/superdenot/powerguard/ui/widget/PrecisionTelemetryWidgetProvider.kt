@@ -85,13 +85,20 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
 internal data class PrecisionGaugeDimensions(val widthDp: Int, val heightDp: Int)
 
 internal fun precisionGaugeDimensions(options: Bundle, sdkInt: Int = Build.VERSION.SDK_INT): PrecisionGaugeDimensions {
-    // Before API 31, MIN_* is the portrait footprint; MAX_* is the landscape alternative, not the active width.
-    var hostWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 104).coerceAtLeast(104)
-    var hostHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110).coerceAtLeast(110)
+    // API 30 and lower: portrait uses MIN_WIDTH × MAX_HEIGHT.
+    var hostWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 104)
+        .takeIf { it > 0 }?.coerceAtLeast(104) ?: 104
+    var hostHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110)
+        .takeIf { it > 0 }?.coerceAtLeast(110) ?: 110
     if (sdkInt >= Build.VERSION_CODES.S) {
         @Suppress("DEPRECATION")
         val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
-        val active = sizes?.maxByOrNull { it.width * it.height }
+            .orEmpty()
+            .filter { it.width > 0f && it.height > 0f }
+        // Prefer a reported portrait footprint; use the largest valid size only when no portrait exists.
+        val active = sizes.filter { it.height >= it.width }
+            .maxByOrNull { it.width * it.height }
+            ?: sizes.maxByOrNull { it.width * it.height }
         if (active != null) {
             hostWidthDp = maxOf(hostWidthDp, active.width.roundToInt())
             hostHeightDp = maxOf(hostHeightDp, active.height.roundToInt())

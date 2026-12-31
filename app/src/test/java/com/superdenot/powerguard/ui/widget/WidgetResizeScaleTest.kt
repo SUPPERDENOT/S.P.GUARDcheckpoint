@@ -133,6 +133,35 @@ class WidgetResizeScaleTest {
         }
     }
 
+    @Test fun precisionGaugeApi30UsesMaxHeightForPortraitAndKeepsSafeFallback() {
+        val portrait = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 220)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 185)
+        }
+        assertEquals(PrecisionGaugeDimensions(60, 112), precisionGaugeDimensions(portrait, sdkInt = 30))
+
+        val compact = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 104)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 135)
+        }
+        assertEquals(PrecisionGaugeDimensions(42, 76), precisionGaugeDimensions(compact, sdkInt = 30))
+        assertEquals(PrecisionGaugeDimensions(42, 76), precisionGaugeDimensions(Bundle(), sdkInt = 30))
+    }
+
+    @Test fun precisionGaugeApi31PrefersPortraitSizeOverLargerLandscapeArea() {
+        val options = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 104)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 135)
+            putParcelableArrayList(
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(SizeF(280f, 180f), SizeF(180f, 185f))
+            )
+        }
+        assertEquals(PrecisionGaugeDimensions(60, 112), precisionGaugeDimensions(options, sdkInt = 31))
+    }
+
     @Test fun precisionGaugeApi31UsesReportedWidgetSize() {
         val size = precisionGaugeDimensions(Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 104)

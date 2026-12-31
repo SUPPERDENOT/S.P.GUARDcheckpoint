@@ -1,3 +1,11 @@
+## 2027-01-01 — SPG BATERAI Portrait Gauge Follow-up
+- [x] Confirmed Run #2435 stack traces from artifact 18348710134: missing Robolectric Android 11 SDK JAR caused the API 30 test setup failure; split-card assertion expected WRAP_CONTENT (-2) after API 31+ RemoteViews applied runtime width 42.
+- [x] Changed API 30 portrait height source to OPTION_APPWIDGET_MAX_HEIGHT while retaining MIN_WIDTH and 104×110dp fallback.
+- [x] Added API 30 MAX_HEIGHT discrimination and safe fallback tests; API 31+ test prioritizes portrait OPTION_APPWIDGET_SIZES.
+- [x] Kept XML wrap_content / adjustViewBounds assertions and scoped no-ellipsis contract unchanged.
+- [ ] Exact-HEAD 3-job CI, JUnit XML, APK artifact and SHA-256: PENDING.
+- [ ] Samsung A50 API 30 physical launcher QA: PENDING.
+
 ## 2027-01-01 — SPG BATERAI Host-Aware Gauge Follow-up
 - [x] Verified branch base SHA `a61f630d90b596792c80038dee98648547efa5ad` before editing; only the approved SPG BATERAI files are in scope.
 - [x] Centered the tank container in the body with 4dp top/bottom margins and retained the 34dp header / 28×28dp Gear / 14dp footer / -3dp timestamp offset.

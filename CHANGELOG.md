@@ -1,3 +1,19 @@
+## 2027-01-01 — SPG BATERAI Portrait Gauge and CI Regression Follow-up
+
+### Changed
+- API 30 and lower now resolve portrait gauge dimensions from `OPTION_APPWIDGET_MIN_WIDTH × OPTION_APPWIDGET_MAX_HEIGHT`; the empty/invalid fallback remains 104×110dp.
+- API 31+ now prefers valid reported portrait `OPTION_APPWIDGET_SIZES` entries before falling back to the largest valid reported size.
+- Robolectric API 30 coverage now runs on the class's default SDK and directly exercises the API 30 sizing function, while separately checking the XML `wrap_content` / `adjustViewBounds` contract.
+- Corrected the split-card runtime geometry assertion: API 31+ RemoteViews applies 42×76dp explicit runtime dimensions even though the source XML remains `wrap_content`.
+- Added API 30 regression coverage distinguishing `MIN_HEIGHT` from `MAX_HEIGHT`, including 180×185dp → 60×112dp and 104×135dp → 42×76dp cases.
+
+### Verification
+- Run #2435 JUnit XML confirms the API 30 Robolectric SDK JAR was absent; the split-card assertion expected runtime `WRAP_CONTENT` (-2) but RemoteViews supplied width 42.
+- Exact-HEAD CI, JUnit XML, APK provenance and SHA-256: PENDING.
+- Samsung A50 / Android 11 physical launcher QA: PENDING.
+
+---
+
 ## 2027-01-01 — SPG BATERAI Host-Aware 2×2 Tank Gauge
 
 ### Changed
