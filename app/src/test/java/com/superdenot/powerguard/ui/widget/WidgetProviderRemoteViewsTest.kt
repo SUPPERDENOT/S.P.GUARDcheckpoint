@@ -276,11 +276,11 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
         assertEquals("+1850 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
         val tank = view.findViewById<View>(R.id.battery_tank)
-        assertEquals(40f, tank.layoutParams.width / density, 0.5f)
-        assertEquals(68f, tank.layoutParams.height / density, 0.5f)
+        assertEquals(42f, tank.layoutParams.width / density, 0.5f)
+        assertEquals(71f, tank.layoutParams.height / density, 0.5f)
         val tankContainer = view.findViewById<View>(R.id.battery_tank_container)
-        assertEquals(40f, tankContainer.layoutParams.width / density, 0.5f)
-        assertEquals(68f, tankContainer.layoutParams.height / density, 0.5f)
+        assertEquals(42f, tankContainer.layoutParams.width / density, 0.5f)
+        assertEquals(71f, tankContainer.layoutParams.height / density, 0.5f)
         assertEquals(19f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertEquals(8f, view.findViewById<TextView>(R.id.battery_status_line).textSize / density, 0.5f)
         assertEquals(7.5f, view.findViewById<TextView>(R.id.battery_current_line).textSize / density, 0.5f)
@@ -291,26 +291,30 @@ class WidgetProviderRemoteViewsTest {
         val stack = view.findViewById<View>(R.id.precision_content_stack)
         val header = view.findViewById<View>(R.id.precision_header_row)
         assertTrue(header.parent === stack)
-        assertEquals(5f, header.paddingTop / density, 0.5f)
-        assertEquals(6f, header.paddingStart / density, 0.5f)
+        assertEquals(28f, header.layoutParams.height / density, 0.5f)
+        assertEquals(4f, header.paddingTop / density, 0.5f)
+        assertEquals(10f, header.paddingStart / density, 0.5f)
         assertEquals(8f, header.paddingEnd / density, 0.5f)
+        val gear = view.findViewById<View>(R.id.widget_settings_button)
+        assertEquals(28f, gear.layoutParams.width / density, 0.5f)
+        assertEquals(28f, gear.layoutParams.height / density, 0.5f)
         val row = view.findViewById<android.widget.LinearLayout>(R.id.precision_content_row)
         assertTrue(row.parent === stack)
         assertEquals(android.widget.LinearLayout.HORIZONTAL, row.orientation)
         assertEquals(1f, (row.layoutParams as android.widget.LinearLayout.LayoutParams).topMargin / density, 0.5f)
         assertEquals(R.id.battery_tank_container, (row.getChildAt(1) as View).id)
         val tankParams = view.findViewById<View>(R.id.battery_tank_container).layoutParams as android.widget.LinearLayout.LayoutParams
-        assertEquals(4f, tankParams.marginStart / density, 0.5f)
-        assertEquals(2f, tankParams.marginEnd / density, 0.5f)
+        assertEquals(2f, tankParams.marginStart / density, 0.5f)
+        assertEquals(0f, tankParams.marginEnd / density, 0.5f)
         listOf(R.id.battery_status_line, R.id.battery_current_line, R.id.metric_line_one, R.id.metric_line_two).forEach { id ->
             val params = view.findViewById<View>(id).layoutParams as android.widget.LinearLayout.LayoutParams
             assertEquals("Telemetry row spacing for $id", 1f, params.topMargin / density, 0.5f)
         }
         val footer = view.findViewById<TextView>(R.id.battery_updated_at)
         assertEquals(Gravity.CENTER, footer.gravity)
-        assertEquals(18f, footer.layoutParams.height / density, 0.5f)
-        assertEquals(1f, footer.paddingTop / density, 0.5f)
-        assertEquals(1f, footer.paddingBottom / density, 0.5f)
+        assertEquals(14f, footer.layoutParams.height / density, 0.5f)
+        assertEquals(0f, footer.paddingTop / density, 0.5f)
+        assertEquals(2f, footer.paddingBottom / density, 0.5f)
         assertFalse(footer.includeFontPadding)
     }
 
@@ -361,7 +365,7 @@ class WidgetProviderRemoteViewsTest {
     fun precisionGaugeKeepsTerminalOutlineCornersAndFillInsideBitmapAtEveryLevel() {
         val provider = PrecisionTelemetryWidgetProvider()
         listOf(BatteryChargeStatus.CHARGING, BatteryChargeStatus.DISCHARGING).forEach { status ->
-            listOf(0, 1, 40, 99, 100).forEach { level ->
+            listOf(0, 5, 28, 50, 95, 100).forEach { level ->
                 val telemetry = snapshot.telemetry.copy(
                     batteryPercent = level, currentMa = 334, batteryChargeStatus = status,
                     isChargingStatusAvailable = true, isPowerConnected = status == BatteryChargeStatus.CHARGING
@@ -370,9 +374,9 @@ class WidgetProviderRemoteViewsTest {
                     .apply(context, FrameLayout(context))
                 val image = rendered.findViewById<ImageView>(R.id.battery_tank)
                 val bitmap = (image.drawable as BitmapDrawable).bitmap
-                assertEquals("Gauge width at $level% / $status", 40f,
+                assertEquals("Gauge width at $level% / $status", 42f,
                     image.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
-                assertEquals("Gauge height at $level% / $status", 68f,
+                assertEquals("Gauge height at $level% / $status", 71f,
                     image.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
                 listOf(
                     bitmap.getPixel(0, 0), bitmap.getPixel(bitmap.width - 1, 0),
