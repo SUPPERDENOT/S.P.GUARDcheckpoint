@@ -112,6 +112,13 @@ class WidgetResizeScaleTest {
         assertEquals(118f, WidgetResizeScale.scaledDimensionDp(74, 1.8f, 118), 0.001f)
     }
     @Test fun precisionGaugeDimensionsStayWithinHostAwareEnvelope() {
+        val portraitFallback = precisionGaugeDimensions(Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 104)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 122)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 135)
+        }, sdkInt = 30)
+        assertEquals(PrecisionGaugeDimensions(42, 76), portraitFallback)
         listOf(104 to 110, 180 to 164, 180 to 185, 180 to 260, 220 to 300).forEach { (width, height) ->
             val size = precisionGaugeDimensions(Bundle().apply {
                 putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
