@@ -322,15 +322,15 @@ class WidgetProviderRemoteViewsTest {
     @Test
     fun precisionWidgetShowsSignedCurrentAndAllFiveTelemetryLinesWithoutEllipsis() {
         val discharging = snapshot.copy(telemetry = snapshot.telemetry.copy(
-            batteryPercent = 40, currentMa = 334, batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
+            batteryPercent = 100, currentMa = 1500, batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
             isChargingStatusAvailable = true, isPowerConnected = false,
             temperatureCelsius = 37.8f, sohPercent = 97f
         ))
         val provider = PrecisionTelemetryWidgetProvider()
         val view = provider.createRemoteViews(context, discharging).apply(context, FrameLayout(context))
-        assertEquals("40%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
+        assertEquals("100%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
         assertEquals("Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
-        assertEquals("-334 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
+        assertEquals("-1500 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
         assertEquals("37.8 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 97%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
 
@@ -338,7 +338,7 @@ class WidgetProviderRemoteViewsTest {
             batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true
         ))
         val chargingView = provider.createRemoteViews(context, charging).apply(context, FrameLayout(context))
-        assertEquals("+334 mA", chargingView.findViewById<TextView>(R.id.battery_current_line).text.toString())
+        assertEquals("+1500 mA", chargingView.findViewById<TextView>(R.id.battery_current_line).text.toString())
 
         val calculating = discharging.copy(telemetry = discharging.telemetry.copy(currentMa = null))
         val calculatingView = provider.createRemoteViews(context, calculating).apply(context, FrameLayout(context))
