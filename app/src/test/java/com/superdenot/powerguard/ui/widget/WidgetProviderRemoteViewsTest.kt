@@ -355,6 +355,7 @@ class WidgetProviderRemoteViewsTest {
             val timestamp = rendered.findViewById<TextView>(R.id.battery_updated_at)
             assertEquals(View.VISIBLE, timestamp.visibility)
             assertTrue(timestamp.height > 0)
+            assertEquals(null, timestamp.ellipsize)
             assertTrue("Timestamp must retain HH:mm format: ${timestamp.text}",
                 timestamp.text.toString().matches(Regex("\\d{2}:\\d{2}")))
         }
@@ -374,6 +375,9 @@ class WidgetProviderRemoteViewsTest {
                     .apply(context, FrameLayout(context))
                 val image = rendered.findViewById<ImageView>(R.id.battery_tank)
                 val bitmap = (image.drawable as BitmapDrawable).bitmap
+                assertTrue("Gauge bitmap axis exceeds 512px", bitmap.width <= 512 && bitmap.height <= 512)
+                assertEquals((42f * context.resources.displayMetrics.density).toInt(), bitmap.width)
+                assertEquals((71f * context.resources.displayMetrics.density).toInt(), bitmap.height)
                 assertEquals("Gauge width at $level% / $status", 42f,
                     image.layoutParams.width / context.resources.displayMetrics.density, 0.5f)
                 assertEquals("Gauge height at $level% / $status", 71f,
