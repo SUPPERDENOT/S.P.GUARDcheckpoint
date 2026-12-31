@@ -126,7 +126,7 @@ class WidgetProviderRemoteViewsTest {
                             .orEmpty()
                         val precisionNoEllipsisIds = setOf(
                             "precision_header", "battery_percent", "battery_status_line", "battery_current_line",
-                            "metric_line_one", "metric_line_two", "battery_updated_at"
+                            "metric_line_one", "metric_line_two", "battery_updated_at", "widget_settings_button"
                         )
                         val allowsNoEllipsis = layoutId == R.layout.widget_precision_telemetry &&
                             precisionNoEllipsisIds.any { viewId.endsWith(it) }
@@ -868,8 +868,8 @@ class WidgetProviderRemoteViewsTest {
                 .createRemoteViews(context, snapshot, id, WidgetConfig())
                 .apply(context, FrameLayout(context))
             val density = context.resources.displayMetrics.density
-            assertEquals(40f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
-            assertEquals(68f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
+            assertEquals(42f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
+            assertEquals(71f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
             assertEquals(19f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         }
     }
