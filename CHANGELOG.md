@@ -9,9 +9,9 @@
 - Updated the SPG BATERAI design contract. Status Strip (CL2297), DIAGNOSTIK (CL2347), AKSESORIS (CL2361), InstrumentWidgetProvider.kt, and shared WidgetTankGaugeRenderer.kt remain read-only.
 
 ### Verification
-- Implementation commits: pending final branch-head review.
-- Focused tests, full JUnit suite, Debug APK, Anti-Slop UI Audit Gate, Changelog Validation, Build / Unit Tests / APK Provenance, and SHA-256: PENDING exact-HEAD CI.
-- Physical-device QA: PENDING; CI results do not substitute for launcher/device verification.
+- Runtime and test verification: CI Run #2385 (ID 52878238430) on commit 1388a7c1dc2478febc5e39bfb1ff67ffe4e1d3ee — all 3 jobs SUCCESS.
+- JUnit: 836 tests, 0 failures, 0 errors, 0 skipped.
+- Debug APK SHA-256: 62c72e87e25aa4b1e574ea556d60e630e75ae0d225a6c06e96c7a735732a07f6. Physical-device QA: PENDING; CI results do not substitute for launcher/device verification.
 
 ## 2026-12-30 — AKSESORIS Single-Device Unknown-Battery Icon Overlay
 
