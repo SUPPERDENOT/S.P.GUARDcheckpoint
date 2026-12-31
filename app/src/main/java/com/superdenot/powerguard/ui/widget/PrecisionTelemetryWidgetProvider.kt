@@ -11,6 +11,7 @@ import com.superdenot.powerguard.domain.model.BatteryChargeStatus
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** Fixed 2×2 two-column split card. The upright tank represents battery percentage only. */
 class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
@@ -26,8 +27,11 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val currentValue = t.currentMa?.let {
             WidgetTelemetryFormatter.currentForStatus(it, t.batteryChargeStatus, t.isPowerConnected, compact = true)
         } ?: "Menghitung..."
-        val tankW = 40
-        val tankH = 68
+        val density = context.resources.displayMetrics.density
+        val bitmapAxisLimitDp = (512f / density).toInt().coerceAtLeast(1)
+        // 42dp is the maximum slot after reserving 46dp for telemetry, 2dp gap, and 8dp right inset.
+        val tankW = minOf(42, bitmapAxisLimitDp)
+        val tankH = minOf((tankW / 0.588f).roundToInt(), bitmapAxisLimitDp)
         val percentSize = 19f
         val statusSize = 8f
         val currentSize = 7.5f
