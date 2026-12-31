@@ -24,21 +24,14 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val t = snapshot.telemetry.normalizedForDisplay()
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, t.temperatureCelsius).palette
         val charging = t.batteryChargeStatus == BatteryChargeStatus.CHARGING || (t.batteryChargeStatus == BatteryChargeStatus.FULL && t.isPowerConnected)
-        val etaSelection = effective.orderedVisibleMetrics().firstOrNull { it == WidgetMetric.CHARGING_ETA || it == WidgetMetric.BATTERY_ETA }
-        val etaCharging = etaSelection == WidgetMetric.CHARGING_ETA || (etaSelection == null && charging)
-        val etaCompatible = if (etaCharging) charging else !charging
-        val etaRaw = when { !etaCompatible -> WidgetTelemetryFormatter.PLACEHOLDER_DASH; etaCharging -> WidgetTelemetryFormatter.chargingEta(t); else -> WidgetTelemetryFormatter.batteryEta(t) }
-        val etaValue = when {
-            etaRaw == WidgetTelemetryFormatter.PLACEHOLDER_DASH || etaRaw == "Penuh" -> WidgetTelemetryFormatter.PLACEHOLDER_DASH
-            etaRaw == "Menghitung…" -> if ((etaCharging && t.isChargingEtaTracking) || (!etaCharging && t.batteryPercent != null && t.designCapacityMah != null)) "Menghitung…" else "—"
-            etaRaw in setOf("Nonaktif", "Mengisi daya") -> "—"
-            etaRaw.startsWith("~") -> etaRaw.removeSuffix(" penuh") + if (etaCharging) " penuh" else " tersisa"
-            else -> WidgetTelemetryFormatter.PLACEHOLDER_DASH
-        }
-        val tankW = 32
-        val tankH = 64
-        val percentSize = 21f
-        val statusSize = 8.5f
+        val currentValue = t.currentMa?.let {
+            WidgetTelemetryFormatter.currentForStatus(it, t.batteryChargeStatus, t.isPowerConnected, compact = true)
+        } ?: "Menghitung..."
+        val tankW = 40
+        val tankH = 68
+        val percentSize = 19f
+        val statusSize = 8f
+        val currentSize = 7.5f
         val detailSize = 8f
         val temperature = WidgetTelemetryFormatter.temperature(t.temperatureCelsius)
         val soh = t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" } ?: "SOH --%"
@@ -56,7 +49,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.precision_content_row, if (hasBatteryData) View.VISIBLE else View.GONE)
             setTextViewText(R.id.battery_percent, WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent))
             setTextViewText(R.id.battery_status_line, WidgetTelemetryFormatter.batteryChargeLabel(t))
-            setTextViewText(R.id.battery_eta_line, etaValue)
+            setTextViewText(R.id.battery_current_line, currentValue)
             setTextViewText(R.id.metric_line_one, temperature)
             setTextViewText(R.id.metric_line_two, soh)
             setViewVisibility(R.id.metric_line_one, View.VISIBLE)
@@ -65,7 +58,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setImageViewBitmap(R.id.battery_tank, WidgetTankGaugeRenderer.render(px(tankW),px(tankH),t.batteryPercent?.toFloat(),resolveWidgetBatteryRingColor(t.temperatureCelsius,t.batteryChargeStatus,palette.accent),palette.instrumentGaugeOutline(),density,cornerRadiusDp=8f,strokeWidthDp=1.5f))
             setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_DIP,percentSize)
             setTextViewTextSize(R.id.battery_status_line,TypedValue.COMPLEX_UNIT_DIP,statusSize)
-            setTextViewTextSize(R.id.battery_eta_line,TypedValue.COMPLEX_UNIT_DIP,detailSize)
+            setTextViewTextSize(R.id.battery_current_line,TypedValue.COMPLEX_UNIT_DIP,currentSize)
             setTextViewTextSize(R.id.metric_line_one,TypedValue.COMPLEX_UNIT_DIP,detailSize)
             setTextViewTextSize(R.id.metric_line_two,TypedValue.COMPLEX_UNIT_DIP,detailSize)
             setTextViewTextSize(R.id.widget_settings_button,TypedValue.COMPLEX_UNIT_DIP,16f)
