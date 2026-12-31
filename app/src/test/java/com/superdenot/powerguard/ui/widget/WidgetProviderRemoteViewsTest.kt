@@ -398,7 +398,7 @@ class WidgetProviderRemoteViewsTest {
                 assertTrue("Bottom outline missing at $level% / $status",
                     android.graphics.Color.alpha(bitmap.getPixel(bitmap.width / 2, bitmap.height - 1)) > 0)
                 val fillColor = resolveWidgetBatteryRingColor(null, status, WidgetPalette.fallback().accent)
-                val fillPixel = bitmap.getPixel(bitmap.width / 2, bitmap.height * 3 / 4)
+                val fillPixel = bitmap.getPixel(bitmap.width / 2, bitmap.height - 10)
                 if (level in 20..100) assertEquals("Fill missing at $level% / $status", fillColor, fillPixel)
                 else assertFalse("Unexpected fill at $level% / $status", fillPixel == fillColor)
             }
