@@ -1,3 +1,16 @@
+## 2027-01-01 — SPG BATERAI Host-Aware Percentage Typography
+
+### Changed
+- Kept the XML/preview fallback at 18dp bold sans-serif and selected runtime percentage size from the same resolved host dimensions used by the CL2436 gauge: 18dp below 150dp host height, otherwise the left-slot formula clamped to 18–28dp.
+- Added native-graphics coverage for 104×110dp → 18dp, 145×185dp → 24dp, and 160×185dp → 28dp. Compact fallback checks horizontal 100% fit only; expanded 2×2 cases verify 100%, Discharging, and SOH/footer clearance.
+- Updated the three Run #2439 stale 21dp assertions to the 18dp compact fallback expectation. No vertical geometry, widget metadata, shared renderer, or workflow change.
+
+### Verification
+- Source and focused test changes: committed; exact-HEAD 3-job CI, JUnit XML, Debug APK artifact and SHA-256: PENDING.
+- Samsung A50 / Android 11 physical launcher QA: PENDING.
+
+---
+
 ## 2027-01-01 — SPG BATERAI Left Column Reflow and Charging Animation Slot
 
 ### Changed

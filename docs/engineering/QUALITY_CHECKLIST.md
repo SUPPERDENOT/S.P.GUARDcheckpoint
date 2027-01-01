@@ -27,7 +27,7 @@
 ## 2026-12-31 — SPG BATERAI Fixed 2×2 Visual Refinement
 
 - [x] Header geometry updated to 34dp with 10dp start / 6dp top / 8dp end insets and a 28×28dp Gear target.
-- [x] Gauge increased to 42×71dp (ratio 0.592, nearest whole-dp fit to 0.588); provider caps bitmap axes at 512px and keeps the fixed 2×2 footprint.
+- [x] Historical 42×71dp gauge checkpoint superseded by CL2436 host-aware 42×76dp–60×112dp bounds (ratio corridor 0.50–0.60); fixed 2×2 metadata remains unchanged.
 - [x] Content column retains 6dp start inset; 2dp gauge gap and 8dp right inset preserve the telemetry slot. Footer is 14dp with a 3dp upward visual offset and 5dp bottom clearance.
 - [x] SPG-only regressions updated for geometry, header/gear, footer, no-ellipsis telemetry, and bitmap boundaries at 0/5/28/50/95/100% for charging/discharging.
 - [x] Protected metadata `resizeMode="none"`, `applyResizeScale()` no-op, shared renderers, and Status Strip / DIAGNOSTIK / AKSESORIS remain unchanged by scope.
@@ -37,7 +37,7 @@
 
 ## 2026-12-31 — SPG BATERAI Precision Telemetry Layout and Gauge Polish
 
-> Historical implementation checkpoint. Its initial 40×68dp / 4dp gap / 10dp right-inset / 18dp footer values are superseded by the current fixed-2×2 refinement immediately above (42×71dp / 2dp gap / 8dp right inset / 14dp footer).
+> Historical implementation checkpoint. Its initial 40×68dp / 4dp gap / 10dp right-inset / 18dp footer values are superseded by the CL2436 fixed-2×2 geometry reference above.
 
 - [x] Root cause verified: the 32×64dp tank occupied the narrow right slot; the left-side battery_eta_line rendered ETA rather than the requested signed current.
 - [x] Provider now renders normalized signed current and uses the requested Menghitung... fallback only when currentMa is null; zero remains 0 mA.

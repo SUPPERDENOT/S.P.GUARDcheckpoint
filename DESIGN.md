@@ -107,7 +107,7 @@ This contract supersedes earlier widget footprint notes for the four providers, 
 |---|---|---|---|
 | Tactical HUD | 4×1 default; 2×1 min | Horizontal only, 140–360dp; 48dp capsule root | Candidate width tiers <200 / 200–294 / ≥295dp; 2×1 hides tank, percentage, and Gear; 4×1 retains all three |
 | Telemetry Matrix / DIAGNOSTIK | 2×2 min; 4×2 max | Horizontal only, two rows fixed | 2–4 selected metrics, responsive Hero, theme-synced frame/dividers, HH:mm center-bottom |
-| Precision Telemetry | Fixed 2×2 | Resize disabled (`resizeMode="none"`) | 42×71dp width-capped tank; 34dp header; 14dp footer |
+| Precision Telemetry | Fixed 2×2 | Resize disabled (`resizeMode="none"`) | CL2436 host-aware tank 42×76dp–60×112dp; 34dp header; 14dp footer |
 | Bento Deck | Fixed 2×3 | Resize disabled | Bluetooth accessories only; 54dp focus ring or three linear capsule rows, HH:mm lower-left |
 
 Bento Deck never renders host-phone battery, SOH or DRAIN data. Bluetooth levels are valid only in 0..100; unknown levels show connected without a percentage. Connected devices are deduplicated and sorted by known battery level ascending, then unknown levels. Permission, adapter-off, previous-accessory and never-connected states remain distinct. Last accessory history uses widget SharedPreferences, not Room.

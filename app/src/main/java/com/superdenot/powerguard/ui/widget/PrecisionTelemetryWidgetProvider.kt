@@ -31,10 +31,13 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         } ?: "Menghitung..."
         val density = context.resources.displayMetrics.density
         val options = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId) else Bundle.EMPTY
-        val gaugeSize = precisionGaugeDimensions(options)
+        val hostSize = precisionHostDimensions(options)
+        val gaugeSize = precisionGaugeDimensions(hostSize)
         val tankW = gaugeSize.widthDp
         val tankH = gaugeSize.heightDp
-        val percentSize = 18f
+        val leftSlotDp = hostSize.widthDp - tankW - 15
+        val percentSizeDp = if (hostSize.heightDp < 150) 18
+            else ((leftSlotDp - 4) / 2.65f).toInt().coerceIn(18, 28)
         val statusSize = 8f
         val currentSize = 7.5f
         val detailSize = 8f
@@ -60,7 +63,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.metric_line_two, View.VISIBLE)
             setTextViewText(R.id.battery_updated_at, time)
             setImageViewBitmap(R.id.battery_tank, WidgetTankGaugeRenderer.render(px(tankW),px(tankH),t.batteryPercent?.toFloat(),resolveWidgetBatteryRingColor(t.temperatureCelsius,t.batteryChargeStatus,palette.accent),palette.instrumentGaugeOutline(),density,cornerRadiusDp=8f,strokeWidthDp=1.5f))
-            setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_DIP,percentSize)
+            setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_DIP,percentSizeDp.toFloat())
             setTextViewTextSize(R.id.battery_status_line,TypedValue.COMPLEX_UNIT_DIP,statusSize)
             setTextViewTextSize(R.id.battery_current_line,TypedValue.COMPLEX_UNIT_DIP,currentSize)
             setTextViewTextSize(R.id.metric_line_one,TypedValue.COMPLEX_UNIT_DIP,detailSize)
@@ -100,9 +103,10 @@ internal fun resolvePrecisionStatusColors(
     else -> PrecisionStatusColors(neutralTextColor, if (isDark) 0x26FFFFFF.toInt() else 0x260F172A.toInt())
 }
 
+internal data class PrecisionHostDimensions(val widthDp: Int, val heightDp: Int)
 internal data class PrecisionGaugeDimensions(val widthDp: Int, val heightDp: Int)
 
-internal fun precisionGaugeDimensions(options: Bundle, sdkInt: Int = Build.VERSION.SDK_INT): PrecisionGaugeDimensions {
+internal fun precisionHostDimensions(options: Bundle, sdkInt: Int = Build.VERSION.SDK_INT): PrecisionHostDimensions {
     // API 30 and lower: portrait uses MIN_WIDTH × MAX_HEIGHT.
     var hostWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 104)
         .takeIf { it > 0 }?.coerceAtLeast(104) ?: 104
@@ -122,10 +126,17 @@ internal fun precisionGaugeDimensions(options: Bundle, sdkInt: Int = Build.VERSI
             hostHeightDp = maxOf(hostHeightDp, active.height.roundToInt())
         }
     }
-    val bodyHeightDp = (hostHeightDp - 49).coerceAtLeast(1)
+    return PrecisionHostDimensions(hostWidthDp, hostHeightDp)
+}
+
+internal fun precisionGaugeDimensions(options: Bundle, sdkInt: Int = Build.VERSION.SDK_INT): PrecisionGaugeDimensions =
+    precisionGaugeDimensions(precisionHostDimensions(options, sdkInt))
+
+internal fun precisionGaugeDimensions(host: PrecisionHostDimensions): PrecisionGaugeDimensions {
+    val bodyHeightDp = (host.heightDp - 49).coerceAtLeast(1)
     val targetHeightDp = (bodyHeightDp * 0.82f).roundToInt().coerceIn(76, 112)
     val widthFromHeight = (42 + ((targetHeightDp - 76) / 2f).roundToInt()).coerceIn(42, 60)
-    val widthFromHost = (hostWidthDp - 62).coerceIn(42, 60)
+    val widthFromHost = (host.widthDp - 62).coerceIn(42, 60)
     val widthDp = minOf(widthFromHeight, widthFromHost)
     return PrecisionGaugeDimensions(widthDp, 76 + (widthDp - 42) * 2)
 }

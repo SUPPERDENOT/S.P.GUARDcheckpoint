@@ -288,7 +288,7 @@ class WidgetProviderRemoteViewsTest {
         val tankContainerParams = tankContainer.layoutParams as LinearLayout.LayoutParams
         assertEquals(4f, tankContainerParams.topMargin / density, 0.5f)
         assertEquals(4f, tankContainerParams.bottomMargin / density, 0.5f)
-        assertEquals(21f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+        assertEquals(18f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertFalse(view.findViewById<TextView>(R.id.battery_percent).includeFontPadding)
         assertEquals(8f, view.findViewById<TextView>(R.id.battery_status_line).textSize / density, 0.5f)
         assertEquals(7.5f, view.findViewById<TextView>(R.id.battery_current_line).textSize / density, 0.5f)
@@ -796,7 +796,7 @@ class WidgetProviderRemoteViewsTest {
         val density = context.resources.displayMetrics.density
         assertEquals(42f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
         assertEquals(76f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
-        assertEquals(21f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+        assertEquals(18f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
     }
 
@@ -1030,7 +1030,62 @@ class WidgetProviderRemoteViewsTest {
             val density = context.resources.displayMetrics.density
             assertEquals(42f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
             assertEquals(76f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
-            assertEquals(21f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+            assertEquals(18f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun precisionPercentAdaptsToHostWidthAndKeepsExpandedTelemetryClearOfFooter() {
+        val cases = listOf(
+            Triple(104, 110, 18f),
+            Triple(145, 185, 24f),
+            Triple(160, 185, 28f)
+        )
+        val discharging = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryPercent = 100,
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true,
+            isPowerConnected = false
+        ))
+        cases.forEachIndexed { index, (widthDp, heightDp, expectedSizeDp) ->
+            val id = 1200 + index
+            setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, widthDp, heightDp)
+            val view = PrecisionTelemetryWidgetProvider()
+                .createRemoteViews(context, discharging, id, WidgetConfig())
+                .apply(context, FrameLayout(context))
+            measureAndLayoutWidget(view, widthDp, heightDp)
+
+            val percent = view.findViewById<TextView>(R.id.battery_percent)
+            val status = view.findViewById<TextView>(R.id.battery_status_line)
+            val soh = view.findViewById<TextView>(R.id.metric_line_two)
+            val footer = view.findViewById<View>(R.id.battery_updated_at)
+            assertEquals(expectedSizeDp, percent.textSize / context.resources.displayMetrics.density, 0.5f)
+            assertEquals("100%", percent.text.toString())
+            assertEquals("Discharging", status.text.toString())
+            assertTrue("100% clipped at host ${widthDp}×${heightDp}dp",
+                percent.paint.measureText(percent.text.toString()) <= percent.width - percent.paddingLeft - percent.paddingRight + 0.5f)
+            if (heightDp > 110) {
+                assertTrue("Discharging clipped at host ${widthDp}×${heightDp}dp",
+                    status.paint.measureText(status.text.toString()) <= status.width - status.paddingLeft - status.paddingRight + 0.5f)
+                val statusBounds = android.graphics.Rect()
+                status.getLineBounds(0, statusBounds)
+                assertTrue("Discharging descender clipped at host ${widthDp}×${heightDp}dp",
+                    statusBounds.top >= 0 && statusBounds.bottom <= status.height)
+                val sohLocation = IntArray(2)
+                val footerLocation = IntArray(2)
+                soh.getLocationOnScreen(sohLocation)
+                footer.getLocationOnScreen(footerLocation)
+                val sohBottom = sohLocation[1] + soh.height
+                assertTrue("SOH overlaps footer at host ${widthDp}×${heightDp}dp: gap=${footerLocation[1] - sohBottom}px",
+                    sohBottom <= footerLocation[1])
+            } else {
+                val sohLocation = IntArray(2)
+                val footerLocation = IntArray(2)
+                soh.getLocationOnScreen(sohLocation)
+                footer.getLocationOnScreen(footerLocation)
+                println("SPG_COMPACT_VERTICAL_NOTE host=${widthDp}x${heightDp}dp sohFooterGapPx=${footerLocation[1] - (sohLocation[1] + soh.height)} (informational; compact fallback only)")
+            }
         }
     }
 
