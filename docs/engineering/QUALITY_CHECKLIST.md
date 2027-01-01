@@ -1,7 +1,7 @@
-## 2027-01-01 — SPG BATERAI SOH/Footer Clearance Follow-up
-- [x] Preserved CL2436 gauge sizing and geometry; changed only main telemetry column bottom padding from 4dp to 13dp in runtime and preview.
-- [x] Preserved host-aware percentage typography at 18dp / 24dp / 28dp and added native diagnostics for density, actual 100% width/margin, root/body/main heights, five telemetry TextView heights/bounds, footer top/y, and SOH/footer gap.
-- [x] Kept strict `gap >= 0px` assertions for both expanded hosts and made all three host cases execute before aggregated assertions.
+## 2027-01-01 — SPG BATERAI Root-Relative SOH/Footer Measurement Fix
+- [x] Restored 4dp main-column bottom padding in runtime and preview; preserved CL2436 gauge sizing and all other approved geometry.
+- [x] Replaced detached-view getLocationOnScreen() measurement with parent-chain root-relative coordinates including translationY; retained strict gap >= 0px assertions for 145×185dp and 160×185dp.
+- [x] Native diagnostics print density, 100% text width/slot/margin, root/body/main heights, five TextView bounds, SOH root bottom, footer root Y, tank-container bottom, and gap for all three hosts.
 - [ ] Exact-HEAD 3-job CI, JUnit XML (0 FAIL / 0 ERROR / 0 SKIPPED), Debug APK artifact and SHA-256: PENDING.
 - [ ] Physical launcher QA: PENDING.
 

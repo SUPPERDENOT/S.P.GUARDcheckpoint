@@ -1,9 +1,9 @@
-## 2027-01-01 — SPG BATERAI SOH/Footer Clearance and Native Geometry Diagnostics
+## 2027-01-01 — SPG BATERAI Root-Relative SOH/Footer Measurement Fix
 
 ### Fixed
-- Increased only the SPG BATERAI main telemetry column bottom padding from 4dp to 13dp in runtime and preview. The existing 34dp header, tank container center_vertical alignment and 4dp tank margins, 14dp footer, and -3dp footer translation remain unchanged.
-- Kept host-aware battery percentage sizing at 18dp / 24dp / 28dp; native graphics now records actual 100% text width, available slot/margin, density, root/body/main heights, each telemetry TextView's bounds/height/line count, footer top/y, and SOH-to-footer gap for all three host sizes.
-- The expanded 145×185dp and 160×185dp cases retain a strict non-negative SOH/footer gap assertion. The test accumulates failures so all host cases execute and emit diagnostics before failing.
+- Restored the SPG BATERAI main telemetry column bottom padding to 4dp in runtime and preview. The 34dp header, tank container center_vertical alignment and 4dp tank margins, 14dp footer, and -3dp footer translation remain unchanged.
+- Kept host-aware battery percentage sizing at 18dp / 24dp / 28dp. Native graphics records actual 100% text width, available slot/margin, density, root/body/main heights, five telemetry TextView bounds/heights/line counts, and root-relative SOH/footer/tank-container positions for all three host sizes. Root-relative traversal includes footer translationY; detached-view getLocationOnScreen() is no longer used.
+- The expanded 145×185dp and 160×185dp cases retain a strict non-negative root-relative SOH/footer gap assertion. The test accumulates failures so all host cases execute and emit diagnostics before failing.
 
 ### Verification
 - Exact-HEAD CI, JUnit XML, Debug APK provenance and SHA-256: PENDING.

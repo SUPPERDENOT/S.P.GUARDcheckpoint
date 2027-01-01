@@ -95,6 +95,17 @@ class WidgetProviderRemoteViewsTest {
         })
     }
 
+    private fun rootRelativeY(view: View, root: View): Float {
+        var current: View? = view
+        var y = 0f
+        while (current != null && current !== root) {
+            y += current.top + current.translationY
+            current = current.parent as? View
+        }
+        check(current === root) { "View is not a descendant of the requested root" }
+        return y
+    }
+
     private fun collectTextValues(view: View): List<String> = when (view) {
         is TextView -> listOf(view.text.toString())
         is ViewGroup -> (0 until view.childCount).flatMap { collectTextValues(view.getChildAt(it)) }
@@ -318,7 +329,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(5f, row.paddingStart / density, 0.5f)
         val mainColumn = view.findViewById<LinearLayout>(R.id.precision_main_row)
         assertEquals(4f, mainColumn.paddingTop / density, 0.5f)
-        assertEquals(13f, mainColumn.paddingBottom / density, 0.5f)
+        assertEquals(4f, mainColumn.paddingBottom / density, 0.5f)
         assertEquals(8, mainColumn.childCount)
         val divider = view.findViewById<View>(R.id.precision_status_divider)
         assertEquals(1f, divider.layoutParams.height / density, 0.5f)
@@ -399,7 +410,7 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(left.indexOfChild(status) + 1, left.indexOfChild(divider))
             assertEquals(3f, (divider.layoutParams as LinearLayout.LayoutParams).topMargin / context.resources.displayMetrics.density, 0.5f)
             assertEquals(4f, left.paddingTop / context.resources.displayMetrics.density, 0.5f)
-            assertEquals(13f, left.paddingBottom / context.resources.displayMetrics.density, 0.5f)
+            assertEquals(4f, left.paddingBottom / context.resources.displayMetrics.density, 0.5f)
             val contentRow = left.parent as LinearLayout
             assertEquals(5f, contentRow.paddingStart / context.resources.displayMetrics.density, 0.5f)
             listOf(R.id.precision_middle_spacer, R.id.precision_bottom_spacer).forEach { id ->
@@ -1067,15 +1078,14 @@ class WidgetProviderRemoteViewsTest {
             val metric = view.findViewById<TextView>(R.id.metric_line_one)
             val soh = view.findViewById<TextView>(R.id.metric_line_two)
             val footer = view.findViewById<View>(R.id.battery_updated_at)
+            val tankContainer = view.findViewById<View>(R.id.battery_tank_container)
             val textWidthPx = percent.paint.measureText(percent.text.toString())
             val textSlotPx = percent.width - percent.paddingLeft - percent.paddingRight
             val textMarginPx = textSlotPx - textWidthPx
-            val sohLocation = IntArray(2)
-            val footerLocation = IntArray(2)
-            soh.getLocationOnScreen(sohLocation)
-            footer.getLocationOnScreen(footerLocation)
-            val sohScreenBottom = sohLocation[1] + soh.height
-            val gapPx = footerLocation[1] - sohScreenBottom
+            val sohRootBottomPx = rootRelativeY(soh, root) + soh.height
+            val footerRootYPx = rootRelativeY(footer, root)
+            val tankContainerBottomPx = rootRelativeY(tankContainer, root) + tankContainer.height
+            val gapPx = footerRootYPx - sohRootBottomPx
             fun geometry(label: String, child: View): String {
                 val lines = (child as? TextView)?.lineCount ?: 0
                 return "$label{top=${child.top},bottom=${child.bottom},y=${child.y},height=${child.height},lines=$lines}"
@@ -1087,7 +1097,8 @@ class WidgetProviderRemoteViewsTest {
                     "${geometry("percent", percent)} ${geometry("status", status)} " +
                     "${geometry("current", current)} ${geometry("metric_line_one", metric)} ${geometry("SOH", soh)} " +
                     "footer{top=${footer.top},y=${footer.y},height=${footer.height}} " +
-                    "sohScreenBottomPx=$sohScreenBottom footerScreenYPx=${footerLocation[1]} gapPx=$gapPx"
+                    "sohRootBottomPx=$sohRootBottomPx footerRootYPx=$footerRootYPx " +
+                    "tankContainerBottomPx=$tankContainerBottomPx gapPx=$gapPx"
             )
 
             if (kotlin.math.abs(percent.textSize / density - expectedSizeDp) > 0.5f) {
