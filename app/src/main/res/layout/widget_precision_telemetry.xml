@@ -97,6 +97,8 @@
                 android:gravity="top"
                 android:clipChildren="false"
                 android:clipToPadding="false"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
                 android:orientation="vertical">
                 <TextView
                     android:id="@+id/battery_percent"
@@ -104,7 +106,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-condensed"
                     android:text="--%"
-                    android:textSize="22sp"
+                    android:textSize="21dp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="none"
@@ -120,14 +122,10 @@
                     android:ellipsize="none"
                     android:includeFontPadding="false" />
                 <FrameLayout
-                    android:id="@+id/precision_top_spacer"
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
-                <FrameLayout
                     android:id="@+id/precision_status_divider"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
+                    android:layout_marginTop="3dp"
                     android:background="#26FFFFFF"
                     android:importantForAccessibility="no" />
                 <FrameLayout

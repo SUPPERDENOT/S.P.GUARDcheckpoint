@@ -34,7 +34,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val gaugeSize = precisionGaugeDimensions(options)
         val tankW = gaugeSize.widthDp
         val tankH = gaugeSize.heightDp
-        val percentSize = 22f
+        val percentSize = 21f
         val statusSize = 8f
         val currentSize = 7.5f
         val detailSize = 8f
@@ -60,7 +60,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.metric_line_two, View.VISIBLE)
             setTextViewText(R.id.battery_updated_at, time)
             setImageViewBitmap(R.id.battery_tank, WidgetTankGaugeRenderer.render(px(tankW),px(tankH),t.batteryPercent?.toFloat(),resolveWidgetBatteryRingColor(t.temperatureCelsius,t.batteryChargeStatus,palette.accent),palette.instrumentGaugeOutline(),density,cornerRadiusDp=8f,strokeWidthDp=1.5f))
-            setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_SP,percentSize)
+            setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_DIP,percentSize)
             setTextViewTextSize(R.id.battery_status_line,TypedValue.COMPLEX_UNIT_DIP,statusSize)
             setTextViewTextSize(R.id.battery_current_line,TypedValue.COMPLEX_UNIT_DIP,currentSize)
             setTextViewTextSize(R.id.metric_line_one,TypedValue.COMPLEX_UNIT_DIP,detailSize)

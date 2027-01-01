@@ -288,7 +288,7 @@ class WidgetProviderRemoteViewsTest {
         val tankContainerParams = tankContainer.layoutParams as LinearLayout.LayoutParams
         assertEquals(4f, tankContainerParams.topMargin / density, 0.5f)
         assertEquals(4f, tankContainerParams.bottomMargin / density, 0.5f)
-        assertEquals(22f, view.findViewById<TextView>(R.id.battery_percent).textSize / context.resources.displayMetrics.scaledDensity, 0.5f)
+        assertEquals(21f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertFalse(view.findViewById<TextView>(R.id.battery_percent).includeFontPadding)
         assertEquals(8f, view.findViewById<TextView>(R.id.battery_status_line).textSize / density, 0.5f)
         assertEquals(7.5f, view.findViewById<TextView>(R.id.battery_current_line).textSize / density, 0.5f)
@@ -315,10 +315,17 @@ class WidgetProviderRemoteViewsTest {
         val tankParams = view.findViewById<View>(R.id.battery_tank_container).layoutParams as android.widget.LinearLayout.LayoutParams
         assertEquals(2f, tankParams.marginStart / density, 0.5f)
         assertEquals(0f, tankParams.marginEnd / density, 0.5f)
+        assertEquals(5f, row.paddingStart / density, 0.5f)
+        val mainColumn = view.findViewById<LinearLayout>(R.id.precision_main_row)
+        assertEquals(4f, mainColumn.paddingTop / density, 0.5f)
+        assertEquals(4f, mainColumn.paddingBottom / density, 0.5f)
+        assertEquals(8, mainColumn.childCount)
         val divider = view.findViewById<View>(R.id.precision_status_divider)
         assertEquals(1f, divider.layoutParams.height / density, 0.5f)
+        assertEquals(3f, (divider.layoutParams as LinearLayout.LayoutParams).topMargin / density, 0.5f)
         assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, divider.importantForAccessibility)
-        listOf(R.id.precision_top_spacer, R.id.precision_middle_spacer, R.id.precision_bottom_spacer).forEach { spacerId ->
+        assertEquals(mainColumn.indexOfChild(view.findViewById(R.id.battery_status_line)) + 1, mainColumn.indexOfChild(divider))
+        listOf(R.id.precision_middle_spacer, R.id.precision_bottom_spacer).forEach { spacerId ->
             val spacer = view.findViewById<View>(spacerId)
             assertTrue(spacer is FrameLayout)
             val params = spacer.layoutParams as LinearLayout.LayoutParams
@@ -388,7 +395,14 @@ class WidgetProviderRemoteViewsTest {
             assertNotNull("Divider must inflate", divider)
             assertEquals(1f, divider.layoutParams.height / context.resources.displayMetrics.density, 0.5f)
             assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, divider.importantForAccessibility)
-            listOf(R.id.precision_top_spacer, R.id.precision_middle_spacer, R.id.precision_bottom_spacer).forEach { id ->
+            val status = root.findViewById<TextView>(R.id.battery_status_line)
+            assertEquals(left.indexOfChild(status) + 1, left.indexOfChild(divider))
+            assertEquals(3f, (divider.layoutParams as LinearLayout.LayoutParams).topMargin / context.resources.displayMetrics.density, 0.5f)
+            assertEquals(4f, left.paddingTop / context.resources.displayMetrics.density, 0.5f)
+            assertEquals(4f, left.paddingBottom / context.resources.displayMetrics.density, 0.5f)
+            val contentRow = left.parent as LinearLayout
+            assertEquals(5f, contentRow.paddingStart / context.resources.displayMetrics.density, 0.5f)
+            listOf(R.id.precision_middle_spacer, R.id.precision_bottom_spacer).forEach { id ->
                 val spacer = root.findViewById<View>(id)
                 assertTrue(spacer is FrameLayout)
                 val params = spacer.layoutParams as LinearLayout.LayoutParams
@@ -399,6 +413,29 @@ class WidgetProviderRemoteViewsTest {
         val remote = PrecisionTelemetryWidgetProvider().createRemoteViews(context, snapshot)
             .apply(context, FrameLayout(context))
         assertNotNull(remote.findViewById<View>(R.id.precision_status_divider))
+    }
+
+    @Test
+    fun precisionPercentUsesLargestVerifiedFontCandidateFor47DpSlot() {
+        val density = context.resources.displayMetrics.density
+        val slotWidthPx = 47f * density
+        fun width(typeface: android.graphics.Typeface, sizeDp: Float): Float =
+            TextPaint().apply { this.typeface = typeface; textSize = sizeDp * density }.measureText("100%")
+        val regular = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        val condensed = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
+        val regular22 = width(regular, 22f)
+        val regular23 = width(regular, 23f)
+        val regular24 = width(regular, 24f)
+        val condensed22 = width(condensed, 22f)
+        val condensed21 = width(condensed, 21f)
+        println("SPG_PERCENT_WIDTHS_47DP regular22=$regular22 regular23=$regular23 regular24=$regular24 condensed22=$condensed22 condensed21=$condensed21 slot=$slotWidthPx")
+        assertTrue("Regular 22dp 100% must not clip the 47dp slot", regular22 > slotWidthPx)
+        assertTrue("Regular 23dp 100% must not clip the 47dp slot", regular23 > slotWidthPx)
+        assertTrue("Regular 24dp 100% must not clip the 47dp slot", regular24 > slotWidthPx)
+        assertTrue("Condensed 21dp 100% must fit the 47dp slot", condensed21 <= slotWidthPx)
+        val percent = render(PrecisionTelemetryWidgetProvider()).findViewById<TextView>(R.id.battery_percent)
+        assertEquals(21f, percent.textSize / density, 0.5f)
+        assertEquals(condensed, percent.typeface)
     }
 
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -437,6 +474,11 @@ class WidgetProviderRemoteViewsTest {
             }
             val divider = rendered.findViewById<View>(R.id.precision_status_divider)
             val percent = rendered.findViewById<TextView>(R.id.battery_percent)
+            if (rendered === view) {
+                assertEquals("100%", percent.text.toString())
+                assertEquals("Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
+                assertEquals(47f, percent.width / context.resources.displayMetrics.density, 0.5f)
+            }
             val status = rendered.findViewById<TextView>(R.id.battery_status_line)
             val current = rendered.findViewById<TextView>(R.id.battery_current_line)
             val temperature = rendered.findViewById<TextView>(R.id.metric_line_one)
@@ -446,7 +488,9 @@ class WidgetProviderRemoteViewsTest {
             assertTrue("Current must remain below divider", current.top >= divider.bottom - 1)
             assertTrue("Current and temperature must not overlap", current.bottom <= temperature.top + 1)
             assertTrue("Temperature and SOH must not overlap", temperature.bottom <= soh.top + 1)
-            assertTrue("SOH must remain within the content row", soh.bottom <= rendered.findViewById<View>(R.id.precision_content_row).bottom)
+            val contentRow = rendered.findViewById<View>(R.id.precision_content_row)
+            assertTrue("SOH must clear the 4dp bottom inset", soh.bottom <= contentRow.bottom - 4f * context.resources.displayMetrics.density + 1f)
+            assertTrue("SOH must remain above the translated footer", soh.bottom <= rendered.findViewById<View>(R.id.battery_updated_at).top + 1)
             val timestamp = rendered.findViewById<TextView>(R.id.battery_updated_at)
             assertEquals(View.VISIBLE, timestamp.visibility)
             assertTrue(timestamp.height > 0)
@@ -746,7 +790,7 @@ class WidgetProviderRemoteViewsTest {
         val density = context.resources.displayMetrics.density
         assertEquals(42f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
         assertEquals(76f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
-        assertEquals(22f, view.findViewById<TextView>(R.id.battery_percent).textSize / context.resources.displayMetrics.scaledDensity, 0.5f)
+        assertEquals(21f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
     }
 
@@ -980,7 +1024,7 @@ class WidgetProviderRemoteViewsTest {
             val density = context.resources.displayMetrics.density
             assertEquals(42f, view.findViewById<View>(R.id.battery_tank).layoutParams.width / density, 0.5f)
             assertEquals(76f, view.findViewById<View>(R.id.battery_tank).layoutParams.height / density, 0.5f)
-            assertEquals(22f, view.findViewById<TextView>(R.id.battery_percent).textSize / context.resources.displayMetrics.scaledDensity, 0.5f)
+            assertEquals(21f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         }
     }
 

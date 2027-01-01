@@ -1,8 +1,9 @@
 ## 2027-01-01 — SPG BATERAI Left Column Reflow and Charging Slot
-- [x] Reflowed the SPG BATERAI left column with three weighted FrameLayout spacers; no raw View or Space tags are used.
-- [x] Added a separate 1dp accessibility-hidden divider slot; status text remains present and no animation/timer was introduced.
-- [x] Increased battery percentage to 22sp bold condensed text with font padding disabled and retained a minimum 46dp text slot at the 104dp width basis.
-- [x] Added tests for runtime/preview inflation, spacer weights, divider geometry/accessibility, Charging/Discharging/Unknown colors, and 100% / Discharging layout at 104×110dp.
+- [x] Reflowed the SPG BATERAI left column with exactly two weighted FrameLayout spacers; no raw View or Space tags are used.
+- [x] Anchored the separate 1dp divider immediately below status with a 3dp top gap and kept its ID/accessibility behavior stable for future charging animation work.
+- [x] Matched runtime/preview inset geometry (5dp start; 4dp top/bottom main-column padding) while retaining tank clearances and -3dp footer translation.
+- [x] Compared regular 22dp–24dp and condensed 22dp 100% widths at 47dp; selected 21dp bold condensed DIP text to avoid clipping and font-scale dependence.
+- [x] Added layout-measurement coverage for 100% + Discharging at 104×110dp, two-spacer structure, divider adjacency, and SOH/footer clearance.
 - [ ] Exact-HEAD 3-job CI, JUnit XML, Debug APK artifact and SHA-256: PENDING.
 - [ ] Samsung A50 API 30 physical launcher QA: PENDING.
 
