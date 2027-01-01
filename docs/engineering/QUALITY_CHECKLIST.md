@@ -1,8 +1,8 @@
 ## 2027-01-01 — SPG BATERAI Hero %, Instrument Detail Rows and Thermal Divider
 - [x] Added host-height/width hero sizing and a separate scaled percent span; runtime and preview retain one-line no-ellipsis text and tabular numerals.
-- [x] Added colored status dot and thermal amber divider override at ≥41.0°C without changing Charging/Discharging text polarity.
+- [x] Added colored status dot for left slots ≥55dp; omitted only the dot below 55dp while preserving canonical status text and state color. Thermal amber divider override at ≥41.0°C leaves electrical-status text color unchanged.
 - [x] Added distinct current, temperature, voltage, signed power, optional valid charging ETA, and SOH rows using existing snapshot fields/formatters.
-- [x] Extended scoped no-ellipsis IDs only for the SPG BATERAI runtime layout and added Native Graphics host/thermal/ETA coverage.
+- [x] Extended scoped no-ellipsis IDs only for the SPG BATERAI runtime layout; Native Graphics coverage checks all four footprints, with ETA visible at 160×185dp and fallback 104×110dp limited to one-line status and 100% slot fit.
 - [ ] Exact-HEAD 3-job CI, JUnit XML (0 FAIL / 0 ERROR / 0 SKIPPED), Debug APK artifact and SHA-256: PENDING.
 - [ ] Physical launcher QA, including API 30 Samsung A50: PENDING.
 

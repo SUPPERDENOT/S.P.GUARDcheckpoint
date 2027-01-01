@@ -491,7 +491,9 @@ class WidgetProviderRemoteViewsTest {
             temperatureCelsius = 37.8f, sohPercent = 97f
         ))
         val provider = PrecisionTelemetryWidgetProvider()
-        val view = provider.createRemoteViews(context, discharging).apply(context, FrameLayout(context))
+        val widgetId = 1190
+        setWidgetOptions(widgetId, PrecisionTelemetryWidgetProvider::class.java, 145, 185)
+        val view = provider.createRemoteViews(context, discharging, widgetId).apply(context, FrameLayout(context))
         assertEquals("100%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
         assertEquals("● Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("-1500 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
@@ -504,15 +506,15 @@ class WidgetProviderRemoteViewsTest {
         val charging = discharging.copy(telemetry = discharging.telemetry.copy(
             batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true
         ))
-        val chargingView = provider.createRemoteViews(context, charging).apply(context, FrameLayout(context))
+        val chargingView = provider.createRemoteViews(context, charging, widgetId).apply(context, FrameLayout(context))
         assertEquals("+1500 mA", chargingView.findViewById<TextView>(R.id.battery_current_line).text.toString())
 
         val calculating = discharging.copy(telemetry = discharging.telemetry.copy(currentMa = null))
-        val calculatingView = provider.createRemoteViews(context, calculating).apply(context, FrameLayout(context))
+        val calculatingView = provider.createRemoteViews(context, calculating, widgetId).apply(context, FrameLayout(context))
         assertEquals("Menghitung...", calculatingView.findViewById<TextView>(R.id.battery_current_line).text.toString())
 
         listOf(view, chargingView, calculatingView).forEach { rendered ->
-            measureAndLayoutWidget(rendered, widthDp = 104, heightDp = 110)
+            measureAndLayoutWidget(rendered, widthDp = 145, heightDp = 185)
             listOf(R.id.battery_percent, R.id.battery_status_line, R.id.battery_current_line,
                 R.id.metric_line_one, R.id.metric_line_volt, R.id.metric_line_watt, R.id.metric_line_two).forEach { id ->
                 val text = rendered.findViewById<TextView>(id)
@@ -524,7 +526,7 @@ class WidgetProviderRemoteViewsTest {
             if (rendered === view) {
                 assertEquals("100%", percent.text.toString())
                 assertEquals("● Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
-                assertEquals(47f, percent.width / context.resources.displayMetrics.density, 0.5f)
+                assertEquals(70f, percent.width / context.resources.displayMetrics.density, 0.5f)
                 assertTrue("100% must retain at least 2dp horizontal safety margin", percent.layout.getLineWidth(0) <= percent.width - 2f * context.resources.displayMetrics.density)
             }
             val status = rendered.findViewById<TextView>(R.id.battery_status_line)
@@ -1087,7 +1089,7 @@ class WidgetProviderRemoteViewsTest {
         )
         val failures = mutableListOf<String>()
         cases.forEachIndexed { index, (widthDp, heightDp, expectedSizeDp) ->
-            val chargingCase = heightDp == 170 || (widthDp == 145 && heightDp == 185)
+            val chargingCase = heightDp == 170 || heightDp == 185
             val thermal = widthDp == 145 && heightDp == 185
             val telemetry = snapshot.telemetry.copy(
                 batteryPercent = 100,
@@ -1144,6 +1146,13 @@ class WidgetProviderRemoteViewsTest {
                     "${geometry("temperature", temperature)} ${geometry("volt", voltage)} ${geometry("watt", watt)} ${geometry("eta", eta)} ${geometry("SOH", soh)} " +
                     "sohRootBottomPx=$sohRootBottomPx footerRootYPx=$footerRootYPx tankContainerBottomPx=$tankContainerBottomPx gapPx=$gapPx"
             )
+
+            if (widthDp == 104) {
+                if (text100WidthPx > textSlotPx + 0.5f) failures += "100% exceeds fallback slot at 104×110: text=$text100WidthPx slot=$textSlotPx"
+                if (status.lineCount != 1) failures += "battery_status_line must remain one line at 104×110 (lines=${status.lineCount})"
+                if (status.text.toString() != "Discharging") failures += "104×110 fallback must omit only the status dot: ${status.text}"
+                return@forEachIndexed
+            }
 
             if (kotlin.math.abs(percent.textSize / density - expectedSizeDp) > 0.5f) failures += "hero size mismatch at $widthDp×$heightDp"
             if (percent.text.toString() != "100%") failures += "100% missing at $widthDp×$heightDp"

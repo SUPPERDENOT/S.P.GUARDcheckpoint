@@ -41,6 +41,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val gaugeSize = precisionGaugeDimensions(hostSize)
         val tankW = gaugeSize.widthDp
         val tankH = gaugeSize.heightDp
+        val leftSlotDp = hostSize.widthDp - tankW - 15
         val percentSizeDp = when {
             hostSize.widthDp <= 104 || hostSize.heightDp <= 110 -> 18
             hostSize.heightDp < 180 -> 24
@@ -84,8 +85,12 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
                 if (percentIndex >= 0) setSpan(RelativeSizeSpan(percentScale), percentIndex, percentIndex + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             val statusLabel = WidgetTelemetryFormatter.batteryChargeLabel(t)
-            val statusText = SpannableString("● $statusLabel").apply {
-                setSpan(ForegroundColorSpan(statusColors.textColor), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val statusText = if (leftSlotDp < 55) {
+                SpannableString(statusLabel)
+            } else {
+                SpannableString("● $statusLabel").apply {
+                    setSpan(ForegroundColorSpan(statusColors.textColor), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
             }
             setTextViewText(R.id.battery_percent, percent)
             setTextViewText(R.id.battery_status_line, statusText)
