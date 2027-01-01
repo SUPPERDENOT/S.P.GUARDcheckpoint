@@ -1,3 +1,11 @@
+## 2027-01-01 — SPG BATERAI Left Column Reflow and Charging Slot
+- [x] Reflowed the SPG BATERAI left column with three weighted FrameLayout spacers; no raw View or Space tags are used.
+- [x] Added a separate 1dp accessibility-hidden divider slot; status text remains present and no animation/timer was introduced.
+- [x] Increased battery percentage to 22sp bold condensed text with font padding disabled and retained a minimum 46dp text slot at the 104dp width basis.
+- [x] Added tests for runtime/preview inflation, spacer weights, divider geometry/accessibility, Charging/Discharging/Unknown colors, and 100% / Discharging layout at 104×110dp.
+- [ ] Exact-HEAD 3-job CI, JUnit XML, Debug APK artifact and SHA-256: PENDING.
+- [ ] Samsung A50 API 30 physical launcher QA: PENDING.
+
 ## 2027-01-01 — SPG BATERAI Portrait Gauge Follow-up
 - [x] Confirmed Run #2435 stack traces from artifact 18348710134: missing Robolectric Android 11 SDK JAR caused the API 30 test setup failure; split-card assertion expected WRAP_CONTENT (-2) after API 31+ RemoteViews applied runtime width 42.
 - [x] Changed API 30 portrait height source to OPTION_APPWIDGET_MAX_HEIGHT while retaining MIN_WIDTH and 104×110dp fallback.

@@ -34,7 +34,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val gaugeSize = precisionGaugeDimensions(options)
         val tankW = gaugeSize.widthDp
         val tankH = gaugeSize.heightDp
-        val percentSize = 19f
+        val percentSize = 22f
         val statusSize = 8f
         val currentSize = 7.5f
         val detailSize = 8f
@@ -60,7 +60,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setViewVisibility(R.id.metric_line_two, View.VISIBLE)
             setTextViewText(R.id.battery_updated_at, time)
             setImageViewBitmap(R.id.battery_tank, WidgetTankGaugeRenderer.render(px(tankW),px(tankH),t.batteryPercent?.toFloat(),resolveWidgetBatteryRingColor(t.temperatureCelsius,t.batteryChargeStatus,palette.accent),palette.instrumentGaugeOutline(),density,cornerRadiusDp=8f,strokeWidthDp=1.5f))
-            setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_DIP,percentSize)
+            setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_SP,percentSize)
             setTextViewTextSize(R.id.battery_status_line,TypedValue.COMPLEX_UNIT_DIP,statusSize)
             setTextViewTextSize(R.id.battery_current_line,TypedValue.COMPLEX_UNIT_DIP,currentSize)
             setTextViewTextSize(R.id.metric_line_one,TypedValue.COMPLEX_UNIT_DIP,detailSize)
@@ -68,7 +68,11 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewTextSize(R.id.widget_settings_button,TypedValue.COMPLEX_UNIT_DIP,16f)
             setViewVisibility(R.id.widget_settings_button,View.VISIBLE)
             setTextColor(R.id.precision_header,palette.foreground); setTextColor(R.id.widget_settings_button,palette.accent)
-            setTextColor(R.id.battery_percent,palette.foreground); setTextColor(R.id.battery_status_line,palette.secondary)
+            val statusColors = resolvePrecisionStatusColors(
+                WidgetTelemetryFormatter.batteryChargeLabel(t), palette.isDark, palette.secondary
+            )
+            setTextColor(R.id.battery_percent,palette.foreground); setTextColor(R.id.battery_status_line,statusColors.textColor)
+            setInt(R.id.precision_status_divider, "setBackgroundColor", statusColors.dividerColor)
             setTextColor(R.id.battery_current_line,palette.secondary); setTextColor(R.id.metric_line_one,palette.foreground)
             setTextColor(R.id.metric_line_two,palette.foreground); setTextColor(R.id.battery_updated_at,palette.secondary)
             // API 30 uses bitmap intrinsic dimensions; RemoteViews dimension actions require API 31+.
@@ -80,6 +84,20 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         }
     }
     override fun applyResizeScale(views: RemoteViews, scale: WidgetResizeScale.Scale) = Unit
+}
+
+internal data class PrecisionStatusColors(val textColor: Int, val dividerColor: Int)
+
+internal fun resolvePrecisionStatusColors(
+    statusLabel: String,
+    isDark: Boolean,
+    neutralTextColor: Int
+): PrecisionStatusColors = when (statusLabel) {
+    "Charging" -> if (isDark) PrecisionStatusColors(0xFF4ADE80.toInt(), 0x664ADE80.toInt())
+        else PrecisionStatusColors(0xFF166534.toInt(), 0x33166534.toInt())
+    "Discharging" -> if (isDark) PrecisionStatusColors(0xFF38BDF8.toInt(), 0x33FFFFFF.toInt())
+        else PrecisionStatusColors(0xFF075985.toInt(), 0x330F172A.toInt())
+    else -> PrecisionStatusColors(neutralTextColor, if (isDark) 0x26FFFFFF.toInt() else 0x260F172A.toInt())
 }
 
 internal data class PrecisionGaugeDimensions(val widthDp: Int, val heightDp: Int)

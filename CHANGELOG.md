@@ -1,3 +1,17 @@
+## 2027-01-01 — SPG BATERAI Left Column Reflow and Charging Animation Slot
+
+### Changed
+- Reflowed the SPG BATERAI left column with three weighted FrameLayout spacers so percentage/status sit at the top, current/temperature occupy the middle, and SOH anchors the bottom beside the tank.
+- Added a dedicated 1dp precision_status_divider FrameLayout with accessibility disabled. It is a passive color slot only; no charging animation, timer, or new lifecycle was introduced.
+- Increased the percentage to 22sp bold condensed text with font padding disabled; reduced the content-row start inset to 5dp to preserve the left text slot at the 104dp basis.
+- Added theme-aware Charging / Discharging / Unknown status and divider colors plus regressions for weighted RemoteViews-safe spacers, divider geometry/accessibility, and 100% / Discharging minimum-footprint text bounds.
+
+### Verification
+- Implementation and regression tests: committed; exact-HEAD CI / JUnit XML / APK provenance: PENDING.
+- Samsung A50 / Android 11 physical launcher QA: PENDING.
+
+---
+
 ## 2027-01-01 — SPG BATERAI Portrait Gauge and CI Regression Follow-up
 
 ### Changed

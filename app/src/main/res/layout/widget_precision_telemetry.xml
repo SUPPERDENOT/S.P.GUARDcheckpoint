@@ -85,7 +85,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:layout_marginTop="1dp"
-            android:paddingStart="6dp"
+            android:paddingStart="5dp"
             android:paddingEnd="8dp"
             android:clipChildren="false"
             android:orientation="horizontal">
@@ -94,8 +94,9 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:gravity="center_vertical"
+                android:gravity="top"
                 android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical">
                 <TextView
                     android:id="@+id/battery_percent"
@@ -103,7 +104,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-condensed"
                     android:text="--%"
-                    android:textSize="19dp"
+                    android:textSize="22sp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="none"
@@ -118,6 +119,22 @@
                     android:maxLines="1"
                     android:ellipsize="none"
                     android:includeFontPadding="false" />
+                <FrameLayout
+                    android:id="@+id/precision_top_spacer"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+                <FrameLayout
+                    android:id="@+id/precision_status_divider"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#26FFFFFF"
+                    android:importantForAccessibility="no" />
+                <FrameLayout
+                    android:id="@+id/precision_middle_spacer"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
                 <TextView
                     android:id="@+id/battery_current_line"
                     android:layout_width="match_parent"
@@ -138,6 +155,11 @@
                     android:maxLines="1"
                     android:ellipsize="none"
                     android:includeFontPadding="false" />
+                <FrameLayout
+                    android:id="@+id/precision_bottom_spacer"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
                 <TextView
                     android:id="@+id/metric_line_two"
                     android:layout_width="match_parent"
