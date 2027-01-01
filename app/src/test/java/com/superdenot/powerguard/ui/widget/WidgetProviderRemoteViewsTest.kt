@@ -318,7 +318,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(5f, row.paddingStart / density, 0.5f)
         val mainColumn = view.findViewById<LinearLayout>(R.id.precision_main_row)
         assertEquals(4f, mainColumn.paddingTop / density, 0.5f)
-        assertEquals(4f, mainColumn.paddingBottom / density, 0.5f)
+        assertEquals(13f, mainColumn.paddingBottom / density, 0.5f)
         assertEquals(8, mainColumn.childCount)
         val divider = view.findViewById<View>(R.id.precision_status_divider)
         assertEquals(1f, divider.layoutParams.height / density, 0.5f)
@@ -399,7 +399,7 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(left.indexOfChild(status) + 1, left.indexOfChild(divider))
             assertEquals(3f, (divider.layoutParams as LinearLayout.LayoutParams).topMargin / context.resources.displayMetrics.density, 0.5f)
             assertEquals(4f, left.paddingTop / context.resources.displayMetrics.density, 0.5f)
-            assertEquals(4f, left.paddingBottom / context.resources.displayMetrics.density, 0.5f)
+            assertEquals(13f, left.paddingBottom / context.resources.displayMetrics.density, 0.5f)
             val contentRow = left.parent as LinearLayout
             assertEquals(5f, contentRow.paddingStart / context.resources.displayMetrics.density, 0.5f)
             listOf(R.id.precision_middle_spacer, R.id.precision_bottom_spacer).forEach { id ->
@@ -1048,6 +1048,7 @@ class WidgetProviderRemoteViewsTest {
             isChargingStatusAvailable = true,
             isPowerConnected = false
         ))
+        val failures = mutableListOf<String>()
         cases.forEachIndexed { index, (widthDp, heightDp, expectedSizeDp) ->
             val id = 1200 + index
             setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, widthDp, heightDp)
@@ -1056,37 +1057,60 @@ class WidgetProviderRemoteViewsTest {
                 .apply(context, FrameLayout(context))
             measureAndLayoutWidget(view, widthDp, heightDp)
 
+            val density = context.resources.displayMetrics.density
+            val root = view.findViewById<View>(R.id.widget_root)
+            val body = view.findViewById<View>(R.id.precision_content_row)
+            val main = view.findViewById<View>(R.id.precision_main_row)
             val percent = view.findViewById<TextView>(R.id.battery_percent)
             val status = view.findViewById<TextView>(R.id.battery_status_line)
+            val current = view.findViewById<TextView>(R.id.battery_current_line)
+            val metric = view.findViewById<TextView>(R.id.metric_line_one)
             val soh = view.findViewById<TextView>(R.id.metric_line_two)
             val footer = view.findViewById<View>(R.id.battery_updated_at)
-            assertEquals(expectedSizeDp, percent.textSize / context.resources.displayMetrics.density, 0.5f)
-            assertEquals("100%", percent.text.toString())
-            assertEquals("Discharging", status.text.toString())
-            assertTrue("100% clipped at host ${widthDp}×${heightDp}dp",
-                percent.paint.measureText(percent.text.toString()) <= percent.width - percent.paddingLeft - percent.paddingRight + 0.5f)
+            val textWidthPx = percent.paint.measureText(percent.text.toString())
+            val textSlotPx = percent.width - percent.paddingLeft - percent.paddingRight
+            val textMarginPx = textSlotPx - textWidthPx
+            val sohLocation = IntArray(2)
+            val footerLocation = IntArray(2)
+            soh.getLocationOnScreen(sohLocation)
+            footer.getLocationOnScreen(footerLocation)
+            val sohScreenBottom = sohLocation[1] + soh.height
+            val gapPx = footerLocation[1] - sohScreenBottom
+            fun geometry(label: String, child: View): String {
+                val lines = (child as? TextView)?.lineCount ?: 0
+                return "$label{top=${child.top},bottom=${child.bottom},y=${child.y},height=${child.height},lines=$lines}"
+            }
+            println(
+                "SPG_PRECISION_NATIVE host=${widthDp}x${heightDp}dp density=$density " +
+                    "percent=${expectedSizeDp}dp text100WidthPx=$textWidthPx slotWidthPx=$textSlotPx marginPx=$textMarginPx " +
+                    "rootHeightPx=${root.height} bodyHeightPx=${body.height} mainHeightPx=${main.height} " +
+                    "${geometry("percent", percent)} ${geometry("status", status)} " +
+                    "${geometry("current", current)} ${geometry("metric_line_one", metric)} ${geometry("SOH", soh)} " +
+                    "footer{top=${footer.top},y=${footer.y},height=${footer.height}} " +
+                    "sohScreenBottomPx=$sohScreenBottom footerScreenYPx=${footerLocation[1]} gapPx=$gapPx"
+            )
+
+            if (kotlin.math.abs(percent.textSize / density - expectedSizeDp) > 0.5f) {
+                failures += "host ${widthDp}×${heightDp}dp expected percent size ${expectedSizeDp}dp, actual ${percent.textSize / density}dp"
+            }
+            if (percent.text.toString() != "100%") failures += "host ${widthDp}×${heightDp}dp expected text 100%, actual '${percent.text}'"
+            if (status.text.toString() != "Discharging") failures += "host ${widthDp}×${heightDp}dp expected Discharging, actual '${status.text}'"
+            if (textMarginPx < 2f * density) {
+                failures += "100% safety margin below 2dp at host ${widthDp}×${heightDp}dp: margin=${textMarginPx}px density=$density"
+            }
             if (heightDp > 110) {
-                assertTrue("Discharging clipped at host ${widthDp}×${heightDp}dp",
-                    status.paint.measureText(status.text.toString()) <= status.width - status.paddingLeft - status.paddingRight + 0.5f)
+                if (status.paint.measureText(status.text.toString()) > status.width - status.paddingLeft - status.paddingRight + 0.5f) {
+                    failures += "Discharging clipped at host ${widthDp}×${heightDp}dp"
+                }
                 val statusBounds = android.graphics.Rect()
                 status.getLineBounds(0, statusBounds)
-                assertTrue("Discharging descender clipped at host ${widthDp}×${heightDp}dp",
-                    statusBounds.top >= 0 && statusBounds.bottom <= status.height)
-                val sohLocation = IntArray(2)
-                val footerLocation = IntArray(2)
-                soh.getLocationOnScreen(sohLocation)
-                footer.getLocationOnScreen(footerLocation)
-                val sohBottom = sohLocation[1] + soh.height
-                assertTrue("SOH overlaps footer at host ${widthDp}×${heightDp}dp: gap=${footerLocation[1] - sohBottom}px",
-                    sohBottom <= footerLocation[1])
-            } else {
-                val sohLocation = IntArray(2)
-                val footerLocation = IntArray(2)
-                soh.getLocationOnScreen(sohLocation)
-                footer.getLocationOnScreen(footerLocation)
-                println("SPG_COMPACT_VERTICAL_NOTE host=${widthDp}x${heightDp}dp sohFooterGapPx=${footerLocation[1] - (sohLocation[1] + soh.height)} (informational; compact fallback only)")
+                if (statusBounds.top < 0 || statusBounds.bottom > status.height) {
+                    failures += "Discharging descender clipped at host ${widthDp}×${heightDp}dp"
+                }
+                if (gapPx < 0) failures += "SOH overlaps footer at host ${widthDp}×${heightDp}dp: gap=${gapPx}px"
             }
         }
+        assertTrue(failures.joinToString(separator = "\n"), failures.isEmpty())
     }
 
     @Test

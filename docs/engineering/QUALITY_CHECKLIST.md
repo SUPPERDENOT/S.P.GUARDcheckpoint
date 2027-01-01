@@ -1,3 +1,10 @@
+## 2027-01-01 — SPG BATERAI SOH/Footer Clearance Follow-up
+- [x] Preserved CL2436 gauge sizing and geometry; changed only main telemetry column bottom padding from 4dp to 13dp in runtime and preview.
+- [x] Preserved host-aware percentage typography at 18dp / 24dp / 28dp and added native diagnostics for density, actual 100% width/margin, root/body/main heights, five telemetry TextView heights/bounds, footer top/y, and SOH/footer gap.
+- [x] Kept strict `gap >= 0px` assertions for both expanded hosts and made all three host cases execute before aggregated assertions.
+- [ ] Exact-HEAD 3-job CI, JUnit XML (0 FAIL / 0 ERROR / 0 SKIPPED), Debug APK artifact and SHA-256: PENDING.
+- [ ] Physical launcher QA: PENDING.
+
 ## 2027-01-01 — SPG BATERAI Left Column Reflow and Charging Slot
 - [x] Reflowed the SPG BATERAI left column with exactly two weighted FrameLayout spacers; no raw View or Space tags are used.
 - [x] Anchored the separate 1dp divider immediately below status with a 3dp top gap and kept its ID/accessibility behavior stable for future charging animation work.
