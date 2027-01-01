@@ -34,7 +34,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val gaugeSize = precisionGaugeDimensions(options)
         val tankW = gaugeSize.widthDp
         val tankH = gaugeSize.heightDp
-        val percentSize = 21f
+        val percentSize = 18f
         val statusSize = 8f
         val currentSize = 7.5f
         val detailSize = 8f

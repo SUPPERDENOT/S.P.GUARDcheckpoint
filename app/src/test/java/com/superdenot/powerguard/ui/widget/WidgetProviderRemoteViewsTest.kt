@@ -353,8 +353,8 @@ class WidgetProviderRemoteViewsTest {
         val discharging = resolvePrecisionStatusColors("Discharging", true, 0xFFCBD5E1.toInt())
         assertEquals(0xFF38BDF8.toInt(), discharging.textColor)
         assertEquals(0x33FFFFFF.toInt(), discharging.dividerColor)
-        val unknown = resolvePrecisionStatusColors("Unknown", true, 0xFF94A3B8.toInt())
-        assertEquals(0xFF94A3B8.toInt(), unknown.textColor)
+        val unknown = resolvePrecisionStatusColors("Unknown", true, 0xFFCBD5E1.toInt())
+        assertEquals(0xFFCBD5E1.toInt(), unknown.textColor)
         assertEquals(0x26FFFFFF.toInt(), unknown.dividerColor)
         val lightCharging = resolvePrecisionStatusColors("Charging", false, 0xFF334155.toInt())
         assertEquals(0xFF166534.toInt(), lightCharging.textColor)
@@ -415,27 +415,32 @@ class WidgetProviderRemoteViewsTest {
         assertNotNull(remote.findViewById<View>(R.id.precision_status_divider))
     }
 
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Test
-    fun precisionPercentUsesLargestVerifiedFontCandidateFor47DpSlot() {
+    fun precisionPercentUsesLargestSafeRegularFontFor47DpSlot() {
         val density = context.resources.displayMetrics.density
         val slotWidthPx = 47f * density
         fun width(typeface: android.graphics.Typeface, sizeDp: Float): Float =
-            TextPaint().apply { this.typeface = typeface; textSize = sizeDp * density }.measureText("100%")
+            TextPaint().apply {
+                this.typeface = typeface
+                textSize = sizeDp * density
+                isSubpixelText = true
+            }.measureText("100%")
         val regular = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-        val condensed = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
+        val regular18 = width(regular, 18f)
+        val regular19 = width(regular, 19f)
         val regular22 = width(regular, 22f)
         val regular23 = width(regular, 23f)
         val regular24 = width(regular, 24f)
-        val condensed22 = width(condensed, 22f)
-        val condensed21 = width(condensed, 21f)
-        println("SPG_PERCENT_WIDTHS_47DP regular22=$regular22 regular23=$regular23 regular24=$regular24 condensed22=$condensed22 condensed21=$condensed21 slot=$slotWidthPx")
-        assertTrue("Regular 22dp 100% must not clip the 47dp slot", regular22 > slotWidthPx)
-        assertTrue("Regular 23dp 100% must not clip the 47dp slot", regular23 > slotWidthPx)
-        assertTrue("Regular 24dp 100% must not clip the 47dp slot", regular24 > slotWidthPx)
-        assertTrue("Condensed 21dp 100% must fit the 47dp slot", condensed21 <= slotWidthPx)
+        println("SPG_PERCENT_WIDTHS_47DP regular18=$regular18 regular19=$regular19 regular22=$regular22 regular23=$regular23 regular24=$regular24 slot=$slotWidthPx")
+        assertTrue("Regular 22dp 100% exceeds the 47dp slot", regular22 > slotWidthPx)
+        assertTrue("Regular 23dp 100% exceeds the 47dp slot", regular23 > slotWidthPx)
+        assertTrue("Regular 24dp 100% exceeds the 47dp slot", regular24 > slotWidthPx)
+        assertTrue("Regular 19dp leaves less than the required safety margin", regular19 > 45f * density)
+        assertTrue("Regular 18dp must leave at least 2.5dp safety margin", regular18 <= 44.5f * density)
         val percent = render(PrecisionTelemetryWidgetProvider()).findViewById<TextView>(R.id.battery_percent)
-        assertEquals(21f, percent.textSize / density, 0.5f)
-        assertEquals(condensed, percent.typeface)
+        assertEquals(18f, percent.textSize / density, 0.5f)
+        assertEquals(regular, percent.typeface)
     }
 
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -478,6 +483,7 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals("100%", percent.text.toString())
                 assertEquals("Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
                 assertEquals(47f, percent.width / context.resources.displayMetrics.density, 0.5f)
+                assertTrue("100% must retain at least 2dp horizontal safety margin", percent.layout.getLineWidth(0) <= percent.width - 2f * context.resources.displayMetrics.density)
             }
             val status = rendered.findViewById<TextView>(R.id.battery_status_line)
             val current = rendered.findViewById<TextView>(R.id.battery_current_line)

@@ -2,7 +2,7 @@
 - [x] Reflowed the SPG BATERAI left column with exactly two weighted FrameLayout spacers; no raw View or Space tags are used.
 - [x] Anchored the separate 1dp divider immediately below status with a 3dp top gap and kept its ID/accessibility behavior stable for future charging animation work.
 - [x] Matched runtime/preview inset geometry (5dp start; 4dp top/bottom main-column padding) while retaining tank clearances and -3dp footer translation.
-- [x] Compared regular 22dp–24dp and condensed 22dp 100% widths at 47dp; selected 21dp bold condensed DIP text to avoid clipping and font-scale dependence.
+- [x] Compared non-condensed Roboto Bold 100% at 22dp, 23dp, and 24dp; all exceed the 47dp slot. Native-graphics measurement selects 18dp regular bold as the largest tested size with at least 2.5dp safety margin; 19dp leaves under 1dp. Runtime and preview use identical 18dp DIP text.
 - [x] Added layout-measurement coverage for 100% + Discharging at 104×110dp, two-spacer structure, divider adjacency, and SOH/footer clearance.
 - [ ] Exact-HEAD 3-job CI, JUnit XML, Debug APK artifact and SHA-256: PENDING.
 - [ ] Samsung A50 API 30 physical launcher QA: PENDING.

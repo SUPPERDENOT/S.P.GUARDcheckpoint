@@ -85,7 +85,7 @@ class WidgetResizeScaleTest {
         val footer = precision.findViewById<TextView>(R.id.battery_updated_at)
         assertEquals(14f * density, footer.layoutParams.height.toFloat(), 0.5f)
         assertTrue(!footer.includeFontPadding)
-        assertEquals(21f * density, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
+        assertEquals(18f * density, precision.findViewById<TextView>(R.id.battery_percent).textSize, 0.5f)
         val contentRow = precision.findViewById<LinearLayout>(R.id.precision_content_row)
         assertEquals(5f * density, contentRow.paddingStart.toFloat(), 0.5f)
         val mainColumn = precision.findViewById<LinearLayout>(R.id.precision_main_row)

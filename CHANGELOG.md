@@ -4,7 +4,7 @@
 - Reflowed the SPG BATERAI left column to exactly two weighted FrameLayout spacers: one between divider/current and one between temperature/SOH.
 - Anchored the separate 1dp precision_status_divider directly below status with a 3dp top gap; it remains accessibility-hidden and passive, with no animation, timer, or new lifecycle.
 - Matched runtime and preview geometry: 5dp content-row start inset and 4dp top/bottom padding on the main telemetry column, preserving the tank clearances and timestamp footer offset.
-- Compared 22dp–24dp regular and 22dp condensed 100% widths in the 47dp slot; selected 21dp bold condensed DIP sizing to avoid clipping and font-scale dependence. Added a real 104×110dp layout measurement for 100% + Discharging.
+- Compared non-condensed Roboto Bold 100% at 22dp, 23dp, and 24dp against the 47dp slot; all exceed the slot. Native-graphics measurement also verifies 18dp as the largest tested regular size that retains at least 2.5dp safety margin (19dp leaves under 1dp). Runtime and preview now use identical 18dp bold sans-serif DIP text with font padding disabled.
 
 ### Verification
 - Implementation and regression tests: committed; exact-HEAD CI / JUnit XML / APK provenance: PENDING.
