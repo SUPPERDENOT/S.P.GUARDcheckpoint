@@ -1,3 +1,11 @@
+## 2027-01-01 — SPG BATERAI Hero %, Instrument Detail Rows and Thermal Divider
+- [x] Added host-height/width hero sizing and a separate scaled percent span; runtime and preview retain one-line no-ellipsis text and tabular numerals.
+- [x] Added colored status dot and thermal amber divider override at ≥41.0°C without changing Charging/Discharging text polarity.
+- [x] Added distinct current, temperature, voltage, signed power, optional valid charging ETA, and SOH rows using existing snapshot fields/formatters.
+- [x] Extended scoped no-ellipsis IDs only for the SPG BATERAI runtime layout and added Native Graphics host/thermal/ETA coverage.
+- [ ] Exact-HEAD 3-job CI, JUnit XML (0 FAIL / 0 ERROR / 0 SKIPPED), Debug APK artifact and SHA-256: PENDING.
+- [ ] Physical launcher QA, including API 30 Samsung A50: PENDING.
+
 ## 2027-01-01 — SPG BATERAI Root-Relative SOH/Footer Measurement Fix
 - [x] Restored 4dp main-column bottom padding in runtime and preview; preserved CL2436 gauge sizing and all other approved geometry.
 - [x] Replaced detached-view getLocationOnScreen() measurement with parent-chain root-relative coordinates including translationY; retained strict gap >= 0px assertions for 145×185dp and 160×185dp.

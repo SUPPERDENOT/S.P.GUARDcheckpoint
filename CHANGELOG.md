@@ -1,3 +1,16 @@
+## 2027-01-01 — SPG BATERAI Hero Percentage, Instrument Detail Rows and Thermal Divider
+
+### Changed
+- Added host-aware SpannableString hero typography: 18dp / 0.55% at the 104×110dp fallback, 24dp / 0.55% below 180dp host height, 30dp / 0.52% at 145×185dp, and 34dp / 0.50% at 160×185dp.
+- Added a colored status dot and retained independent electrical-status text colors; divider alone switches to dark/light thermal amber at ≥41.0°C.
+- Split current, temperature, voltage, and signed power into separate one-line instrument rows; charging ETA uses the existing snapshot/formatter and is GONE unless a positive estimate is available while Charging.
+- Applied two-level numeric/label typography with tabular numerals and synchronized runtime/preview row order. Extended no-ellipsis checks only for the SPG BATERAI runtime layout.
+- Added Native Graphics coverage for the 104×110dp fallback and 145×170dp / 145×185dp / 160×185dp host cases, including ETA visibility, thermal colors, 100% width, and root-relative SOH/footer clearance.
+
+### Verification
+- Focused unit tests, full JUnit XML, exact-HEAD 3-job CI, Debug APK provenance and SHA-256: PENDING.
+- Physical launcher QA, including API 30 Samsung A50: PENDING.
+
 ## 2027-01-01 — SPG BATERAI Root-Relative SOH/Footer Measurement Fix
 
 ### Fixed

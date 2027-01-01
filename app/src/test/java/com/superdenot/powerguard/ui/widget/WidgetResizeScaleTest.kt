@@ -91,7 +91,7 @@ class WidgetResizeScaleTest {
         val mainColumn = precision.findViewById<LinearLayout>(R.id.precision_main_row)
         assertEquals(4f * density, mainColumn.paddingTop.toFloat(), 0.5f)
         assertEquals(4f * density, mainColumn.paddingBottom.toFloat(), 0.5f)
-        assertEquals(8, mainColumn.childCount)
+        assertEquals(11, mainColumn.childCount)
         val divider = precision.findViewById<View>(R.id.precision_status_divider)
         assertEquals(1f * density, divider.layoutParams.height.toFloat(), 0.5f)
         assertEquals(3f * density, (divider.layoutParams as LinearLayout.LayoutParams).topMargin.toFloat(), 0.5f)

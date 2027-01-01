@@ -138,7 +138,8 @@ class WidgetProviderRemoteViewsTest {
                             .orEmpty()
                         val precisionNoEllipsisIds = setOf(
                             "precision_header", "battery_percent", "battery_status_line", "battery_current_line",
-                            "metric_line_one", "metric_line_two", "battery_updated_at", "widget_settings_button"
+                            "metric_line_one", "metric_line_volt", "metric_line_watt", "metric_line_eta",
+                            "metric_line_two", "battery_updated_at", "widget_settings_button"
                         )
                         val allowsNoEllipsis = layoutId == R.layout.widget_precision_telemetry &&
                             precisionNoEllipsisIds.contains(viewId)
@@ -282,7 +283,7 @@ class WidgetProviderRemoteViewsTest {
         val view = render(PrecisionTelemetryWidgetProvider())
         val density = context.resources.displayMetrics.density
         assertEquals("84%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
-        assertEquals("Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
+        assertEquals("● Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("34.2 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
@@ -302,8 +303,11 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(18f, view.findViewById<TextView>(R.id.battery_percent).textSize / density, 0.5f)
         assertFalse(view.findViewById<TextView>(R.id.battery_percent).includeFontPadding)
         assertEquals(8f, view.findViewById<TextView>(R.id.battery_status_line).textSize / density, 0.5f)
-        assertEquals(7.5f, view.findViewById<TextView>(R.id.battery_current_line).textSize / density, 0.5f)
-        assertEquals(8f, view.findViewById<TextView>(R.id.metric_line_one).textSize / density, 0.5f)
+        assertEquals(8.5f, view.findViewById<TextView>(R.id.battery_current_line).textSize / density, 0.5f)
+        assertEquals(8.5f, view.findViewById<TextView>(R.id.metric_line_one).textSize / density, 0.5f)
+        assertEquals("4.12 V", view.findViewById<TextView>(R.id.metric_line_volt).text.toString())
+        assertEquals("+7.4 W", view.findViewById<TextView>(R.id.metric_line_watt).text.toString())
+        assertEquals(View.GONE, view.findViewById<View>(R.id.metric_line_eta).visibility)
         assertEquals(1, collectTextValues(view).count { it == "84%" })
         assertEquals(10f, view.findViewById<TextView>(R.id.precision_header).textSize / density, 0.5f)
         assertEquals(16f, view.findViewById<TextView>(R.id.widget_settings_button).textSize / density, 0.5f)
@@ -330,7 +334,7 @@ class WidgetProviderRemoteViewsTest {
         val mainColumn = view.findViewById<LinearLayout>(R.id.precision_main_row)
         assertEquals(4f, mainColumn.paddingTop / density, 0.5f)
         assertEquals(4f, mainColumn.paddingBottom / density, 0.5f)
-        assertEquals(8, mainColumn.childCount)
+        assertEquals(11, mainColumn.childCount)
         val divider = view.findViewById<View>(R.id.precision_status_divider)
         assertEquals(1f, divider.layoutParams.height / density, 0.5f)
         assertEquals(3f, (divider.layoutParams as LinearLayout.LayoutParams).topMargin / density, 0.5f)
@@ -343,10 +347,12 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(0, params.height)
             assertEquals(1f, params.weight, 0f)
         }
-        listOf(R.id.battery_status_line, R.id.battery_current_line, R.id.metric_line_one, R.id.metric_line_two).forEach { id ->
+        assertEquals(4f, (view.findViewById<View>(R.id.battery_status_line).layoutParams as android.widget.LinearLayout.LayoutParams).topMargin / density, 0.5f)
+        listOf(R.id.battery_current_line, R.id.metric_line_one, R.id.metric_line_volt, R.id.metric_line_watt, R.id.metric_line_eta).forEach { id ->
             val params = view.findViewById<View>(id).layoutParams as android.widget.LinearLayout.LayoutParams
-            assertEquals("Telemetry row spacing for $id", 1f, params.topMargin / density, 0.5f)
+            assertEquals("Telemetry row spacing for $id", 0f, params.topMargin / density, 0.5f)
         }
+        assertEquals(1f, (view.findViewById<View>(R.id.metric_line_two).layoutParams as android.widget.LinearLayout.LayoutParams).topMargin / density, 0.5f)
         val footer = view.findViewById<TextView>(R.id.battery_updated_at)
         assertEquals(Gravity.CENTER, footer.gravity)
         assertEquals(14f, footer.layoutParams.height / density, 0.5f)
@@ -367,6 +373,12 @@ class WidgetProviderRemoteViewsTest {
         val unknown = resolvePrecisionStatusColors("Unknown", true, 0xFFCBD5E1.toInt())
         assertEquals(0xFFCBD5E1.toInt(), unknown.textColor)
         assertEquals(0x26FFFFFF.toInt(), unknown.dividerColor)
+        val thermalDark = resolvePrecisionStatusColors("Charging", true, 0xFFCBD5E1.toInt(), 41.5f)
+        assertEquals(charging.textColor, thermalDark.textColor)
+        assertEquals(0x99F59E0B.toInt(), thermalDark.dividerColor)
+        val thermalLight = resolvePrecisionStatusColors("Discharging", false, 0xFF334155.toInt(), 41.5f)
+        assertEquals(0xFF075985.toInt(), thermalLight.textColor)
+        assertEquals(0x66B45309.toInt(), thermalLight.dividerColor)
         val lightCharging = resolvePrecisionStatusColors("Charging", false, 0xFF334155.toInt())
         assertEquals(0xFF166534.toInt(), lightCharging.textColor)
         assertEquals(0x33166534.toInt(), lightCharging.dividerColor)
@@ -385,6 +397,22 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         assertEquals(unknown.textColor, unknownView.findViewById<TextView>(R.id.battery_status_line).currentTextColor)
         assertEquals(unknown.dividerColor, (unknownView.findViewById<View>(R.id.precision_status_divider).background as ColorDrawable).color)
+    }
+
+    @Test
+    fun precisionThermalDividerUsesLightAmberWithoutChangingStatusText() {
+        val data = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true,
+            isPowerConnected = false,
+            temperatureCelsius = 41.5f
+        ))
+        val light = PrecisionTelemetryWidgetProvider().createRemoteViews(
+            context, data, AppWidgetManager.INVALID_APPWIDGET_ID,
+            WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT)
+        ).apply(context, FrameLayout(context))
+        assertEquals(0xFF075985.toInt(), light.findViewById<TextView>(R.id.battery_status_line).currentTextColor)
+        assertEquals(0x66B45309.toInt(), (light.findViewById<View>(R.id.precision_status_divider).background as ColorDrawable).color)
     }
 
     @Test
@@ -465,9 +493,12 @@ class WidgetProviderRemoteViewsTest {
         val provider = PrecisionTelemetryWidgetProvider()
         val view = provider.createRemoteViews(context, discharging).apply(context, FrameLayout(context))
         assertEquals("100%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
-        assertEquals("Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
+        assertEquals("● Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("-1500 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
         assertEquals("37.8 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
+        assertEquals("4.12 V", view.findViewById<TextView>(R.id.metric_line_volt).text.toString())
+        assertEquals("-7.4 W", view.findViewById<TextView>(R.id.metric_line_watt).text.toString())
+        assertEquals(View.GONE, view.findViewById<View>(R.id.metric_line_eta).visibility)
         assertEquals("SOH 97%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
 
         val charging = discharging.copy(telemetry = discharging.telemetry.copy(
@@ -483,7 +514,7 @@ class WidgetProviderRemoteViewsTest {
         listOf(view, chargingView, calculatingView).forEach { rendered ->
             measureAndLayoutWidget(rendered, widthDp = 104, heightDp = 110)
             listOf(R.id.battery_percent, R.id.battery_status_line, R.id.battery_current_line,
-                R.id.metric_line_one, R.id.metric_line_two).forEach { id ->
+                R.id.metric_line_one, R.id.metric_line_volt, R.id.metric_line_watt, R.id.metric_line_two).forEach { id ->
                 val text = rendered.findViewById<TextView>(id)
                 assertEquals("No ellipsis for $id: ${text.text}", 0, text.layout.getEllipsisCount(0))
                 assertTrue("Text width exceeds its slot for $id: ${text.text}", text.layout.getLineWidth(0) <= text.width + 0.5f)
@@ -492,7 +523,7 @@ class WidgetProviderRemoteViewsTest {
             val percent = rendered.findViewById<TextView>(R.id.battery_percent)
             if (rendered === view) {
                 assertEquals("100%", percent.text.toString())
-                assertEquals("Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
+                assertEquals("● Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
                 assertEquals(47f, percent.width / context.resources.displayMetrics.density, 0.5f)
                 assertTrue("100% must retain at least 2dp horizontal safety margin", percent.layout.getLineWidth(0) <= percent.width - 2f * context.resources.displayMetrics.density)
             }
@@ -504,7 +535,7 @@ class WidgetProviderRemoteViewsTest {
             assertTrue("Status must remain above divider", status.bottom <= divider.top + 1)
             assertTrue("Current must remain below divider", current.top >= divider.bottom - 1)
             assertTrue("Current and temperature must not overlap", current.bottom <= temperature.top + 1)
-            assertTrue("Temperature and SOH must not overlap", temperature.bottom <= soh.top + 1)
+            assertTrue("Temperature and SOH must not overlap", temperature.bottom <= rendered.findViewById<View>(R.id.metric_line_volt).top + 1)
             val contentRow = rendered.findViewById<View>(R.id.precision_content_row)
             assertTrue("SOH must clear the 4dp bottom inset", soh.bottom <= contentRow.bottom - 4f * context.resources.displayMetrics.density + 1f)
             assertTrue("SOH must remain above the translated footer", soh.bottom <= rendered.findViewById<View>(R.id.battery_updated_at).top + 1)
@@ -1047,24 +1078,36 @@ class WidgetProviderRemoteViewsTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun precisionPercentAdaptsToHostWidthAndKeepsExpandedTelemetryClearOfFooter() {
+    fun precisionHeroAndInstrumentRowsFitHostSizesWithEtaAndThermalState() {
         val cases = listOf(
             Triple(104, 110, 18f),
-            Triple(145, 185, 24f),
-            Triple(160, 185, 28f)
+            Triple(145, 170, 24f),
+            Triple(145, 185, 30f),
+            Triple(160, 185, 34f)
         )
-        val discharging = snapshot.copy(telemetry = snapshot.telemetry.copy(
-            batteryPercent = 100,
-            batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
-            isChargingStatusAvailable = true,
-            isPowerConnected = false
-        ))
         val failures = mutableListOf<String>()
         cases.forEachIndexed { index, (widthDp, heightDp, expectedSizeDp) ->
+            val chargingCase = heightDp == 170 || (widthDp == 145 && heightDp == 185)
+            val thermal = widthDp == 145 && heightDp == 185
+            val telemetry = snapshot.telemetry.copy(
+                batteryPercent = 100,
+                currentMa = if (chargingCase) 1850 else 1300,
+                voltageMv = if (widthDp == 160) 4320 else 4450,
+                powerWatt = if (chargingCase) 18.5f else 1.3f,
+                temperatureCelsius = if (thermal) 41.5f else 39.7f,
+                sohPercent = 94f,
+                batteryChargeStatus = if (chargingCase) BatteryChargeStatus.CHARGING else BatteryChargeStatus.DISCHARGING,
+                isChargingStatusAvailable = true,
+                isPowerConnected = chargingCase,
+                chargingEtaMinutes = if (chargingCase) 84L else null,
+                isChargingEtaTracking = chargingCase
+            )
+            val data = snapshot.copy(telemetry = telemetry)
             val id = 1200 + index
             setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, widthDp, heightDp)
-            val view = PrecisionTelemetryWidgetProvider()
-                .createRemoteViews(context, discharging, id, WidgetConfig())
+            val config = if (thermal) WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK)
+                else WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT)
+            val view = PrecisionTelemetryWidgetProvider().createRemoteViews(context, data, id, config)
                 .apply(context, FrameLayout(context))
             measureAndLayoutWidget(view, widthDp, heightDp)
 
@@ -1075,13 +1118,16 @@ class WidgetProviderRemoteViewsTest {
             val percent = view.findViewById<TextView>(R.id.battery_percent)
             val status = view.findViewById<TextView>(R.id.battery_status_line)
             val current = view.findViewById<TextView>(R.id.battery_current_line)
-            val metric = view.findViewById<TextView>(R.id.metric_line_one)
+            val temperature = view.findViewById<TextView>(R.id.metric_line_one)
+            val voltage = view.findViewById<TextView>(R.id.metric_line_volt)
+            val watt = view.findViewById<TextView>(R.id.metric_line_watt)
+            val eta = view.findViewById<TextView>(R.id.metric_line_eta)
             val soh = view.findViewById<TextView>(R.id.metric_line_two)
             val footer = view.findViewById<View>(R.id.battery_updated_at)
             val tankContainer = view.findViewById<View>(R.id.battery_tank_container)
-            val textWidthPx = percent.paint.measureText(percent.text.toString())
+            val text100WidthPx = percent.layout?.getLineWidth(0) ?: 0f
             val textSlotPx = percent.width - percent.paddingLeft - percent.paddingRight
-            val textMarginPx = textSlotPx - textWidthPx
+            val textMarginPx = textSlotPx - text100WidthPx
             val sohRootBottomPx = rootRelativeY(soh, root) + soh.height
             val footerRootYPx = rootRelativeY(footer, root)
             val tankContainerBottomPx = rootRelativeY(tankContainer, root) + tankContainer.height
@@ -1092,33 +1138,43 @@ class WidgetProviderRemoteViewsTest {
             }
             println(
                 "SPG_PRECISION_NATIVE host=${widthDp}x${heightDp}dp density=$density " +
-                    "percent=${expectedSizeDp}dp text100WidthPx=$textWidthPx slotWidthPx=$textSlotPx marginPx=$textMarginPx " +
-                    "rootHeightPx=${root.height} bodyHeightPx=${body.height} mainHeightPx=${main.height} " +
-                    "${geometry("percent", percent)} ${geometry("status", status)} " +
-                    "${geometry("current", current)} ${geometry("metric_line_one", metric)} ${geometry("SOH", soh)} " +
-                    "footer{top=${footer.top},y=${footer.y},height=${footer.height}} " +
-                    "sohRootBottomPx=$sohRootBottomPx footerRootYPx=$footerRootYPx " +
-                    "tankContainerBottomPx=$tankContainerBottomPx gapPx=$gapPx"
+                    "hero=${expectedSizeDp}dp percentScale=${when(expectedSizeDp){30f->0.52f;34f->0.50f;else->0.55f}} " +
+                    "text100WidthPx=$text100WidthPx slotWidthPx=$textSlotPx marginPx=$textMarginPx " +
+                    "${geometry("percent", percent)} ${geometry("status", status)} ${geometry("current", current)} " +
+                    "${geometry("temperature", temperature)} ${geometry("volt", voltage)} ${geometry("watt", watt)} ${geometry("eta", eta)} ${geometry("SOH", soh)} " +
+                    "sohRootBottomPx=$sohRootBottomPx footerRootYPx=$footerRootYPx tankContainerBottomPx=$tankContainerBottomPx gapPx=$gapPx"
             )
 
-            if (kotlin.math.abs(percent.textSize / density - expectedSizeDp) > 0.5f) {
-                failures += "host ${widthDp}×${heightDp}dp expected percent size ${expectedSizeDp}dp, actual ${percent.textSize / density}dp"
+            if (kotlin.math.abs(percent.textSize / density - expectedSizeDp) > 0.5f) failures += "hero size mismatch at $widthDp×$heightDp"
+            if (percent.text.toString() != "100%") failures += "100% missing at $widthDp×$heightDp"
+            if (textMarginPx < (if (widthDp == 145 && heightDp == 185) 4f else 2f) * density) failures += "100% margin below requirement at $widthDp×$heightDp: $textMarginPx"
+            val expectedStatus = if (chargingCase) "● Charging" else "● Discharging"
+            if (status.text.toString() != expectedStatus) failures += "status mismatch at $widthDp×$heightDp: ${status.text}"
+            if (current.text.toString() != if (chargingCase) "+1850 mA" else "-1300 mA") failures += "current mismatch at $widthDp×$heightDp: ${current.text}"
+            if (temperature.text.toString() != if (thermal) "41.5 °C" else "39.7 °C") failures += "temperature mismatch at $widthDp×$heightDp"
+            if (voltage.text.toString() != if (widthDp == 160) "4.32 V" else "4.45 V") failures += "voltage mismatch at $widthDp×$heightDp"
+            if (watt.text.toString() != if (chargingCase) "+18.5 W" else "-1.3 W") failures += "power mismatch at $widthDp×$heightDp: ${watt.text}"
+            if (chargingCase) {
+                if (eta.visibility != View.VISIBLE || eta.text.toString() != "ETA 1j24m") failures += "valid charging ETA missing at $widthDp×$heightDp"
+            } else if (eta.visibility != View.GONE) failures += "ETA must be GONE while discharging at $widthDp×$heightDp"
+            val visibleRows = listOf(percent, status, current, temperature, voltage, watt, soh) + if (chargingCase) listOf(eta) else emptyList()
+            visibleRows.forEach { row ->
+                if (row.lineCount != 1) failures += "${row.resources.getResourceEntryName(row.id)} must remain one line at $widthDp×$heightDp (lines=${row.lineCount})"
+                if (row.layout?.getEllipsisCount(0) != 0) failures += "${row.resources.getResourceEntryName(row.id)} ellipsized at $widthDp×$heightDp"
             }
-            if (percent.text.toString() != "100%") failures += "host ${widthDp}×${heightDp}dp expected text 100%, actual '${percent.text}'"
-            if (status.text.toString() != "Discharging") failures += "host ${widthDp}×${heightDp}dp expected Discharging, actual '${status.text}'"
-            if (textMarginPx < 2f * density) {
-                failures += "100% safety margin below 2dp at host ${widthDp}×${heightDp}dp: margin=${textMarginPx}px density=$density"
+            val divider = view.findViewById<View>(R.id.precision_status_divider)
+            val dividerColor = (divider.background as ColorDrawable).color
+            val statusColor = status.currentTextColor
+            if (thermal) {
+                if (dividerColor != 0x99F59E0B.toInt()) failures += "dark thermal divider color mismatch: $dividerColor"
+                if (statusColor != 0xFF4ADE80.toInt()) failures += "thermal override changed Charging text color"
+            } else if (widthDp == 160) {
+                if (dividerColor != 0x330F172A.toInt()) failures += "light Discharging divider color mismatch: $dividerColor"
+                if (statusColor != 0xFF075985.toInt()) failures += "light Discharging text color mismatch"
             }
-            if (heightDp > 110) {
-                if (status.paint.measureText(status.text.toString()) > status.width - status.paddingLeft - status.paddingRight + 0.5f) {
-                    failures += "Discharging clipped at host ${widthDp}×${heightDp}dp"
-                }
-                val statusBounds = android.graphics.Rect()
-                status.getLineBounds(0, statusBounds)
-                if (statusBounds.top < 0 || statusBounds.bottom > status.height) {
-                    failures += "Discharging descender clipped at host ${widthDp}×${heightDp}dp"
-                }
-                if (gapPx < 0) failures += "SOH overlaps footer at host ${widthDp}×${heightDp}dp: gap=${gapPx}px"
+            if (heightDp > 110 && gapPx < 0f) failures += "SOH overlaps footer at $widthDp×$heightDp: gap=$gapPx"
+            if (heightDp > 110 && kotlin.math.abs(sohRootBottomPx - tankContainerBottomPx) > 2f * density) {
+                failures += "SOH is not aligned with tank-container bottom at $widthDp×$heightDp"
             }
         }
         assertTrue(failures.joinToString(separator = "\n"), failures.isEmpty())

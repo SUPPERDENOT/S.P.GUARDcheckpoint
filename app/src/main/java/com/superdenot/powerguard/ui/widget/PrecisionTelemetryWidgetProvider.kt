@@ -4,6 +4,12 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
+import android.graphics.Typeface
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
@@ -35,13 +41,28 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val gaugeSize = precisionGaugeDimensions(hostSize)
         val tankW = gaugeSize.widthDp
         val tankH = gaugeSize.heightDp
-        val leftSlotDp = hostSize.widthDp - tankW - 15
-        val percentSizeDp = if (hostSize.heightDp < 150) 18
-            else ((leftSlotDp - 4) / 2.65f).toInt().coerceIn(18, 28)
+        val percentSizeDp = when {
+            hostSize.widthDp <= 104 || hostSize.heightDp <= 110 -> 18
+            hostSize.heightDp < 180 -> 24
+            hostSize.widthDp >= 160 -> 34
+            else -> 30
+        }
+        val percentScale = when (percentSizeDp) {
+            30 -> 0.52f
+            34 -> 0.50f
+            else -> 0.55f
+        }
         val statusSize = 8f
-        val currentSize = 7.5f
-        val detailSize = 8f
+        val detailSize = 8.5f
         val temperature = WidgetTelemetryFormatter.temperature(t.temperatureCelsius)
+        val voltage = WidgetTelemetryFormatter.voltage(t.voltageMv)
+        val power = WidgetTelemetryFormatter.powerForStatus(t.powerWatt, t.batteryChargeStatus, t.isPowerConnected, compact = true)
+        val etaMinutes = t.chargingEtaMinutes?.takeIf { it > 0L }
+        val etaText = etaMinutes?.let {
+            val formatted = WidgetTelemetryFormatter.chargingEta(t.copy(batteryPercent = null)).removeSuffix(" penuh").replace(" ", "")
+            val compact = if ('j' in formatted) formatted.removePrefix("~") else formatted
+            "ETA $compact"
+        }
         val soh = t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" } ?: "SOH --%"
         fun px(dp: Int) = (dp * density).toInt().coerceAtLeast(1)
         val time = if (snapshot.updatedAtMillis <= 0L) "--:--" else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(snapshot.updatedAtMillis))
@@ -54,30 +75,45 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextColor(R.id.battery_empty_state, palette.secondary)
             setViewVisibility(R.id.battery_empty_state, if (hasBatteryData) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.precision_content_row, if (hasBatteryData) View.VISIBLE else View.GONE)
-            setTextViewText(R.id.battery_percent, WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent))
-            setTextViewText(R.id.battery_status_line, WidgetTelemetryFormatter.batteryChargeLabel(t))
-            setTextViewText(R.id.battery_current_line, currentValue)
-            setTextViewText(R.id.metric_line_one, temperature)
-            setTextViewText(R.id.metric_line_two, soh)
+            val statusColors = resolvePrecisionStatusColors(
+                WidgetTelemetryFormatter.batteryChargeLabel(t), palette.isDark, palette.secondary, t.temperatureCelsius
+            )
+            val percentText = WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent)
+            val percent = SpannableString(percentText).apply {
+                val percentIndex = percentText.lastIndexOf('%')
+                if (percentIndex >= 0) setSpan(RelativeSizeSpan(percentScale), percentIndex, percentIndex + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            val statusLabel = WidgetTelemetryFormatter.batteryChargeLabel(t)
+            val statusText = SpannableString("● $statusLabel").apply {
+                setSpan(ForegroundColorSpan(statusColors.textColor), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            setTextViewText(R.id.battery_percent, percent)
+            setTextViewText(R.id.battery_status_line, statusText)
+            setTextViewText(R.id.battery_current_line, instrumentMetricText(currentValue, "", " mA", palette.foreground, palette.secondary))
+            setTextViewText(R.id.metric_line_one, instrumentMetricText(temperature, "", " °C", palette.foreground, palette.secondary))
+            setTextViewText(R.id.metric_line_volt, instrumentMetricText(voltage, "", " V", palette.foreground, palette.secondary))
+            setTextViewText(R.id.metric_line_watt, instrumentMetricText(power, "", " W", palette.foreground, palette.secondary))
+            setTextViewText(R.id.metric_line_eta, etaText?.let { instrumentMetricText(it, "ETA ", "", palette.foreground, palette.secondary) } ?: "ETA —")
+            setViewVisibility(R.id.metric_line_eta, if (statusLabel == "Charging" && etaText != null) View.VISIBLE else View.GONE)
+            setTextViewText(R.id.metric_line_two, instrumentMetricText(soh, "SOH ", "%", palette.foreground, palette.secondary))
             setViewVisibility(R.id.metric_line_one, View.VISIBLE)
+            setViewVisibility(R.id.metric_line_volt, View.VISIBLE)
+            setViewVisibility(R.id.metric_line_watt, View.VISIBLE)
             setViewVisibility(R.id.metric_line_two, View.VISIBLE)
             setTextViewText(R.id.battery_updated_at, time)
             setImageViewBitmap(R.id.battery_tank, WidgetTankGaugeRenderer.render(px(tankW),px(tankH),t.batteryPercent?.toFloat(),resolveWidgetBatteryRingColor(t.temperatureCelsius,t.batteryChargeStatus,palette.accent),palette.instrumentGaugeOutline(),density,cornerRadiusDp=8f,strokeWidthDp=1.5f))
             setTextViewTextSize(R.id.battery_percent,TypedValue.COMPLEX_UNIT_DIP,percentSizeDp.toFloat())
             setTextViewTextSize(R.id.battery_status_line,TypedValue.COMPLEX_UNIT_DIP,statusSize)
-            setTextViewTextSize(R.id.battery_current_line,TypedValue.COMPLEX_UNIT_DIP,currentSize)
-            setTextViewTextSize(R.id.metric_line_one,TypedValue.COMPLEX_UNIT_DIP,detailSize)
-            setTextViewTextSize(R.id.metric_line_two,TypedValue.COMPLEX_UNIT_DIP,detailSize)
+            listOf(R.id.battery_current_line, R.id.metric_line_one, R.id.metric_line_volt, R.id.metric_line_watt, R.id.metric_line_eta, R.id.metric_line_two)
+                .forEach { setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_DIP, detailSize) }
             setTextViewTextSize(R.id.widget_settings_button,TypedValue.COMPLEX_UNIT_DIP,16f)
             setViewVisibility(R.id.widget_settings_button,View.VISIBLE)
             setTextColor(R.id.precision_header,palette.foreground); setTextColor(R.id.widget_settings_button,palette.accent)
-            val statusColors = resolvePrecisionStatusColors(
-                WidgetTelemetryFormatter.batteryChargeLabel(t), palette.isDark, palette.secondary
-            )
             setTextColor(R.id.battery_percent,palette.foreground); setTextColor(R.id.battery_status_line,statusColors.textColor)
             setInt(R.id.precision_status_divider, "setBackgroundColor", statusColors.dividerColor)
-            setTextColor(R.id.battery_current_line,palette.secondary); setTextColor(R.id.metric_line_one,palette.foreground)
-            setTextColor(R.id.metric_line_two,palette.foreground); setTextColor(R.id.battery_updated_at,palette.secondary)
+            listOf(R.id.battery_current_line, R.id.metric_line_one, R.id.metric_line_volt, R.id.metric_line_watt, R.id.metric_line_eta, R.id.metric_line_two)
+                .forEach { setTextColor(it, palette.foreground) }
+            setTextColor(R.id.battery_updated_at,palette.secondary)
             // API 30 uses bitmap intrinsic dimensions; RemoteViews dimension actions require API 31+.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setViewLayoutWidth(R.id.battery_tank, tankW.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
@@ -94,13 +130,49 @@ internal data class PrecisionStatusColors(val textColor: Int, val dividerColor: 
 internal fun resolvePrecisionStatusColors(
     statusLabel: String,
     isDark: Boolean,
-    neutralTextColor: Int
-): PrecisionStatusColors = when (statusLabel) {
-    "Charging" -> if (isDark) PrecisionStatusColors(0xFF4ADE80.toInt(), 0x664ADE80.toInt())
-        else PrecisionStatusColors(0xFF166534.toInt(), 0x33166534.toInt())
-    "Discharging" -> if (isDark) PrecisionStatusColors(0xFF38BDF8.toInt(), 0x33FFFFFF.toInt())
-        else PrecisionStatusColors(0xFF075985.toInt(), 0x330F172A.toInt())
-    else -> PrecisionStatusColors(neutralTextColor, if (isDark) 0x26FFFFFF.toInt() else 0x260F172A.toInt())
+    neutralTextColor: Int,
+    temperatureCelsius: Float? = null
+): PrecisionStatusColors {
+    val normal = when (statusLabel) {
+        "Charging" -> if (isDark) PrecisionStatusColors(0xFF4ADE80.toInt(), 0x664ADE80.toInt())
+            else PrecisionStatusColors(0xFF166534.toInt(), 0x33166534.toInt())
+        "Discharging" -> if (isDark) PrecisionStatusColors(0xFF38BDF8.toInt(), 0x33FFFFFF.toInt())
+            else PrecisionStatusColors(0xFF075985.toInt(), 0x330F172A.toInt())
+        else -> PrecisionStatusColors(neutralTextColor, if (isDark) 0x26FFFFFF.toInt() else 0x260F172A.toInt())
+    }
+    val divider = if (temperatureCelsius?.isFinite() == true && temperatureCelsius >= 41.0f) {
+        if (isDark) 0x99F59E0B.toInt() else 0x66B45309.toInt()
+    } else normal.dividerColor
+    return normal.copy(dividerColor = divider)
+}
+
+private fun instrumentMetricText(
+    text: String,
+    labelPrefix: String,
+    unitSuffix: String,
+    valueColor: Int,
+    labelColor: Int
+): SpannableString {
+    val result = SpannableString(text)
+    if (text.isEmpty()) return result
+    if (labelPrefix.isNotEmpty()) {
+        val end = minOf(labelPrefix.length, text.length)
+        result.setSpan(ForegroundColorSpan(labelColor), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        result.setSpan(RelativeSizeSpan(0.82f), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+    val valueStart = labelPrefix.length.coerceAtMost(text.length)
+    val effectiveUnitSuffix = unitSuffix.takeIf { it.isNotEmpty() && text.endsWith(it) }.orEmpty()
+    val valueEnd = (text.length - effectiveUnitSuffix.length).coerceAtLeast(valueStart)
+    if (valueEnd > valueStart) {
+        result.setSpan(ForegroundColorSpan(valueColor), valueStart, valueEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        result.setSpan(StyleSpan(Typeface.BOLD), valueStart, valueEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+    if (effectiveUnitSuffix.isNotEmpty()) {
+        val start = text.length - effectiveUnitSuffix.length
+        result.setSpan(ForegroundColorSpan(labelColor), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        result.setSpan(RelativeSizeSpan(0.82f), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+    return result
 }
 
 internal data class PrecisionHostDimensions(val widthDp: Int, val heightDp: Int)

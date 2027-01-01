@@ -110,13 +110,14 @@
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="none"
-                    android:includeFontPadding="false" />
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum" />
                 <TextView
                     android:id="@+id/battery_status_line"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:text="Discharging"
+                    android:layout_marginTop="4dp"
+                    android:text="● Discharging"
                     android:textSize="8dp"
                     android:maxLines="1"
                     android:ellipsize="none"
@@ -137,22 +138,58 @@
                     android:id="@+id/battery_current_line"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:text="Menghitung..."
-                    android:textSize="7.5dp"
+                    android:layout_marginTop="0dp"
+                    android:text="−258 mA"
+                    android:textSize="8.5dp"
                     android:maxLines="1"
                     android:ellipsize="none"
-                    android:includeFontPadding="false" />
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum" />
                 <TextView
                     android:id="@+id/metric_line_one"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:text="35.9 °C"
-                    android:textSize="8dp"
+                    android:layout_marginTop="0dp"
+                    android:text="39.7 °C"
+                    android:textSize="8.5dp"
                     android:maxLines="1"
                     android:ellipsize="none"
-                    android:includeFontPadding="false" />
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum" />
+                <TextView
+                    android:id="@+id/metric_line_volt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:text="4.32 V"
+                    android:textSize="8.5dp"
+                    android:maxLines="1"
+                    android:ellipsize="none"
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum" />
+                <TextView
+                    android:id="@+id/metric_line_watt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:text="−1.3 W"
+                    android:textSize="8.5dp"
+                    android:maxLines="1"
+                    android:ellipsize="none"
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum" />
+                <TextView
+                    android:id="@+id/metric_line_eta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:text="ETA 1j24m"
+                    android:textSize="8.5dp"
+                    android:visibility="gone"
+                    android:maxLines="1"
+                    android:ellipsize="none"
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum" />
                 <FrameLayout
                     android:id="@+id/precision_bottom_spacer"
                     android:layout_width="match_parent"
@@ -164,11 +201,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
                     android:visibility="visible"
-                    android:text="SOH --%"
-                    android:textSize="8dp"
+                    android:text="SOH 94%"
+                    android:textSize="8.5dp"
                     android:maxLines="1"
                     android:ellipsize="none"
-                    android:includeFontPadding="false" />
+                    android:includeFontPadding="false"
+                    android:fontFeatureSettings="tnum" />
             </LinearLayout>
             <FrameLayout
                 android:id="@+id/battery_tank_container"
