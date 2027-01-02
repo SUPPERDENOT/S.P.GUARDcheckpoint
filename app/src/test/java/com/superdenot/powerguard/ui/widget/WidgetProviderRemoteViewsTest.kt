@@ -635,7 +635,7 @@ class WidgetProviderRemoteViewsTest {
         val full = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = 100, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
         val fullView = provider.createRemoteViews(context, full).apply(context, FrameLayout(context))
         assertEquals(View.GONE, fullView.findViewById<View>(R.id.metric_line_eta).visibility)
-        assertEquals("ETA\\u00A0~1m", renderEta(1L).text.toString())
+        assertEquals("ETA\u00A0~1m", renderEta(1L).text.toString())
         val nullPercent = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = null, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
         assertEquals(View.GONE, provider.createRemoteViews(context, nullPercent).apply(context, FrameLayout(context)).findViewById<View>(R.id.metric_line_eta).visibility)
     }
@@ -813,7 +813,7 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(android.widget.LinearLayout.HORIZONTAL, metricRow.orientation)
             assertEquals(2, metricRow.childCount)
         }
-        assertEquals("•\\u2009Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
+        assertEquals("•\u2009Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("-", view.findViewById<TextView>(R.id.battery_current_sign).text.toString())
         assertEquals("1500 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.precision_current_row).visibility)
@@ -860,7 +860,7 @@ class WidgetProviderRemoteViewsTest {
             val percent = rendered.findViewById<TextView>(R.id.battery_percent)
             if (rendered === view) {
                 assertEquals("100", percent.text.toString())
-                assertEquals("•\\u2009Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
+                assertEquals("•\u2009Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
                 assertTrue("100% row must be wrap-content", rendered.findViewById<View>(R.id.battery_percent_row).layoutParams.width == ViewGroup.LayoutParams.WRAP_CONTENT)
             }
             val status = rendered.findViewById<TextView>(R.id.battery_status_line)
@@ -1520,12 +1520,12 @@ class WidgetProviderRemoteViewsTest {
             if (percent.text.toString() != "100" || view.findViewById<TextView>(R.id.battery_percent_symbol).text.toString() != "%") failures += "100% missing at $widthDp×$heightDp"
             if (textMarginPx < 4f) failures += "100% margin below requirement at $widthDp×$heightDp: $textMarginPx"
             if (visualTop < 0f || visualClearanceBelow < 0f) failures += "hero vertical bounds/gap invalid at $widthDp×$heightDp: top=$visualTop gap=$visualClearanceBelow"
-            val expectedStatus = if (chargingCase) "•\\u2009Charging" else "•\\u2009Discharging"
+            val expectedStatus = if (chargingCase) "•\u2009Charging" else "•\u2009Discharging"
             val statusSlotWidthPx = status.width - status.paddingLeft - status.paddingRight
             val statusTextWidthPx = status.paint.measureText(status.text.toString())
             val statusRemainingWidthPx = statusSlotWidthPx - statusTextWidthPx
             println("SPG_PRECISION_STATUS_BULLET host=${widthDp}x${heightDp}dp status=${status.text} measuredTextPx=$statusTextWidthPx slotWidthPx=$statusSlotWidthPx remainingWidthPx=$statusRemainingWidthPx lines=${status.lineCount} ellipsis=${status.layout.getEllipsisCount(0)}")
-            if (!status.text.toString().startsWith("•\\u2009") || status.lineCount != 1 || status.layout.getEllipsisCount(0) != 0) failures += "status bullet/one-line contract failed at $widthDp×$heightDp"
+            if (!status.text.toString().startsWith("•\u2009") || status.lineCount != 1 || status.layout.getEllipsisCount(0) != 0) failures += "status bullet/one-line contract failed at $widthDp×$heightDp"
             if (status.text.toString() != expectedStatus) failures += "status mismatch at $widthDp×$heightDp: ${status.text}"
             if (status.text.toString().startsWith("•") && (status.lineCount != 1 || status.layout.getEllipsisCount(0) != 0 || statusRemainingWidthPx < 2f * density)) failures += "bullet status clearance/ellipsis invalid at $widthDp×$heightDp: remaining=$statusRemainingWidthPx"
             if (currentSign.text.toString() != if (chargingCase) "+" else "-") failures += "current sign mismatch at $widthDp×$heightDp"
@@ -1581,7 +1581,7 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         measureAndLayoutWidget(dischargingView, 145, 170)
         val dischargingStatus = dischargingView.findViewById<TextView>(R.id.battery_status_line)
-        assertEquals("•\\u2009Discharging", dischargingStatus.text.toString())
+        assertEquals("•\u2009Discharging", dischargingStatus.text.toString())
         assertEquals(1, dischargingStatus.lineCount)
         assertEquals(0, dischargingStatus.layout.getEllipsisCount(0))
         assertEquals(0x330F172A.toInt(),
