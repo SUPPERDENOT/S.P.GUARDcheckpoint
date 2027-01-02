@@ -125,7 +125,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setInt(R.id.precision_status_divider, "setBackgroundColor", statusColors.dividerColor)
             listOf(R.id.battery_current_sign, R.id.battery_current_line, R.id.metric_line_one_sign, R.id.metric_line_one, R.id.metric_line_volt_sign, R.id.metric_line_volt, R.id.metric_line_watt_sign, R.id.metric_line_watt, R.id.metric_line_eta, R.id.metric_line_two)
                 .forEach { setTextColor(it, palette.foreground) }
-            if (effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM) setViewPadding(R.id.precision_content_row, (8f * density).roundToInt(), 0, (9f * density).roundToInt(), 0)
+            if (effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM) setViewPadding(R.id.precision_content_row, (8f * density).roundToInt(), 0, (8f * density).roundToInt(), 0)
             setTextColor(R.id.battery_updated_at,palette.secondary)
             // API 30 uses bitmap intrinsic dimensions; RemoteViews dimension actions require API 31+.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
