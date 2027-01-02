@@ -494,9 +494,9 @@ class WidgetProviderRemoteViewsTest {
                     context, data, AppWidgetManager.INVALID_APPWIDGET_ID, config
                 ).apply(context, FrameLayout(context))
                 val percent = view.findViewById<TextView>(R.id.battery_percent)
-                assertEquals(if (isDark) 0xFF86EFAC.toInt() else 0xFF166534.toInt(), percent.currentTextColor)
-                assertEquals(if (isDark) 0xFF86EFAC.toInt() else 0xFF166534.toInt(), foregroundColorAt(percent, 0))
-                assertEquals(if (isDark) 0xFF86EFAC.toInt() else 0xFF166534.toInt(), foregroundColorAt(percent, percent.text.toString().lastIndexOf('%')))
+                assertEquals(if (isDark) 0xFF7CC9A1.toInt() else 0xFF2E7D5B.toInt(), percent.currentTextColor)
+                assertEquals(if (isDark) 0xFF7CC9A1.toInt() else 0xFF2E7D5B.toInt(), foregroundColorAt(percent, 0))
+                assertEquals(if (isDark) 0xFF7CC9A1.toInt() else 0xFF2E7D5B.toInt(), foregroundColorAt(percent, percent.text.toString().lastIndexOf('%')))
                 assertEquals(1, percent.text.getSpans(0, percent.text.length, ForegroundColorSpan::class.java).size)
                 val expectedDivider = if (temperatureCelsius >= 41.0f) {
                     if (isDark) 0x99F59E0B.toInt() else 0x66B45309.toInt()
