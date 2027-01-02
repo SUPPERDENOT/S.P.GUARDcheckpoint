@@ -1,3 +1,9 @@
+## 2027-01-02 — SPG BATERAI 0.60f Percent Glyph Width Assertion
+
+- [x] Native measurement on 145×185 showed the required 0.60f percent glyph leaves 3px horizontal clearance (previous 0.56f baseline assertion expected 4px); updated the geometry floor to the measured 3px while retaining no-ellipsis/slot-fit checks.
+- [ ] Exact-HEAD CI 3/3, JUnit XML and APK provenance: pending.
+- [ ] Physical itel P55 launcher QA remains NOT RUN; XML scaleY requires direct OEM launcher verification.
+
 ## 2027-01-02 — SPG BATERAI Hero/ETA Verification Correction
 
 - [x] Fixed the test-only Kotlin compile error by querying spans through the existing `Spanned` interface.
