@@ -111,7 +111,8 @@
                     android:maxLines="1"
                     android:ellipsize="none"
                     android:includeFontPadding="false"
-                    android:fontFeatureSettings="tnum" />
+                    android:fontFeatureSettings="tnum"
+                    android:scaleY="1.15" />
                 <TextView
                     android:id="@+id/battery_status_line"
                     android:layout_width="match_parent"
@@ -142,7 +143,7 @@
                     android:id="@+id/battery_current_calculating_line"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Menghitung..."
+                    android:text="Menghitung"
                     android:textSize="8dp"
                     android:textColor="#FFCBD5E1"
                     android:maxLines="1"
