@@ -70,9 +70,9 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             val hours = minutes / 60L
             val remainingMinutes = minutes % 60L
             if (minutes >= 60L) {
-                if (remainingMinutes == 0L) "ETA\u00A0~${hours}j" else "ETA\u00A0~${hours}j${remainingMinutes}m"
+                if (remainingMinutes == 0L) "ETA\u00A0${hours}j" else "ETA\u00A0${hours}j${remainingMinutes}m"
             } else {
-                "ETA\u00A0~${minutes}m"
+                "ETA\u00A0${minutes}m"
             }
         }
         val soh = t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" } ?: "SOH --%"
@@ -90,19 +90,34 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             val statusColors = resolvePrecisionStatusColors(
                 WidgetTelemetryFormatter.batteryChargeLabel(t), palette.isDark, palette.secondary, t.temperatureCelsius
             )
-            val percentText = validBatteryPercent?.toString().orEmpty()
+            val heroPercentText: CharSequence = when (validBatteryPercent) {
+            null -> "—"
+            100 -> "100"
+            else -> SpannableString("$validBatteryPercent%").apply {
+                val symbolStart = length - 1
+                setSpan(RelativeSizeSpan(0.60f), symbolStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(StyleSpan(Typeface.BOLD), symbolStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        val showSeparatePercentSymbol = validBatteryPercent == 100
             val heroColor = resolvePrecisionHeroPercentColor(statusLabel, palette.isDark)
             val currentTextColor = resolveCurrentTextColor(snapshot.telemetry.currentMa, t.batteryChargeStatus, validBatteryPercent, temperatureCelsius, palette.isDark)
             val statusPaint = TextPaint().apply { textSize = statusSize * density; typeface = Typeface.create("sans-serif", Typeface.NORMAL) }
-            val bulletText = "•\u2009$statusLabel"
+            val displayStatusLabel = if (statusLabel == "Discharging") "Discharge" else statusLabel
+            val bulletText = "•\u2009$displayStatusLabel"
             val statusText = if (hostSize.widthDp > 104 && hostSize.heightDp > 110 &&
                 leftSlotDp >= 47 && statusPaint.measureText(bulletText) <= (leftSlotDp - 2) * density) {
                 SpannableString(bulletText).apply { setSpan(ForegroundColorSpan(statusColors.textColor), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
-            } else SpannableString(statusLabel)
-            val (currentSign, currentMagnitude) = splitPrecisionSign(currentValue)
-            val (powerSign, powerMagnitude) = splitPrecisionSign(power)
-            setTextViewText(R.id.battery_percent, percentText)
+            } else SpannableString(displayStatusLabel)
+            val rawChargingCurrentNegative = t.batteryChargeStatus == BatteryChargeStatus.CHARGING &&
+                snapshot.telemetry.currentMa?.let { it < 0 } == true
+            val (formattedCurrentSign, currentMagnitude) = splitPrecisionSign(currentValue)
+            val currentSign = if (rawChargingCurrentNegative && currentMagnitude.toFloatOrNull()?.let { it != 0f } == true) "-" else formattedCurrentSign
+            val (formattedPowerSign, powerMagnitude) = splitPrecisionSign(power)
+            val powerSign = if (rawChargingCurrentNegative && formattedPowerSign.isNotEmpty()) "-" else formattedPowerSign
+            setTextViewText(R.id.battery_percent, heroPercentText)
             setTextViewText(R.id.battery_percent_symbol, "%")
+            setViewVisibility(R.id.battery_percent_symbol, if (showSeparatePercentSymbol) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.battery_percent_row, if (validBatteryPercent != null) View.VISIBLE else View.GONE)
             setTextViewText(R.id.battery_status_line, statusText)
             setTextViewText(R.id.battery_current_sign, currentSign)
@@ -182,11 +197,13 @@ internal fun resolveCurrentTextColor(
 ): Int {
     val neutral = if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt()
     val amber = if (isDark) 0xFFFBBF24.toInt() else 0xFFB45309.toInt()
+    val blue = if (isDark) 0xFF7DD3FC.toInt() else 0xFF0369A1.toInt()
     val red = if (isDark) 0xFFF87171.toInt() else 0xFFDC2626.toInt()
     val current = currentMa ?: return neutral
     return when (status) {
         BatteryChargeStatus.CHARGING -> when {
             current < -50 -> red
+            current >= 1000 -> blue
             current in -50..999 && batteryPercent != null && batteryPercent < 80 &&
                 tempC != null && tempC.isFinite() && tempC < 39.0f -> amber
             else -> neutral
