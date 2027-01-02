@@ -6,6 +6,7 @@
 - [x] Local ETA is GONE for battery percentage 0, null, or ≥100, and remains NBSP-formatted for valid Charging percentages 1–99. Shared `WidgetTelemetryFormatter.kt` is unchanged.
 - [x] Added pure two-tier current-color resolver: neutral, amber slow-charge heuristic, and red extreme-drain/negative-current states. The resolver receives the raw snapshot current (before display normalization) so the Charging negative-current red branch remains reachable. Current sign and full value+unit `mA` share one color; W remains on the existing neutral palette and calculating state is unchanged.
 - [x] Added regression assertions for two-view hero structure/tiers, 100% slot width and vertical bounds, temperature value+unit spans, ETA percent boundaries, bullet one-line/no-ellipsis behavior, and current-color priority in dark/light themes.
+- [x] Corrected the full-100% geometry fixture to require ETA GONE and aligned literal test expectations with the actual NBSP / thin-space Unicode characters.
 - [ ] Exact-HEAD CI 3/3, JUnit XML, Debug APK provenance/checksum: pending.
 - [ ] Physical itel P55 launcher QA for hero symbol alignment/scale, thin-space status, colored °C, and full current value+unit mA: NOT RUN. Samsung A50: deferred.
 
