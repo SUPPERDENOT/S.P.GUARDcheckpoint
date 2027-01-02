@@ -531,6 +531,18 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
+    fun precisionHeroPercentRowIsGoneForNullAndOutOfRangeValues() {
+        listOf(null, -1, 101).forEach { value ->
+            val data = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = value))
+            val view = PrecisionTelemetryWidgetProvider().createRemoteViews(context, data)
+                .apply(context, FrameLayout(context))
+            assertEquals(View.GONE, view.findViewById<View>(R.id.battery_percent_row).visibility)
+            assertEquals("", view.findViewById<TextView>(R.id.battery_percent).text.toString())
+            assertEquals("%", view.findViewById<TextView>(R.id.battery_percent_symbol).text.toString())
+        }
+    }
+
+    @Test
     fun precisionCurrentColorResolverHonorsThresholdPriorityInBothThemes() {
         listOf(true, false).forEach { dark ->
             val neutral = if (dark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt()
@@ -583,12 +595,16 @@ class WidgetProviderRemoteViewsTest {
     @Test
     fun precisionEtaUsesLocalCompactHoursAndMinutesAndRequiresCharging() {
         val provider = PrecisionTelemetryWidgetProvider()
-        fun renderEta(minutes: Long?, status: BatteryChargeStatus = BatteryChargeStatus.CHARGING): TextView {
+        fun renderEta(
+            minutes: Long?,
+            status: BatteryChargeStatus = BatteryChargeStatus.CHARGING,
+            batteryPercent: Int? = 99
+        ): TextView {
             val data = snapshot.copy(telemetry = snapshot.telemetry.copy(
                 batteryChargeStatus = status,
                 isChargingStatusAvailable = status == BatteryChargeStatus.CHARGING || status == BatteryChargeStatus.DISCHARGING,
                 isPowerConnected = status == BatteryChargeStatus.CHARGING,
-                batteryPercent = 99,
+                batteryPercent = batteryPercent,
                 chargingEtaMinutes = minutes
             ))
             return provider.createRemoteViews(context, data).apply(context, FrameLayout(context))
@@ -600,6 +616,11 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.GONE, renderEta(0L).visibility)
         assertEquals(View.GONE, renderEta(null).visibility)
         assertEquals(View.GONE, renderEta(327L, BatteryChargeStatus.DISCHARGING).visibility)
+        assertEquals(View.GONE, renderEta(1L, batteryPercent = 0).visibility)
+        assertEquals(View.GONE, renderEta(1L, batteryPercent = null).visibility)
+        listOf(BatteryChargeStatus.FULL, BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN).forEach {
+            assertEquals(View.GONE, renderEta(1L, it).visibility)
+        }
         val full = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = 100, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
         val fullView = provider.createRemoteViews(context, full).apply(context, FrameLayout(context))
         assertEquals(View.GONE, fullView.findViewById<View>(R.id.metric_line_eta).visibility)
