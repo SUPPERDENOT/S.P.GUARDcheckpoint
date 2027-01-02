@@ -1,3 +1,12 @@
+## 2027-01-02 — SPG BATERAI Two-Column Metric Alignment
+- [x] Runtime and preview use native android.widget.GridLayout with exactly two columns and four metric rows.
+- [x] Column 0 contains ASCII signs; column 1 contains each number and unit in one TextView. ETA remains outside the grid.
+- [x] Metric values/signs use 9dp bold at host heights >=180dp and 8.5dp below; units/labels use medium type and 0.89x / 0.94x secondary spans.
+- [x] Hero percent uses 0.60x bold with explicit dark/light contrast.
+- [x] Spacer weights are 0.8 / 1.2; status bullet is measured before display.
+- [x] List Ganda inset is isolated to PrecisionTelemetryWidgetProvider: +3dp start and +1dp end; top/bottom unchanged.
+- [ ] Exact-HEAD CI 3/3 SUCCESS, JUnit 0 FAIL / 0 ERROR / 0 SKIPPED, APK provenance and checksum: pending.
+- [ ] Physical itel P55 launcher QA: pending; Samsung A50 / API 30: deferred.
 ## 2027-01-01 — SPG BATERAI Hero %, Instrument Detail Rows and Thermal Divider
 - [x] Added host-height/width hero sizing and a separate scaled percent span; runtime and preview retain one-line no-ellipsis text and tabular numerals.
 - [x] Added colored status dot for left slots ≥55dp; omitted only the dot below 55dp while preserving canonical status text and state color. Thermal amber divider override at ≥41.0°C leaves electrical-status text color unchanged.
