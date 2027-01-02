@@ -1121,8 +1121,8 @@ class WidgetProviderRemoteViewsTest {
             val data = snapshot.copy(telemetry = telemetry)
             val id = 1200 + index
             setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, widthDp, heightDp)
-            val config = if (thermal) WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK)
-                else WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT)
+            val config = if (thermal) WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK, frameStyle = WidgetFrameStyle.DOUBLE_RIM)
+                else WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, frameStyle = WidgetFrameStyle.DOUBLE_RIM)
             val view = PrecisionTelemetryWidgetProvider().createRemoteViews(context, data, id, config)
                 .apply(context, FrameLayout(context))
             measureAndLayoutWidget(view, widthDp, heightDp)
@@ -1160,7 +1160,7 @@ class WidgetProviderRemoteViewsTest {
                     "hero=${expectedSizeDp}dp percentScale=${when(expectedSizeDp){30f->0.52f;34f->0.50f;else->0.55f}} " +
                     "text100WidthPx=$text100WidthPx slotWidthPx=$textSlotPx marginPx=$textMarginPx " +
                     "currentSignX=${currentSign.left}..${currentSign.right} wattSignX=${wattSign.left}..${wattSign.right} " +
-                    "valueUnitX=${valueUnitViews.joinToString(",") { it.left.toString() }} currentValueWidthPx=${current.layout?.getLineWidth(0) ?: 0f} " +
+                    "valueUnitX=${valueUnitViews.joinToString(",") { it.left.toString() }} currentValueWidthPx=${current.layout?.getLineWidth(0) ?: 0f} currentSlotWidthPx=${current.width} listGandaPadding=${body.paddingStart}/${body.paddingEnd} " +
                     "${geometry("percent", percent)} ${geometry("status", status)} ${geometry("current", current)} " +
                     "${geometry("temperature", temperature)} ${geometry("volt", voltage)} ${geometry("watt", watt)} ${geometry("eta", eta)} ${geometry("SOH", soh)} " +
                     "sohRootBottomPx=$sohRootBottomPx footerRootYPx=$footerRootYPx tankContainerBottomPx=$tankContainerBottomPx gapPx=$gapPx"
@@ -1169,6 +1169,7 @@ class WidgetProviderRemoteViewsTest {
             if (currentSign.left != wattSign.left || currentSign.right != wattSign.right) failures += "sign column mismatch at $widthDp×$heightDp"
             if (valueUnitViews.map { it.left }.distinct().size != 1) failures += "value-unit X mismatch at $widthDp×$heightDp: ${valueUnitViews.map { it.left }}"
             if (current.layout?.getLineWidth(0)?.let { it > current.width + 0.5f } == true) failures += "+2136 mA exceeds value-unit slot at $widthDp×$heightDp"
+            if (body.paddingStart < (8f * density).toInt() || body.paddingEnd < (9f * density).toInt()) failures += "List Ganda inset missing at $widthDp×$heightDp"
             if (status.text.toString().startsWith("•") && status.lineCount != 1) failures += "status bullet wrapped at $widthDp×$heightDp"
             if (widthDp == 104) {
                 if (text100WidthPx > textSlotPx + 0.5f) failures += "100% exceeds fallback slot at 104×110: text=$text100WidthPx slot=$textSlotPx"
