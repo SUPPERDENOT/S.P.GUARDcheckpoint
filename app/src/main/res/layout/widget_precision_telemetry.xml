@@ -100,19 +100,41 @@
                 android:paddingTop="4dp"
                 android:paddingBottom="4dp"
                 android:orientation="vertical">
-                <TextView
-                    android:id="@+id/battery_percent"
-                    android:layout_width="match_parent"
+                <LinearLayout
+                    android:id="@+id/battery_percent_row"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif"
-                    android:text="--%"
-                    android:textSize="18dp"
-                    android:textStyle="bold"
-                    android:maxLines="1"
-                    android:ellipsize="none"
-                    android:includeFontPadding="false"
-                    android:fontFeatureSettings="tnum"
-                    android:scaleY="1.15" />
+                    android:orientation="horizontal"
+                    android:baselineAligned="false"
+                    android:gravity="top">
+                    <TextView
+                        android:id="@+id/battery_percent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif"
+                        android:text="--"
+                        android:textSize="18dp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="none"
+                        android:includeFontPadding="false"
+                        android:fontFeatureSettings="tnum"
+                        android:scaleY="1.15" />
+                    <TextView
+                        android:id="@+id/battery_percent_symbol"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top"
+                        android:layout_marginStart="1dp"
+                        android:paddingTop="0dp"
+                        android:text="%"
+                        android:textSize="6.5dp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="none"
+                        android:includeFontPadding="false"
+                        android:scaleY="1.0" />
+                </LinearLayout>
                 <TextView
                     android:id="@+id/battery_status_line"
                     android:layout_width="match_parent"
