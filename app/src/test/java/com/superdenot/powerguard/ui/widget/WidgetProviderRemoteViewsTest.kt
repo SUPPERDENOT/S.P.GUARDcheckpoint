@@ -7,6 +7,8 @@ import android.graphics.drawable.ColorDrawable
 import android.text.TextPaint
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.TypefaceSpan
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -472,6 +474,9 @@ class WidgetProviderRemoteViewsTest {
                     val unitIndex = temperature.text.toString().indexOf("°C")
                     assertTrue(unitIndex >= 0)
                     assertEquals(expected, foregroundColorAt(temperature, unitIndex))
+                    val spans = temperature.text as Spanned
+                    assertTrue(spans.getSpans(unitIndex, unitIndex + 2, RelativeSizeSpan::class.java).isNotEmpty())
+                    assertTrue(spans.getSpans(unitIndex, unitIndex + 2, TypefaceSpan::class.java).isNotEmpty())
                 }
             }
         }
@@ -522,6 +527,56 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals(expected, view.findViewById<TextView>(R.id.battery_percent).currentTextColor)
                 assertEquals(expected, view.findViewById<TextView>(R.id.battery_percent_symbol).currentTextColor)
             }
+        }
+    }
+
+    @Test
+    fun precisionCurrentColorResolverHonorsThresholdPriorityInBothThemes() {
+        listOf(true, false).forEach { dark ->
+            val neutral = if (dark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt()
+            val amber = if (dark) 0xFFFBBF24.toInt() else 0xFFB45309.toInt()
+            val red = if (dark) 0xFFF87171.toInt() else 0xFFDC2626.toInt()
+            fun color(ma: Int?, status: BatteryChargeStatus, percent: Int?, temp: Float?) =
+                resolveCurrentTextColor(ma, status, percent, temp, dark)
+            assertEquals(neutral, color(null, BatteryChargeStatus.CHARGING, 79, 38.9f))
+            assertEquals(red, color(-51, BatteryChargeStatus.CHARGING, 95, 42.0f))
+            assertEquals(red, color(-51, BatteryChargeStatus.CHARGING, null, 38.0f))
+            assertEquals(red, color(-51, BatteryChargeStatus.CHARGING, 79, null))
+            listOf(-50, 0, 999).forEach { assertEquals(amber, color(it, BatteryChargeStatus.CHARGING, 79, 38.9f)) }
+            assertEquals(neutral, color(1000, BatteryChargeStatus.CHARGING, 79, 38.9f))
+            assertEquals(neutral, color(500, BatteryChargeStatus.CHARGING, 80, 38.9f))
+            assertEquals(neutral, color(500, BatteryChargeStatus.CHARGING, 79, 39.0f))
+            assertEquals(neutral, color(500, BatteryChargeStatus.CHARGING, null, 38.9f))
+            assertEquals(neutral, color(500, BatteryChargeStatus.CHARGING, 79, null))
+            assertEquals(red, color(-1800, BatteryChargeStatus.DISCHARGING, 50, 30.0f))
+            assertEquals(neutral, color(-1799, BatteryChargeStatus.DISCHARGING, 50, 30.0f))
+            listOf(BatteryChargeStatus.FULL, BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN).forEach { status ->
+                assertEquals(neutral, color(-80, status, 50, 30.0f))
+                assertEquals(neutral, color(200, status, 50, 30.0f))
+            }
+
+            val data = snapshot.copy(telemetry = snapshot.telemetry.copy(
+                currentMa = 500, batteryPercent = 79, temperatureCelsius = 38.9f,
+                batteryChargeStatus = BatteryChargeStatus.CHARGING,
+                isChargingStatusAvailable = true, isPowerConnected = true
+            ))
+            val view = PrecisionTelemetryWidgetProvider().createRemoteViews(
+                context, data, AppWidgetManager.INVALID_APPWIDGET_ID,
+                WidgetConfig(brightnessMode = if (dark) WidgetBrightnessMode.DARK else WidgetBrightnessMode.LIGHT)
+            ).apply(context, FrameLayout(context))
+            val sign = view.findViewById<TextView>(R.id.battery_current_sign)
+            val current = view.findViewById<TextView>(R.id.battery_current_line)
+            val maIndex = current.text.toString().indexOf("mA")
+            assertTrue(sign.text.toString() == "+")
+            assertEquals(amber, sign.currentTextColor)
+            assertEquals(amber, current.currentTextColor)
+            assertEquals(amber, foregroundColorAt(current, 0))
+            assertEquals(amber, foregroundColorAt(current, maIndex))
+            val spanned = current.text as Spanned
+            assertTrue(spanned.getSpans(maIndex, maIndex + 2, RelativeSizeSpan::class.java).isNotEmpty())
+            assertTrue(spanned.getSpans(maIndex, maIndex + 2, TypefaceSpan::class.java).isNotEmpty())
+            val watt = view.findViewById<TextView>(R.id.metric_line_watt)
+            assertTrue(foregroundColorAt(watt, 0) != amber)
         }
     }
 
