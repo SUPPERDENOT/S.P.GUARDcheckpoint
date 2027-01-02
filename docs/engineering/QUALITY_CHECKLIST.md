@@ -10,6 +10,7 @@
 - [x] Corrected the first CI compile feedback by replacing unavailable `Typeface.familyName` test access with equality against Android's `Typeface.create("sans-serif-condensed", NORMAL)` factory; no production/runtime change was needed for this test API issue.
 - [x] Corrected Run #2464 test-fixture mismatches: inline 0–99% uses the TextView foreground color (not a ForegroundColorSpan), and the 84% fixture now expects inline `84%` with the separate symbol GONE.
 - [x] Run #2464 compiled production and test sources, then exposed two incorrect regression expectations; both test-only assertions are corrected and the final exact-HEAD verification is triggered by this commit.
+- [x] Corrected the remaining Run #2465 legacy text-collection assertion: the 84% hero is now one `84%` token and no separate `%` token; the prior assertion expected the old two-view text extraction.
 - [ ] Exact-HEAD CI 3/3, JUnit XML, Debug APK provenance/checksum: pending.
 - [ ] Physical itel P55 launcher QA for conditional hero alignment, Discharge bullet, long ETA, ≥1A blue, and initial-plug raw-negative sign/color: NOT RUN. Samsung A50: deferred.
 
