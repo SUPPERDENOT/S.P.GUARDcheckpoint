@@ -1601,7 +1601,7 @@ class WidgetProviderRemoteViewsTest {
             val textWidthPx = status.paint.measureText(status.text.toString())
             val remainingWidthPx = slotWidthPx - textWidthPx
             println("SPG_PRECISION_STATUS_BULLET_DISCHARGING host=${widthDp}x${heightDp}dp text=${status.text} textWidthPx=$textWidthPx slotWidthPx=$slotWidthPx remainingWidthPx=$remainingWidthPx lines=${status.lineCount} ellipsis=${status.layout.getEllipsisCount(0)} padding=${body.paddingStart}/${body.paddingEnd}")
-            assertEquals("•\\u2009Discharging", status.text.toString())
+            assertEquals("•\u2009Discharging", status.text.toString())
             assertEquals(1, status.lineCount)
             assertEquals(0, status.layout.getEllipsisCount(0))
             assertTrue("Discharging bullet safety margin <2dp at $widthDp×$heightDp: $remainingWidthPx", remainingWidthPx >= 2f * context.resources.displayMetrics.density)
