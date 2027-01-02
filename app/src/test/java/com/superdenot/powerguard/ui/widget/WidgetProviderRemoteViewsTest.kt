@@ -544,6 +544,45 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.GONE, renderEta(327L, BatteryChargeStatus.DISCHARGING).visibility)
     }
 
+    @Test
+    fun precisionLongChargingEtaStaysOnOneLineAcrossThinAndDoubleRimFootprints() {
+        val provider = PrecisionTelemetryWidgetProvider()
+        val expected = mapOf(327L to "ETA\u00A0~5j27m", 279L to "ETA\u00A0~4j39m")
+        val styles = listOf(WidgetFrameStyle.THEME_RIM, WidgetFrameStyle.DOUBLE_RIM)
+        val footprints = listOf(145 to 170, 145 to 185)
+        var widgetId = 1600
+        styles.forEach { frameStyle ->
+            footprints.forEach { (widthDp, heightDp) ->
+                expected.forEach { (minutes, expectedText) ->
+                    val data = snapshot.copy(telemetry = snapshot.telemetry.copy(
+                        batteryPercent = 67,
+                        currentMa = 1200,
+                        voltageMv = 4450,
+                        powerWatt = 5.3f,
+                        batteryChargeStatus = BatteryChargeStatus.CHARGING,
+                        isChargingStatusAvailable = true,
+                        isPowerConnected = true,
+                        chargingEtaMinutes = minutes,
+                        isChargingEtaTracking = true
+                    ))
+                    setWidgetOptions(widgetId, PrecisionTelemetryWidgetProvider::class.java, widthDp, heightDp)
+                    val view = provider.createRemoteViews(
+                        context, data, widgetId,
+                        WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, frameStyle = frameStyle)
+                    ).apply(context, FrameLayout(context))
+                    measureAndLayoutWidget(view, widthDp, heightDp)
+                    val eta = view.findViewById<TextView>(R.id.metric_line_eta)
+                    assertEquals("frame=$frameStyle host=$widthDp×$heightDp minutes=$minutes", View.VISIBLE, eta.visibility)
+                    assertEquals("frame=$frameStyle host=$widthDp×$heightDp", expectedText, eta.text.toString())
+                    assertEquals("frame=$frameStyle host=$widthDp×$heightDp", 1, eta.lineCount)
+                    assertEquals("frame=$frameStyle host=$widthDp×$heightDp", 0, eta.layout.getEllipsisCount(0))
+                    assertTrue("ETA text exceeds slot: frame=$frameStyle host=$widthDp×$heightDp textWidth=${eta.layout.getLineWidth(0)} slotWidth=${eta.width}", eta.layout.getLineWidth(0) <= eta.width + 0.5f)
+                    widgetId++
+                }
+            }
+        }
+    }
+
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Test
     fun precisionCalculatingCurrentUsesFullWidthLineWithoutChangingNumericRowsOrVerticalGap() {
