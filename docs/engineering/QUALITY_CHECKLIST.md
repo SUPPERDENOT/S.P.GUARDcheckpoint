@@ -1,3 +1,9 @@
+## 2027-01-02 — SPG BATERAI Long ETA Footprint Coverage
+
+- [x] Added explicit native layout coverage for 327-minute (`ETA ~5j27m`) and 279-minute (`ETA ~4j39m`) Charging estimates on 145×170dp and 145×185dp with thin and double-rim frame styles.
+- [ ] Exact-HEAD CI 3/3 and JUnit XML: pending.
+- [ ] Physical itel P55 launcher QA: NOT RUN; Samsung A50: deferred.
+
 ## 2027-01-02 — SPG BATERAI Discharging Status Native Layout Assertion
 
 - [x] Corrected the isolated Discharging test fixture to measure/layout the RemoteViews at 145×170dp before checking TextView lineCount and ellipsis; the prior assertion read lineCount=0 from an unmeasured view.
