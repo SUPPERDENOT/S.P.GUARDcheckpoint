@@ -146,7 +146,7 @@ class WidgetProviderRemoteViewsTest {
                             ?.let { context.resources.getResourceEntryName(it) }
                             .orEmpty()
                         val precisionNoEllipsisIds = setOf(
-                            "precision_header", "battery_percent", "battery_status_line", "battery_current_sign", "battery_current_line",
+                            "precision_header", "battery_percent", "battery_percent_symbol", "battery_status_line", "battery_current_sign", "battery_current_line",
                             "metric_line_one_sign", "metric_line_one", "metric_line_volt_sign", "metric_line_volt", "metric_line_watt_sign", "metric_line_watt", "metric_line_eta",
                             "metric_line_two", "battery_updated_at", "widget_settings_button"
                         )
@@ -196,7 +196,7 @@ class WidgetProviderRemoteViewsTest {
  WidgetSnapshotStore(context).updateTelemetry(snapshot.telemetry.copy(batteryPercent=101,powerWatt=Float.NaN,temperatureCelsius=Float.POSITIVE_INFINITY,sohPercent=Float.NaN))
  val safe=WidgetSnapshotStore(context).readSnapshot();val precision=PrecisionTelemetryWidgetProvider().createRemoteViews(context,safe).apply(context,FrameLayout(context));val tactical=TacticalHudWidgetProvider().createRemoteViews(context,safe).apply(context,FrameLayout(context))
  BluetoothAccessorySnapshotStore(context).write(BluetoothAccessorySnapshot(permissionGranted=true,adapterEnabled=true));val bento=BentoDeckWidgetProvider().createRemoteViews(context,safe).apply(context,FrameLayout(context));val matrix=TelemetryMatrixWidgetProvider().createRemoteViews(context,safe).apply(context,FrameLayout(context))
- assertEquals("--%",precision.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals("--%",tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString());assertEquals("SOH --%",precision.findViewById<TextView>(R.id.metric_line_two).text.toString());assertFalse(collectTextValues(bento).any{it.contains("SOH")||it.contains("DRAIN")||it=="84%"})
+ assertEquals("",precision.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals(View.GONE,precision.findViewById<View>(R.id.battery_percent_row).visibility);assertEquals("--%",tactical.findViewById<TextView>(R.id.hud_battery_percent).text.toString());assertEquals("SOH --%",precision.findViewById<TextView>(R.id.metric_line_two).text.toString());assertFalse(collectTextValues(bento).any{it.contains("SOH")||it.contains("DRAIN")||it=="84%"})
  listOf(precision,tactical,bento,matrix).flatMap(::collectTextValues).forEach{assertFalse(it.contains("NaN"));assertFalse(it.contains("Infinity"));assertFalse(it.contains("-1%"));assertFalse(it.contains("101%"))}
 }
 
@@ -291,7 +291,7 @@ class WidgetProviderRemoteViewsTest {
     @Test fun tankGaugeSplitCardUsesBatteryPercentageAndMeasuredCompanionMetrics() {
         val view = render(PrecisionTelemetryWidgetProvider())
         val density = context.resources.displayMetrics.density
-        assertEquals("84%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
+        assertEquals("84", view.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals("%", view.findViewById<TextView>(R.id.battery_percent_symbol).text.toString())
         assertEquals("• Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("34.2 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
@@ -319,7 +319,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("+", view.findViewById<TextView>(R.id.metric_line_watt_sign).text.toString())
         assertEquals("7.4 W", view.findViewById<TextView>(R.id.metric_line_watt).text.toString())
         assertEquals(View.GONE, view.findViewById<View>(R.id.metric_line_eta).visibility)
-        assertEquals(1, collectTextValues(view).count { it == "84%" })
+        assertEquals(1, collectTextValues(view).count { it == "84" });assertEquals(1, collectTextValues(view).count { it == "%" })
         assertEquals(10f, view.findViewById<TextView>(R.id.precision_header).textSize / density, 0.5f)
         assertEquals(16f, view.findViewById<TextView>(R.id.widget_settings_button).textSize / density, 0.5f)
         val stack = view.findViewById<View>(R.id.precision_content_stack)
@@ -345,7 +345,7 @@ class WidgetProviderRemoteViewsTest {
         val mainColumn = view.findViewById<LinearLayout>(R.id.precision_main_row)
         assertEquals(4f, mainColumn.paddingTop / density, 0.5f)
         assertEquals(4f, mainColumn.paddingBottom / density, 0.5f)
-        assertEquals(12, mainColumn.childCount)
+        assertEquals(12, mainColumn.childCount);assertTrue(mainColumn.getChildAt(0) is LinearLayout);assertEquals(R.id.battery_percent_row, mainColumn.getChildAt(0).id)
         val metricRows = listOf(R.id.precision_current_row, R.id.precision_temperature_row, R.id.precision_voltage_row, R.id.precision_power_row)
         metricRows.forEach { rowId ->
             val metricRow = view.findViewById<android.widget.LinearLayout>(rowId)
@@ -471,8 +471,7 @@ class WidgetProviderRemoteViewsTest {
                 } else {
                     val unitIndex = temperature.text.toString().indexOf("°C")
                     assertTrue(unitIndex >= 0)
-                    assertEquals(if (isDark) 0xFFCBD5E1.toInt() else 0xFF334155.toInt(),
-                        foregroundColorAt(temperature, unitIndex))
+                    assertEquals(expected, foregroundColorAt(temperature, unitIndex))
                 }
             }
         }
@@ -481,7 +480,7 @@ class WidgetProviderRemoteViewsTest {
     }
 
     @Test
-    fun precisionHeroPercentChargingColorIsIndependentFromThermalDivider() {
+    fun precisionHeroPercentUsesTwoMatchingViewsAndRemainsIndependentFromThermalDivider() {
         listOf(true, false).forEach { isDark ->
             val config = WidgetConfig(brightnessMode = if (isDark) WidgetBrightnessMode.DARK else WidgetBrightnessMode.LIGHT)
             listOf(30.0f, 41.5f, 46.0f).forEach { temperatureCelsius ->
@@ -493,11 +492,17 @@ class WidgetProviderRemoteViewsTest {
                 val view = PrecisionTelemetryWidgetProvider().createRemoteViews(
                     context, data, AppWidgetManager.INVALID_APPWIDGET_ID, config
                 ).apply(context, FrameLayout(context))
-                val percent = view.findViewById<TextView>(R.id.battery_percent)
-                assertEquals(if (isDark) 0xFF7CC9A1.toInt() else 0xFF2E7D5B.toInt(), percent.currentTextColor)
-                assertEquals(if (isDark) 0xFF7CC9A1.toInt() else 0xFF2E7D5B.toInt(), foregroundColorAt(percent, 0))
-                assertEquals(if (isDark) 0xFF7CC9A1.toInt() else 0xFF2E7D5B.toInt(), foregroundColorAt(percent, percent.text.toString().lastIndexOf('%')))
-                assertEquals(1, (percent.text as Spanned).getSpans(0, percent.text.length, ForegroundColorSpan::class.java).size)
+                val number = view.findViewById<TextView>(R.id.battery_percent)
+                val symbol = view.findViewById<TextView>(R.id.battery_percent_symbol)
+                assertEquals("67", number.text.toString())
+                assertEquals("%", symbol.text.toString())
+                val expected = if (isDark) 0xFF7CC9A1.toInt() else 0xFF2E7D5B.toInt()
+                assertEquals(expected, number.currentTextColor)
+                assertEquals(expected, symbol.currentTextColor)
+                assertEquals(1.15f, number.scaleY, 0f)
+                assertEquals(1.0f, symbol.scaleY, 0f)
+                assertEquals(6.5f, symbol.textSize / context.resources.displayMetrics.density, 0.5f)
+                assertEquals(View.VISIBLE, view.findViewById<View>(R.id.battery_percent_row).visibility)
                 val expectedDivider = if (temperatureCelsius >= 41.0f) {
                     if (isDark) 0x99F59E0B.toInt() else 0x66B45309.toInt()
                 } else {
@@ -505,20 +510,17 @@ class WidgetProviderRemoteViewsTest {
                 }
                 assertEquals(expectedDivider, (view.findViewById<View>(R.id.precision_status_divider).background as ColorDrawable).color)
             }
-            listOf(BatteryChargeStatus.DISCHARGING, BatteryChargeStatus.UNKNOWN).forEach { status ->
+            listOf(BatteryChargeStatus.DISCHARGING, BatteryChargeStatus.UNKNOWN, BatteryChargeStatus.FULL, BatteryChargeStatus.NOT_CHARGING).forEach { status ->
                 val data = snapshot.copy(telemetry = snapshot.telemetry.copy(
-                    batteryPercent = 67, batteryChargeStatus = status,
-                    isChargingStatusAvailable = status == BatteryChargeStatus.DISCHARGING,
+                    batteryPercent = 67, batteryChargeStatus = status, isChargingStatusAvailable = true,
                     isPowerConnected = false
                 ))
                 val view = PrecisionTelemetryWidgetProvider().createRemoteViews(
                     context, data, AppWidgetManager.INVALID_APPWIDGET_ID, config
                 ).apply(context, FrameLayout(context))
-                val percent = view.findViewById<TextView>(R.id.battery_percent)
-                assertEquals(if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt(), percent.currentTextColor)
-                assertEquals(if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt(), foregroundColorAt(percent, 0))
-                assertEquals(if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt(), foregroundColorAt(percent, percent.text.toString().lastIndexOf('%')))
-                assertEquals(1, (percent.text as Spanned).getSpans(0, percent.text.length, ForegroundColorSpan::class.java).size)
+                val expected = if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt()
+                assertEquals(expected, view.findViewById<TextView>(R.id.battery_percent).currentTextColor)
+                assertEquals(expected, view.findViewById<TextView>(R.id.battery_percent_symbol).currentTextColor)
             }
         }
     }
@@ -531,6 +533,7 @@ class WidgetProviderRemoteViewsTest {
                 batteryChargeStatus = status,
                 isChargingStatusAvailable = status == BatteryChargeStatus.CHARGING || status == BatteryChargeStatus.DISCHARGING,
                 isPowerConnected = status == BatteryChargeStatus.CHARGING,
+                batteryPercent = 99,
                 chargingEtaMinutes = minutes
             ))
             return provider.createRemoteViews(context, data).apply(context, FrameLayout(context))
@@ -542,6 +545,12 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.GONE, renderEta(0L).visibility)
         assertEquals(View.GONE, renderEta(null).visibility)
         assertEquals(View.GONE, renderEta(327L, BatteryChargeStatus.DISCHARGING).visibility)
+        val full = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = 100, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
+        val fullView = provider.createRemoteViews(context, full).apply(context, FrameLayout(context))
+        assertEquals(View.GONE, fullView.findViewById<View>(R.id.metric_line_eta).visibility)
+        assertEquals("ETA\\u00A0~1m", renderEta(1L).text.toString())
+        val nullPercent = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = null, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
+        assertEquals(View.GONE, provider.createRemoteViews(context, nullPercent).apply(context, FrameLayout(context)).findViewById<View>(R.id.metric_line_eta).visibility)
     }
 
     @Test
@@ -711,13 +720,13 @@ class WidgetProviderRemoteViewsTest {
         setWidgetOptions(widgetId, PrecisionTelemetryWidgetProvider::class.java, 145, 185)
         val view = provider.createRemoteViews(context, discharging, widgetId, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals(30f, view.findViewById<TextView>(R.id.battery_percent).textSize / context.resources.displayMetrics.density, 0.5f)
-        assertEquals("100%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
+        assertEquals("100", view.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals("%", view.findViewById<TextView>(R.id.battery_percent_symbol).text.toString())
         listOf(R.id.precision_current_row, R.id.precision_temperature_row, R.id.precision_voltage_row, R.id.precision_power_row).forEach { rowId ->
             val metricRow = view.findViewById<android.widget.LinearLayout>(rowId)
             assertEquals(android.widget.LinearLayout.HORIZONTAL, metricRow.orientation)
             assertEquals(2, metricRow.childCount)
         }
-        assertEquals("• Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
+        assertEquals("•\\u2009Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("-", view.findViewById<TextView>(R.id.battery_current_sign).text.toString())
         assertEquals("1500 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.precision_current_row).visibility)
@@ -752,7 +761,7 @@ class WidgetProviderRemoteViewsTest {
         listOf(view, chargingView, calculatingView).forEach { rendered ->
             measureAndLayoutWidget(rendered, widthDp = 145, heightDp = 185)
             val currentRowVisible = rendered.findViewById<View>(R.id.precision_current_row).visibility == View.VISIBLE
-            val textIds = mutableListOf(R.id.battery_percent, R.id.battery_status_line,
+            val textIds = mutableListOf(R.id.battery_percent, R.id.battery_percent_symbol, R.id.battery_status_line,
                 R.id.metric_line_one, R.id.metric_line_volt, R.id.metric_line_watt, R.id.metric_line_two)
             if (currentRowVisible) textIds += R.id.battery_current_line else textIds += R.id.battery_current_calculating_line
             textIds.forEach { id ->
@@ -764,9 +773,8 @@ class WidgetProviderRemoteViewsTest {
             val percent = rendered.findViewById<TextView>(R.id.battery_percent)
             if (rendered === view) {
                 assertEquals("100%", percent.text.toString())
-                assertEquals("• Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
-                assertEquals(70f, percent.width / context.resources.displayMetrics.density, 0.5f)
-                assertTrue("100% must retain at least 2dp horizontal safety margin", percent.layout.getLineWidth(0) <= percent.width - 2f * context.resources.displayMetrics.density)
+                assertEquals("•\\u2009Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
+                assertTrue("100% row must be wrap-content", rendered.findViewById<View>(R.id.battery_percent_row).layoutParams.width == ViewGroup.LayoutParams.WRAP_CONTENT)
             }
             val status = rendered.findViewById<TextView>(R.id.battery_status_line)
             val current = rendered.findViewById<TextView>(R.id.battery_current_line)
@@ -1274,7 +1282,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("+2500 mA", fullMatrix.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString())
 
         val precision = PrecisionTelemetryWidgetProvider().createRemoteViews(context, worst, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetConfig()).apply(context, FrameLayout(context))
-        assertEquals("100%", precision.findViewById<TextView>(R.id.battery_percent).text.toString())
+        assertEquals("100", precision.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals("%", precision.findViewById<TextView>(R.id.battery_percent_symbol).text.toString())
         assertEquals("42.5 °C", precision.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", precision.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals(View.VISIBLE, precision.findViewById<View>(R.id.metric_line_two).visibility)
@@ -1360,6 +1368,8 @@ class WidgetProviderRemoteViewsTest {
             val body = view.findViewById<View>(R.id.precision_content_row)
             val main = view.findViewById<View>(R.id.precision_main_row)
             val percent = view.findViewById<TextView>(R.id.battery_percent)
+            val percentRow = view.findViewById<View>(R.id.battery_percent_row)
+            val percentSymbol = view.findViewById<TextView>(R.id.battery_percent_symbol)
             val status = view.findViewById<TextView>(R.id.battery_status_line)
             val currentSign = view.findViewById<TextView>(R.id.battery_current_sign)
             val wattSign = view.findViewById<TextView>(R.id.metric_line_watt_sign)
@@ -1372,8 +1382,8 @@ class WidgetProviderRemoteViewsTest {
             val footer = view.findViewById<View>(R.id.battery_updated_at)
             val tankContainer = view.findViewById<View>(R.id.battery_tank_container)
             val valueUnitViews = listOf(current, temperature, view.findViewById<TextView>(R.id.metric_line_volt), watt)
-            val text100WidthPx = percent.layout?.getLineWidth(0) ?: 0f
-            val textSlotPx = percent.width - percent.paddingLeft - percent.paddingRight
+            val text100WidthPx = percentRow.width.toFloat()
+            val textSlotPx = main.width - main.paddingLeft - main.paddingRight
             val textMarginPx = textSlotPx - text100WidthPx
             val sohRootBottomPx = rootRelativeY(soh, root) + soh.height
             val footerRootYPx = rootRelativeY(footer, root)
@@ -1385,7 +1395,7 @@ class WidgetProviderRemoteViewsTest {
             }
             println(
                 "SPG_PRECISION_NATIVE host=${widthDp}x${heightDp}dp density=$density " +
-                    "hero=${expectedSizeDp}dp percentScale=0.60f scaleY=${percent.scaleY} " +
+                    "hero=${expectedSizeDp}dp symbolSize=${percentSymbol.textSize / density}dp scaleY=${percent.scaleY} " +
                     "text100WidthPx=$text100WidthPx slotWidthPx=$textSlotPx marginPx=$textMarginPx " +
                     "currentSignX=${currentSign.left}..${currentSign.right} wattSignX=${wattSign.left}..${wattSign.right} " +
                     "valueUnitX=${valueUnitViews.joinToString(",") { it.left.toString() }} currentValueWidthPx=${current.layout?.getLineWidth(0) ?: 0f} currentSlotWidthPx=${current.width} listGandaPadding=${body.paddingStart}/${body.paddingEnd} " +
@@ -1406,23 +1416,27 @@ class WidgetProviderRemoteViewsTest {
             if (widthDp == 104) {
                 if (text100WidthPx > textSlotPx + 0.5f) failures += "100% exceeds fallback slot at 104×110: text=$text100WidthPx slot=$textSlotPx"
                 if (status.lineCount != 1) failures += "battery_status_line must remain one line at 104×110 (lines=${status.lineCount})"
-                if (status.text.toString() != "Discharging" && status.text.toString() != "• Discharging") failures += "104×110 status mismatch: ${status.text}"
+                if (status.text.toString() != "Discharging" && status.text.toString() != "•\\u2009Discharging") failures += "104×110 status mismatch: ${status.text}"
                 return@forEachIndexed
             }
 
             if (kotlin.math.abs(percent.textSize / density - expectedSizeDp) > 0.5f) failures += "hero size mismatch at $widthDp×$heightDp"
-            val visualTop = percent.top - percent.height * (percent.scaleY - 1f) / 2f
-            val visualBottom = percent.bottom + percent.height * (percent.scaleY - 1f) / 2f
+            val rowTop = percentRow.top.toFloat()
+            val visualTop = rowTop + percent.top - percent.height * (percent.scaleY - 1f) / 2f
+            val visualBottom = rowTop + percent.bottom + percent.height * (percent.scaleY - 1f) / 2f
             val visualClearanceBelow = status.top - visualBottom
             println("SPG_PRECISION_HERO_SCALE host=${widthDp}x${heightDp}dp scaleY=${percent.scaleY} visualTop=$visualTop visualBottom=$visualBottom statusTop=${status.top} clearanceBelow=$visualClearanceBelow")
             if (percent.scaleY != 1.15f || visualTop < 0f || visualClearanceBelow < 0f) failures += "hero scale bounds/clearance invalid at $widthDp×$heightDp: top=$visualTop below=$visualClearanceBelow"
-            if (percent.text.toString() != "100%") failures += "100% missing at $widthDp×$heightDp"
-            if (textMarginPx < (if (widthDp == 145 && heightDp == 185) 3f else 2f) * density) failures += "100% margin below requirement at $widthDp×$heightDp: $textMarginPx"
-            val expectedStatus = if (chargingCase) "• Charging" else "• Discharging"
+            if (percent.text.toString() != "100" || view.findViewById<TextView>(R.id.battery_percent_symbol).text.toString() != "%") failures += "100% missing at $widthDp×$heightDp"
+            if (textMarginPx < 4f) failures += "100% margin below requirement at $widthDp×$heightDp: $textMarginPx"
+            val expectedStatus = if (chargingCase) "•\\u2009Charging" else "•\\u2009Discharging"
             val statusSlotWidthPx = status.width - status.paddingLeft - status.paddingRight
-            println("SPG_PRECISION_STATUS_BULLET host=${widthDp}x${heightDp}dp status=${status.text} measuredTextPx=${status.paint.measureText(status.text.toString())} slotWidthPx=$statusSlotWidthPx lines=${status.lineCount} ellipsis=${status.layout.getEllipsisCount(0)}")
-            if (!status.text.toString().startsWith("• ") || status.lineCount != 1 || status.layout.getEllipsisCount(0) != 0) failures += "status bullet/one-line contract failed at $widthDp×$heightDp"
+            val statusTextWidthPx = status.paint.measureText(status.text.toString())
+            val statusRemainingWidthPx = statusSlotWidthPx - statusTextWidthPx
+            println("SPG_PRECISION_STATUS_BULLET host=${widthDp}x${heightDp}dp status=${status.text} measuredTextPx=$statusTextWidthPx slotWidthPx=$statusSlotWidthPx remainingWidthPx=$statusRemainingWidthPx lines=${status.lineCount} ellipsis=${status.layout.getEllipsisCount(0)}")
+            if (!status.text.toString().startsWith("•\\u2009") || status.lineCount != 1 || status.layout.getEllipsisCount(0) != 0) failures += "status bullet/one-line contract failed at $widthDp×$heightDp"
             if (status.text.toString() != expectedStatus) failures += "status mismatch at $widthDp×$heightDp: ${status.text}"
+            if (status.text.toString().startsWith("•") && (status.lineCount != 1 || status.layout.getEllipsisCount(0) != 0 || statusRemainingWidthPx < 2f * density)) failures += "bullet status clearance/ellipsis invalid at $widthDp×$heightDp: remaining=$statusRemainingWidthPx"
             if (currentSign.text.toString() != if (chargingCase) "+" else "-") failures += "current sign mismatch at $widthDp×$heightDp"
             if (current.text.toString() != if (chargingCase) "2136 mA" else "1300 mA") failures += "current mismatch at $widthDp×$heightDp: ${current.text}"
             if (temperature.text.toString() != "41.5 °C") failures += "temperature mismatch at $widthDp×$heightDp"
