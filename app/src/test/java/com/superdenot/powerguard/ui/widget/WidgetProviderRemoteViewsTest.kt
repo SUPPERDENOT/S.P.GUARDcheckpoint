@@ -509,7 +509,7 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals(1.0f, symbol.scaleY, 0f)
                 assertEquals(6.5f, symbol.textSize / context.resources.displayMetrics.density, 0.5f)
                 assertEquals(View.VISIBLE, view.findViewById<View>(R.id.battery_percent_row).visibility)
-                listOf(74, 99).forEach { percentValue ->
+                listOf(0, 74, 99).forEach { percentValue ->
                     val inlineData = data.copy(telemetry = data.telemetry.copy(batteryPercent = percentValue))
                     val inlineView = PrecisionTelemetryWidgetProvider().createRemoteViews(context, inlineData, AppWidgetManager.INVALID_APPWIDGET_ID, config).apply(context, FrameLayout(context))
                     val inlineNumber = inlineView.findViewById<TextView>(R.id.battery_percent)
