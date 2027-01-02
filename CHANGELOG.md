@@ -8,7 +8,8 @@
 - Added native footprint coverage for calculating text width/line count/left offset/height and SOH-footer gap, plus dark/light thermal boundaries, hero color independence, and ETA edge cases.
 
 ### Verification
-- Exact-HEAD CI 3/3, JUnit XML, APK provenance and checksum: PENDING.
+- First verification attempt: CI Run #2451 / ID 53270900459 compiled Kotlin and assembled the debug APK, but JUnit reported 850 tests with 2 failed assertions (null-temperature unit expectation and stale 11-child layout expectation). Both are corrected in this follow-up; APK provenance was skipped because the test task failed.
+- Exact-HEAD CI 3/3, JUnit XML, APK provenance and checksum on the corrected commit: PENDING.
 - Physical itel P55 launcher QA: PENDING. Samsung A50 / API 30: DITUNDA.
 
 ## 2027-01-02 — SPG BATERAI Two-Column Metric Alignment
