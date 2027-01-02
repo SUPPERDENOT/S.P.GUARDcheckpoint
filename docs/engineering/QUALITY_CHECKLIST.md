@@ -1,3 +1,10 @@
+## 2027-01-02 — SPG BATERAI Final Hero/ETA Follow-up
+
+- [x] Corrected Charging hero palette to sage `#7CC9A1` dark / `#2E7D5B` light across the entire percentage string.
+- [x] Regression coverage checks one full-string foreground span and preserves neutral colors for Discharging/Unknown.
+- [ ] Exact-HEAD CI, JUnit XML and APK provenance: pending.
+- [ ] Physical itel P55 launcher QA for scaleY and OEM text rendering: NOT RUN. Samsung A50: deferred.
+
 ## 2027-01-02 — SPG BATERAI Hero Scale, Sage Charging, ETA & Status Bullet Follow-up
 
 - [x] Added static XML `android:scaleY="1.15"` to runtime and preview hero percentage TextViews; no scaleX, textSize, margin, padding, or RemoteViews scale action was added.
