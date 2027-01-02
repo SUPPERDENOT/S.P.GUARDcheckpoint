@@ -1,3 +1,10 @@
+## 2027-01-02 — SPG BATERAI Hero/ETA Verification Correction
+
+- [x] Fixed the test-only Kotlin compile error by querying spans through the existing `Spanned` interface.
+- [x] Retained exact one-span coverage for the full hero percentage string in both themes and charge-state branches.
+- [ ] Exact-HEAD CI 3/3, JUnit XML and APK provenance: pending.
+- [ ] Physical itel P55 launcher QA: NOT RUN. Samsung A50: deferred.
+
 ## 2027-01-02 — SPG BATERAI Final Hero/ETA Follow-up
 
 - [x] Corrected Charging hero palette to sage `#7CC9A1` dark / `#2E7D5B` light across the entire percentage string.
