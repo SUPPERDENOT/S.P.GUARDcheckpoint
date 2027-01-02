@@ -91,15 +91,15 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
                 WidgetTelemetryFormatter.batteryChargeLabel(t), palette.isDark, palette.secondary, t.temperatureCelsius
             )
             val heroPercentText: CharSequence = when (validBatteryPercent) {
-            null -> "—"
-            100 -> "100"
-            else -> SpannableString("$validBatteryPercent%").apply {
-                val symbolStart = length - 1
-                setSpan(RelativeSizeSpan(0.60f), symbolStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(StyleSpan(Typeface.BOLD), symbolStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                null -> "—"
+                100 -> "100"
+                else -> SpannableString("$validBatteryPercent%").apply {
+                    val symbolStart = length - 1
+                    setSpan(RelativeSizeSpan(0.60f), symbolStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(StyleSpan(Typeface.BOLD), symbolStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
             }
-        }
-        val showSeparatePercentSymbol = validBatteryPercent == 100
+            val showSeparatePercentSymbol = validBatteryPercent == 100
             val heroColor = resolvePrecisionHeroPercentColor(statusLabel, palette.isDark)
             val currentTextColor = resolveCurrentTextColor(snapshot.telemetry.currentMa, t.batteryChargeStatus, validBatteryPercent, temperatureCelsius, palette.isDark)
             val statusPaint = TextPaint().apply { textSize = statusSize * density; typeface = Typeface.create("sans-serif", Typeface.NORMAL) }
