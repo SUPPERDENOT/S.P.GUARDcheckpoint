@@ -589,6 +589,17 @@ class WidgetProviderRemoteViewsTest {
             assertTrue(spanned.getSpans(maIndex, maIndex + 2, TypefaceSpan::class.java).isNotEmpty())
             val watt = view.findViewById<TextView>(R.id.metric_line_watt)
             assertTrue(foregroundColorAt(watt, 0) != amber)
+            val rawNegativeCharging = snapshot.copy(telemetry = snapshot.telemetry.copy(
+                currentMa = -51, batteryPercent = 95, temperatureCelsius = 42.0f,
+                batteryChargeStatus = BatteryChargeStatus.CHARGING,
+                isChargingStatusAvailable = true, isPowerConnected = true
+            ))
+            val redView = PrecisionTelemetryWidgetProvider().createRemoteViews(
+                context, rawNegativeCharging, AppWidgetManager.INVALID_APPWIDGET_ID,
+                WidgetConfig(brightnessMode = if (dark) WidgetBrightnessMode.DARK else WidgetBrightnessMode.LIGHT)
+            ).apply(context, FrameLayout(context))
+            assertEquals(red, redView.findViewById<TextView>(R.id.battery_current_sign).currentTextColor)
+            assertEquals(red, redView.findViewById<TextView>(R.id.battery_current_line).currentTextColor)
         }
     }
 
