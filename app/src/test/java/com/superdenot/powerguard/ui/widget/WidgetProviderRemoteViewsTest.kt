@@ -294,7 +294,7 @@ class WidgetProviderRemoteViewsTest {
         val view = render(PrecisionTelemetryWidgetProvider())
         val density = context.resources.displayMetrics.density
         assertEquals("84", view.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals("%", view.findViewById<TextView>(R.id.battery_percent_symbol).text.toString())
-        assertEquals("• Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
+        assertEquals("Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("34.2 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
@@ -1505,7 +1505,7 @@ class WidgetProviderRemoteViewsTest {
             if (chargingCase) {
                 if (eta.visibility != View.VISIBLE || eta.text.toString() != "ETA\u00A0~1j24m") failures += "valid charging ETA missing at $widthDp×$heightDp"
             } else if (eta.visibility != View.GONE) failures += "ETA must be GONE while discharging at $widthDp×$heightDp"
-            val visibleRows = listOf(percent, status, currentSign, wattSign, current, temperature, voltage, watt, soh) + if (chargingCase) listOf(eta) else emptyList()
+            val visibleRows = listOf(percent, percentSymbol, status, currentSign, wattSign, current, temperature, voltage, watt, soh) + if (chargingCase) listOf(eta) else emptyList()
             visibleRows.forEach { row ->
                 if (row.lineCount != 1) failures += "${row.resources.getResourceEntryName(row.id)} must remain one line at $widthDp×$heightDp (lines=${row.lineCount})"
                 if (row.layout?.getEllipsisCount(0) != 0) failures += "${row.resources.getResourceEntryName(row.id)} ellipsized at $widthDp×$heightDp"
@@ -1549,7 +1549,7 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         measureAndLayoutWidget(dischargingView, 145, 170)
         val dischargingStatus = dischargingView.findViewById<TextView>(R.id.battery_status_line)
-        assertEquals("• Discharging", dischargingStatus.text.toString())
+        assertEquals("•\\u2009Discharging", dischargingStatus.text.toString())
         assertEquals(1, dischargingStatus.lineCount)
         assertEquals(0, dischargingStatus.layout.getEllipsisCount(0))
         assertEquals(0x330F172A.toInt(),
@@ -2209,7 +2209,9 @@ class WidgetProviderRemoteViewsTest {
         val dark = render(PrecisionTelemetryWidgetProvider(), config = WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK))
         val light = render(PrecisionTelemetryWidgetProvider(), config = WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT))
         assertEquals(0xFFF8FAFC.toInt(), dark.findViewById<TextView>(R.id.battery_percent).currentTextColor)
+        assertEquals(0xFFF8FAFC.toInt(), dark.findViewById<TextView>(R.id.battery_percent_symbol).currentTextColor)
         assertEquals(0xFF0F172A.toInt(), light.findViewById<TextView>(R.id.battery_percent).currentTextColor)
+        assertEquals(0xFF0F172A.toInt(), light.findViewById<TextView>(R.id.battery_percent_symbol).currentTextColor)
         val tactical = render(TacticalHudWidgetProvider())
         assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_percent).textSize > 0f)
         assertTrue(tactical.findViewById<TextView>(R.id.hud_battery_status).textSize > 0f)
