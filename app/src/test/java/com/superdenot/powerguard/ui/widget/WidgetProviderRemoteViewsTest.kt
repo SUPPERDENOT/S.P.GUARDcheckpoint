@@ -336,11 +336,14 @@ class WidgetProviderRemoteViewsTest {
         val mainColumn = view.findViewById<LinearLayout>(R.id.precision_main_row)
         assertEquals(4f, mainColumn.paddingTop / density, 0.5f)
         assertEquals(4f, mainColumn.paddingBottom / density, 0.5f)
-        assertEquals(8, mainColumn.childCount)
-        val metricGrid = view.findViewById<android.widget.GridLayout>(R.id.precision_metric_grid)
-        assertEquals(2, metricGrid.columnCount)
-        assertEquals(4, metricGrid.rowCount)
-        assertEquals(mainColumn.indexOfChild(metricGrid) + 1, mainColumn.indexOfChild(view.findViewById(R.id.metric_line_eta)))
+        assertEquals(11, mainColumn.childCount)
+        val metricRows = listOf(R.id.precision_current_row, R.id.precision_temperature_row, R.id.precision_voltage_row, R.id.precision_power_row)
+        metricRows.forEach { rowId ->
+            val metricRow = view.findViewById<android.widget.LinearLayout>(rowId)
+            assertEquals(android.widget.LinearLayout.HORIZONTAL, metricRow.orientation)
+            assertEquals(2, metricRow.childCount)
+        }
+        assertEquals(mainColumn.indexOfChild(view.findViewById(R.id.precision_power_row)) + 1, mainColumn.indexOfChild(view.findViewById(R.id.metric_line_eta)))
         val divider = view.findViewById<View>(R.id.precision_status_divider)
         assertEquals(1f, divider.layoutParams.height / density, 0.5f)
         assertEquals(3f, (divider.layoutParams as LinearLayout.LayoutParams).topMargin / density, 0.5f)
@@ -354,8 +357,10 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(if (spacerId == R.id.precision_middle_spacer) 0.8f else 1.2f, params.weight, 0f)
         }
         assertEquals(4f, (view.findViewById<View>(R.id.battery_status_line).layoutParams as android.widget.LinearLayout.LayoutParams).topMargin / density, 0.5f)
-        val gridParams = metricGrid.layoutParams as android.widget.LinearLayout.LayoutParams
-        assertEquals(0f, gridParams.topMargin / density, 0.5f)
+        metricRows.forEach { rowId ->
+            val rowParams = view.findViewById<View>(rowId).layoutParams as android.widget.LinearLayout.LayoutParams
+            assertEquals(0f, rowParams.topMargin / density, 0.5f)
+        }
         val etaParams = view.findViewById<View>(R.id.metric_line_eta).layoutParams as android.widget.LinearLayout.LayoutParams
         assertEquals(0f, etaParams.topMargin / density, 0.5f)
         assertEquals(1f, (view.findViewById<View>(R.id.metric_line_two).layoutParams as android.widget.LinearLayout.LayoutParams).topMargin / density, 0.5f)
@@ -452,7 +457,7 @@ class WidgetProviderRemoteViewsTest {
                 assertTrue(spacer is FrameLayout)
                 val params = spacer.layoutParams as LinearLayout.LayoutParams
                 assertEquals(0, params.height)
-                assertEquals(1f, params.weight, 0f)
+                assertEquals(if (id == R.id.precision_middle_spacer) 0.8f else 1.2f, params.weight, 0f)
             }
         }
         val remote = PrecisionTelemetryWidgetProvider().createRemoteViews(context, snapshot)
@@ -1158,7 +1163,7 @@ class WidgetProviderRemoteViewsTest {
             }
             println(
                 "SPG_PRECISION_NATIVE host=${widthDp}x${heightDp}dp density=$density " +
-                    "hero=${expectedSizeDp}dp percentScale=0.60f " +
+                    "hero=${expectedSizeDp}dp percentScale=0.56f " +
                     "text100WidthPx=$text100WidthPx slotWidthPx=$textSlotPx marginPx=$textMarginPx " +
                     "currentSignX=${currentSign.left}..${currentSign.right} wattSignX=${wattSign.left}..${wattSign.right} " +
                     "valueUnitX=${valueUnitViews.joinToString(",") { it.left.toString() }} currentValueWidthPx=${current.layout?.getLineWidth(0) ?: 0f} currentSlotWidthPx=${current.width} listGandaPadding=${body.paddingStart}/${body.paddingEnd} " +
@@ -1172,6 +1177,8 @@ class WidgetProviderRemoteViewsTest {
             if ((currentSign.layout?.getLineWidth(0) ?: 0f) > currentSign.width + 0.5f || (wattSign.layout?.getLineWidth(0) ?: 0f) > wattSign.width + 0.5f) failures += "sign glyph clips at $widthDp×$heightDp"
             if (valueUnitViews.map { it.left }.distinct().size != 1) failures += "value-unit X mismatch at $widthDp×$heightDp: ${valueUnitViews.map { it.left }}"
             if (current.layout?.getLineWidth(0)?.let { it > current.width + 0.5f } == true) failures += "+2136 mA exceeds value-unit slot at $widthDp×$heightDp"
+            val currentRow = view.findViewById<View>(R.id.precision_current_row)
+            if (currentSign.width + current.width > currentRow.width + 0.5f) failures += "+2136 mA total row exceeds slot at $widthDp×$heightDp"
             if (body.paddingStart < (8f * density).toInt() || body.paddingEnd < (9f * density).toInt()) failures += "List Ganda inset missing at $widthDp×$heightDp"
             if (status.text.toString().startsWith("•") && status.lineCount != 1) failures += "status bullet wrapped at $widthDp×$heightDp"
             if (widthDp == 104) {
