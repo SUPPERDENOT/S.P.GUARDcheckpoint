@@ -94,7 +94,7 @@ class WidgetResizeScaleTest {
         assertEquals(6.5f * density, precision.findViewById<TextView>(R.id.battery_percent_symbol).textSize, 0.5f)
         assertEquals(1.15f, precision.findViewById<TextView>(R.id.battery_percent).scaleY, 0f)
         assertEquals(1.0f, precision.findViewById<TextView>(R.id.battery_percent_symbol).scaleY, 0f)
-        assertEquals("sans-serif-condensed", precision.findViewById<TextView>(R.id.metric_line_eta).typeface.familyName)
+        assertEquals("sans-serif-condensed", precision.findViewById<TextView>(R.id.metric_line_eta).typeface)
         val contentRow = precision.findViewById<LinearLayout>(R.id.precision_content_row)
         assertEquals(5f * density, contentRow.paddingStart.toFloat(), 0.5f)
         val mainColumn = precision.findViewById<LinearLayout>(R.id.precision_main_row)
