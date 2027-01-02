@@ -287,7 +287,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("34.2 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
-        assertEquals("+1850 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
+        assertEquals("+", view.findViewById<TextView>(R.id.battery_current_sign).text.toString())
+        assertEquals("1850 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
         val tank = view.findViewById<View>(R.id.battery_tank)
         // API 31+ RemoteViews applies explicit runtime dimensions; XML wrap_content is checked separately.
         assertEquals(42, tank.layoutParams.width)
@@ -306,7 +307,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(8.5f, view.findViewById<TextView>(R.id.battery_current_line).textSize / density, 0.5f)
         assertEquals(8.5f, view.findViewById<TextView>(R.id.metric_line_one).textSize / density, 0.5f)
         assertEquals("4.12 V", view.findViewById<TextView>(R.id.metric_line_volt).text.toString())
-        assertEquals("+7.4 W", view.findViewById<TextView>(R.id.metric_line_watt).text.toString())
+        assertEquals("+", view.findViewById<TextView>(R.id.metric_line_watt_sign).text.toString())
+        assertEquals("7.4 W", view.findViewById<TextView>(R.id.metric_line_watt).text.toString())
         assertEquals(View.GONE, view.findViewById<View>(R.id.metric_line_eta).visibility)
         assertEquals(1, collectTextValues(view).count { it == "84%" })
         assertEquals(10f, view.findViewById<TextView>(R.id.precision_header).textSize / density, 0.5f)
@@ -334,7 +336,10 @@ class WidgetProviderRemoteViewsTest {
         val mainColumn = view.findViewById<LinearLayout>(R.id.precision_main_row)
         assertEquals(4f, mainColumn.paddingTop / density, 0.5f)
         assertEquals(4f, mainColumn.paddingBottom / density, 0.5f)
-        assertEquals(11, mainColumn.childCount)
+        assertEquals(8, mainColumn.childCount)
+        val metricGrid = view.findViewById<android.widget.GridLayout>(R.id.precision_metric_grid)
+        assertEquals(2, metricGrid.columnCount)
+        assertEquals(4, metricGrid.rowCount)
         val divider = view.findViewById<View>(R.id.precision_status_divider)
         assertEquals(1f, divider.layoutParams.height / density, 0.5f)
         assertEquals(3f, (divider.layoutParams as LinearLayout.LayoutParams).topMargin / density, 0.5f)
@@ -345,13 +350,13 @@ class WidgetProviderRemoteViewsTest {
             assertTrue(spacer is FrameLayout)
             val params = spacer.layoutParams as LinearLayout.LayoutParams
             assertEquals(0, params.height)
-            assertEquals(1f, params.weight, 0f)
+            assertEquals(if (spacerId == R.id.precision_middle_spacer) 0.8f else 1.2f, params.weight, 0f)
         }
         assertEquals(4f, (view.findViewById<View>(R.id.battery_status_line).layoutParams as android.widget.LinearLayout.LayoutParams).topMargin / density, 0.5f)
-        listOf(R.id.battery_current_line, R.id.metric_line_one, R.id.metric_line_volt, R.id.metric_line_watt, R.id.metric_line_eta).forEach { id ->
-            val params = view.findViewById<View>(id).layoutParams as android.widget.LinearLayout.LayoutParams
-            assertEquals("Telemetry row spacing for $id", 0f, params.topMargin / density, 0.5f)
-        }
+        val gridParams = metricGrid.layoutParams as android.widget.LinearLayout.LayoutParams
+        assertEquals(0f, gridParams.topMargin / density, 0.5f)
+        val etaParams = view.findViewById<View>(R.id.metric_line_eta).layoutParams as android.widget.LinearLayout.LayoutParams
+        assertEquals(0f, etaParams.topMargin / density, 0.5f)
         assertEquals(1f, (view.findViewById<View>(R.id.metric_line_two).layoutParams as android.widget.LinearLayout.LayoutParams).topMargin / density, 0.5f)
         val footer = view.findViewById<TextView>(R.id.battery_updated_at)
         assertEquals(Gravity.CENTER, footer.gravity)
@@ -533,7 +538,7 @@ class WidgetProviderRemoteViewsTest {
             val percent = rendered.findViewById<TextView>(R.id.battery_percent)
             if (rendered === view) {
                 assertEquals("100%", percent.text.toString())
-                assertEquals("● Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
+                assertEquals("• Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
                 assertEquals(70f, percent.width / context.resources.displayMetrics.density, 0.5f)
                 assertTrue("100% must retain at least 2dp horizontal safety margin", percent.layout.getLineWidth(0) <= percent.width - 2f * context.resources.displayMetrics.density)
             }
@@ -1174,7 +1179,7 @@ class WidgetProviderRemoteViewsTest {
             if (kotlin.math.abs(percent.textSize / density - expectedSizeDp) > 0.5f) failures += "hero size mismatch at $widthDp×$heightDp"
             if (percent.text.toString() != "100%") failures += "100% missing at $widthDp×$heightDp"
             if (textMarginPx < (if (widthDp == 145 && heightDp == 185) 4f else 2f) * density) failures += "100% margin below requirement at $widthDp×$heightDp: $textMarginPx"
-            val expectedStatus = if (chargingCase) "• Charging" else "● Discharging"
+            val expectedStatus = if (chargingCase) "• Charging" else "• Discharging"
             if (status.text.toString() != expectedStatus) failures += "status mismatch at $widthDp×$heightDp: ${status.text}"
             if (currentSign.text.toString() != if (chargingCase) "+" else "-") failures += "current sign mismatch at $widthDp×$heightDp"
             if (current.text.toString() != if (chargingCase) "2136 mA" else "1300 mA") failures += "current mismatch at $widthDp×$heightDp: ${current.text}"
@@ -1227,7 +1232,7 @@ class WidgetProviderRemoteViewsTest {
             .createRemoteViews(context, dischargingData, dischargingId, WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT))
             .apply(context, FrameLayout(context))
         val dischargingStatus = dischargingView.findViewById<TextView>(R.id.battery_status_line)
-        assertEquals("● Discharging", dischargingStatus.text.toString())
+        assertEquals("• Discharging", dischargingStatus.text.toString())
         assertEquals(0x330F172A.toInt(),
             (dischargingView.findViewById<View>(R.id.precision_status_divider).background as ColorDrawable).color)
         assertEquals(0xFF075985.toInt(), dischargingStatus.currentTextColor)
