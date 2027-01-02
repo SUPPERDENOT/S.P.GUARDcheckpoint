@@ -585,7 +585,7 @@ class WidgetProviderRemoteViewsTest {
             }
 
             val data = snapshot.copy(telemetry = snapshot.telemetry.copy(
-                currentMa = 500, batteryPercent = 79, temperatureCelsius = 38.9f,
+                currentMa = 362, batteryPercent = 73, temperatureCelsius = 38.4f,
                 batteryChargeStatus = BatteryChargeStatus.CHARGING,
                 isChargingStatusAvailable = true, isPowerConnected = true
             ))
@@ -619,6 +619,23 @@ class WidgetProviderRemoteViewsTest {
             assertEquals("-", redView.findViewById<TextView>(R.id.metric_line_watt_sign).text.toString())
             assertEquals(red, redView.findViewById<TextView>(R.id.battery_current_sign).currentTextColor)
             assertEquals(red, redView.findViewById<TextView>(R.id.battery_current_line).currentTextColor)
+            val blueData = snapshot.copy(telemetry = snapshot.telemetry.copy(
+                currentMa = 2544, batteryPercent = 85, temperatureCelsius = 41.3f,
+                batteryChargeStatus = BatteryChargeStatus.CHARGING,
+                isChargingStatusAvailable = true, isPowerConnected = true
+            ))
+            val blueView = PrecisionTelemetryWidgetProvider().createRemoteViews(
+                context, blueData, AppWidgetManager.INVALID_APPWIDGET_ID,
+                WidgetConfig(brightnessMode = if (dark) WidgetBrightnessMode.DARK else WidgetBrightnessMode.LIGHT)
+            ).apply(context, FrameLayout(context))
+            val blueSign = blueView.findViewById<TextView>(R.id.battery_current_sign)
+            val blueCurrent = blueView.findViewById<TextView>(R.id.battery_current_line)
+            assertEquals("+", blueSign.text.toString())
+            assertEquals(blue, blueSign.currentTextColor)
+            assertEquals(blue, blueCurrent.currentTextColor)
+            assertEquals(blue, foregroundColorAt(blueCurrent, 0))
+            assertEquals(blue, foregroundColorAt(blueCurrent, blueCurrent.text.toString().indexOf("mA")))
+            assertEquals(0xFFF8FAFC.toInt().let { if (dark) it else 0xFF0F172A.toInt() }, foregroundColorAt(blueView.findViewById(R.id.metric_line_watt), 0))
         }
     }
 
@@ -654,6 +671,38 @@ class WidgetProviderRemoteViewsTest {
         listOf(BatteryChargeStatus.FULL, BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN).forEach {
             assertEquals(View.GONE, renderEta(1L, it).visibility)
         }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun precisionCondensedEtaFitsAllApprovedFootprintsAndBothRimStyles() {
+        val samples = listOf(172L to "ETA\\u00A02j52m", 327L to "ETA\\u00A05j27m", 630L to "ETA\\u00A010j30m")
+        val hosts = listOf(145 to 170, 145 to 185, 160 to 185)
+        listOf(WidgetFrameStyle.THEME_RIM, WidgetFrameStyle.DOUBLE_RIM).forEach { frameStyle ->
+            hosts.forEachIndexed { index, (widthDp, heightDp) ->
+                val id = 1800 + index + if (frameStyle == WidgetFrameStyle.DOUBLE_RIM) 10 else 0
+                setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, widthDp, heightDp)
+                samples.forEach { (minutes, expected) ->
+                    val data = snapshot.copy(telemetry = snapshot.telemetry.copy(
+                        batteryPercent = 99, currentMa = 500, batteryChargeStatus = BatteryChargeStatus.CHARGING,
+                        isChargingStatusAvailable = true, isPowerConnected = true, chargingEtaMinutes = minutes
+                    ))
+                    val view = PrecisionTelemetryWidgetProvider().createRemoteViews(
+                        context, data, id, WidgetConfig(frameStyle = frameStyle)
+                    ).apply(context, FrameLayout(context))
+                    measureAndLayoutWidget(view, widthDp, heightDp)
+                    val eta = view.findViewById<TextView>(R.id.metric_line_eta)
+                    val remainingPx = eta.width - eta.paddingLeft - eta.paddingRight - eta.paint.measureText(eta.text.toString())
+                    println("SPG_PRECISION_ETA host=${widthDp}x${heightDp}dp frame=$frameStyle text=${eta.text} widthPx=${eta.width} textPx=${eta.paint.measureText(eta.text.toString())} remainingPx=$remainingPx lines=${eta.lineCount} ellipsis=${eta.layout.getEllipsisCount(0)} font=${eta.typeface.familyName}")
+                    assertEquals(expected, eta.text.toString())
+                    assertEquals(View.VISIBLE, eta.visibility)
+                    assertEquals("sans-serif-condensed", eta.typeface.familyName)
+                    assertEquals(1, eta.lineCount)
+                    assertEquals(0, eta.layout.getEllipsisCount(0))
+                    assertTrue("ETA clipped at $widthDp×$heightDp $frameStyle: remaining=$remainingPx", remainingPx >= 0f)
+                }
+            }
+        }
+    }
         val full = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = 100, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
         val fullView = provider.createRemoteViews(context, full).apply(context, FrameLayout(context))
         assertEquals(View.GONE, fullView.findViewById<View>(R.id.metric_line_eta).visibility)
