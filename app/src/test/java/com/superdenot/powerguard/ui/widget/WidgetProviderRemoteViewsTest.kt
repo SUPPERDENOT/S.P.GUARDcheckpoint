@@ -567,6 +567,7 @@ class WidgetProviderRemoteViewsTest {
                 resolveCurrentTextColor(ma, status, percent, temp, dark)
             assertEquals(neutral, color(null, BatteryChargeStatus.CHARGING, 79, 38.9f))
             assertEquals(red, color(-51, BatteryChargeStatus.CHARGING, 95, 42.0f))
+            assertEquals(red, color(-362, BatteryChargeStatus.CHARGING, 73, 38.4f))
             assertEquals(red, color(-51, BatteryChargeStatus.CHARGING, null, 38.0f))
             assertEquals(red, color(-51, BatteryChargeStatus.CHARGING, 79, null))
             listOf(-50, 0, 362, 999).forEach { assertEquals(amber, color(it, BatteryChargeStatus.CHARGING, 73, 38.4f)) }
@@ -622,6 +623,9 @@ class WidgetProviderRemoteViewsTest {
             assertEquals("-", redView.findViewById<TextView>(R.id.metric_line_watt_sign).text.toString())
             assertEquals(red, redView.findViewById<TextView>(R.id.battery_current_sign).currentTextColor)
             assertEquals(red, redView.findViewById<TextView>(R.id.battery_current_line).currentTextColor)
+            val redWatt = redView.findViewById<TextView>(R.id.metric_line_watt)
+            assertEquals(neutral, redWatt.currentTextColor)
+            assertEquals(neutral, foregroundColorAt(redWatt, 0))
             val redCurrent = redView.findViewById<TextView>(R.id.battery_current_line)
             assertEquals(red, foregroundColorAt(redCurrent, 0))
             assertEquals(red, foregroundColorAt(redCurrent, redCurrent.text.toString().indexOf("mA")))
