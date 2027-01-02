@@ -9,6 +9,7 @@
 - [x] Preflight reviewed the full base and cumulative diff: exactly the nine allowlisted files, no protected widget/core/metadata/workflow paths, and all intermediate commits include `[skip ci]`. Initial full CI Run #2463 exposed a test-only unavailable `Typeface.familyName` API reference; the test assertions were corrected and the next final commit triggers verification retry.
 - [x] Corrected the first CI compile feedback by replacing unavailable `Typeface.familyName` test access with equality against Android's `Typeface.create("sans-serif-condensed", NORMAL)` factory; no production/runtime change was needed for this test API issue.
 - [x] Corrected Run #2464 test-fixture mismatches: inline 0–99% uses the TextView foreground color (not a ForegroundColorSpan), and the 84% fixture now expects inline `84%` with the separate symbol GONE.
+- [x] Run #2464 compiled production and test sources, then exposed two incorrect regression expectations; both test-only assertions are corrected and the final exact-HEAD verification is triggered by this commit.
 - [ ] Exact-HEAD CI 3/3, JUnit XML, Debug APK provenance/checksum: pending.
 - [ ] Physical itel P55 launcher QA for conditional hero alignment, Discharge bullet, long ETA, ≥1A blue, and initial-plug raw-negative sign/color: NOT RUN. Samsung A50: deferred.
 
