@@ -94,7 +94,8 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             val currentTextColor = resolveCurrentTextColor(t.currentMa, t.batteryChargeStatus, validBatteryPercent, temperatureCelsius, palette.isDark)
             val statusPaint = TextPaint().apply { textSize = statusSize * density; typeface = Typeface.create("sans-serif", Typeface.NORMAL) }
             val bulletText = "•\u2009$statusLabel"
-            val statusText = if (leftSlotDp >= 47 && statusPaint.measureText(bulletText) <= (leftSlotDp - 2) * density) {
+            val statusText = if (hostSize.widthDp > 104 && hostSize.heightDp > 110 &&
+                leftSlotDp >= 47 && statusPaint.measureText(bulletText) <= (leftSlotDp - 2) * density) {
                 SpannableString(bulletText).apply { setSpan(ForegroundColorSpan(statusColors.textColor), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             } else SpannableString(statusLabel)
             val (currentSign, currentMagnitude) = splitPrecisionSign(currentValue)
