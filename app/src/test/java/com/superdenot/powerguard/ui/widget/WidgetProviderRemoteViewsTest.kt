@@ -1168,6 +1168,8 @@ class WidgetProviderRemoteViewsTest {
             )
 
             if (currentSign.left != wattSign.left || currentSign.right != wattSign.right) failures += "sign column mismatch at $widthDp×$heightDp"
+            if (currentSign.width != wattSign.width || currentSign.width / density != 6f) failures += "sign cell width mismatch at $widthDp×$heightDp"
+            if ((currentSign.layout?.getLineWidth(0) ?: 0f) > currentSign.width + 0.5f || (wattSign.layout?.getLineWidth(0) ?: 0f) > wattSign.width + 0.5f) failures += "sign glyph clips at $widthDp×$heightDp"
             if (valueUnitViews.map { it.left }.distinct().size != 1) failures += "value-unit X mismatch at $widthDp×$heightDp: ${valueUnitViews.map { it.left }}"
             if (current.layout?.getLineWidth(0)?.let { it > current.width + 0.5f } == true) failures += "+2136 mA exceeds value-unit slot at $widthDp×$heightDp"
             if (body.paddingStart < (8f * density).toInt() || body.paddingEnd < (9f * density).toInt()) failures += "List Ganda inset missing at $widthDp×$heightDp"
