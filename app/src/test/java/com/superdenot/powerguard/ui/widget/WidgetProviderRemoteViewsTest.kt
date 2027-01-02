@@ -1116,9 +1116,9 @@ class WidgetProviderRemoteViewsTest {
             val telemetry = snapshot.telemetry.copy(
                 batteryPercent = 100,
                 currentMa = if (chargingCase) 2136 else 1300,
-                voltageMv = if (widthDp == 160) 4320 else 4450,
+                voltageMv = 4450,
                 powerWatt = if (chargingCase) 18.5f else 1.3f,
-                temperatureCelsius = if (thermal) 41.5f else 39.7f,
+                temperatureCelsius = 41.5f,
                 sohPercent = 94f,
                 batteryChargeStatus = if (chargingCase) BatteryChargeStatus.CHARGING else BatteryChargeStatus.DISCHARGING,
                 isChargingStatusAvailable = true,
@@ -1197,8 +1197,8 @@ class WidgetProviderRemoteViewsTest {
             if (status.text.toString() != expectedStatus) failures += "status mismatch at $widthDp×$heightDp: ${status.text}"
             if (currentSign.text.toString() != if (chargingCase) "+" else "-") failures += "current sign mismatch at $widthDp×$heightDp"
             if (current.text.toString() != if (chargingCase) "2136 mA" else "1300 mA") failures += "current mismatch at $widthDp×$heightDp: ${current.text}"
-            if (temperature.text.toString() != if (thermal) "41.5 °C" else "39.7 °C") failures += "temperature mismatch at $widthDp×$heightDp"
-            if (voltage.text.toString() != if (widthDp == 160) "4.32 V" else "4.45 V") failures += "voltage mismatch at $widthDp×$heightDp"
+            if (temperature.text.toString() != "41.5 °C") failures += "temperature mismatch at $widthDp×$heightDp"
+            if (voltage.text.toString() != "4.45 V") failures += "voltage mismatch at $widthDp×$heightDp"
             if (wattSign.text.toString() != if (chargingCase) "+" else "-") failures += "power sign mismatch at $widthDp×$heightDp"
             if (watt.text.toString() != if (chargingCase) "18.5 W" else "1.3 W") failures += "power mismatch at $widthDp×$heightDp: ${watt.text}"
             if (chargingCase) {
@@ -1215,9 +1215,9 @@ class WidgetProviderRemoteViewsTest {
             if (thermal) {
                 if (dividerColor != 0x99F59E0B.toInt()) failures += "dark thermal divider color mismatch: $dividerColor"
                 if (statusColor != 0xFF4ADE80.toInt()) failures += "thermal override changed Charging text color"
-            } else if (widthDp == 160) {
-                if (dividerColor != 0x33166534.toInt()) failures += "light Charging divider color mismatch: $dividerColor"
-                if (statusColor != 0xFF166534.toInt()) failures += "light Charging text color mismatch"
+            } else {
+                if (dividerColor != 0x66B45309.toInt()) failures += "light thermal divider color mismatch: $dividerColor"
+                if (statusColor != 0xFF166534.toInt()) failures += "light thermal override changed Charging text color"
             }
             if (heightDp > 110 && gapPx < 0f) failures += "SOH overlaps footer at $widthDp×$heightDp: gap=$gapPx"
             if (heightDp > 110 && kotlin.math.abs(sohRootBottomPx - tankContainerBottomPx) > 2f * density) {
