@@ -1158,7 +1158,7 @@ class WidgetProviderRemoteViewsTest {
             }
             println(
                 "SPG_PRECISION_NATIVE host=${widthDp}x${heightDp}dp density=$density " +
-                    "hero=${expectedSizeDp}dp percentScale=${when(expectedSizeDp){30f->0.52f;34f->0.50f;else->0.55f}} " +
+                    "hero=${expectedSizeDp}dp percentScale=0.60f " +
                     "text100WidthPx=$text100WidthPx slotWidthPx=$textSlotPx marginPx=$textMarginPx " +
                     "currentSignX=${currentSign.left}..${currentSign.right} wattSignX=${wattSign.left}..${wattSign.right} " +
                     "valueUnitX=${valueUnitViews.joinToString(",") { it.left.toString() }} currentValueWidthPx=${current.layout?.getLineWidth(0) ?: 0f} currentSlotWidthPx=${current.width} listGandaPadding=${body.paddingStart}/${body.paddingEnd} " +
