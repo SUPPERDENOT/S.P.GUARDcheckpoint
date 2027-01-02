@@ -1586,6 +1586,29 @@ class WidgetProviderRemoteViewsTest {
             (dischargingView.findViewById<View>(R.id.precision_status_divider).background as ColorDrawable).color)
         assertEquals(0xFF075985.toInt(), dischargingStatus.currentTextColor)
         assertEquals(View.GONE, dischargingView.findViewById<View>(R.id.metric_line_eta).visibility)
+
+        listOf(145 to 170, 145 to 185, 160 to 185).forEachIndexed { index, (widthDp, heightDp) ->
+            val id = 1310 + index
+            setWidgetOptions(id, PrecisionTelemetryWidgetProvider::class.java, widthDp, heightDp)
+            val doubleRim = PrecisionTelemetryWidgetProvider().createRemoteViews(
+                context, dischargingData, id,
+                WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT, frameStyle = WidgetFrameStyle.DOUBLE_RIM)
+            ).apply(context, FrameLayout(context))
+            measureAndLayoutWidget(doubleRim, widthDp, heightDp)
+            val status = doubleRim.findViewById<TextView>(R.id.battery_status_line)
+            val body = doubleRim.findViewById<View>(R.id.precision_content_row)
+            val slotWidthPx = status.width - status.paddingLeft - status.paddingRight
+            val textWidthPx = status.paint.measureText(status.text.toString())
+            val remainingWidthPx = slotWidthPx - textWidthPx
+            println("SPG_PRECISION_STATUS_BULLET_DISCHARGING host=${widthDp}x${heightDp}dp text=${status.text} textWidthPx=$textWidthPx slotWidthPx=$slotWidthPx remainingWidthPx=$remainingWidthPx lines=${status.lineCount} ellipsis=${status.layout.getEllipsisCount(0)} padding=${body.paddingStart}/${body.paddingEnd}")
+            assertEquals("•\\u2009Discharging", status.text.toString())
+            assertEquals(1, status.lineCount)
+            assertEquals(0, status.layout.getEllipsisCount(0))
+            assertTrue("Discharging bullet safety margin <2dp at $widthDp×$heightDp: $remainingWidthPx", remainingWidthPx >= 2f * context.resources.displayMetrics.density)
+            assertTrue(body.paddingStart >= (8f * context.resources.displayMetrics.density).toInt())
+            assertTrue(body.paddingEnd >= (8f * context.resources.displayMetrics.density).toInt())
+            assertEquals(View.GONE, doubleRim.findViewById<View>(R.id.metric_line_eta).visibility)
+        }
     }
 
     @Test
