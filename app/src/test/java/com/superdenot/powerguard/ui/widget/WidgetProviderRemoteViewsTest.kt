@@ -1534,10 +1534,8 @@ class WidgetProviderRemoteViewsTest {
             if (voltage.text.toString() != "4.45 V") failures += "voltage mismatch at $widthDp×$heightDp"
             if (wattSign.text.toString() != if (chargingCase) "+" else "-") failures += "power sign mismatch at $widthDp×$heightDp"
             if (watt.text.toString() != if (chargingCase) "18.5 W" else "1.3 W") failures += "power mismatch at $widthDp×$heightDp: ${watt.text}"
-            if (chargingCase) {
-                if (eta.visibility != View.VISIBLE || eta.text.toString() != "ETA\u00A0~1j24m") failures += "valid charging ETA missing at $widthDp×$heightDp"
-            } else if (eta.visibility != View.GONE) failures += "ETA must be GONE while discharging at $widthDp×$heightDp"
-            val visibleRows = listOf(percent, percentSymbol, status, currentSign, wattSign, current, temperature, voltage, watt, soh) + if (chargingCase) listOf(eta) else emptyList()
+            if (eta.visibility != View.GONE) failures += "ETA must be GONE at 100% at $widthDp×$heightDp"
+            val visibleRows = listOf(percent, percentSymbol, status, currentSign, wattSign, current, temperature, voltage, watt, soh)
             visibleRows.forEach { row ->
                 if (row.lineCount != 1) failures += "${row.resources.getResourceEntryName(row.id)} must remain one line at $widthDp×$heightDp (lines=${row.lineCount})"
                 if (row.layout?.getEllipsisCount(0) != 0) failures += "${row.resources.getResourceEntryName(row.id)} ellipsized at $widthDp×$heightDp"
