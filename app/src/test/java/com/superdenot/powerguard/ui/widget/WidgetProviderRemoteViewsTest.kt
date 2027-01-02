@@ -283,7 +283,7 @@ class WidgetProviderRemoteViewsTest {
         val view = render(PrecisionTelemetryWidgetProvider())
         val density = context.resources.displayMetrics.density
         assertEquals("84%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
-        assertEquals("● Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
+        assertEquals("Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("34.2 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
@@ -493,7 +493,8 @@ class WidgetProviderRemoteViewsTest {
         val provider = PrecisionTelemetryWidgetProvider()
         val widgetId = 1190
         setWidgetOptions(widgetId, PrecisionTelemetryWidgetProvider::class.java, 145, 185)
-        val view = provider.createRemoteViews(context, discharging, widgetId).apply(context, FrameLayout(context))
+        val view = provider.createRemoteViews(context, discharging, widgetId, WidgetConfig()).apply(context, FrameLayout(context))
+        assertEquals(30f, view.findViewById<TextView>(R.id.battery_percent).textSize / context.resources.displayMetrics.density, 0.5f)
         assertEquals("100%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
         assertEquals("● Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("-1500 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
@@ -506,11 +507,11 @@ class WidgetProviderRemoteViewsTest {
         val charging = discharging.copy(telemetry = discharging.telemetry.copy(
             batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true
         ))
-        val chargingView = provider.createRemoteViews(context, charging, widgetId).apply(context, FrameLayout(context))
+        val chargingView = provider.createRemoteViews(context, charging, widgetId, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals("+1500 mA", chargingView.findViewById<TextView>(R.id.battery_current_line).text.toString())
 
         val calculating = discharging.copy(telemetry = discharging.telemetry.copy(currentMa = null))
-        val calculatingView = provider.createRemoteViews(context, calculating, widgetId).apply(context, FrameLayout(context))
+        val calculatingView = provider.createRemoteViews(context, calculating, widgetId, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals("Menghitung...", calculatingView.findViewById<TextView>(R.id.battery_current_line).text.toString())
 
         listOf(view, chargingView, calculatingView).forEach { rendered ->
@@ -1178,8 +1179,8 @@ class WidgetProviderRemoteViewsTest {
                 if (dividerColor != 0x99F59E0B.toInt()) failures += "dark thermal divider color mismatch: $dividerColor"
                 if (statusColor != 0xFF4ADE80.toInt()) failures += "thermal override changed Charging text color"
             } else if (widthDp == 160) {
-                if (dividerColor != 0x330F172A.toInt()) failures += "light Discharging divider color mismatch: $dividerColor"
-                if (statusColor != 0xFF075985.toInt()) failures += "light Discharging text color mismatch"
+                if (dividerColor != 0x33166534.toInt()) failures += "light Charging divider color mismatch: $dividerColor"
+                if (statusColor != 0xFF166534.toInt()) failures += "light Charging text color mismatch"
             }
             if (heightDp > 110 && gapPx < 0f) failures += "SOH overlaps footer at $widthDp×$heightDp: gap=$gapPx"
             if (heightDp > 110 && kotlin.math.abs(sohRootBottomPx - tankContainerBottomPx) > 2f * density) {
@@ -1187,6 +1188,32 @@ class WidgetProviderRemoteViewsTest {
             }
         }
         assertTrue(failures.joinToString(separator = "\n"), failures.isEmpty())
+
+        // Separate light-theme 2×2 Discharging fixture: no ETA and the neutral-blue status palette.
+        val dischargingData = snapshot.copy(telemetry = snapshot.telemetry.copy(
+            batteryPercent = 100,
+            currentMa = 1300,
+            voltageMv = 4450,
+            powerWatt = 1.3f,
+            temperatureCelsius = 39.7f,
+            sohPercent = 94f,
+            batteryChargeStatus = BatteryChargeStatus.DISCHARGING,
+            isChargingStatusAvailable = true,
+            isPowerConnected = false,
+            chargingEtaMinutes = null,
+            isChargingEtaTracking = false
+        ))
+        val dischargingId = 1300
+        setWidgetOptions(dischargingId, PrecisionTelemetryWidgetProvider::class.java, 145, 170)
+        val dischargingView = PrecisionTelemetryWidgetProvider()
+            .createRemoteViews(context, dischargingData, dischargingId, WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT))
+            .apply(context, FrameLayout(context))
+        val dischargingStatus = dischargingView.findViewById<TextView>(R.id.battery_status_line)
+        assertEquals("● Discharging", dischargingStatus.text.toString())
+        assertEquals(0x330F172A.toInt(),
+            (dischargingView.findViewById<View>(R.id.precision_status_divider).background as ColorDrawable).color)
+        assertEquals(0xFF075985.toInt(), dischargingStatus.currentTextColor)
+        assertEquals(View.GONE, dischargingView.findViewById<View>(R.id.metric_line_eta).visibility)
     }
 
     @Test
