@@ -1,3 +1,15 @@
+## 2027-01-02 — SPG BATERAI Two-Column Metric Alignment
+
+### Changed
+- Replaced the four independent electrical metric rows with a native android.widget.GridLayout (columnCount=2, four rows). Column 0 contains aligned ASCII signs; column 1 keeps each numeric value and unit together in one TextView with tabular numerals and no ellipsis.
+- Metric values/signs use 9dp bold at host heights of at least 180dp and 8.5dp below 180dp. Units/labels use sans-serif-medium, 0.89x / 0.94x secondary spans. Hero percent uses a 0.60x bold span with explicit dark/light contrast colors.
+- Rebalanced the two vertical spacers to 0.8:1.2. ETA remains outside the grid and GONE unless a valid positive charging estimate exists. The status bullet is width-measured before display.
+- Added a 3dp start and 1dp end content inset only for List Ganda; shared frame rendering and top/bottom content padding are unchanged.
+- Updated native assertions for sign/value column alignment, +2136 mA, ETA visibility, one-line status, and vertical clearance.
+
+### Verification
+- Exact-HEAD CI, JUnit XML, Debug APK provenance/artifact and SHA-256: pending.
+- Physical launcher QA on itel P55: pending. Samsung A50 / API 30 physical QA remains deferred.
 ## 2027-01-01 — SPG BATERAI Hero Percentage, Instrument Detail Rows and Thermal Divider
 
 ### Changed
