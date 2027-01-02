@@ -4,7 +4,8 @@
 - [x] Charging hero numeral is fixed to soft green at normal/hot/extreme temperature; % span remains separately scaled/bold; Discharging/Unknown numeral stays neutral.
 - [x] ETA formatting is local to PrecisionTelemetryWidgetProvider: 327 → ETA ~5j27m, 60 → ETA ~1j, 36 → ETA ~36m; invalid/non-Charging estimates are GONE.
 - [x] Native layout assertions cover the 104×110dp fallback and 145×170dp / 145×185dp / 160×185dp calculating states, including calcTextWidthPx, slotWidthPx, marginPx, left, height, lines and gapPx.
-- [ ] Exact-HEAD CI 3/3 SUCCESS, JUnit XML 0 FAIL / 0 ERROR / 0 SKIPPED, Debug APK provenance and checksum: PENDING.
+- [x] Run #2451 compiled production/test Kotlin and assembled the debug APK; diagnosed 2 test-only assertion failures (null-temperature fallback has no °C unit; runtime main-column child count is 12).
+- [ ] Corrected exact-HEAD CI 3/3 SUCCESS, JUnit XML 0 FAIL / 0 ERROR / 0 SKIPPED, Debug APK provenance and checksum: PENDING.
 - [ ] Physical itel P55 launcher QA: PENDING; Samsung A50 / API 30: DITUNDA.
 
 ## 2027-01-02 — SPG BATERAI Two-Column Metric Alignment
