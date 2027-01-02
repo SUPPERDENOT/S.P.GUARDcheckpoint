@@ -1022,14 +1022,14 @@ class WidgetProviderRemoteViewsTest {
         setWidgetOptions(compactId, TacticalHudWidgetProvider::class.java, 180, 40)
         val compact = TacticalHudWidgetProvider().createRemoteViews(context, discharging, compactId, WidgetConfig())
             .apply(context, FrameLayout(context))
-        assertFalse(collectTextValues(compact).any { it.contains("SOH") || it.contains("1j20m") })
+        assertFalse(collectTextValues(compact).any { it.contains("SOH") || it.contains("~1j20m") })
 
         val mediumId = 982
         setWidgetOptions(mediumId, TacticalHudWidgetProvider::class.java, 240, 40)
         val medium = TacticalHudWidgetProvider().createRemoteViews(context, discharging, mediumId, WidgetConfig())
             .apply(context, FrameLayout(context))
         assertEquals("", medium.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
-        assertFalse(collectTextValues(medium).any { it.contains("SOH") || it.contains("1j 20m") })
+        assertFalse(collectTextValues(medium).any { it.contains("SOH") || it.contains("~1j 20m") })
 
         val fullId = 983
         setWidgetOptions(fullId, TacticalHudWidgetProvider::class.java, 320, 40)
@@ -1048,7 +1048,7 @@ class WidgetProviderRemoteViewsTest {
         )
         val chargingFull = TacticalHudWidgetProvider().createRemoteViews(context, charging, fullId, WidgetConfig())
             .apply(context, FrameLayout(context))
-        assertEquals("1j 20m penuh", chargingFull.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
+        assertEquals("~1j 20m penuh", chargingFull.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
         assertFalse(collectTextValues(chargingFull).any { it.contains("SOH") })
     }
 
@@ -1919,9 +1919,9 @@ class WidgetProviderRemoteViewsTest {
             val percentSp: Float, val endInsetDp: Float, val expectedEta: String
         )
         val tiers = listOf(
-            TierCase(180, 1600, 9.5f, 14f, 8f, "1j 36m"),
-            TierCase(270, 1610, 10.5f, 15f, 48f, "1j 36m penuh"),
-            TierCase(360, 1620, 13f, 21f, 48f, "1j 36m penuh")
+            TierCase(180, 1600, 9.5f, 14f, 8f, "~1j 36m"),
+            TierCase(270, 1610, 10.5f, 15f, 48f, "~1j 36m penuh"),
+            TierCase(360, 1620, 13f, 21f, 48f, "~1j 36m penuh")
         )
         val density = context.resources.displayMetrics.density
 
@@ -2149,9 +2149,9 @@ class WidgetProviderRemoteViewsTest {
     fun telemetryMatrixPreservesSelectedEtaMetricAndUsesChargeStateLabels() {
  val cfg=WidgetConfig(metricOrder=listOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W),visibleMetrics=setOf(WidgetMetric.CHARGING_ETA,WidgetMetric.CURRENT_MA,WidgetMetric.BATTERY_ETA,WidgetMetric.POWER_W))
  val charging=snapshot.copy(telemetry=snapshot.telemetry.copy(batteryChargeStatus=com.superdenot.powerguard.domain.model.BatteryChargeStatus.CHARGING,isChargingStatusAvailable=true,isPowerConnected=true,chargingEtaMinutes=36L,isChargingEtaTracking=true))
- val cv=TelemetryMatrixWidgetProvider().createRemoteViews(context,charging,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("36m",cv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("menuju penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,cv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",cv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("—",cv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("saat dipakai",cv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString());assertEquals(View.VISIBLE,cv.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
+ val cv=TelemetryMatrixWidgetProvider().createRemoteViews(context,charging,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("~36m",cv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("menuju penuh",cv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,cv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",cv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("—",cv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("saat dipakai",cv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString());assertEquals(View.VISIBLE,cv.findViewById<View>(R.id.matrix_metric_3_subtitle).visibility)
  val dis=charging.copy(telemetry=charging.telemetry.copy(batteryChargeStatus=com.superdenot.powerguard.domain.model.BatteryChargeStatus.DISCHARGING,isPowerConnected=false,dischargingEtaMinutes=90L,dischargingEtaUpdatedAtMillis=System.currentTimeMillis()))
- val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("—",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("saat diisi",dv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,dv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("tersisa",dv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
+ val dv=TelemetryMatrixWidgetProvider().createRemoteViews(context,dis,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context));assertEquals("Estimasi Penuh",dv.findViewById<TextView>(R.id.matrix_metric_1_label).text.toString());assertEquals("—",dv.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString());assertEquals("saat diisi",dv.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString());assertEquals(View.VISIBLE,dv.findViewById<View>(R.id.matrix_metric_1_subtitle).visibility);assertEquals("Estimasi Pakai",dv.findViewById<TextView>(R.id.matrix_metric_3_label).text.toString());assertEquals("~1j 30m",dv.findViewById<TextView>(R.id.matrix_metric_3_value).text.toString());assertEquals("tersisa",dv.findViewById<TextView>(R.id.matrix_metric_3_subtitle).text.toString())
  val chargingCalibrating=charging.copy(telemetry=charging.telemetry.copy(chargingEtaMinutes=null,isChargingEtaTracking=true))
  val chargingCalibratingView=TelemetryMatrixWidgetProvider().createRemoteViews(context,chargingCalibrating,AppWidgetManager.INVALID_APPWIDGET_ID,cfg).apply(context,FrameLayout(context))
  assertEquals(DiagnosticWidgetTextSizer.CALCULATING_COMPACT, chargingCalibratingView.findViewById<TextView>(R.id.matrix_metric_1_status_value).text.toString())
@@ -3118,7 +3118,7 @@ class WidgetProviderRemoteViewsTest {
         )
         assertEquals("—", discharging.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
         assertEquals("saat diisi", discharging.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
-        assertEquals("1j 0m", discharging.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
+        assertEquals("~1j 0m", discharging.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
         assertEquals("tersisa", discharging.findViewById<TextView>(R.id.matrix_metric_2_subtitle).text.toString())
 
         listOf(
