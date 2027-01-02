@@ -577,6 +577,8 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(neutral, color(500, BatteryChargeStatus.CHARGING, 79, 39.0f))
             assertEquals(neutral, color(500, BatteryChargeStatus.CHARGING, null, 38.9f))
             assertEquals(neutral, color(500, BatteryChargeStatus.CHARGING, 79, null))
+            assertEquals(neutral, color(186, BatteryChargeStatus.CHARGING, 73, 41.0f))
+            assertEquals(neutral, color(230, BatteryChargeStatus.CHARGING, 73, 41.3f))
             assertEquals(red, color(-1800, BatteryChargeStatus.DISCHARGING, 50, 30.0f))
             assertEquals(neutral, color(-1799, BatteryChargeStatus.DISCHARGING, 50, 30.0f))
             listOf(BatteryChargeStatus.FULL, BatteryChargeStatus.NOT_CHARGING, BatteryChargeStatus.UNKNOWN).forEach { status ->
@@ -607,7 +609,7 @@ class WidgetProviderRemoteViewsTest {
             val watt = view.findViewById<TextView>(R.id.metric_line_watt)
             assertTrue(foregroundColorAt(watt, 0) != amber)
             val rawNegativeCharging = snapshot.copy(telemetry = snapshot.telemetry.copy(
-                currentMa = -51, batteryPercent = 95, temperatureCelsius = 42.0f,
+                currentMa = -362, batteryPercent = 95, temperatureCelsius = 42.0f,
                 batteryChargeStatus = BatteryChargeStatus.CHARGING,
                 isChargingStatusAvailable = true, isPowerConnected = true
             ))
@@ -616,9 +618,13 @@ class WidgetProviderRemoteViewsTest {
                 WidgetConfig(brightnessMode = if (dark) WidgetBrightnessMode.DARK else WidgetBrightnessMode.LIGHT)
             ).apply(context, FrameLayout(context))
             assertEquals("-", redView.findViewById<TextView>(R.id.battery_current_sign).text.toString())
+            assertEquals("362 mA", redView.findViewById<TextView>(R.id.battery_current_line).text.toString())
             assertEquals("-", redView.findViewById<TextView>(R.id.metric_line_watt_sign).text.toString())
             assertEquals(red, redView.findViewById<TextView>(R.id.battery_current_sign).currentTextColor)
             assertEquals(red, redView.findViewById<TextView>(R.id.battery_current_line).currentTextColor)
+            val redCurrent = redView.findViewById<TextView>(R.id.battery_current_line)
+            assertEquals(red, foregroundColorAt(redCurrent, 0))
+            assertEquals(red, foregroundColorAt(redCurrent, redCurrent.text.toString().indexOf("mA")))
             val blueData = snapshot.copy(telemetry = snapshot.telemetry.copy(
                 currentMa = 2544, batteryPercent = 85, temperatureCelsius = 41.3f,
                 batteryChargeStatus = BatteryChargeStatus.CHARGING,
