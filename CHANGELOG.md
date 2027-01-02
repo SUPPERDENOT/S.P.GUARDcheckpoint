@@ -4,7 +4,7 @@
 - Replaced the four independent electrical metric rows with four RemoteViews-safe horizontal LinearLayout rows. Each row has a fixed 6dp sign cell and one wrap-content number-plus-unit TextView with tabular numerals and no ellipsis. The native GridLayout attempt was rejected by preview-tree and Robolectric measurement evidence.
 - Metric values/signs use 9dp bold at host heights of at least 180dp and 8.5dp below 180dp. Units/labels use sans-serif-medium, 0.89x / 0.94x secondary spans. Hero percent uses a 0.56x bold span with explicit dark/light contrast colors.
 - Rebalanced the two vertical spacers to 0.8:1.2. ETA remains outside the grid and GONE unless a valid positive charging estimate exists. The status bullet is width-measured with a 2dp safety margin before display.
-- Added a 3dp start and 1dp end content inset only for List Ganda; shared frame rendering and top/bottom content padding are unchanged.
+- Added a 3dp start only content inset only for List Ganda; shared frame rendering and top/bottom content padding are unchanged.
 - Updated native assertions for sign/value column alignment, +2136 mA, ETA visibility, one-line status, and vertical clearance.
 
 ### Verification
