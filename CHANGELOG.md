@@ -1,3 +1,16 @@
+## 2027-01-02 — SPG BATERAI Calculating Current Isolation and Thermal Color States
+
+### Changed
+- Isolated the non-numeric/unavailable current state in a dedicated full-width 8dp regular battery_current_calculating_line; the numeric 6dp sign + value/unit rows remain unchanged and are hidden explicitly only while calculating.
+- Added four theme-aware temperature numeric colors at 39°C / 41°C / 45°C boundaries. Only the numeric span changes; °C remains muted, and the existing thermal divider amber override at ≥41°C is preserved.
+- Fixed the hero percentage numeral to soft green while Charging regardless of temperature; the % glyph keeps its separate 0.56× bold contrast span. Discharging/Unknown numerals remain neutral.
+- Localized SPG BATERAI ETA formatting: positive Charging estimates render ETA ~Xm or ETA ~XjYm; whole hours render ETA ~Xj. The shared WidgetTelemetryFormatter.kt is unchanged.
+- Added native footprint coverage for calculating text width/line count/left offset/height and SOH-footer gap, plus dark/light thermal boundaries, hero color independence, and ETA edge cases.
+
+### Verification
+- Exact-HEAD CI 3/3, JUnit XML, APK provenance and checksum: PENDING.
+- Physical itel P55 launcher QA: PENDING. Samsung A50 / API 30: DITUNDA.
+
 ## 2027-01-02 — SPG BATERAI Two-Column Metric Alignment
 
 ### Changed
