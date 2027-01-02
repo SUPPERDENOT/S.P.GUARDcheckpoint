@@ -36,7 +36,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val palette = WidgetStyleResolver.resolve(effective, snapshot.palette, t.temperatureCelsius).palette
         val currentValue = t.currentMa?.let {
             WidgetTelemetryFormatter.currentForStatus(it, t.batteryChargeStatus, t.isPowerConnected, compact = true)
-        } ?: "Menghitung..."
+        } ?: "Menghitung"
         val currentMagnitudeText = currentValue.removePrefix("+").removePrefix("-").substringBefore(' ')
         val currentIsCalculating = currentMagnitudeText.toFloatOrNull()?.isFinite() != true
         val statusLabel = WidgetTelemetryFormatter.batteryChargeLabel(t)
@@ -53,7 +53,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             hostSize.widthDp >= 160 -> 34
             else -> 30
         }
-        val percentScale = 0.56f
+        val percentScale = 0.60f
         val statusSize = 8f
         val detailSize = if (hostSize.heightDp < 180) 8.5f else 9f
         val unitScale = if (detailSize == 8.5f) 0.94f else 0.89f
@@ -68,9 +68,9 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             val hours = minutes / 60L
             val remainingMinutes = minutes % 60L
             if (minutes >= 60L) {
-                if (remainingMinutes == 0L) "ETA ~${hours}j" else "ETA ~${hours}j${remainingMinutes}m"
+                if (remainingMinutes == 0L) "ETA\u00A0~${hours}j" else "ETA\u00A0~${hours}j${remainingMinutes}m"
             } else {
-                "ETA ~${minutes}m"
+                "ETA\u00A0~${minutes}m"
             }
         }
         val soh = t.sohPercent?.takeIf { it.isFinite() && it in 0f..100f }?.let { "SOH ${it.toInt()}%" } ?: "SOH --%"
@@ -89,12 +89,13 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
                 WidgetTelemetryFormatter.batteryChargeLabel(t), palette.isDark, palette.secondary, t.temperatureCelsius
             )
             val percentText = WidgetTelemetryFormatter.batteryPercentText(t.batteryPercent)
+            val heroColor = resolvePrecisionHeroPercentColor(statusLabel, palette.isDark)
             val percent = SpannableString(percentText).apply {
+                if (percentText.isNotEmpty()) setSpan(ForegroundColorSpan(heroColor), 0, percentText.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 val percentIndex = percentText.lastIndexOf('%')
                 if (percentIndex >= 0) {
                     setSpan(RelativeSizeSpan(percentScale), percentIndex, percentIndex + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     setSpan(StyleSpan(Typeface.BOLD), percentIndex, percentIndex + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    setSpan(ForegroundColorSpan(if (palette.isDark) 0xFFE2E8F0.toInt() else 0xFF1E293B.toInt()), percentIndex, percentIndex + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             }
             val statusPaint = TextPaint().apply { textSize = statusSize * density; typeface = Typeface.create("sans-serif", Typeface.NORMAL) }
@@ -117,7 +118,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             setTextViewText(R.id.metric_line_volt, instrumentMetricText(voltage, "", " V", palette.foreground, palette.secondary, unitScale))
             setTextViewText(R.id.metric_line_watt_sign, powerSign)
             setTextViewText(R.id.metric_line_watt, instrumentMetricText(powerMagnitude, "", " W", palette.foreground, palette.secondary, unitScale))
-            setTextViewText(R.id.metric_line_eta, etaText?.let { instrumentMetricText(it, "ETA ", "", palette.foreground, palette.secondary, unitScale) } ?: "ETA —")
+            setTextViewText(R.id.metric_line_eta, etaText?.let { instrumentMetricText(it, "ETA\u00A0", "", palette.foreground, palette.secondary, unitScale) } ?: "ETA —")
             setViewVisibility(R.id.metric_line_eta, if (statusLabel == "Charging" && etaText != null) View.VISIBLE else View.GONE)
             setTextViewText(R.id.metric_line_two, instrumentMetricText(soh, "SOH ", "%", palette.foreground, palette.secondary, unitScale))
             setViewVisibility(R.id.metric_line_one, View.VISIBLE)
