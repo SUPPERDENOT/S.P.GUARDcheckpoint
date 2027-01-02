@@ -345,7 +345,7 @@ class WidgetProviderRemoteViewsTest {
         val mainColumn = view.findViewById<LinearLayout>(R.id.precision_main_row)
         assertEquals(4f, mainColumn.paddingTop / density, 0.5f)
         assertEquals(4f, mainColumn.paddingBottom / density, 0.5f)
-        assertEquals(11, mainColumn.childCount)
+        assertEquals(12, mainColumn.childCount)
         val metricRows = listOf(R.id.precision_current_row, R.id.precision_temperature_row, R.id.precision_voltage_row, R.id.precision_power_row)
         metricRows.forEach { rowId ->
             val metricRow = view.findViewById<android.widget.LinearLayout>(rowId)
@@ -465,10 +465,15 @@ class WidgetProviderRemoteViewsTest {
                 ).apply(context, FrameLayout(context))
                 val temperature = view.findViewById<TextView>(R.id.metric_line_one)
                 assertEquals("temperature=$temperatureCelsius dark=$isDark", expected, foregroundColorAt(temperature, 0))
-                val unitIndex = temperature.text.toString().indexOf("°C")
-                assertTrue(unitIndex >= 0)
-                assertEquals(if (isDark) 0xFFCBD5E1.toInt() else 0xFF334155.toInt(),
-                    foregroundColorAt(temperature, unitIndex))
+                if (temperatureCelsius == null) {
+                    assertEquals("—", temperature.text.toString())
+                    assertFalse(temperature.text.toString().contains("°C"))
+                } else {
+                    val unitIndex = temperature.text.toString().indexOf("°C")
+                    assertTrue(unitIndex >= 0)
+                    assertEquals(if (isDark) 0xFFCBD5E1.toInt() else 0xFF334155.toInt(),
+                        foregroundColorAt(temperature, unitIndex))
+                }
             }
         }
         assertEquals(0xFFF8FAFC.toInt(), resolvePrecisionTemperatureColor(Float.NaN, true))
@@ -578,7 +583,7 @@ class WidgetProviderRemoteViewsTest {
             if (calculating.textSize / context.resources.displayMetrics.density != 8f) failures += "calculating text size mismatch at $widthDp×$heightDp"
             if (calculating.typeface.isBold) failures += "calculating line must be regular at $widthDp×$heightDp"
             if (calculating.height !in 8..12) failures += "calculating line height out of range at $widthDp×$heightDp: ${calculating.height}"
-            if (widthDp > 104 && (calculating.layout.getEllipsisCount(0) != 0 || marginPx < 10f)) failures += "full calculating text lacks 10dp safety margin at $widthDp×$heightDp"
+            if (widthDp > 104 && (calculating.layout.getEllipsisCount(0) != 0 || marginPx < 10f * context.resources.displayMetrics.density)) failures += "full calculating text lacks 10dp safety margin at $widthDp×$heightDp"
             if (widthDp > 104 && (eta.visibility != View.VISIBLE || eta.text.toString() != "ETA ~5j27m")) failures += "charging ETA missing at $widthDp×$heightDp"
             if (heightDp > 110 && gapPx < 0f) failures += "calculating line overlaps footer at $widthDp×$heightDp: gap=$gapPx"
         }
@@ -674,6 +679,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("• Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("-", view.findViewById<TextView>(R.id.battery_current_sign).text.toString())
         assertEquals("1500 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
+        assertEquals(View.VISIBLE, view.findViewById<View>(R.id.precision_current_row).visibility)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.battery_current_calculating_line).visibility)
         assertEquals("37.8 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("4.12 V", view.findViewById<TextView>(R.id.metric_line_volt).text.toString())
         assertEquals("-", view.findViewById<TextView>(R.id.metric_line_watt_sign).text.toString())
@@ -687,6 +694,8 @@ class WidgetProviderRemoteViewsTest {
         val chargingView = provider.createRemoteViews(context, charging, widgetId, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals("+", chargingView.findViewById<TextView>(R.id.battery_current_sign).text.toString())
         assertEquals("1500 mA", chargingView.findViewById<TextView>(R.id.battery_current_line).text.toString())
+        assertEquals(View.VISIBLE, chargingView.findViewById<View>(R.id.precision_current_row).visibility)
+        assertEquals(View.GONE, chargingView.findViewById<View>(R.id.battery_current_calculating_line).visibility)
 
         val calculating = discharging.copy(telemetry = discharging.telemetry.copy(currentMa = null))
         val calculatingView = provider.createRemoteViews(context, calculating, widgetId, WidgetConfig()).apply(context, FrameLayout(context))
