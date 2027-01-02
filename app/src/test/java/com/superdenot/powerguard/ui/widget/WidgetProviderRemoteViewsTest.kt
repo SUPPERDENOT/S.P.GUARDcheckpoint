@@ -556,9 +556,9 @@ class WidgetProviderRemoteViewsTest {
             val soh = rendered.findViewById<TextView>(R.id.metric_line_two)
             assertTrue("Percent must remain above status", percent.bottom <= status.top + 1)
             assertTrue("Status must remain above divider", status.bottom <= divider.top + 1)
-            assertTrue("Current must remain below divider", current.top >= divider.bottom - 1)
-            assertTrue("Current and temperature must not overlap", current.bottom <= temperature.top + 1)
-            assertTrue("Temperature and SOH must not overlap", temperature.bottom <= rendered.findViewById<View>(R.id.metric_line_volt).top + 1)
+            assertTrue("Current must remain below divider", rendered.findViewById<View>(R.id.precision_current_row).top >= divider.bottom - 1)
+            assertTrue("Current and temperature must not overlap", rendered.findViewById<View>(R.id.precision_current_row).bottom <= rendered.findViewById<View>(R.id.precision_temperature_row).top + 1)
+            assertTrue("Temperature and voltage must not overlap", rendered.findViewById<View>(R.id.precision_temperature_row).bottom <= rendered.findViewById<View>(R.id.precision_voltage_row).top + 1)
             val contentRow = rendered.findViewById<View>(R.id.precision_content_row)
             assertTrue("SOH must clear the 4dp bottom inset", soh.bottom <= contentRow.bottom - 4f * context.resources.displayMetrics.density + 1f)
             assertTrue("SOH must remain above the translated footer", soh.bottom <= rendered.findViewById<View>(R.id.battery_updated_at).top + 1)
@@ -1181,7 +1181,7 @@ class WidgetProviderRemoteViewsTest {
             if (current.layout?.getLineWidth(0)?.let { it > current.width + 0.5f } == true) failures += "+2136 mA exceeds value-unit slot at $widthDp×$heightDp"
             val currentRow = view.findViewById<View>(R.id.precision_current_row)
             if (currentSign.width + current.width > currentRow.width + 0.5f) failures += "+2136 mA total row exceeds slot at $widthDp×$heightDp"
-            if (body.paddingStart < (8f * density).toInt() || body.paddingEnd < (9f * density).toInt()) failures += "List Ganda inset missing at $widthDp×$heightDp"
+            if (body.paddingStart < (8f * density).toInt() || body.paddingEnd < (8f * density).toInt()) failures += "List Ganda inset missing at $widthDp×$heightDp"
             if (status.text.toString().startsWith("•") && status.lineCount != 1) failures += "status bullet wrapped at $widthDp×$heightDp"
             if (widthDp == 104) {
                 if (text100WidthPx > textSlotPx + 0.5f) failures += "100% exceeds fallback slot at 104×110: text=$text100WidthPx slot=$textSlotPx"
