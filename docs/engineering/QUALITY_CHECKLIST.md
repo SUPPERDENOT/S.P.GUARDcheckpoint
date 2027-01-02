@@ -1,3 +1,16 @@
+## 2027-01-02 — SPG BATERAI CL2458 QA Corrections, Hero Two-View & Telemetry Color
+
+- [x] Replaced the single hero percentage TextView with a wrap-content horizontal `battery_percent_row`: numeric-only `battery_percent` keeps the 18/24/30/34dp tier and scaleY=1.15; `battery_percent_symbol` is a separate bold 6.5/8.5/10.5/12dp TextView at scaleY=1.0. Both views share sage Charging and neutral non-Charging colors; the row is GONE for null/out-of-range percentages.
+- [x] Expanded temperature foreground color across the numeric value and ` °C` suffix while retaining the suffix's relative-size and sans-serif-medium spans. Null temperature remains `—` without a unit. The amber thermal divider threshold remains ≥41.0°C.
+- [x] Changed status bullet spacing to thin space (`•\\u2009Status`), measured the actual content slot including the 8dp+8dp double-rim insets, and retained the 2dp safety inset. The 104×110dp / INVALID_APPWIDGET_ID fallback explicitly omits the bullet.
+- [x] Local ETA is GONE for battery percentage 0, null, or ≥100, and remains NBSP-formatted for valid Charging percentages 1–99. Shared `WidgetTelemetryFormatter.kt` is unchanged.
+- [x] Added pure two-tier current-color resolver: neutral, amber slow-charge heuristic, and red extreme-drain/negative-current states. Current sign and full value+unit `mA` share one color; W remains on the existing neutral palette and calculating state is unchanged.
+- [x] Added regression assertions for two-view hero structure/tiers, 100% slot width and vertical bounds, temperature value+unit spans, ETA percent boundaries, bullet one-line/no-ellipsis behavior, and current-color priority in dark/light themes.
+- [ ] Exact-HEAD CI 3/3, JUnit XML, Debug APK provenance/checksum: pending.
+- [ ] Physical itel P55 launcher QA for hero symbol alignment/scale, thin-space status, colored °C, and full current value+unit mA: NOT RUN. Samsung A50: deferred.
+
+**Scope:** SPG BATERAI only. The shared formatter, API 30 sizing guard, gauge renderer/geometry, SOH, service/data layer, protected widgets, widget metadata, CI workflow, and main branch remain unchanged.
+
 ## 2027-01-02 — SPG BATERAI Long ETA Footprint Coverage
 
 - [x] Added explicit native layout coverage for 327-minute (`ETA ~5j27m`) and 279-minute (`ETA ~4j39m`) Charging estimates on 145×170dp and 145×185dp with thin and double-rim frame styles.
