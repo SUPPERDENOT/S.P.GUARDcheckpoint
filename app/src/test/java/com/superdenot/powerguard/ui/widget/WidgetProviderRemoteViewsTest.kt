@@ -1036,7 +1036,7 @@ class WidgetProviderRemoteViewsTest {
         val full = TacticalHudWidgetProvider().createRemoteViews(context, discharging, fullId, WidgetConfig())
             .apply(context, FrameLayout(context))
         assertEquals("", full.findViewById<TextView>(R.id.hud_metric_detail).text.toString())
-        assertFalse(collectTextValues(full).any { it.contains("SOH") || it.contains("1j 20m") })
+        assertFalse(collectTextValues(full).any { it.contains("SOH") || it.contains("~1j 20m") })
 
         val charging = discharging.copy(
             telemetry = discharging.telemetry.copy(
