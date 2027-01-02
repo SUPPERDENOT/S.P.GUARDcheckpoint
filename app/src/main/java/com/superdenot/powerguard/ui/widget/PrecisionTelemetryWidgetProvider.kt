@@ -191,7 +191,8 @@ private fun instrumentMetricText(
     if (effectiveUnitSuffix.isNotEmpty()) {
         val start = text.length - effectiveUnitSuffix.length
         result.setSpan(ForegroundColorSpan(labelColor), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        result.setSpan(RelativeSizeSpan(0.82f), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        result.setSpan(RelativeSizeSpan(unitScale), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        result.setSpan(TypefaceSpan("sans-serif-medium"), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
     return result
 }
