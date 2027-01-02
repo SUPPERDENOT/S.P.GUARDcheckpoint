@@ -1,3 +1,16 @@
+## 2027-01-02 — SPG BATERAI Hero Scale, Sage Charging, ETA & Status Bullet Follow-up
+
+- [x] Added static XML `android:scaleY="1.15"` to runtime and preview hero percentage TextViews; no scaleX, textSize, margin, padding, or RemoteViews scale action was added.
+- [x] Applied one full-string hero ForegroundColorSpan; Charging uses sage `#7CC9A1` dark / `#2E7D5B` light, while Discharging/Unknown remain neutral; the percent glyph retains 0.60f bold sizing.
+- [x] Shortened the isolated current fallback to `Menghitung` without changing the numeric 2-column row.
+- [x] Changed local ETA text to NBSP between ETA and its estimate; shared WidgetTelemetryFormatter remains untouched.
+- [x] Added native diagnostics/assertions for hero transformed bounds, ETA text width/line clipping, and status bullet line/ellipsis across 2×2 footprints.
+- [ ] Exact-HEAD CI 3/3, JUnit XML, Debug APK provenance/checksum: pending.
+- [ ] Physical itel P55 launcher verification of XML scaleY transform and status/ETA rendering: NOT RUN; Robolectric cannot guarantee OEM launcher transform behavior.
+- [ ] Samsung A50: deferred.
+
+**Scope:** SPG BATERAI only; protected widgets, shared formatter, API 30 guard, SOH, service/data layer, and CI workflow remain unchanged.
+
 ## 2027-01-02 — SPG BATERAI Calculating Current Isolation and Thermal Color States
 
 ### Changed
