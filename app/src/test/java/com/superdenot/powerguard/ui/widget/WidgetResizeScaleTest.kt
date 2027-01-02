@@ -101,7 +101,7 @@ class WidgetResizeScaleTest {
             assertTrue(spacer is android.widget.FrameLayout)
             val params = spacer.layoutParams as LinearLayout.LayoutParams
             assertEquals(0, params.height)
-            assertEquals(1f, params.weight, 0f)
+            assertEquals(if (id == R.id.precision_middle_spacer) 0.8f else 1.2f, params.weight, 0f)
         }
         val header = precision.findViewById<View>(R.id.precision_header_row)
         assertEquals(34f * density, header.layoutParams.height.toFloat(), 0.5f)
