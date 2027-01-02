@@ -389,7 +389,7 @@ class WidgetProviderRemoteViewsTest {
         val charging = resolvePrecisionStatusColors("Charging", true, 0xFFCBD5E1.toInt())
         assertEquals(0xFF4ADE80.toInt(), charging.textColor)
         assertEquals(0x664ADE80.toInt(), charging.dividerColor)
-        val discharging = resolvePrecisionStatusColors("Discharge", true, 0xFFCBD5E1.toInt())
+        val discharging = resolvePrecisionStatusColors("Discharging", true, 0xFFCBD5E1.toInt())
         assertEquals(0xFF38BDF8.toInt(), discharging.textColor)
         assertEquals(0x33FFFFFF.toInt(), discharging.dividerColor)
         val unknown = resolvePrecisionStatusColors("Unknown", true, 0xFFCBD5E1.toInt())
@@ -398,7 +398,7 @@ class WidgetProviderRemoteViewsTest {
         val thermalDark = resolvePrecisionStatusColors("Charging", true, 0xFFCBD5E1.toInt(), 41.5f)
         assertEquals(charging.textColor, thermalDark.textColor)
         assertEquals(0x99F59E0B.toInt(), thermalDark.dividerColor)
-        val thermalLight = resolvePrecisionStatusColors("Discharge", false, 0xFF334155.toInt(), 41.5f)
+        val thermalLight = resolvePrecisionStatusColors("Discharging", false, 0xFF334155.toInt(), 41.5f)
         assertEquals(0xFF075985.toInt(), thermalLight.textColor)
         assertEquals(0x66B45309.toInt(), thermalLight.dividerColor)
         val lightCharging = resolvePrecisionStatusColors("Charging", false, 0xFF334155.toInt())
@@ -1855,7 +1855,7 @@ class WidgetProviderRemoteViewsTest {
     fun tacticalHudStatusAndMetricRowsAreCenteredAndStatusSeparatorExistsAcrossAllTiers() {
         val states = listOf(
             Triple(BatteryChargeStatus.CHARGING, true, "Charging"),
-            Triple(BatteryChargeStatus.DISCHARGING, false, "Discharge"),
+            Triple(BatteryChargeStatus.DISCHARGING, false, "Discharging"),
             Triple(BatteryChargeStatus.UNKNOWN, false, "Unknown")
         )
         listOf(180 to 1121, 240 to 1122, 320 to 1123).forEach { (width, id) ->
@@ -2005,7 +2005,7 @@ class WidgetProviderRemoteViewsTest {
             val dischargingView = render(discharging, tier, 1)
             measureAndLayout(dischargingView, tier.widthDp)
             assertTierGeometry(dischargingView, tier)
-            assertEquals("Discharge", dischargingView.findViewById<TextView>(R.id.hud_battery_status).text.toString())
+            assertEquals("Discharging", dischargingView.findViewById<TextView>(R.id.hud_battery_status).text.toString())
             assertEquals("-2090 mA · 39.9 °C", dischargingView.findViewById<TextView>(R.id.hud_battery_status_detail).text.toString())
             assertEquals(View.GONE, dischargingView.findViewById<View>(R.id.hud_metric_detail).visibility)
             assertEquals(View.GONE, dischargingView.findViewById<View>(R.id.hud_metric_separator).visibility)
@@ -2480,7 +2480,7 @@ class WidgetProviderRemoteViewsTest {
             .createRemoteViews(context, discharge, AppWidgetManager.INVALID_APPWIDGET_ID, dischargeConfig)
             .apply(context, FrameLayout(context))
         assertEquals("70%", dischargeView.findViewById<TextView>(R.id.matrix_metric_1_value).text.toString())
-        assertEquals("Discharge", dischargeView.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
+        assertEquals("Discharging", dischargeView.findViewById<TextView>(R.id.matrix_metric_1_subtitle).text.toString())
         assertEquals("~12j 45m", dischargeView.findViewById<TextView>(R.id.matrix_metric_2_value).text.toString())
         assertEquals("tersisa", dischargeView.findViewById<TextView>(R.id.matrix_metric_2_subtitle).text.toString())
 
@@ -2617,7 +2617,7 @@ class WidgetProviderRemoteViewsTest {
     @Test fun tacticalStatusStripUsesFullCanonicalStatusLabelsAcrossAllWidthTiers() {
         val widths = listOf(180 to 991, 240 to 992, 320 to 993)
         val cases = listOf(
-            BatteryChargeStatus.DISCHARGING to "Discharge",
+            BatteryChargeStatus.DISCHARGING to "Discharging",
             BatteryChargeStatus.CHARGING to "Charging",
             BatteryChargeStatus.FULL to "Full",
             BatteryChargeStatus.NOT_CHARGING to "Not Charging",
