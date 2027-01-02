@@ -497,7 +497,7 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals(if (isDark) 0xFF7CC9A1.toInt() else 0xFF2E7D5B.toInt(), percent.currentTextColor)
                 assertEquals(if (isDark) 0xFF7CC9A1.toInt() else 0xFF2E7D5B.toInt(), foregroundColorAt(percent, 0))
                 assertEquals(if (isDark) 0xFF7CC9A1.toInt() else 0xFF2E7D5B.toInt(), foregroundColorAt(percent, percent.text.toString().lastIndexOf('%')))
-                assertEquals(1, percent.text.getSpans(0, percent.text.length, ForegroundColorSpan::class.java).size)
+                assertEquals(1, (percent.text as Spanned).getSpans(0, percent.text.length, ForegroundColorSpan::class.java).size)
                 val expectedDivider = if (temperatureCelsius >= 41.0f) {
                     if (isDark) 0x99F59E0B.toInt() else 0x66B45309.toInt()
                 } else {
@@ -518,7 +518,7 @@ class WidgetProviderRemoteViewsTest {
                 assertEquals(if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt(), percent.currentTextColor)
                 assertEquals(if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt(), foregroundColorAt(percent, 0))
                 assertEquals(if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt(), foregroundColorAt(percent, percent.text.toString().lastIndexOf('%')))
-                assertEquals(1, percent.text.getSpans(0, percent.text.length, ForegroundColorSpan::class.java).size)
+                assertEquals(1, (percent.text as Spanned).getSpans(0, percent.text.length, ForegroundColorSpan::class.java).size)
             }
         }
     }
