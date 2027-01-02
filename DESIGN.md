@@ -1,3 +1,16 @@
+## 2027-01-02 — SPG BATERAI Final Polish: Conditional Hero, Discharge, ETA & Four-Level Current Color
+
+- [x] Hero percentage is conditional: at 100%, the numeric TextView shows `100` and the separate top-aligned `%` TextView is VISIBLE; at 0–99%, the numeric TextView carries the inline `%` with `RelativeSizeSpan(0.60f)` and bold styling while the separate symbol is GONE. Null/out-of-range values show `—` and hide the symbol/row as appropriate. Existing tier sizes and scaleY transforms remain unchanged.
+- [x] SPG BATERAI only shortens the displayed discharging label to `Discharge`, retaining the thin-space bullet and the 2dp width safety guard; narrow-host fallback remains bullet-free. Other widget status labels are unchanged.
+- [x] Local ETA uses NBSP and omits the approximation tilde; runtime and preview ETA TextViews use `sans-serif-condensed`. ETA visibility boundaries remain unchanged (Charging with valid 1–99% only).
+- [x] Added soft sky-blue current color for Charging current ≥1000mA. Neutral, amber, blue, and red priorities are tested in dark/light themes; current signs and the complete value+unit `mA` share the selected color while W stays neutral.
+- [x] Preserved raw negative Charging current polarity in the local mA and W sign cells. Root cause: `normalizedForDisplay()` takes absolute current/power for CHARGING, while the current-color resolver intentionally receives the raw snapshot current. Previously, a raw negative current could therefore render a positive sign with the red negative-current color. The local sign now follows the raw negative current without changing the shared formatter.
+- [x] Added native regression coverage for hero 100% vs 0–99%, raw-negative sign/color consistency, Discharge one-line layout, and condensed long ETA strings across 145×170dp, 145×185dp, and 160×185dp thin/double-rim footprints.
+- [ ] Exact-HEAD CI 3/3, JUnit XML, Debug APK provenance/checksum: pending.
+- [ ] Physical itel P55 launcher QA for conditional hero alignment, Discharge bullet, long ETA, ≥1A blue, and initial-plug raw-negative sign/color: NOT RUN. Samsung A50: deferred.
+
+**Scope:** SPG BATERAI only. Shared `WidgetTelemetrySnapshot.kt` / `WidgetTelemetryFormatter` behavior, other widgets, API 30 sizing guard, gauge renderer/geometry, SOH, service/data layer, widget metadata, CI workflow, and `main` remain unchanged.
+
 ## 2027-01-02 — SPG BATERAI CL2458 QA Corrections, Hero Two-View & Telemetry Color
 
 - [x] Replaced the single hero percentage TextView with a wrap-content horizontal `battery_percent_row`: numeric-only `battery_percent` keeps the 18/24/30/34dp tier and scaleY=1.15; `battery_percent_symbol` is a separate bold 6.5/8.5/10.5/12dp TextView at scaleY=1.0. Both views share sage Charging and neutral non-Charging colors; the row is GONE for null/out-of-range percentages.
