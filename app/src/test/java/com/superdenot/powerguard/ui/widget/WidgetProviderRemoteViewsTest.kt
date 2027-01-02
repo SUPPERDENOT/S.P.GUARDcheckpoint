@@ -1435,6 +1435,7 @@ class WidgetProviderRemoteViewsTest {
         val dischargingView = PrecisionTelemetryWidgetProvider()
             .createRemoteViews(context, dischargingData, dischargingId, WidgetConfig(brightnessMode = WidgetBrightnessMode.LIGHT))
             .apply(context, FrameLayout(context))
+        measureAndLayoutWidget(dischargingView, 145, 170)
         val dischargingStatus = dischargingView.findViewById<TextView>(R.id.battery_status_line)
         assertEquals("• Discharging", dischargingStatus.text.toString())
         assertEquals(1, dischargingStatus.lineCount)
