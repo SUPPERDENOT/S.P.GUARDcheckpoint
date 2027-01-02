@@ -404,7 +404,7 @@ class WidgetProviderRemoteViewsTest {
         val lightCharging = resolvePrecisionStatusColors("Charging", false, 0xFF334155.toInt())
         assertEquals(0xFF166534.toInt(), lightCharging.textColor)
         assertEquals(0x33166534.toInt(), lightCharging.dividerColor)
-        val lightDischarging = resolvePrecisionStatusColors("Discharge", false, 0xFF334155.toInt())
+        val lightDischarging = resolvePrecisionStatusColors("Discharging", false, 0xFF334155.toInt())
         assertEquals(0xFF075985.toInt(), lightDischarging.textColor)
 
         val darkConfig = WidgetConfig(brightnessMode = WidgetBrightnessMode.DARK)
