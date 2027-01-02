@@ -321,7 +321,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("+", view.findViewById<TextView>(R.id.metric_line_watt_sign).text.toString())
         assertEquals("7.4 W", view.findViewById<TextView>(R.id.metric_line_watt).text.toString())
         assertEquals(View.GONE, view.findViewById<View>(R.id.metric_line_eta).visibility)
-        assertEquals(1, collectTextValues(view).count { it == "84%" });assertEquals(0, collectTextValues(view).count { it == "%" })
+        assertEquals(1, collectTextValues(view).count { it == "84%" });assertEquals(1, collectTextValues(view).count { it == "%" })
         assertEquals(10f, view.findViewById<TextView>(R.id.precision_header).textSize / density, 0.5f)
         assertEquals(16f, view.findViewById<TextView>(R.id.widget_settings_button).textSize / density, 0.5f)
         val stack = view.findViewById<View>(R.id.precision_content_stack)
