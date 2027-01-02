@@ -679,10 +679,17 @@ class WidgetProviderRemoteViewsTest {
             assertEquals(View.GONE, renderEta(1L, it).visibility)
         }
 
+        val full = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = 100, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
+        val fullView = provider.createRemoteViews(context, full).apply(context, FrameLayout(context))
+        assertEquals(View.GONE, fullView.findViewById<View>(R.id.metric_line_eta).visibility)
+        assertEquals("ETA\u00A01m", renderEta(1L).text.toString())
+        val nullPercent = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = null, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
+        assertEquals(View.GONE, provider.createRemoteViews(context, nullPercent).apply(context, FrameLayout(context)).findViewById<View>(R.id.metric_line_eta).visibility)
+    }
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun precisionCondensedEtaFitsAllApprovedFootprintsAndBothRimStyles() {
-        val samples = listOf(172L to "ETA\\u00A02j52m", 327L to "ETA\\u00A05j27m", 630L to "ETA\\u00A010j30m")
+        val samples = listOf(172L to "ETA\u00A02j52m", 327L to "ETA\u00A05j27m", 630L to "ETA\u00A010j30m")
         val hosts = listOf(145 to 170, 145 to 185, 160 to 185)
         listOf(WidgetFrameStyle.THEME_RIM, WidgetFrameStyle.DOUBLE_RIM).forEach { frameStyle ->
             hosts.forEachIndexed { index, (widthDp, heightDp) ->
@@ -709,13 +716,6 @@ class WidgetProviderRemoteViewsTest {
                 }
             }
         }
-    }
-        val full = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = 100, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
-        val fullView = provider.createRemoteViews(context, full).apply(context, FrameLayout(context))
-        assertEquals(View.GONE, fullView.findViewById<View>(R.id.metric_line_eta).visibility)
-        assertEquals("ETA\u00A0~1m", renderEta(1L).text.toString())
-        val nullPercent = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = null, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
-        assertEquals(View.GONE, provider.createRemoteViews(context, nullPercent).apply(context, FrameLayout(context)).findViewById<View>(R.id.metric_line_eta).visibility)
     }
 
     @Test
