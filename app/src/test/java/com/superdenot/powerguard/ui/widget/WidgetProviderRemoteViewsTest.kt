@@ -827,7 +827,7 @@ class WidgetProviderRemoteViewsTest {
             val divider = rendered.findViewById<View>(R.id.precision_status_divider)
             val percent = rendered.findViewById<TextView>(R.id.battery_percent)
             if (rendered === view) {
-                assertEquals("100%", percent.text.toString())
+                assertEquals("100", percent.text.toString())
                 assertEquals("•\\u2009Discharging", rendered.findViewById<TextView>(R.id.battery_status_line).text.toString())
                 assertTrue("100% row must be wrap-content", rendered.findViewById<View>(R.id.battery_percent_row).layoutParams.width == ViewGroup.LayoutParams.WRAP_CONTENT)
             }
@@ -1476,6 +1476,9 @@ class WidgetProviderRemoteViewsTest {
             }
 
             if (kotlin.math.abs(percent.textSize / density - expectedSizeDp) > 0.5f) failures += "hero size mismatch at $widthDp×$heightDp"
+            val expectedSymbolSize = when (expectedSizeDp) { 18f -> 6.5f; 24f -> 8.5f; 30f -> 10.5f; else -> 12f }
+            if (kotlin.math.abs(percentSymbol.textSize / density - expectedSymbolSize) > 0.5f) failures += "hero symbol size mismatch at $widthDp×$heightDp"
+            if (percentRow.top < 0 || percentSymbol.scaleY != 1.0f) failures += "hero symbol top/scale mismatch at $widthDp×$heightDp"
             val rowTop = percentRow.top.toFloat()
             val visualTop = rowTop + percent.top - percent.height * (percent.scaleY - 1f) / 2f
             val visualBottom = rowTop + percent.bottom + percent.height * (percent.scaleY - 1f) / 2f
@@ -1484,6 +1487,7 @@ class WidgetProviderRemoteViewsTest {
             if (percent.scaleY != 1.15f || visualTop < 0f || visualClearanceBelow < 0f) failures += "hero scale bounds/clearance invalid at $widthDp×$heightDp: top=$visualTop below=$visualClearanceBelow"
             if (percent.text.toString() != "100" || view.findViewById<TextView>(R.id.battery_percent_symbol).text.toString() != "%") failures += "100% missing at $widthDp×$heightDp"
             if (textMarginPx < 4f) failures += "100% margin below requirement at $widthDp×$heightDp: $textMarginPx"
+            if (visualTop < 0f || visualClearanceBelow < 0f) failures += "hero vertical bounds/gap invalid at $widthDp×$heightDp: top=$visualTop gap=$visualClearanceBelow"
             val expectedStatus = if (chargingCase) "•\\u2009Charging" else "•\\u2009Discharging"
             val statusSlotWidthPx = status.width - status.paddingLeft - status.paddingRight
             val statusTextWidthPx = status.paint.measureText(status.text.toString())
