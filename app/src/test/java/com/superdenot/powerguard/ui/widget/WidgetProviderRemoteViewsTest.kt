@@ -283,7 +283,7 @@ class WidgetProviderRemoteViewsTest {
         val view = render(PrecisionTelemetryWidgetProvider())
         val density = context.resources.displayMetrics.density
         assertEquals("84%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
-        assertEquals("Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
+        assertEquals("• Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("34.2 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.metric_line_two).visibility)
@@ -340,6 +340,7 @@ class WidgetProviderRemoteViewsTest {
         val metricGrid = view.findViewById<android.widget.GridLayout>(R.id.precision_metric_grid)
         assertEquals(2, metricGrid.columnCount)
         assertEquals(4, metricGrid.rowCount)
+        assertEquals(mainColumn.indexOfChild(metricGrid) + 1, mainColumn.indexOfChild(view.findViewById(R.id.metric_line_eta)))
         val divider = view.findViewById<View>(R.id.precision_status_divider)
         assertEquals(1f, divider.layoutParams.height / density, 0.5f)
         assertEquals(3f, (divider.layoutParams as LinearLayout.LayoutParams).topMargin / density, 0.5f)
