@@ -173,7 +173,7 @@ internal fun resolvePrecisionTemperatureColor(temperatureCelsius: Float?, isDark
 
 internal fun resolvePrecisionHeroPercentColor(statusLabel: String, isDark: Boolean): Int =
     if (statusLabel == "Charging") {
-        if (isDark) 0xFF86EFAC.toInt() else 0xFF166534.toInt()
+        if (isDark) 0xFF7CC9A1.toInt() else 0xFF2E7D5B.toInt()
     } else {
         if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt()
     }
