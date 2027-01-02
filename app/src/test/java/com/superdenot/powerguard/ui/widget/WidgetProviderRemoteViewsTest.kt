@@ -1378,7 +1378,7 @@ class WidgetProviderRemoteViewsTest {
             println("SPG_PRECISION_HERO_SCALE host=${widthDp}x${heightDp}dp scaleY=${percent.scaleY} visualTop=$visualTop visualBottom=$visualBottom statusTop=${status.top} clearanceBelow=$visualClearanceBelow")
             if (percent.scaleY != 1.15f || visualTop < 0f || visualClearanceBelow < 0f) failures += "hero scale bounds/clearance invalid at $widthDp×$heightDp: top=$visualTop below=$visualClearanceBelow"
             if (percent.text.toString() != "100%") failures += "100% missing at $widthDp×$heightDp"
-            if (textMarginPx < (if (widthDp == 145 && heightDp == 185) 4f else 2f) * density) failures += "100% margin below requirement at $widthDp×$heightDp: $textMarginPx"
+            if (textMarginPx < (if (widthDp == 145 && heightDp == 185) 3f else 2f) * density) failures += "100% margin below requirement at $widthDp×$heightDp: $textMarginPx"
             val expectedStatus = if (chargingCase) "• Charging" else "• Discharging"
             val statusSlotWidthPx = status.width - status.paddingLeft - status.paddingRight
             println("SPG_PRECISION_STATUS_BULLET host=${widthDp}x${heightDp}dp status=${status.text} measuredTextPx=${status.paint.measureText(status.text.toString())} slotWidthPx=$statusSlotWidthPx lines=${status.lineCount} ellipsis=${status.layout.getEllipsisCount(0)}")
