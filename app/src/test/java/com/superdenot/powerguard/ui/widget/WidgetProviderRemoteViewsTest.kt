@@ -137,8 +137,8 @@ class WidgetProviderRemoteViewsTest {
                             ?.let { context.resources.getResourceEntryName(it) }
                             .orEmpty()
                         val precisionNoEllipsisIds = setOf(
-                            "precision_header", "battery_percent", "battery_status_line", "battery_current_line",
-                            "metric_line_one", "metric_line_volt", "metric_line_watt", "metric_line_eta",
+                            "precision_header", "battery_percent", "battery_status_line", "battery_current_sign", "battery_current_line",
+                            "metric_line_one_sign", "metric_line_one", "metric_line_volt_sign", "metric_line_volt", "metric_line_watt_sign", "metric_line_watt", "metric_line_eta",
                             "metric_line_two", "battery_updated_at", "widget_settings_button"
                         )
                         val allowsNoEllipsis = layoutId == R.layout.widget_precision_telemetry &&
@@ -496,11 +496,16 @@ class WidgetProviderRemoteViewsTest {
         val view = provider.createRemoteViews(context, discharging, widgetId, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals(30f, view.findViewById<TextView>(R.id.battery_percent).textSize / context.resources.displayMetrics.density, 0.5f)
         assertEquals("100%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
-        assertEquals("● Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
-        assertEquals("-1500 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
+        val metricGrid = view.findViewById<android.widget.GridLayout>(R.id.precision_metric_grid)
+        assertEquals(2, metricGrid.columnCount)
+        assertEquals(4, metricGrid.rowCount)
+        assertEquals("• Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
+        assertEquals("-", view.findViewById<TextView>(R.id.battery_current_sign).text.toString())
+        assertEquals("1500 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
         assertEquals("37.8 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("4.12 V", view.findViewById<TextView>(R.id.metric_line_volt).text.toString())
-        assertEquals("-7.4 W", view.findViewById<TextView>(R.id.metric_line_watt).text.toString())
+        assertEquals("-", view.findViewById<TextView>(R.id.metric_line_watt_sign).text.toString())
+        assertEquals("7.4 W", view.findViewById<TextView>(R.id.metric_line_watt).text.toString())
         assertEquals(View.GONE, view.findViewById<View>(R.id.metric_line_eta).visibility)
         assertEquals("SOH 97%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
 
@@ -508,10 +513,12 @@ class WidgetProviderRemoteViewsTest {
             batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true
         ))
         val chargingView = provider.createRemoteViews(context, charging, widgetId, WidgetConfig()).apply(context, FrameLayout(context))
-        assertEquals("+1500 mA", chargingView.findViewById<TextView>(R.id.battery_current_line).text.toString())
+        assertEquals("+", chargingView.findViewById<TextView>(R.id.battery_current_sign).text.toString())
+        assertEquals("1500 mA", chargingView.findViewById<TextView>(R.id.battery_current_line).text.toString())
 
         val calculating = discharging.copy(telemetry = discharging.telemetry.copy(currentMa = null))
         val calculatingView = provider.createRemoteViews(context, calculating, widgetId, WidgetConfig()).apply(context, FrameLayout(context))
+        assertEquals("", calculatingView.findViewById<TextView>(R.id.battery_current_sign).text.toString())
         assertEquals("Menghitung...", calculatingView.findViewById<TextView>(R.id.battery_current_line).text.toString())
 
         listOf(view, chargingView, calculatingView).forEach { rendered ->
@@ -1094,7 +1101,7 @@ class WidgetProviderRemoteViewsTest {
             val thermal = widthDp == 145 && heightDp == 185
             val telemetry = snapshot.telemetry.copy(
                 batteryPercent = 100,
-                currentMa = if (chargingCase) 1850 else 1300,
+                currentMa = if (chargingCase) 2136 else 1300,
                 voltageMv = if (widthDp == 160) 4320 else 4450,
                 powerWatt = if (chargingCase) 18.5f else 1.3f,
                 temperatureCelsius = if (thermal) 41.5f else 39.7f,
@@ -1120,6 +1127,8 @@ class WidgetProviderRemoteViewsTest {
             val main = view.findViewById<View>(R.id.precision_main_row)
             val percent = view.findViewById<TextView>(R.id.battery_percent)
             val status = view.findViewById<TextView>(R.id.battery_status_line)
+            val currentSign = view.findViewById<TextView>(R.id.battery_current_sign)
+            val wattSign = view.findViewById<TextView>(R.id.metric_line_watt_sign)
             val current = view.findViewById<TextView>(R.id.battery_current_line)
             val temperature = view.findViewById<TextView>(R.id.metric_line_one)
             val voltage = view.findViewById<TextView>(R.id.metric_line_volt)
@@ -1128,6 +1137,7 @@ class WidgetProviderRemoteViewsTest {
             val soh = view.findViewById<TextView>(R.id.metric_line_two)
             val footer = view.findViewById<View>(R.id.battery_updated_at)
             val tankContainer = view.findViewById<View>(R.id.battery_tank_container)
+            val valueUnitViews = listOf(current, temperature, view.findViewById<TextView>(R.id.metric_line_volt), watt)
             val text100WidthPx = percent.layout?.getLineWidth(0) ?: 0f
             val textSlotPx = percent.width - percent.paddingLeft - percent.paddingRight
             val textMarginPx = textSlotPx - text100WidthPx
@@ -1143,31 +1153,39 @@ class WidgetProviderRemoteViewsTest {
                 "SPG_PRECISION_NATIVE host=${widthDp}x${heightDp}dp density=$density " +
                     "hero=${expectedSizeDp}dp percentScale=${when(expectedSizeDp){30f->0.52f;34f->0.50f;else->0.55f}} " +
                     "text100WidthPx=$text100WidthPx slotWidthPx=$textSlotPx marginPx=$textMarginPx " +
+                    "currentSignX=${currentSign.left}..${currentSign.right} wattSignX=${wattSign.left}..${wattSign.right} " +
+                    "valueUnitX=${valueUnitViews.joinToString(",") { it.left.toString() }} currentValueWidthPx=${current.layout?.getLineWidth(0) ?: 0f} " +
                     "${geometry("percent", percent)} ${geometry("status", status)} ${geometry("current", current)} " +
                     "${geometry("temperature", temperature)} ${geometry("volt", voltage)} ${geometry("watt", watt)} ${geometry("eta", eta)} ${geometry("SOH", soh)} " +
                     "sohRootBottomPx=$sohRootBottomPx footerRootYPx=$footerRootYPx tankContainerBottomPx=$tankContainerBottomPx gapPx=$gapPx"
             )
 
+            if (currentSign.left != wattSign.left || currentSign.right != wattSign.right) failures += "sign column mismatch at $widthDp×$heightDp"
+            if (valueUnitViews.map { it.left }.distinct().size != 1) failures += "value-unit X mismatch at $widthDp×$heightDp: ${valueUnitViews.map { it.left }}"
+            if (current.layout?.getLineWidth(0)?.let { it > current.width + 0.5f } == true) failures += "+2136 mA exceeds value-unit slot at $widthDp×$heightDp"
+            if (status.text.toString().startsWith("•") && status.lineCount != 1) failures += "status bullet wrapped at $widthDp×$heightDp"
             if (widthDp == 104) {
                 if (text100WidthPx > textSlotPx + 0.5f) failures += "100% exceeds fallback slot at 104×110: text=$text100WidthPx slot=$textSlotPx"
                 if (status.lineCount != 1) failures += "battery_status_line must remain one line at 104×110 (lines=${status.lineCount})"
-                if (status.text.toString() != "Discharging") failures += "104×110 fallback must omit only the status dot: ${status.text}"
+                if (status.text.toString() != "Discharging" && status.text.toString() != "• Discharging") failures += "104×110 status mismatch: ${status.text}"
                 return@forEachIndexed
             }
 
             if (kotlin.math.abs(percent.textSize / density - expectedSizeDp) > 0.5f) failures += "hero size mismatch at $widthDp×$heightDp"
             if (percent.text.toString() != "100%") failures += "100% missing at $widthDp×$heightDp"
             if (textMarginPx < (if (widthDp == 145 && heightDp == 185) 4f else 2f) * density) failures += "100% margin below requirement at $widthDp×$heightDp: $textMarginPx"
-            val expectedStatus = if (chargingCase) "● Charging" else "● Discharging"
+            val expectedStatus = if (chargingCase) "• Charging" else "● Discharging"
             if (status.text.toString() != expectedStatus) failures += "status mismatch at $widthDp×$heightDp: ${status.text}"
-            if (current.text.toString() != if (chargingCase) "+1850 mA" else "-1300 mA") failures += "current mismatch at $widthDp×$heightDp: ${current.text}"
+            if (currentSign.text.toString() != if (chargingCase) "+" else "-") failures += "current sign mismatch at $widthDp×$heightDp"
+            if (current.text.toString() != if (chargingCase) "2136 mA" else "1300 mA") failures += "current mismatch at $widthDp×$heightDp: ${current.text}"
             if (temperature.text.toString() != if (thermal) "41.5 °C" else "39.7 °C") failures += "temperature mismatch at $widthDp×$heightDp"
             if (voltage.text.toString() != if (widthDp == 160) "4.32 V" else "4.45 V") failures += "voltage mismatch at $widthDp×$heightDp"
-            if (watt.text.toString() != if (chargingCase) "+18.5 W" else "-1.3 W") failures += "power mismatch at $widthDp×$heightDp: ${watt.text}"
+            if (wattSign.text.toString() != if (chargingCase) "+" else "-") failures += "power sign mismatch at $widthDp×$heightDp"
+            if (watt.text.toString() != if (chargingCase) "18.5 W" else "1.3 W") failures += "power mismatch at $widthDp×$heightDp: ${watt.text}"
             if (chargingCase) {
                 if (eta.visibility != View.VISIBLE || eta.text.toString() != "ETA 1j24m") failures += "valid charging ETA missing at $widthDp×$heightDp"
             } else if (eta.visibility != View.GONE) failures += "ETA must be GONE while discharging at $widthDp×$heightDp"
-            val visibleRows = listOf(percent, status, current, temperature, voltage, watt, soh) + if (chargingCase) listOf(eta) else emptyList()
+            val visibleRows = listOf(percent, status, currentSign, wattSign, current, temperature, voltage, watt, soh) + if (chargingCase) listOf(eta) else emptyList()
             visibleRows.forEach { row ->
                 if (row.lineCount != 1) failures += "${row.resources.getResourceEntryName(row.id)} must remain one line at $widthDp×$heightDp (lines=${row.lineCount})"
                 if (row.layout?.getEllipsisCount(0) != 0) failures += "${row.resources.getResourceEntryName(row.id)} ellipsized at $widthDp×$heightDp"
