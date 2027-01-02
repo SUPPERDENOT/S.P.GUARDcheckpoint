@@ -293,7 +293,7 @@ class WidgetProviderRemoteViewsTest {
     @Test fun tankGaugeSplitCardUsesBatteryPercentageAndMeasuredCompanionMetrics() {
         val view = render(PrecisionTelemetryWidgetProvider())
         val density = context.resources.displayMetrics.density
-        assertEquals("84", view.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals("%", view.findViewById<TextView>(R.id.battery_percent_symbol).text.toString())
+        assertEquals("84%", view.findViewById<TextView>(R.id.battery_percent).text.toString());assertEquals(View.GONE, view.findViewById<View>(R.id.battery_percent_symbol).visibility)
         assertEquals("Unknown", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("34.2 °C", view.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", view.findViewById<TextView>(R.id.metric_line_two).text.toString())
@@ -520,7 +520,7 @@ class WidgetProviderRemoteViewsTest {
                     val percentIndex = inlineNumber.text.length - 1
                     assertTrue(inlineSpans.getSpans(percentIndex, percentIndex + 1, RelativeSizeSpan::class.java).any { kotlin.math.abs(it.sizeChange - 0.60f) < 0.001f })
                     assertTrue(inlineSpans.getSpans(percentIndex, percentIndex + 1, android.text.style.StyleSpan::class.java).any { it.style == android.graphics.Typeface.BOLD })
-                    assertEquals(expected, foregroundColorAt(inlineNumber, percentIndex))
+                    assertEquals(expected, inlineNumber.currentTextColor)
                 }
                 val expectedDivider = if (temperatureCelsius >= 41.0f) {
                     if (isDark) 0x99F59E0B.toInt() else 0x66B45309.toInt()
