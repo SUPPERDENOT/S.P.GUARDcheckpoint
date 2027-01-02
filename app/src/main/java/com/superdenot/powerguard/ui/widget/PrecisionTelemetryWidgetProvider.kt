@@ -112,7 +112,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             val rawChargingCurrentNegative = t.batteryChargeStatus == BatteryChargeStatus.CHARGING &&
                 snapshot.telemetry.currentMa?.let { it < 0 } == true
             val (formattedCurrentSign, currentMagnitude) = splitPrecisionSign(currentValue)
-            val currentSign = if (rawChargingCurrentNegative && currentMagnitude.toFloatOrNull()?.let { it != 0f } == true) "-" else formattedCurrentSign
+            val currentSign = if (rawChargingCurrentNegative && currentMagnitude.substringBefore(' ').toFloatOrNull()?.let { it != 0f } == true) "-" else formattedCurrentSign
             val (formattedPowerSign, powerMagnitude) = splitPrecisionSign(power)
             val powerSign = if (rawChargingCurrentNegative && formattedPowerSign.isNotEmpty()) "-" else formattedPowerSign
             setTextViewText(R.id.battery_percent, heroPercentText)
