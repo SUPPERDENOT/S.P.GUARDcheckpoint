@@ -507,9 +507,11 @@ class WidgetProviderRemoteViewsTest {
         val view = provider.createRemoteViews(context, discharging, widgetId, WidgetConfig()).apply(context, FrameLayout(context))
         assertEquals(30f, view.findViewById<TextView>(R.id.battery_percent).textSize / context.resources.displayMetrics.density, 0.5f)
         assertEquals("100%", view.findViewById<TextView>(R.id.battery_percent).text.toString())
-        val metricGrid = view.findViewById<android.widget.GridLayout>(R.id.precision_metric_grid)
-        assertEquals(2, metricGrid.columnCount)
-        assertEquals(4, metricGrid.rowCount)
+        listOf(R.id.precision_current_row, R.id.precision_temperature_row, R.id.precision_voltage_row, R.id.precision_power_row).forEach { rowId ->
+            val metricRow = view.findViewById<android.widget.LinearLayout>(rowId)
+            assertEquals(android.widget.LinearLayout.HORIZONTAL, metricRow.orientation)
+            assertEquals(2, metricRow.childCount)
+        }
         assertEquals("• Discharging", view.findViewById<TextView>(R.id.battery_status_line).text.toString())
         assertEquals("-", view.findViewById<TextView>(R.id.battery_current_sign).text.toString())
         assertEquals("1500 mA", view.findViewById<TextView>(R.id.battery_current_line).text.toString())
