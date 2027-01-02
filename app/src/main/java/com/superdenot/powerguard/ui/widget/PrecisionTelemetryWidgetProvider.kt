@@ -50,7 +50,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             hostSize.widthDp >= 160 -> 34
             else -> 30
         }
-        val percentScale = 0.60f
+        val percentScale = 0.56f
         val statusSize = 8f
         val detailSize = if (hostSize.heightDp < 180) 8.5f else 9f
         val unitScale = if (detailSize == 8.5f) 0.94f else 0.89f
@@ -90,7 +90,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             val statusLabel = WidgetTelemetryFormatter.batteryChargeLabel(t)
             val statusPaint = TextPaint().apply { textSize = statusSize * density; typeface = Typeface.create("sans-serif", Typeface.NORMAL) }
             val bulletText = "• $statusLabel"
-            val statusText = if (leftSlotDp >= 47 && statusPaint.measureText(bulletText) <= leftSlotDp * density) {
+            val statusText = if (leftSlotDp >= 47 && statusPaint.measureText(bulletText) <= (leftSlotDp - 2) * density) {
                 SpannableString(bulletText).apply { setSpan(ForegroundColorSpan(statusColors.textColor), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             } else SpannableString(statusLabel)
             val (currentSign, currentMagnitude) = splitPrecisionSign(currentValue)
