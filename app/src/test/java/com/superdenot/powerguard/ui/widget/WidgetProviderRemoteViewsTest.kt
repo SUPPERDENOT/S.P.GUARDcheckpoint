@@ -1050,7 +1050,8 @@ class WidgetProviderRemoteViewsTest {
         assertEquals("42.5 °C", precision.findViewById<TextView>(R.id.metric_line_one).text.toString())
         assertEquals("SOH 96%", precision.findViewById<TextView>(R.id.metric_line_two).text.toString())
         assertEquals(View.VISIBLE, precision.findViewById<View>(R.id.metric_line_two).visibility)
-        assertEquals("+2500 mA", precision.findViewById<TextView>(R.id.battery_current_line).text.toString())
+        assertEquals("+", precision.findViewById<TextView>(R.id.battery_current_sign).text.toString())
+        assertEquals("2500 mA", precision.findViewById<TextView>(R.id.battery_current_line).text.toString())
         listOf(tactical, matrix, precision).flatMap(::collectTextValues).forEach { value ->
             assertFalse("Unexpected clipping marker in: $value",
                 value.contains("...") || (value.contains("…") && value != "Menghitung…"))
@@ -1938,7 +1939,8 @@ class WidgetProviderRemoteViewsTest {
             .createRemoteViews(context, unavailable)
             .apply(context, FrameLayout(context))
         val current = view.findViewById<TextView>(R.id.battery_current_line).text.toString()
-        assertEquals("-1850 mA", current)
+        assertEquals("-", view.findViewById<TextView>(R.id.battery_current_sign).text.toString())
+        assertEquals("1850 mA", current)
         assertFalse(collectTextValues(view).any { it.contains("Nonaktif") || it.contains("~...") })
         assertTrue(view.findViewById<TextView>(R.id.battery_updated_at).text.toString().matches(Regex("\\d{2}:\\d{2}")))
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_settings_button).visibility)
