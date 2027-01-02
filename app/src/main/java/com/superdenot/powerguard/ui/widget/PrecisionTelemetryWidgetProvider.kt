@@ -46,7 +46,8 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
         val gaugeSize = precisionGaugeDimensions(hostSize)
         val tankW = gaugeSize.widthDp
         val tankH = gaugeSize.heightDp
-        val leftSlotDp = hostSize.widthDp - tankW - 15
+        val frameInsetDp = if (effective.frameStyle == WidgetFrameStyle.DOUBLE_RIM) 16 else 0
+        val leftSlotDp = hostSize.widthDp - tankW - 15 - frameInsetDp
         val percentSizeDp = when {
             hostSize.widthDp <= 104 || hostSize.heightDp <= 110 -> 18
             hostSize.heightDp < 180 -> 24
