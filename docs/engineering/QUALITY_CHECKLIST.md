@@ -11,6 +11,7 @@
 - [x] Corrected Run #2464 test-fixture mismatches: inline 0–99% uses the TextView foreground color (not a ForegroundColorSpan), and the 84% fixture now expects inline `84%` with the separate symbol GONE.
 - [x] Run #2464 compiled production and test sources, then exposed two incorrect regression expectations; both test-only assertions are corrected and the final exact-HEAD verification is triggered by this commit.
 - [x] Corrected the remaining Run #2465 legacy text-collection assertion: the 84% hero is now one `84%` token and no separate `%` token; the prior assertion expected the old two-view text extraction.
+- [x] Run #2465 completed compilation and 854 tests, with one remaining legacy text-collection assertion failing; that assertion now expects the inline `84%` token and no standalone percent token. Final verification is triggered by this commit.
 - [ ] Exact-HEAD CI 3/3, JUnit XML, Debug APK provenance/checksum: pending.
 - [ ] Physical itel P55 launcher QA for conditional hero alignment, Discharge bullet, long ETA, ≥1A blue, and initial-plug raw-negative sign/color: NOT RUN. Samsung A50: deferred.
 
