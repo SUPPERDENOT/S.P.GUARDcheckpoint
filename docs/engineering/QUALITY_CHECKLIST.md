@@ -4,7 +4,7 @@
 - [x] Metric values/signs use 9dp bold at host heights >=180dp and 8.5dp below; units/labels use medium type and 0.89x / 0.94x secondary spans.
 - [x] Hero percent uses 0.56x bold with explicit dark/light contrast after native 100% margin measured below 4dp at 145×185dp.
 - [x] Spacer weights are 0.8 / 1.2; status bullet is measured with a 2dp safety margin before display.
-- [x] List Ganda inset is isolated to PrecisionTelemetryWidgetProvider: +3dp start and +1dp end; top/bottom unchanged.
+- [x] List Ganda inset is isolated to PrecisionTelemetryWidgetProvider: +3dp start only; top/bottom unchanged.
 - [ ] Exact-HEAD CI 3/3 SUCCESS, JUnit 0 FAIL / 0 ERROR / 0 SKIPPED, APK provenance and checksum: pending final LinearLayout fallback commit run.
 - [ ] Physical itel P55 launcher QA: pending; Samsung A50 / API 30: deferred.
 ## 2027-01-01 — SPG BATERAI Hero %, Instrument Detail Rows and Thermal Divider
