@@ -6,7 +6,8 @@
 - [x] Added soft sky-blue current color for Charging current ≥1000mA. Neutral, amber, blue, and red priorities are tested in dark/light themes; current signs and the complete value+unit `mA` share the selected color while W stays neutral.
 - [x] Preserved raw negative Charging current polarity in the local mA and W sign cells. Root cause: `normalizedForDisplay()` takes absolute current/power for CHARGING, while the current-color resolver intentionally receives the raw snapshot current. Previously, a raw negative current could therefore render a positive sign with the red negative-current color. The local sign now follows the raw negative current without changing the shared formatter.
 - [x] Added native regression coverage for hero 100% vs 0–99%, raw-negative sign/color consistency, Discharge one-line layout, and condensed long ETA strings across 145×170dp, 145×185dp, and 160×185dp thin/double-rim footprints.
-- [x] Preflight reviewed the full base and cumulative diff: exactly the nine allowlisted files, no protected widget/core/metadata/workflow paths, and all 26 intermediate commits include `[skip ci]`; the final commit triggers the sole full CI run.
+- [x] Preflight reviewed the full base and cumulative diff: exactly the nine allowlisted files, no protected widget/core/metadata/workflow paths, and all intermediate commits include `[skip ci]`; the final commit triggers the sole full CI run.
+- [x] Corrected the first CI compile feedback by replacing unavailable `Typeface.familyName` test access with equality against Android's `Typeface.create("sans-serif-condensed", NORMAL)` factory; no production/runtime change was needed for this test API issue.
 - [ ] Exact-HEAD CI 3/3, JUnit XML, Debug APK provenance/checksum: pending.
 - [ ] Physical itel P55 launcher QA for conditional hero alignment, Discharge bullet, long ETA, ≥1A blue, and initial-plug raw-negative sign/color: NOT RUN. Samsung A50: deferred.
 
