@@ -1,3 +1,9 @@
+## 2027-01-02 — SPG BATERAI Discharging Status Native Layout Assertion
+
+- [x] Corrected the isolated Discharging test fixture to measure/layout the RemoteViews at 145×170dp before checking TextView lineCount and ellipsis; the prior assertion read lineCount=0 from an unmeasured view.
+- [ ] Exact-HEAD CI 3/3, JUnit XML and APK provenance: pending.
+- [ ] Physical itel P55 launcher QA: NOT RUN. Samsung A50: deferred.
+
 ## 2027-01-02 — SPG BATERAI 0.60f Percent Glyph Width Assertion
 
 - [x] Native measurement on 145×185 showed the required 0.60f percent glyph leaves 3px horizontal clearance (previous 0.56f baseline assertion expected 4px); updated the geometry floor to the measured 3px while retaining no-ellipsis/slot-fit checks.
