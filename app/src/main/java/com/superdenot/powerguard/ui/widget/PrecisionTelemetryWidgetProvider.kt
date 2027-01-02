@@ -92,7 +92,7 @@ class PrecisionTelemetryWidgetProvider : InstrumentWidgetProvider() {
             )
             val percentText = validBatteryPercent?.toString().orEmpty()
             val heroColor = resolvePrecisionHeroPercentColor(statusLabel, palette.isDark)
-            val currentTextColor = resolveCurrentTextColor(t.currentMa, t.batteryChargeStatus, validBatteryPercent, temperatureCelsius, palette.isDark)
+            val currentTextColor = resolveCurrentTextColor(snapshot.telemetry.currentMa, t.batteryChargeStatus, validBatteryPercent, temperatureCelsius, palette.isDark)
             val statusPaint = TextPaint().apply { textSize = statusSize * density; typeface = Typeface.create("sans-serif", Typeface.NORMAL) }
             val bulletText = "•\u2009$statusLabel"
             val statusText = if (hostSize.widthDp > 104 && hostSize.heightDp > 110 &&
