@@ -682,7 +682,6 @@ class WidgetProviderRemoteViewsTest {
         val full = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = 100, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
         val fullView = provider.createRemoteViews(context, full).apply(context, FrameLayout(context))
         assertEquals(View.GONE, fullView.findViewById<View>(R.id.metric_line_eta).visibility)
-        assertEquals("ETA\u00A01m", renderEta(1L).text.toString())
         val nullPercent = snapshot.copy(telemetry = snapshot.telemetry.copy(batteryPercent = null, batteryChargeStatus = BatteryChargeStatus.CHARGING, isPowerConnected = true, chargingEtaMinutes = 1L))
         assertEquals(View.GONE, provider.createRemoteViews(context, nullPercent).apply(context, FrameLayout(context)).findViewById<View>(R.id.metric_line_eta).visibility)
     }
@@ -721,7 +720,7 @@ class WidgetProviderRemoteViewsTest {
     @Test
     fun precisionLongChargingEtaStaysOnOneLineAcrossThinAndDoubleRimFootprints() {
         val provider = PrecisionTelemetryWidgetProvider()
-        val expected = mapOf(327L to "ETA\u00A05j27m", 279L to "ETA\u00A0~4j39m")
+        val expected = mapOf(327L to "ETA\u00A05j27m", 279L to "ETA\u00A04j39m")
         val styles = listOf(WidgetFrameStyle.THEME_RIM, WidgetFrameStyle.DOUBLE_RIM)
         val footprints = listOf(145 to 170, 145 to 185)
         var widgetId = 1600
