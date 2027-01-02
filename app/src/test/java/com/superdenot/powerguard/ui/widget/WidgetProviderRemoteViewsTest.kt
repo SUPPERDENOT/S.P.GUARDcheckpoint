@@ -495,8 +495,9 @@ class WidgetProviderRemoteViewsTest {
                 ).apply(context, FrameLayout(context))
                 val percent = view.findViewById<TextView>(R.id.battery_percent)
                 assertEquals(if (isDark) 0xFF86EFAC.toInt() else 0xFF166534.toInt(), percent.currentTextColor)
-                assertEquals(if (isDark) 0xFFE2E8F0.toInt() else 0xFF1E293B.toInt(),
-                    foregroundColorAt(percent, percent.text.toString().lastIndexOf('%')))
+                assertEquals(if (isDark) 0xFF86EFAC.toInt() else 0xFF166534.toInt(), foregroundColorAt(percent, 0))
+                assertEquals(if (isDark) 0xFF86EFAC.toInt() else 0xFF166534.toInt(), foregroundColorAt(percent, percent.text.toString().lastIndexOf('%')))
+                assertEquals(1, percent.text.getSpans(0, percent.text.length, ForegroundColorSpan::class.java).size)
                 val expectedDivider = if (temperatureCelsius >= 41.0f) {
                     if (isDark) 0x99F59E0B.toInt() else 0x66B45309.toInt()
                 } else {
@@ -515,8 +516,9 @@ class WidgetProviderRemoteViewsTest {
                 ).apply(context, FrameLayout(context))
                 val percent = view.findViewById<TextView>(R.id.battery_percent)
                 assertEquals(if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt(), percent.currentTextColor)
-                assertEquals(if (isDark) 0xFFE2E8F0.toInt() else 0xFF1E293B.toInt(),
-                    foregroundColorAt(percent, percent.text.toString().lastIndexOf('%')))
+                assertEquals(if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt(), foregroundColorAt(percent, 0))
+                assertEquals(if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt(), foregroundColorAt(percent, percent.text.toString().lastIndexOf('%')))
+                assertEquals(1, percent.text.getSpans(0, percent.text.length, ForegroundColorSpan::class.java).size)
             }
         }
     }
@@ -534,9 +536,9 @@ class WidgetProviderRemoteViewsTest {
             return provider.createRemoteViews(context, data).apply(context, FrameLayout(context))
                 .findViewById(R.id.metric_line_eta)
         }
-        assertEquals("ETA ~5j27m", renderEta(327L).text.toString())
-        assertEquals("ETA ~1j", renderEta(60L).text.toString())
-        assertEquals("ETA ~36m", renderEta(36L).text.toString())
+        assertEquals("ETA\u00A0~5j27m", renderEta(327L).text.toString())
+        assertEquals("ETA\u00A0~1j", renderEta(60L).text.toString())
+        assertEquals("ETA\u00A0~36m", renderEta(36L).text.toString())
         assertEquals(View.GONE, renderEta(0L).visibility)
         assertEquals(View.GONE, renderEta(null).visibility)
         assertEquals(View.GONE, renderEta(327L, BatteryChargeStatus.DISCHARGING).visibility)
@@ -572,19 +574,19 @@ class WidgetProviderRemoteViewsTest {
             val eta = view.findViewById<TextView>(R.id.metric_line_eta)
             val root = view.findViewById<View>(R.id.widget_root)
             val slotWidthPx = calculating.width - calculating.paddingLeft - calculating.paddingRight
-            val calcTextWidthPx = calculating.paint.measureText("Menghitung...")
+            val calcTextWidthPx = calculating.paint.measureText("Menghitung")
             val marginPx = slotWidthPx - calcTextWidthPx
             val gapPx = rootRelativeY(footer, root) - (rootRelativeY(soh, root) + soh.height)
             println("SPG_PRECISION_NATIVE_CALC host=${widthDp}x${heightDp}dp calcTextWidthPx=$calcTextWidthPx slotWidthPx=$slotWidthPx marginPx=$marginPx left=${calculating.left} height=${calculating.height} lines=${calculating.lineCount} gapPx=$gapPx etaVisibility=${eta.visibility}")
             if (currentRow.visibility != View.GONE) failures += "numeric current row must be GONE while calculating at $widthDp×$heightDp"
             if (currentValue.text.isNotEmpty()) failures += "numeric mA text must clear while calculating at $widthDp×$heightDp"
-            if (calculating.visibility != View.VISIBLE || calculating.text.toString() != "Menghitung...") failures += "calculating line missing at $widthDp×$heightDp"
+            if (calculating.visibility != View.VISIBLE || calculating.text.toString() != "Menghitung") failures += "calculating line missing at $widthDp×$heightDp"
             if (calculating.left != 0 || calculating.lineCount != 1) failures += "calculating line alignment/line count mismatch at $widthDp×$heightDp"
             if (calculating.textSize / context.resources.displayMetrics.density != 8f) failures += "calculating text size mismatch at $widthDp×$heightDp"
             if (calculating.typeface.isBold) failures += "calculating line must be regular at $widthDp×$heightDp"
             if (calculating.height !in 8..12) failures += "calculating line height out of range at $widthDp×$heightDp: ${calculating.height}"
             if (widthDp > 104 && (calculating.layout.getEllipsisCount(0) != 0 || marginPx < 10f * context.resources.displayMetrics.density)) failures += "full calculating text lacks 10dp safety margin at $widthDp×$heightDp"
-            if (widthDp > 104 && (eta.visibility != View.VISIBLE || eta.text.toString() != "ETA ~5j27m")) failures += "charging ETA missing at $widthDp×$heightDp"
+            if (widthDp > 104 && (eta.visibility != View.VISIBLE || eta.text.toString() != "ETA\u00A0~5j27m")) failures += "charging ETA missing at $widthDp×$heightDp"
             if (heightDp > 110 && gapPx < 0f) failures += "calculating line overlaps footer at $widthDp×$heightDp: gap=$gapPx"
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
@@ -703,7 +705,7 @@ class WidgetProviderRemoteViewsTest {
         assertEquals(View.GONE, calculatingView.findViewById<View>(R.id.precision_current_row).visibility)
         assertEquals("", calculatingView.findViewById<TextView>(R.id.battery_current_line).text.toString())
         val calculatingLine = calculatingView.findViewById<TextView>(R.id.battery_current_calculating_line)
-        assertEquals("Menghitung...", calculatingLine.text.toString())
+        assertEquals("Menghitung", calculatingLine.text.toString())
         assertEquals(View.VISIBLE, calculatingLine.visibility)
         assertEquals(8f, calculatingLine.textSize / context.resources.displayMetrics.density, 0.5f)
         assertFalse(calculatingLine.typeface.isBold)
@@ -1344,7 +1346,7 @@ class WidgetProviderRemoteViewsTest {
             }
             println(
                 "SPG_PRECISION_NATIVE host=${widthDp}x${heightDp}dp density=$density " +
-                    "hero=${expectedSizeDp}dp percentScale=0.56f " +
+                    "hero=${expectedSizeDp}dp percentScale=0.60f scaleY=${percent.scaleY} " +
                     "text100WidthPx=$text100WidthPx slotWidthPx=$textSlotPx marginPx=$textMarginPx " +
                     "currentSignX=${currentSign.left}..${currentSign.right} wattSignX=${wattSign.left}..${wattSign.right} " +
                     "valueUnitX=${valueUnitViews.joinToString(",") { it.left.toString() }} currentValueWidthPx=${current.layout?.getLineWidth(0) ?: 0f} currentSlotWidthPx=${current.width} listGandaPadding=${body.paddingStart}/${body.paddingEnd} " +
@@ -1370,9 +1372,17 @@ class WidgetProviderRemoteViewsTest {
             }
 
             if (kotlin.math.abs(percent.textSize / density - expectedSizeDp) > 0.5f) failures += "hero size mismatch at $widthDp×$heightDp"
+            val visualTop = percent.top - percent.height * (percent.scaleY - 1f) / 2f
+            val visualBottom = percent.bottom + percent.height * (percent.scaleY - 1f) / 2f
+            val visualClearanceBelow = status.top - visualBottom
+            println("SPG_PRECISION_HERO_SCALE host=${widthDp}x${heightDp}dp scaleY=${percent.scaleY} visualTop=$visualTop visualBottom=$visualBottom statusTop=${status.top} clearanceBelow=$visualClearanceBelow")
+            if (percent.scaleY != 1.15f || visualTop < 0f || visualClearanceBelow < 0f) failures += "hero scale bounds/clearance invalid at $widthDp×$heightDp: top=$visualTop below=$visualClearanceBelow"
             if (percent.text.toString() != "100%") failures += "100% missing at $widthDp×$heightDp"
             if (textMarginPx < (if (widthDp == 145 && heightDp == 185) 4f else 2f) * density) failures += "100% margin below requirement at $widthDp×$heightDp: $textMarginPx"
             val expectedStatus = if (chargingCase) "• Charging" else "• Discharging"
+            val statusSlotWidthPx = status.width - status.paddingLeft - status.paddingRight
+            println("SPG_PRECISION_STATUS_BULLET host=${widthDp}x${heightDp}dp status=${status.text} measuredTextPx=${status.paint.measureText(status.text.toString())} slotWidthPx=$statusSlotWidthPx lines=${status.lineCount} ellipsis=${status.layout.getEllipsisCount(0)}")
+            if (!status.text.toString().startsWith("• ") || status.lineCount != 1 || status.layout.getEllipsisCount(0) != 0) failures += "status bullet/one-line contract failed at $widthDp×$heightDp"
             if (status.text.toString() != expectedStatus) failures += "status mismatch at $widthDp×$heightDp: ${status.text}"
             if (currentSign.text.toString() != if (chargingCase) "+" else "-") failures += "current sign mismatch at $widthDp×$heightDp"
             if (current.text.toString() != if (chargingCase) "2136 mA" else "1300 mA") failures += "current mismatch at $widthDp×$heightDp: ${current.text}"
@@ -1381,7 +1391,7 @@ class WidgetProviderRemoteViewsTest {
             if (wattSign.text.toString() != if (chargingCase) "+" else "-") failures += "power sign mismatch at $widthDp×$heightDp"
             if (watt.text.toString() != if (chargingCase) "18.5 W" else "1.3 W") failures += "power mismatch at $widthDp×$heightDp: ${watt.text}"
             if (chargingCase) {
-                if (eta.visibility != View.VISIBLE || eta.text.toString() != "ETA ~1j24m") failures += "valid charging ETA missing at $widthDp×$heightDp"
+                if (eta.visibility != View.VISIBLE || eta.text.toString() != "ETA\u00A0~1j24m") failures += "valid charging ETA missing at $widthDp×$heightDp"
             } else if (eta.visibility != View.GONE) failures += "ETA must be GONE while discharging at $widthDp×$heightDp"
             val visibleRows = listOf(percent, status, currentSign, wattSign, current, temperature, voltage, watt, soh) + if (chargingCase) listOf(eta) else emptyList()
             visibleRows.forEach { row ->
@@ -1398,6 +1408,7 @@ class WidgetProviderRemoteViewsTest {
                 if (dividerColor != 0x66B45309.toInt()) failures += "light thermal divider color mismatch: $dividerColor"
                 if (statusColor != 0xFF166534.toInt()) failures += "light thermal override changed Charging text color"
             }
+            if (eta.visibility == View.VISIBLE && (eta.lineCount != 1 || eta.layout.getEllipsisCount(0) != 0)) failures += "ETA wraps/ellipsizes at $widthDp×$heightDp"
             if (heightDp > 110 && gapPx < 0f) failures += "SOH overlaps footer at $widthDp×$heightDp: gap=$gapPx"
             if (heightDp > 110 && kotlin.math.abs(sohRootBottomPx - tankContainerBottomPx) > 2f * density) {
                 failures += "SOH is not aligned with tank-container bottom at $widthDp×$heightDp"
@@ -1426,6 +1437,8 @@ class WidgetProviderRemoteViewsTest {
             .apply(context, FrameLayout(context))
         val dischargingStatus = dischargingView.findViewById<TextView>(R.id.battery_status_line)
         assertEquals("• Discharging", dischargingStatus.text.toString())
+        assertEquals(1, dischargingStatus.lineCount)
+        assertEquals(0, dischargingStatus.layout.getEllipsisCount(0))
         assertEquals(0x330F172A.toInt(),
             (dischargingView.findViewById<View>(R.id.precision_status_divider).background as ColorDrawable).color)
         assertEquals(0xFF075985.toInt(), dischargingStatus.currentTextColor)
