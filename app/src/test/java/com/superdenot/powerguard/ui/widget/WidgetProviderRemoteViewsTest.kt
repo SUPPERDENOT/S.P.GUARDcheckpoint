@@ -1492,7 +1492,7 @@ class WidgetProviderRemoteViewsTest {
             if (widthDp == 104) {
                 if (text100WidthPx > textSlotPx + 0.5f) failures += "100% exceeds fallback slot at 104×110: text=$text100WidthPx slot=$textSlotPx"
                 if (status.lineCount != 1) failures += "battery_status_line must remain one line at 104×110 (lines=${status.lineCount})"
-                if (status.text.toString() != "Discharging" && status.text.toString() != "•\\u2009Discharging") failures += "104×110 status mismatch: ${status.text}"
+                if (status.text.toString() != "Discharging") failures += "104×110 must omit bullet: ${status.text}"
                 return@forEachIndexed
             }
 
