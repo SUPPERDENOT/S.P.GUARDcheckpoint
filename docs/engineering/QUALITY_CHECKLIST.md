@@ -1,3 +1,12 @@
+## 2027-01-02 — SPG BATERAI Calculating Current, Temperature and Hero Color
+- [x] Non-numeric current is isolated to a full-width 8dp regular TextView; numeric current row remains the original two-column 6dp sign + value/unit layout and is restored explicitly for numeric states.
+- [x] Temperature numeric spans cover null/invalid, 38.9, 39.0, 40.9, 41.0, 44.9 and 45.0°C in dark/light themes; °C remains muted and the ≥41°C divider amber override is unchanged.
+- [x] Charging hero numeral is fixed to soft green at normal/hot/extreme temperature; % span remains separately scaled/bold; Discharging/Unknown numeral stays neutral.
+- [x] ETA formatting is local to PrecisionTelemetryWidgetProvider: 327 → ETA ~5j27m, 60 → ETA ~1j, 36 → ETA ~36m; invalid/non-Charging estimates are GONE.
+- [x] Native layout assertions cover the 104×110dp fallback and 145×170dp / 145×185dp / 160×185dp calculating states, including calcTextWidthPx, slotWidthPx, marginPx, left, height, lines and gapPx.
+- [ ] Exact-HEAD CI 3/3 SUCCESS, JUnit XML 0 FAIL / 0 ERROR / 0 SKIPPED, Debug APK provenance and checksum: PENDING.
+- [ ] Physical itel P55 launcher QA: PENDING; Samsung A50 / API 30: DITUNDA.
+
 ## 2027-01-02 — SPG BATERAI Two-Column Metric Alignment
 - [x] Runtime and preview use four RemoteViews-safe horizontal LinearLayout rows after the native GridLayout failed preview-tree and Robolectric measurement checks.
 - [x] Each row contains a fixed 6dp ASCII sign cell and one wrap-content number-plus-unit TextView. ETA remains outside the metric rows.
