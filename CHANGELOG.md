@@ -4,11 +4,11 @@
 - Replaced the four independent electrical metric rows with four RemoteViews-safe horizontal LinearLayout rows. Each row has a fixed 6dp sign cell and one wrap-content number-plus-unit TextView with tabular numerals and no ellipsis. The native GridLayout attempt was rejected by preview-tree and Robolectric measurement evidence.
 - Metric values/signs use 9dp bold at host heights of at least 180dp and 8.5dp below 180dp. Units/labels use sans-serif-medium, 0.89x / 0.94x secondary spans. Hero percent uses a 0.56x bold span with explicit dark/light contrast colors.
 - Rebalanced the two vertical spacers to 0.8:1.2. ETA remains outside the grid and GONE unless a valid positive charging estimate exists. The status bullet is width-measured with a 2dp safety margin before display.
-- Added a 3dp start only content inset only for List Ganda; shared frame rendering and top/bottom content padding are unchanged.
+- Added a 3dp start inset only for List Ganda; shared frame rendering and top/bottom content padding are unchanged.
 - Updated native assertions for sign/value column alignment, +2136 mA, ETA visibility, one-line status, and vertical clearance.
 
 ### Verification
-- Exact-HEAD CI, JUnit XML, Debug APK provenance/artifact and SHA-256: pending.
+- CI Run #2449: 3/3 SUCCESS; JUnit 846 PASS / 0 FAIL / 0 ERROR / 0 SKIPPED. Debug APK artifact 18450093018; SHA-256 e8db9ccb87c3a4517d48aae3db06a5bf96e714f0db794cd1481b326eeb60a8a7 (19,002,195 bytes). A final documentation-only commit follows and is revalidated by its own CI run.
 - Physical launcher QA on itel P55: pending. Samsung A50 / API 30 physical QA remains deferred.
 ## 2027-01-01 — SPG BATERAI Hero Percentage, Instrument Detail Rows and Thermal Divider
 
